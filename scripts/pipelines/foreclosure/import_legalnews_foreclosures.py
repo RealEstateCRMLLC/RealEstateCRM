@@ -23,19 +23,19 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Optional, Tuple
 from zoneinfo import ZoneInfo
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-DB_PATH = BASE_DIR / "prisma" / "dev.db"
+BASE_DIR = Path(os.environ.get("CRM_ROOT", str(Path(__file__).resolve().parents[3])))
+DB_PATH = Path(os.environ.get("DATABASE_PATH", str(BASE_DIR / "prisma" / "dev.db")))
 SOURCE_URL = "https://www.legalnews.com/County/GetNotices?location=2"
 SOURCE_PAGE_URL = "https://www.legalnews.com/County/Notices?location=macomb"
-WORKSPACE_NAME = "Excel Legacy Realty Team"
-WORKSPACE_FALLBACK_ID = "cmoxntabb00007mexzvlwgai1"
+WORKSPACE_NAME = "Excel Legacy Realty Group"
+WORKSPACE_FALLBACK_ID = "excel-legacy-team"
 SOURCE_LABEL = "Legal News — Macomb Foreclosures"
 SOURCE_TAG = "source:legalnews"
 COUNTY_TAG = "county:macomb"
 ASSIGNMENTS = ["Hank Mendez", "Harry Kourlos"]
 AGENT_EMAILS = {
-    "Hank Mendez": "hank.mendez@excellegacy.local",
-    "Harry Kourlos": "harry.kourlos@excellegacy.local",
+    "Hank Mendez": "hankrealtyexec@gmail.com",
+    "Harry Kourlos": "harryrealtyexec@gmail.com",
 }
 AGENT_ROLE = "REALTOR_AGENT"
 TZ = ZoneInfo("America/New_York")
@@ -51,6 +51,11 @@ class Agent:
 
 def new_id(prefix: str) -> str:
     return f"{prefix}_{secrets.token_hex(12)}"
+
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
 
@@ -149,9 +154,10 @@ def ensure_agent(conn: sqlite3.Connection, name: str, email: str, workspace_id: 
         agent_id = row[0]
     else:
         agent_id = new_id("usr")
+        now = now_iso()
         cur.execute(
             "INSERT INTO User (id, name, email, role, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)",
-            (agent_id, name, email, AGENT_ROLE, now_ms(), now_ms()),
+            (agent_id, name, email, AGENT_ROLE, now, now),
         )
 
     member = cur.execute(
@@ -194,22 +200,26 @@ def activity_exists(conn: sqlite3.Connection, notice_id: int) -> bool:
 def create_contact(conn: sqlite3.Connection, workspace_id: str, user_id: Optional[str], notice: Dict[str, Any]) -> str:
     first_name, last_name = split_name(notice.get("public_notice_Name", "Unknown Lead"))
     contact_id = new_id("ct")
+    phone = extract_attorney_phone(notice.get("public_notice_Description", ""))
+    address = notice.get("public_notice_Address")
+    now = now_iso()
     cur = conn.cursor()
     cur.execute(
         """
-        INSERT INTO Contact (id, firstName, lastName, email, phone, workspaceId, userId, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO Contact (id, firstName, lastName, email, phone, address, workspaceId, userId, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             contact_id,
             first_name,
             last_name,
             None,
-            None,
+            phone,
+            address,
             workspace_id,
             user_id,
-            now_ms(),
-            now_ms(),
+            now,
+            now,
         ),
     )
     return contact_id
@@ -218,22 +228,27 @@ def create_contact(conn: sqlite3.Connection, workspace_id: str, user_id: Optiona
 
 def create_lead(conn: sqlite3.Connection, workspace_id: str, contact_id: str, user_id: Optional[str], notice: Dict[str, Any]) -> str:
     lead_id = new_id("ld")
+    city = re.sub(r"\s+", "", (notice.get("public_notice_City") or "Macomb"))
+    pub_date = (notice.get("public_notice_First_date_published") or "").split("T")[0] or datetime.now().strftime("%Y-%m-%d")
+    tags = f"#Foreclosure,#{pub_date},#{city},county:macomb,source:legalnews"
+    now = now_iso()
     cur = conn.cursor()
     cur.execute(
         """
-        INSERT INTO Lead (id, source, status, score, workspaceId, contactId, userId, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO Lead (id, source, status, score, tags, workspaceId, contactId, userId, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             lead_id,
             SOURCE_LABEL,
             "PREFORECLOSURE",
             0,
+            tags,
             workspace_id,
             contact_id,
             user_id,
-            now_ms(),
-            now_ms(),
+            now,
+            now,
         ),
     )
     return lead_id
@@ -249,6 +264,8 @@ def create_activity(
     assigned_agent: str,
 ) -> str:
     activity_id = new_id("act")
+    city = re.sub(r"\s+", "", (notice.get("public_notice_City") or "Macomb"))
+    pub_date = (notice.get("public_notice_First_date_published") or "").split("T")[0] or datetime.now().strftime("%Y-%m-%d")
     metadata = {
         "source": SOURCE_LABEL,
         "sourceUrl": SOURCE_PAGE_URL,
@@ -266,8 +283,9 @@ def create_activity(
         "attorney": notice.get("public_notice_Attorney"),
         "assignedAgent": assigned_agent,
         "confidence": "high",
-        "sourceTags": ["#PreForeclosure", COUNTY_TAG, SOURCE_TAG],
+        "sourceTags": ["#Foreclosure", f"#{pub_date}", f"#{city}", COUNTY_TAG, SOURCE_TAG],
     }
+    now = now_iso()
     cur = conn.cursor()
     cur.execute(
         """
@@ -284,8 +302,8 @@ def create_activity(
             lead_id,
             None,
             None,
-            now_ms(),
-            now_ms(),
+            now,
+            now,
         ),
     )
     return activity_id
@@ -306,6 +324,7 @@ def create_task(
     sale_date = notice.get("public_notice_Published_sale_date") or "TBD"
     amount_due = extract_amount_due_text(notice.get("public_notice_Description", "")) or "See notice body"
     due_ms = next_business_day_10am(notice.get("public_notice_First_date_published"))
+    due_iso = datetime.fromtimestamp(due_ms / 1000.0, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     description = (
         f"Address: {address}, {city} {zip_code}\n"
         f"Sale date: {sale_date}\n"
@@ -313,6 +332,7 @@ def create_task(
         f"Source: {SOURCE_PAGE_URL}\n"
         f"Assigned agent: {assigned_agent}"
     )
+    now = now_iso()
     cur = conn.cursor()
     cur.execute(
         """
@@ -325,10 +345,10 @@ def create_task(
             description,
             "TODO",
             workspace_id,
-            due_ms,
+            due_iso,
             assigned_to_id,
-            now_ms(),
-            now_ms(),
+            now,
+            now,
         ),
     )
     return task_id
@@ -337,7 +357,7 @@ def create_task(
 
 def import_foreclosures() -> int:
     payload = parse_json_response(SOURCE_URL)
-    notices = payload.get("Foreclosures", [])
+    notices = (payload.get("Foreclosures") or []) + (payload.get("CircuitCourt") or [])
     if not notices:
         print("No foreclosure notices found.")
         return 0
