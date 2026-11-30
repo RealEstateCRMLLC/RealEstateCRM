@@ -84,11 +84,16 @@ async function admin() {
 }
 
 async function isServerReachable(baseUrl: string): Promise<boolean> {
+  // Identity check, not just liveness: any HTTP response (e.g. a 404 from
+  // an unrelated app sharing the port) used to count as "our server", and
+  // the suite then ran against the wrong application.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 1500);
   try {
     const res = await fetch(`${baseUrl}/api/auth/providers`, { signal: controller.signal });
-    return res.status > 0;
+    if (!res.ok) return false;
+    const json = await res.json().catch(() => null);
+    return !!json && typeof json === 'object' && 'credentials' in json;
   } catch {
     return false;
   } finally {

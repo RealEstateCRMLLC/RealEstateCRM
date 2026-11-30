@@ -1,3 +1,13 @@
+## v0.67.33 (2026-11-30)
+
+### Office-manager team invites always failed (400); RBAC consolidated to one module
+- Proven live before fixing: `POST /api/team` with the role the Team Settings UI actually sent (`OFFER_MANAGER`) returned 400 "Invalid role", while the canonical `OFFICE_MANAGER` returned 201. Cause: `AppRole.OFFER_MANAGER = 'OFFICE_MANAGER'` — the enum member name drifted from its stored value, and TeamSettings keyed its labels/ranks/dropdown by the member name.
+- Fixed the spelling at every surface: enum member renamed to `OFFICE_MANAGER` (value unchanged), TeamSettings `ROLE_LABELS`/`ROLE_RANK` keys corrected so office managers render with label + rank and the invite dropdown emits the canonical string.
+- Removed the dead duplicate RBAC module `src/lib/roles.ts` (zero importers by name, but one relative consumer the build caught: `workspace-access.ts` `requireWorkspaceRole`, now on the canonical `isAtLeastRole` — pass/fail set for its `BROKER` gate is identical). Its divergent hierarchy (no `AGENT`, different ranks) was a same-export-name landmine.
+- `AppRole` converted from a TS enum to a const-object so node:test type-stripping can import it; consumer surface unchanged.
+- Coverage: `tests/permissions.test.mts` (canonical-role validity, matrix invariants, fail-closed behavior, hierarchy, anti-regression pins) + `tests/deal-stages.test.mts`. Also fixed the live-server test guard (`tests/e2e-api.test.mts`, `tests/money-paths.test.mts`): any HTTP response counted as "our server up", so the suites ran against an unrelated app on :3000 — they now require a real NextAuth credentials provider, skip cleanly otherwise, and still run against production when pointed there. Root suite 161 pass / 0 fail.
+- Deployed to Hetzner (md5 `6b8ba62e6736c2e42121f099d1aa7bbe`): verify-live-prod + smoke-auth ALL PASSED; office-manager invite re-probed 201 (probe accounts deleted server-side).
+
 ## v0.67.32 (2026-11-30)
 
 ### CSV formula-injection guard hardened; commission + CSV math pinned by tests
