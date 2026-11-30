@@ -1,3 +1,12 @@
+## v0.67.36 (2026-11-30)
+
+### Anonymous lead-closing cron + sold-comp leak — closed
+- Deeper sweep (all 90 route files, not just top-level dirs) found `/api/cron/mls-scrub` completely unauthenticated: an anonymous GET could scan 161 worked leads and, without `?simulate=true`, **close leads, pause their campaigns, write activities/notifications, and trigger agent SMS alerts**. It now requires `CRON_SECRET` (503 in production while unset — the job is disabled until the owner sets it; 401 on mismatch), matching the agents/handshake fail-closed posture.
+- `/api/mls/historical` answered anonymously with every workspace's sold listings, offer amounts, and seller contact ids. Now workspace-gated and scoped to the caller's workspace (its dashboard consumer keeps working; the public feeds remain `/api/listings` + `/api/idx`).
+- `/api/voice/accent-morphing` (GET catalog + POST) answered anonymously; now workspace-gated like its settings-UI caller.
+- The rest of the unguarded list is accounted for: token/secret-gated service routes (agents/handshake, integrations/*, leads/webhooks, esign token signing, billing checkout kill-switch) and documented public feeds/catalogs. Guard pins added (`tests/api-auth-batch.test.mts`).
+- Verified live: anonymous 503/401/401; authenticated historical + accent 200 (Michigan voice match). Root suite 177 pass / 0 fail; verify-live-prod + smoke-auth ALL PASSED. Deployed md5 `72338d9f0a96efb31f955e990a845f9a`.
+
 ## v0.67.35 (2026-11-30)
 
 ### Anonymous full CRUD on deal requirements/stakeholders — closed

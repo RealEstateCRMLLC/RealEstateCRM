@@ -29,7 +29,16 @@ const GATED = [
   // v0.67.35: full anonymous CRUD (incl. contact PII via stakeholders)
   // hiding behind a 400-on-missing-dealId response.
   'deal-requirements', 'deal-stakeholders',
+  // v0.67.36: sold-comp data + voice utility answered anonymously.
+  'mls/historical', 'voice/accent-morphing',
 ];
+
+test('/api/cron/mls-scrub requires the cron secret (fail-closed in production)', () => {
+  const src = readFileSync(join(root, 'src/app/api/cron/mls-scrub/route.ts'), 'utf8');
+  assert.match(src, /CRON_SECRET/, 'cron scrub must check CRON_SECRET');
+  assert.match(src, /status: 503/, 'unset secret in production must disable the job');
+  assert.match(src, /status: 401/, 'mismatched secret must be refused');
+});
 
 for (const route of GATED) {
   test(`/api/${route} requires workspace access in every handler`, () => {
