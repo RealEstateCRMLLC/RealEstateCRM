@@ -295,7 +295,7 @@
 #### Real gaps found (ordered by impact)
 - [ ] **5 API routes still return mock data**: `skip-trace` (whitepages/public-records mocks), `property-data` (source='mock'), `avatar`, `agents/handshake`, `cron/mls-scrub` â€” these need real provider keys or honest "demo mode" labeling in UI
 - [ ] **Root e2e tests need a running server** (node:test against localhost:3000) â€” not wired into CI; add a CI job with a service container or convert to Playwright
-- [ ] **foreclosureworkflow has 0 tests** â€” the only subproject with none; parser logic (LLMNoticeParser) is the riskiest untested code
+- [x] **foreclosureworkflow has 0 tests (fixed v0.67.31)** â€” the only subproject with none; parser logic (LLMNoticeParser) is the riskiest untested code
 - [ ] **legacyleads `/listings` mock data** â†’ real MLS/property-data
 - [ ] **main CRM `tsconfig.json` has `ignoreBuildErrors: true`** â€” type errors ship silently; tighten gradually
 - [ ] **API keys still unwired**: Twilio, SendGrid/Resend, Stripe, Google Maps, HubSpot OAuth, BS&A, Magnific, OpenAI (embeddings/voice)

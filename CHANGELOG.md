@@ -1,3 +1,12 @@
+## v0.67.31 (2026-11-30)
+
+### Foreclosure notice parser: first tests, three real extraction bugs fixed
+- foreclosureworkflow was the only subproject with zero tests. New `tests/foreclosure-parser.test.mts` (root suite) covers the Macomb county parser + the LLM parser's async-only contract; writing it surfaced three live defects, all fixed in FC submodule `b819527`:
+  - Owner name collapsed to one letter ("Jane Doe" → "J"): the mortgagor regex's bare `an`/`to` terminators matched inside names. Terminators are now whole-word/delimiter bounded.
+  - City collapsed to one letter ("Sterling Heights" → "S") and the address capture ate the rest of the sentence: replaced with structured street/city/zip capture groups.
+  - Legal descriptions were misclassified as street addresses ("Pl" matched inside "Pleasant"), so `needsAddressMatch` never fired; suffixes now require word boundaries.
+- FC parser imports made Node-resolvable (`./core.ts` + `import type`, `allowImportingTsExtensions`) so node:test can import them; Turbopack build verified green and redeployed to Hetzner (backup `/tmp/foreclosure-backup-20261130-113646`). Root suite 141 pass / 0 fail; verify-live-prod ALL PASSED.
+
 ## v0.67.30 (2026-11-30)
 
 ### ContentPlanner navigation escaped its mount
