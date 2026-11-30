@@ -1,3 +1,10 @@
+## v0.67.34 (2026-11-30)
+
+### Rate limiter fails closed; RESO/geocode/rate-limit coverage completed
+- `rateLimit()` with a non-positive limit used to succeed (a misconfiguration would silently mean "unlimited" on the `/api/mcp` and `/api/agentcore` guards). It now fails closed without creating a bucket; both production callers use positive limits, so behavior there is unchanged.
+- New tests: `tests/rate-limit.test.mts` (window accounting, isolation, expiry, fail-closed, client-IP precedence) and `tests/geocode.test.mts` (stubbed fetch: empty-address short-circuit, coordinate mapping, null-on-any-failure contract). `tests/mls-reso.test.mts` extended with the RESO status-map variants, messy-numeric/date coercion, address assembly, and photo fallbacks.
+- Root suite 172 pass / 0 fail. Deployed to Hetzner (md5 `6e14b635011bf41b328ebfe352990243`): verify-live-prod + smoke-auth ALL PASSED.
+
 ## v0.67.33 (2026-11-30)
 
 ### Office-manager team invites always failed (400); RBAC consolidated to one module

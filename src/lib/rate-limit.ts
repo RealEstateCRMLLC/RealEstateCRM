@@ -20,6 +20,11 @@ export interface RateLimitResult { success: boolean; remaining: number; resetAt:
 export function rateLimit({ limit, windowMs, identifier }: RateLimitOptions): RateLimitResult {
   cleanup();
   const now = Date.now();
+  // Fail closed on a non-positive limit (misconfiguration must not
+  // silently become "unlimited"): no bucket is created either way.
+  if (limit <= 0) {
+    return { success: false, remaining: 0, resetAt: now + windowMs, retryAfterSeconds: Math.ceil(windowMs / 1000) };
+  }
   const bucket = buckets.get(identifier);
   if (!bucket || bucket.resetAt <= now) {
     buckets.set(identifier, { count: 1, resetAt: now + windowMs });
