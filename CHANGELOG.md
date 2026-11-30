@@ -1,3 +1,11 @@
+## v0.67.35 (2026-11-30)
+
+### Anonymous full CRUD on deal requirements/stakeholders — closed
+- A fresh anonymous sweep found two routes the earlier batches missed because they answer 400 (not 401) when `dealId` is absent: `/api/deal-requirements` and `/api/deal-stakeholders` had **no auth at all** — anonymous GET (stakeholders include contact names/emails/phones), POST, PUT, and DELETE all worked against any deal id.
+- Both routes now resolve `requireWorkspaceAccess` in every handler and scope through the parent deal's workspace (404 for foreign/nonexistent deals), following the v0.67.29 pattern. Guard pins extended in `tests/api-auth-batch.test.mts`.
+- Verified live: all anonymous verbs 401; authenticated create → read-back → delete round-trip works; bogus deal 404. Root suite 174 pass / 0 fail; verify-live-prod + smoke-auth ALL PASSED. Deployed md5 `c497ea3b80350b7c61b989878cfdc36c`.
+- Sweep remainder is clean: all other data routes 401 anonymously; public-by-design stays `/api/listings`, `/api/idx`, `/api/syndication`, and the static avatar/canva catalogs (documented exceptions, no user data).
+
 ## v0.67.34 (2026-11-30)
 
 ### Rate limiter fails closed; RESO/geocode/rate-limit coverage completed

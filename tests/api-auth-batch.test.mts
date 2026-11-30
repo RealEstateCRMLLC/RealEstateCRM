@@ -26,6 +26,9 @@ const GATED = [
   'scoring', 'gamification', 'reporting', 'data-quality', 'folder-detection',
   'audit', 'voice-settings', 'objections', 'offers', 'partners', 'referrals',
   'uploads', 'search-alerts', 'partner-permissions', 'websites', 'client-portal',
+  // v0.67.35: full anonymous CRUD (incl. contact PII via stakeholders)
+  // hiding behind a 400-on-missing-dealId response.
+  'deal-requirements', 'deal-stakeholders',
 ];
 
 for (const route of GATED) {
