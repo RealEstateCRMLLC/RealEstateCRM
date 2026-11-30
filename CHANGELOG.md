@@ -1,3 +1,11 @@
+## v0.67.39 (2026-11-30)
+
+### Provider-spend endpoints gated; skip-trace cross-workspace write scoped
+- `/api/avatar` POST created HeyGen/D-ID streaming sessions with the server's API keys for anonymous callers (cost/quota abuse once keys exist); now workspace-gated. The static avatar catalog GET stays public.
+- `/api/property-data` spent BS&A/Realcomp lookup quota anonymously (mock data until keys land); now workspace-gated — its only caller is the dashboard page.
+- `/api/skip-trace` had a session check but resolved leads by bare id: any signed-in user could read a foreign workspace lead's address and **write traced phone/email onto its contact**. Both lead lookups are now scoped to the caller's workspace.
+- Verified live: anonymous 401 on all three (avatar catalog GET still 200); verify-live-prod + smoke-auth ALL PASSED. Root suite 184 pass / 0 fail. Deployed md5 `258eef9a8dfb24fd203e4fc1b1d3e9f3`.
+
 ## v0.67.38 (2026-11-30)
 
 ### Canva brand-kit leak + anonymous listing writes — closed; cross-workspace audit

@@ -35,6 +35,24 @@ const GATED = [
   'lead-gen/social', 'websites/templates',
 ];
 
+test('/api/avatar gates session creation (spends provider keys); catalog GET stays public', () => {
+  const src = readFileSync(join(root, 'src/app/api/avatar/route.ts'), 'utf8');
+  assert.match(src, /requireWorkspaceAccess/, 'avatar POST must resolve workspace access');
+});
+
+test('/api/property-data requires workspace access (provider quota)', () => {
+  const src = readFileSync(join(root, 'src/app/api/property-data/route.ts'), 'utf8');
+  assert.match(src, /requireWorkspaceAccess/, 'property-data must resolve workspace access');
+});
+
+test('/api/skip-trace scopes lead lookups and contact writes to the caller workspace', () => {
+  const src = readFileSync(join(root, 'src/app/api/skip-trace/route.ts'), 'utf8');
+  assert.match(src, /requireWorkspaceAccess/);
+  assert.ok(!src.includes('lead.findUnique({\n        where: { id: leadId }'), 'bare-id lead lookup must not return');
+  const scoped = (src.match(/id: leadId, workspaceId: access\.workspaceId/g) || []).length;
+  assert.ok(scoped >= 2, `expected both lead lookups workspace-scoped, got ${scoped}`);
+});
+
 test('/api/canva requires workspace access in every handler (brand kits are workspace data)', () => {
   const src = readFileSync(join(root, 'src/app/api/canva/route.ts'), 'utf8');
   const handlers = (src.match(/export async function (GET|POST|PUT|PATCH|DELETE)/g) || []).length;

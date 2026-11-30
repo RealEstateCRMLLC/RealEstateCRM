@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 
 /**
  * BS&A / Realcomp Property Data Integration
@@ -6,6 +9,17 @@ import { NextRequest, NextResponse } from 'next/server';
  * Supports: BS&A Online (Michigan counties), Realcomp IDX.
  */
 export async function GET(request: NextRequest) {
+  // Lookups spend BS&A/Realcomp quota once keys exist (and return mock
+  // data until then): workspace session required; only caller is the
+  // dashboard property-data page.
+  try {
+    const session = await getServerSession(authOptions);
+    await requireWorkspaceAccess(session);
+  } catch (e) {
+    const mapped = workspaceErrorResponse(e);
+    if (mapped) return mapped;
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   const { searchParams } = new URL(request.url);
   const address = searchParams.get('address');
   const parcel = searchParams.get('parcel');
