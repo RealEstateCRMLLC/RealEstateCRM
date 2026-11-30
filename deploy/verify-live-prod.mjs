@@ -137,9 +137,24 @@ async function main() {
     "/aicrm",
     "/leadcaller",
     "/prototype/api/health",
+    "/contentplanner/login",
   ]) {
     await check(mount, (res) => `status=${res.status}`);
   }
+
+  // ContentPlanner mount integrity (v0.67.30): CP is basePath-mounted at
+  // /contentplanner; if its nav hrefs ever lose the prefix again they hit
+  // the main CRM at the domain root. Fail loudly instead of eyeballing.
+  await check("/contentplanner/dashboard", (res, html) => {
+    if (res.status !== 200) throw new Error(`Expected 200 on /contentplanner/dashboard, got ${res.status}`);
+    if (!html.includes('href="/contentplanner/')) {
+      throw new Error("CP dashboard HTML has no /contentplanner-prefixed hrefs — basePath mount broken");
+    }
+    if (html.includes('href="/dashboard"') || html.includes('href="/campaigns"')) {
+      throw new Error("CP dashboard HTML contains root-absolute hrefs escaping the mount");
+    }
+    return "CP nav hrefs mount-prefixed (basePath intact)";
+  });
 
   console.log("ALL LIVE PRODUCTION CHECKS PASSED (v0.66.2)!");
 }
