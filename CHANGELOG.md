@@ -1,3 +1,11 @@
+## v0.67.38 (2026-11-30)
+
+### Canva brand-kit leak + anonymous listing writes — closed; cross-workspace audit
+- The cross-workspace/by-id audit found `/api/canva` was not the static catalog it was filed as: GET returned any workspace's brand kits (names/colors/fonts) and POST anonymously wrote `CANVA_DESIGN` activity records into any workspace and echoed a brand kit loaded by bare id. Both handlers now require a workspace session; brand-kit lookup and writes are scoped to the caller's workspace.
+- `/api/listings` keeps its documented public GET feed, but POST/PATCH created and edited listings (price, status, any workspace) anonymously. Writes now require a session, land in the caller's workspace, and PATCH 404s on foreign listings (workspaceId/createdAt stripped from payloads).
+- Also verified in this audit: chat messages are participant-scoped, agentcore workflow PATCH is workspace-scoped, workflow-sessions/sync-queue/branding/team are access-scoped.
+- Same pass, gate tooling: `deploy/smoke-auth.mjs` gained 14 standing sub-app/parameter-route anonymous-refusal assertions (SMOKE AUTH ALL PASSED). Root suite 181 pass / 0 fail; verify-live-prod ALL PASSED. Deployed md5 `c437a684d3c59701b41c565ff13309dd`.
+
 ## v0.67.37 (2026-11-30)
 
 ### Anonymous lead injection + website-template writes — closed

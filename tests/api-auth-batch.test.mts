@@ -9,8 +9,8 @@
  * folder-detection (server paths + fs scans), data-quality,
  * objections, websites list, client-portal list/create. Every
  * handler in these files must resolve the session access first.
- * Public-by-design exceptions ( NOT in this list ): listings,
- * idx, syndication (anonymized), avatar/canva catalogs,
+ * Public-by-design exceptions ( NOT in this list ): listings GET,
+ * idx, syndication (anonymized), avatar catalog,
  * websites?slug (published sites), client-portal?token.
  *************************************************/
 
@@ -34,6 +34,20 @@ const GATED = [
   // v0.67.37: anonymous lead injection + template (arbitrary HTML) writes.
   'lead-gen/social', 'websites/templates',
 ];
+
+test('/api/canva requires workspace access in every handler (brand kits are workspace data)', () => {
+  const src = readFileSync(join(root, 'src/app/api/canva/route.ts'), 'utf8');
+  const handlers = (src.match(/export async function (GET|POST|PUT|PATCH|DELETE)/g) || []).length;
+  const guards = (src.match(/await requireAccess\(\)/g) || []).length;
+  assert.ok(handlers > 0 && guards >= handlers, `canva: ${handlers} handlers, ${guards} guards`);
+});
+
+test('/api/listings keeps its public GET feed but gates writes to the caller workspace', () => {
+  const src = readFileSync(join(root, 'src/app/api/listings/route.ts'), 'utf8');
+  const guards = (src.match(/await requireAccess\(\)/g) || []).length;
+  assert.equal(guards, 2, 'POST and PATCH must both resolve workspace access');
+  assert.match(src, /where: \{ id, workspaceId: access\.workspaceId \}/, 'PATCH must scope by workspace');
+});
 
 test('/api/cron/mls-scrub requires the cron secret (fail-closed in production)', () => {
   const src = readFileSync(join(root, 'src/app/api/cron/mls-scrub/route.ts'), 'utf8');
