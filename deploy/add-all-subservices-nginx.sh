@@ -32,7 +32,7 @@ else
         proxy_read_timeout 86400;
     }
     location /contentplanner/ {
-        proxy_pass http://127.0.0.1:3213/;
+        proxy_pass http://127.0.0.1:3213;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";

@@ -1,3 +1,11 @@
+## v0.67.30 (2026-11-30)
+
+### ContentPlanner navigation escaped its mount
+- CP was the only sub-app using `assetPrefix` instead of `basePath`: JS loaded, but every Link (`/dashboard`, `/campaigns`, ...) resolved to the domain root — the main CRM. Fixed with `basePath: '/contentplanner'` (same pattern as leadg/foreclosure/aicrm/leadcaller) in CP submodule `76e61be`.
+- nginx: the `/contentplanner/` block stripped the prefix (`proxy_pass ...:3213/;`) while siblings pass the full path; flipped live (both sites-available and the sites-enabled COPY nginx actually serves — the repo script now prefers sites-enabled) and in `deploy/add-contentplanner-nginx.sh` + `deploy/add-all-subservices-nginx.sh`.
+- Verified live: `/contentplanner/` 308→`/contentplanner`, `/contentplanner/dashboard|login|ai-studio|campaigns` 200, every href in the dashboard HTML mount-prefixed, JS/CSS chunks 200, main CRM `/` 200, root suite 136 pass / 0 fail. CP rollback backup: `/tmp/contentplanner-backup-20261130-105733`.
+- Coordination: this lane registered on the HyperNexus session bus as `muse-wonder-recrm` (thread `realestatecrm`), acknowledged the leader + Bobbi consensus directives (this lane = P1 pilot-ready hardening, no prospect contact, Robert-reserved decisions untouched), and will report DONE/BLOCKED with commit hashes at task boundaries.
+
 ## v0.67.29 (2026-11-17)
 
 ### Sixteen internal APIs gated (external probe found them open)
