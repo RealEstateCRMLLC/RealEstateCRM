@@ -1,5 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+
+// Social lead capture creates contacts/leads and reads them back with
+// contact PII: workspace session required, scoped to the caller's
+// workspace. This created and listed leads anonymously for any
+// caller-supplied workspaceId.
+async function requireAccess() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceAccess(session);
+}
+
+function accessError(e: unknown) {
+  const mapped = workspaceErrorResponse(e);
+  if (mapped) return mapped;
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
 
 interface SocialLeadSource {
   platform: string;
@@ -75,6 +93,12 @@ async function syncToSalesforce(lead: any, apiKey: string, instanceUrl: string):
 }
 
 export async function POST(request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   try {
     let body;
     try {
@@ -86,6 +110,9 @@ export async function POST(request: NextRequest) {
 
     if (!source || !workspaceId) {
       return NextResponse.json({ error: 'source and workspaceId required' }, { status: 400 });
+    }
+    if (workspaceId !== access.workspaceId) {
+      return NextResponse.json({ error: 'Workspace not found' }, { status: 404 });
     }
 
     const fullName = source.userData.name || 'Social Lead';
@@ -173,9 +200,15 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   try {
     const { searchParams } = new URL(request.url);
-    const workspaceId = searchParams.get('workspaceId');
+    const workspaceId = access.workspaceId;
     const platform = searchParams.get('platform');
 
     if (!workspaceId) {

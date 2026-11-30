@@ -31,6 +31,8 @@ const GATED = [
   'deal-requirements', 'deal-stakeholders',
   // v0.67.36: sold-comp data + voice utility answered anonymously.
   'mls/historical', 'voice/accent-morphing',
+  // v0.67.37: anonymous lead injection + template (arbitrary HTML) writes.
+  'lead-gen/social', 'websites/templates',
 ];
 
 test('/api/cron/mls-scrub requires the cron secret (fail-closed in production)', () => {

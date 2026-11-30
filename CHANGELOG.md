@@ -1,3 +1,11 @@
+## v0.67.37 (2026-11-30)
+
+### Anonymous lead injection + website-template writes — closed
+- Follow-up inspection of routes previously cleared by pattern-matching only: `/api/lead-gen/social` created contacts/leads in any caller-supplied workspace and listed social leads with contact PII anonymously; `/api/websites/templates` anonymously listed and **created** templates carrying arbitrary HTML (rendered into published sites) for any workspace.
+- Both now require a workspace session and are scoped to the caller's workspace (a mismatched `workspaceId` is a 404; template creation always lands in the caller's workspace). Verified live: anonymous 401 on GET/POST; authenticated consumers 200 (templates, social leads). Guard pins extended.
+- Routes verified safe by reading (fail-closed token checks): integrations/content, integrations/media, integrations/trigger/*, webhooks/voice. `leads/external` remains the documented public lead-capture form endpoint; `system/health` remains a TCP-status-only probe used by the live gates.
+- Root suite 179 pass / 0 fail; verify-live-prod + smoke-auth ALL PASSED. Deployed md5 `5f99e844378bc56b6ede0f5abd8b897d`.
+
 ## v0.67.36 (2026-11-30)
 
 ### Anonymous lead-closing cron + sold-comp leak — closed
