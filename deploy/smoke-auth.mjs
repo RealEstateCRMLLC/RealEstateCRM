@@ -90,6 +90,35 @@ for (const name of unauthGets) {
   const r = await fetch(`${ORIGIN}/api/${name}`);
   check(`unauth GET ${name}`, r.status === 401, `got ${r.status}`);
 }
+// 1c. v0.67.38 sub-app sweep: middleware-guarded sub-app APIs and the
+// CP API service must refuse anonymous callers (all verified by hand
+// first; this keeps them covered after every deploy).
+for (const [label, path] of [
+  ['foreclosure leads', '/foreclosure/api/leads'],
+  ['foreclosure contacts', '/foreclosure/api/contacts'],
+  ['foreclosure export', '/foreclosure/api/export'],
+  ['aicrm funnels', '/aicrm/api/funnels'],
+  ['aicrm workflows', '/aicrm/api/workflows'],
+  ['aicrm social posts', '/aicrm/api/social/posts'],
+  ['leadg campaigns ab-test', '/leadg/api/campaigns/ab-test'],
+  ['contentplanner-api posts', '/contentplanner-api/posts'],
+  ['contentplanner-api campaigns', '/contentplanner-api/campaigns'],
+  // The .35–.37 main-app batch (parameter-bearing routes):
+  ['main deal-requirements', '/api/deal-requirements?dealId=smoke-nonexistent'],
+  ['main mls historical', '/api/mls/historical?limit=1'],
+  ['main lead-gen social', '/api/lead-gen/social?workspaceId=smoke'],
+  ['main websites templates', '/api/websites/templates'],
+]) {
+  const r = await fetch(ORIGIN + path);
+  check(`unauth GET ${label}`, r.status === 401, `got ${r.status}`);
+}
+// The MLS scrub cron is disabled (503) until CRON_SECRET is set on the
+// server; if it is ever set, anonymous callers must get 401 instead.
+{
+  const r = await fetch(`${ORIGIN}/api/cron/mls-scrub?simulate=true`);
+  check('unauth GET mls-scrub (503 disabled or 401)', r.status === 503 || r.status === 401, `got ${r.status}`);
+}
+
 // Public by design: listing feeds + anonymized syndication + the
 // token-based client portal branch (invalid token -> 404, not data).
 for (const [label, path, expect] of [
