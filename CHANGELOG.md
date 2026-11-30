@@ -1,3 +1,10 @@
+## v0.67.32 (2026-11-30)
+
+### CSV formula-injection guard hardened; commission + CSV math pinned by tests
+- `sanitizeCsvValue` (src/lib/csv-export.ts) only anchored its formula trigger at the first character, so cells like `"  =SUM(...)"` slipped past — several spreadsheet importers trim leading whitespace and then evaluate. The guard now also checks the trimmed form. Phones (`+1...`) and negative numbers remain untouched.
+- New tests: `tests/csv-export.test.mts` (RFC-4180 escaping, formula guard incl. whitespace bypass, CRLF output, empty-row headers) and `tests/commission.test.mts` (bps clamping, sold-over-list basis, default/override concessions). Root suite 152 pass / 0 fail.
+- Deployed to Hetzner (tarball md5 `632142261de6fa539d979d56feb64f18`): verify-live-prod ALL PASSED, smoke-auth ALL PASSED.
+
 ## v0.67.31 (2026-11-30)
 
 ### Foreclosure notice parser: first tests, three real extraction bugs fixed

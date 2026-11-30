@@ -24,6 +24,13 @@ export function sanitizeCsvValue(raw: unknown): string {
   if (FORMULA_TRIGGER_RE.test(str)) {
     return `'${str}`;
   }
+  // Leading-whitespace formulas ("  =SUM(...)") slip past the anchored
+  // trigger, but several spreadsheet importers trim the cell first and
+  // then evaluate it. Guard the trimmed form the same way.
+  const trimmed = str.trimStart();
+  if (trimmed !== str && FORMULA_TRIGGER_RE.test(trimmed)) {
+    return `'${str}`;
+  }
   return str;
 }
 
