@@ -1929,3 +1929,10 @@ submodules match.
 
 - With Redis absent, `src/redis.ts` (node-redis) logged a full stack trace per reconnect attempt and `src/queue.ts` (BullMQ) had **no** 'error' listeners at all — uncaught 'error' events made Node dump a bare `AggregateError` stack on every retry (~860KB/hr measured). Both are now throttled (first error in full, then one summary line per 5 min with a suppressed count). Verified: err-log growth dropped from ~2.1KB/15s to 0 bytes/30s; `:3006/health` OK.
 - Note: message-queue features remain degraded until Redis (:6379) is provisioned — callers fail safe; this change only stops the log flood.
+
+## v0.67.44 (2026-12-01)
+
+### Multi-model consensus adopted; tenant-zero dry run 29/29
+- Consensus round via CDP (muse.ai sidechat + Gemini + ChatGPT): **feature freeze**; dev lanes do only "first-yes-survivable" work; cut list = Universal CRM expansion, gold-plating, CP rebuild, new integrations. Record: `docs/CONSENSUS_2026-12-01.md`.
+- New `docs/OWNER_DECISIONS.md` — the single decision queue for Robert (Hank signature, Tier-1 keys, pricing ruling, CP login, Redis, small calls).
+- New `deploy/tenant-zero-dry-run.mjs` — repeatable pilot-workflow acceptance probe against prod (29 flows). **First run: 29/29 PASS** (sign-in 583ms, all flows <325ms; one labeled probe lead `source=TENANT_ZERO_DRY_RUN`).
