@@ -1902,6 +1902,7 @@ submodules match.
 ## v0.67.41 (2026-11-30)
 
 ### Workflow wizards consolidated into one dashboard page (UI restructure)
+
 - The four guided wizards (Foreclosure Intake, Offer Draft, Listing Entry, Media Studio) lived as standalone pages at `/workflows/*` — **outside the dashboard shell** (no sidebar/header) — with redirect stubs under `/dashboard/workflows/*` pointing back out. Same feature at two depths, fragmented chrome.
 - All four are now tabs of the single consolidated `/dashboard/workflows` page (`?tab=<slug>`), with a shared tab bar (`WorkflowTabs`, tooltip-annotated). Overview tab keeps the wizard catalog, connected automation engines, and resumable sessions panel.
 - Wizard implementations extracted to `src/components/workflows/wizards/*` as server components; the triplicated lead/deal CRM-prefill block (3× ~35 lines) is deduplicated into `resolveWizardConnection` (`wizards/crm-context.ts`).
@@ -1909,3 +1910,14 @@ submodules match.
 - **Latent dead-link bug fixed:** `/api/crm-records` card hrefs pointed at `/workflows/<type>?recordId=` — a legacy route whose `recordId` param no wizard consumed (silent no-op prefill). Cards now link to the canonical tab URL and the resolver loads the record payload.
 - Builders in `lib/crm-records.ts` widened from `CrmRecord` to structural `CrmRecordInput` (the old pages passed `any`, hiding the mismatch).
 - Sidebar/CommandCenter/landing/quick-actions deep links migrated to `?tab=` form; sidebar active-state is now tab-aware (was highlighting all wizard links at once). New consolidation pins in `tests/consolidation.test.mts`. Root suite 189 pass / 0 fail / 2 skipped; production build green.
+
+## v0.67.42 (2026-12-01)
+
+### Local service orchestration: registry unification + real runtime fixes
+- **Foreclosure custom server 308-loop fixed** (`apps/foreclosureworkflow/server.js`): passing a WHATWG `URL` to Next 16's request handler broke basePath handling — *every* request (incl. favicon) permanently self-redirected. Proven by A/B against the standalone server on the same build (200 vs loop). Now `url.parse(url, true)` (the shape Next expects); socket.io stays. Live: `/foreclosure/login` 200.
+- **Service registry single-source** (`scripts/lib/service-registry.ps1`): the 12-service registry (ports/cmds/workdirs/logs) was duplicated in `system-tray.ps1` + `watch-services.ps1`. Both now dot-source the shared lib (originals backed up in `scripts/archive/pre-registry-extraction/`).
+- **New `scripts/start-services-headless.ps1`**: headless Start-All at BelowNormal priority with the same per-service log filenames the tray's View-Logs menu opens; `-SkipPorts` for ports held by foreign apps; never kills foreign listeners.
+- **Two dead services fixed**: LegacyLeads API (:3006) and ContentPlanner API (:3031) died on launch because `npx tsx` fetches from the npm registry, whose TLS intermittently fails on this laptop (`ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION`). Registry now runs the global `tsx` on PATH (CP API command inlined from `start-api.bat`).
+- **LeadG build unblocked**: `@vapi-ai/web` type-check failure (see v0.67.27) now has an ambient fallback declaration (`apps/leadg/src/types/vapi-ai-web.d.ts`) — build succeeds whether or not the optional dep installs; `.next/standalone` now produced locally.
+- **HealthPath corrections** in the registry for basePath'd apps (`/leadg/login`, `/foreclosure/login`, `/contentplanner/`, `/aicrm/login`, `/leadcaller/login`) — the old paths false-404'd.
+- Verified 9/9 runnable services up (3001-3004, 3006-3009, 3031) at BelowNormal; root suite 189 pass / 0 fail. Known local port conflicts (foreign processes, not killed): :3000 Chamber Law, :3005 Tabby renderer, :8090 WSL relay.
