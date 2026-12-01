@@ -106,6 +106,13 @@ export async function addDealDocumentRequestAction(dealId: string, title: string
   const session = await getServerSession(authOptions);
   const access = await requireWorkspaceAccess(session);
 
+  // The activity lands on the deal's timeline: the deal must be ours.
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, workspaceId: access.workspaceId },
+    select: { id: true },
+  });
+  if (!deal) return { error: 'Deal not found.' };
+
   try {
     const activity = await prisma.activity.create({
       data: {
@@ -173,6 +180,13 @@ export async function updateDealDocumentStatusAction(
 export async function addDealMessageAction(dealId: string, senderRole: string, text: string) {
   const session = await getServerSession(authOptions);
   const access = await requireWorkspaceAccess(session);
+
+  // The message lands on the deal's timeline: the deal must be ours.
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, workspaceId: access.workspaceId },
+    select: { id: true },
+  });
+  if (!deal) return { error: 'Deal not found.' };
 
   try {
     const senderName = session?.user?.name || 'Agent';

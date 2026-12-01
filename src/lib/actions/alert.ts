@@ -99,6 +99,13 @@ export async function deleteSearchAlertAction(alertId: string, leadId: string) {
   }
 
   try {
+    // SearchAlert has no workspaceId of its own: scope through its lead.
+    const alert = await prisma.searchAlert.findFirst({
+      where: { id: alertId, lead: { workspaceId: access.workspaceId } },
+      select: { id: true },
+    });
+    if (!alert) return { error: 'Search alert not found.' };
+
     await prisma.searchAlert.delete({
       where: { id: alertId },
     });

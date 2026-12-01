@@ -1685,3 +1685,11 @@ submodules match.
 - New public route /trust-course: free Trust Funding 101 mini-course (email gate to lead capture) plus  full 1-on-1 package with buy-reserve and free-consult scheduling, branded Excel Legacy Realty Group.
 - New scripts/with-low-priority.sh: house rule that heavyweight processes run below normal priority (nice/ionice on Linux, BelowNormal inheritance on Windows).
 
+
+## v0.67.40 (2026-11-30)
+
+### Server actions workspace-scoped (deal timeline, search-alert delete, MyPlusLeads creds)
+- `addDealDocumentRequestAction` / `addDealMessageAction` attached activities/messages to any deal id (cross-workspace timeline injection); both now verify the deal belongs to the caller's workspace before writing.
+- `deleteSearchAlertAction` deleted any SearchAlert by bare id; SearchAlert has no workspaceId of its own, so ownership is now scoped through its parent lead.
+- `saveMyPlusLeadsCredentialsAction` trusted the client-supplied `workspaceId` (any signed-in user could overwrite another workspace's integration credentials); now resolved server-side via `requireWorkspaceAccess`.
+- New pin suite `tests/action-workspace-scope.test.mts`. Root suite 187 pass / 0 fail / 2 skipped.
