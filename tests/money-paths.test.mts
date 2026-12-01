@@ -76,14 +76,45 @@ let adminReady = false;
 const agentJar = new Jar();
 async function admin() {
   if (!adminReady) {
-    const res = await login(adminJar, 'admin@excellegacyrealtygroup.site', 'admin123');
+    const res = await login(adminJar, 'admin@excellegacyrealtygroup.site', process.env.AUTH_UNIVERSAL_ADMIN_PASSWORD || 'admin123');
     assert.ok([200, 302].includes(res.status), `admin login failed: ${res.status}`);
     adminReady = true;
   }
   return adminJar;
 }
 
+async function isServerReachable(baseUrl: string): Promise<boolean> {
+  // Identity check, not just liveness: any HTTP response (e.g. a 404 from
+  // an unrelated app sharing the port) used to count as "our server", and
+  // the suite then ran against the wrong application.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
+  try {
+    const res = await fetch(`${baseUrl}/api/auth/providers`, { signal: controller.signal });
+    if (!res.ok) return false;
+    const json = await res.json().catch(() => null);
+    return !!json && typeof json === 'object' && 'credentials' in json;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+test('Deal stages: canonical stage validator rejects arbitrary stage strings', async () => {
+  const { isDealStage, DEAL_STAGE_IDS } = await import('../src/lib/deal-stages.ts');
+  assert.ok(isDealStage('LEAD'), 'LEAD is a canonical stage (model default)');
+  assert.ok(isDealStage('CLOSED_LOST'), 'deals must be markable as lost');
+  assert.ok(!isDealStage('SOMETHING_ELSE'), 'arbitrary stages must be rejected');
+  assert.strictEqual(DEAL_STAGE_IDS.length, 7);
+});
+
 test('Money paths: auth, e-sign, team, branding, deals', async (t) => {
+  const reachable = await isServerReachable(BASE);
+  if (!reachable && process.env.REQUIRE_LIVE_SERVER !== '1') {
+    t.skip(`Server at ${BASE} is offline (local servers off per owner rule; set TEST_BASE_URL or REQUIRE_LIVE_SERVER=1 to run)`);
+    return;
+  }
 
   // ---------------------------------------------------------------- 1. AUTH
   await t.test('REGRESSION: wrong password on a real account returns no session', async () => {

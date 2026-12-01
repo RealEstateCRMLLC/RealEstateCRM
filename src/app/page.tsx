@@ -13,21 +13,21 @@ const workflowCards = [
     title: 'Offer Draft Screen',
     description:
       'Draft offers with source provenance, compliance checks, review gates, and CRM writeback.',
-    href: '/workflows/offer-draft',
+    href: '/dashboard/workflows?tab=offer-draft',
     accent: 'from-primary/20 to-secondary/10',
   },
   {
     title: 'Listing Entry Screen',
     description:
       'Prefill listings, attach media, validate records, and prepare a clean MLS submission.',
-    href: '/workflows/listing-entry',
+    href: '/dashboard/workflows?tab=listing-entry',
     accent: 'from-secondary/20 to-primary/10',
   },
   {
     title: 'Foreclosure Intake Screen',
     description:
       'Capture Legal News foreclosure notices, preserve the raw public record, and prep Lofty sync.',
-    href: '/workflows/foreclosure-intake',
+    href: '/dashboard/workflows?tab=foreclosure-intake',
     accent: 'from-primary/15 to-secondary/20',
   },
 ];
@@ -71,19 +71,19 @@ export default function Home() {
                   Open Live Dashboard
                 </Link>
                 <Link
-                  href="/workflows/offer-draft"
+                  href="/dashboard/workflows?tab=offer-draft"
                   className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Open Offer Draft Screen
                 </Link>
                 <Link
-                  href="/workflows/listing-entry"
+                  href="/dashboard/workflows?tab=listing-entry"
                   className="rounded-lg border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   Open Listing Entry Screen
                 </Link>
                 <Link
-                  href="/workflows/foreclosure-intake"
+                  href="/dashboard/workflows?tab=foreclosure-intake"
                   className="rounded-lg border border-secondary/30 bg-secondary/10 px-5 py-3 text-sm font-semibold text-secondary transition-colors hover:bg-secondary/15"
                 >
                   Open Foreclosure Intake Screen
@@ -127,8 +127,8 @@ export default function Home() {
             <h3 className="mt-1 text-2xl font-bold">Personal Property Trust documents, course &amp; done-with-you assembly</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Free branded Declaration of Trust, Appointment of Trustee, and Affidavit &amp; Certificate of Trust;
-              a complete 8-module funding course for $497; or let the Excel Legacy Realty Team assemble and fund
-              your trust with you for $997 flat — attorney review built in.
+              a complete 8-module funding course; or done-with-you trust assembly and funding coordination with the
+              Excel Legacy Realty Team — custom flat-fee consultation with attorney review built in.
             </p>
           </div>
           <Link href="/trust-services" className="mt-4 shrink-0 bg-secondary px-5 py-3 text-sm font-bold text-black md:mt-0">Explore Trust Services</Link>

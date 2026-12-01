@@ -1,5 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+
+// GET is the documented public listing feed. Writes are workspace data:
+// POST/PATCH require a session and are scoped to the caller's workspace
+// (they created and edited listings anonymously in any workspace).
+async function requireAccess() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceAccess(session);
+}
+
+function accessError(e: unknown) {
+  const mapped = workspaceErrorResponse(e);
+  if (mapped) return mapped;
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -24,6 +41,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   let body;
     try {
       body = await request.json();
@@ -33,12 +56,13 @@ export async function POST(request: NextRequest) {
   const {
     mlsNumber, status, listPrice, address, city, state, zip,
     bedrooms, bathrooms, squareFeet, lotSize, yearBuilt, propertyType,
-    description, photos, virtualTourUrl, listingAgentId, sellerContactId, listDate, workspaceId,
+    description, photos, virtualTourUrl, listingAgentId, sellerContactId, listDate,
     commissionBps, buyerConcessionBps,
   } = body;
+  const workspaceId = access.workspaceId;
 
-  if (!address || !workspaceId) {
-    return NextResponse.json({ error: 'address and workspaceId required' }, { status: 400 });
+  if (!address) {
+    return NextResponse.json({ error: 'address required' }, { status: 400 });
   }
 
   try {
@@ -69,6 +93,12 @@ function cleanBps(v: unknown): number | undefined {
 }
 
 export async function PATCH(request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   let body;
     try {
       body = await request.json();
@@ -84,7 +114,9 @@ export async function PATCH(request: NextRequest) {
       data[k] = c;
     }
   }
-  const existing = await prisma.listing.findUnique({ where: { id } });
+  delete data.workspaceId;
+  delete data.createdAt;
+  const existing = await prisma.listing.findFirst({ where: { id, workspaceId: access.workspaceId } });
   if (!existing) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
   const listing = await prisma.listing.update({ where: { id }, data });
   return NextResponse.json(listing);

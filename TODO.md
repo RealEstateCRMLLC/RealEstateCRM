@@ -1,5 +1,33 @@
 # TODO.md
 
+### v0.66.2 completed & active items (2026-11-15)
+- [x] **Full Public & Dashboard SKU Sweep (`v0.66.2`):** Removed all remaining static `$497 / $997 / $1,497` (`497`, `997`, `1497`) price tags across `/`, `/trust-services` (incl. JSON-LD `Offer` schema), `/trust-course`, `CommandCenter.tsx`, `SidebarNav.tsx`, `dashboard/marketing/page.tsx`, and `dashboard/help-center/page.tsx`; enforced via automated unit + live-HTML checks (`tests/billing.test.mts`, `deploy/verify-live-prod.mjs`).
+- [x] **Hank Pilot Walkthrough & CSV Acceptance Polish:** Added explicit **MLS Office ID / Organization ID (OUID)** + **MLS Member ID** + encrypted **Broker / Server RESO Token** labels in `MlsConnectionForm.tsx`; built `src/lib/csv-export.ts` + workspace-scoped `GET /api/export?entity=foreclosures|deals|leads|contacts`; wired one-click **Export CSV** buttons on `/dashboard/deals`, `/dashboard/workflows`, and `WorkflowStudio`; and upgraded `WorkflowSessionsPanel.tsx` to search across all saved foreclosure/workflow sessions (`46 pass / 0 fail`).
+
+### v0.66.1 completed & active items (2026-11-15)
+- [x] **Production Invoice/Deal Audit:** Verified on Hetzner (`prisma/dev.db` + `data/`) that `0` `INV-UB-*` orders, `0` checkout leads, and `0` unapproved `PROPOSAL` deals were created during `v0.66.0`.
+- [x] **Disarm Self-Serve Checkout & Unapproved Pricing (`v0.66.1`):** Removed unapproved `$199/mo` and `$497/$997/$1,497` checkout SKUs from `src/lib/billing/checkout.ts`, gated `/api/billing/checkout` behind explicit `BILLING_CHECKOUT_ENABLED=true` (`armed: false`, `mode: 'lead_only'`, `POST` -> `403`), and replaced fixed SKU quoting with `buildCustomBillingQuote()` for explicit owner-approved pilot proposals only (Hank 60-day pilot: `$500` setup + `$500/mo`).
+- [x] **Restore Lead-Only Public Forms:** Reverted `TrustLeadForm.tsx` (`/trust-services`) and `UniversalProvisioner.tsx` (`/universal`) to capture leads only via `POST /api/leads/external` (zero `INV-UB-*` invoices or `PROPOSAL` deals).
+- [x] **Owner-Split & Verification Labeling Governance:** Documented Hank-only items (broker approval, MLS Member/Office ID, broker RESO token entered via `/dashboard/settings?tab=integrations`, never email/chat; zero Hank contact from this lane) vs Robert/United Beats LLC-only items (`TWILIO_PHONE_NUMBER`, `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), and labeled Hetzner `.env` checks as `lane-reported (key-name presence only, not end-to-end verified)`.
+
+### v0.66.0 completed & active items (2026-11-14)
+- [x] **Unified Checkout & Invoice Engine (`docs/UNIVERSAL_CRM.md` Rollout #4 + TSF Checkout):** Built `src/lib/billing/checkout.ts`, `src/lib/billing/order-store.ts`, `GET/POST /api/billing/checkout`, and `POST /api/billing/webhook` (HMAC-SHA256 `stripe-signature` verification). Supports all 5 TSF SKUs (`$497`–`$1,497`) and recurring Universal CRM subscriptions (`$199/mo` + United Beats LLC add-ons), launching Stripe Checkout automatically when `STRIPE_SECRET_KEY` is configured or issuing official `INV-UB-*` Mercury ACH/Wire & Check invoices + CRM `PROPOSAL` Deals today.
+- [x] **Interactive Checkout Wiring:** Wired `TrustLeadForm.tsx` (`/trust-services`, incl. `$997` Excel Legacy client bundle rate toggle) and `UniversalProvisioner.tsx` (`/universal` + `/dashboard/settings?tab=sector-pack`) to `/api/billing/checkout` with copyable invoice references.
+- [x] **Live Dashboard Sector-Pack & White-Label Shell:** Wired `DashboardLayout` (`src/app/dashboard/layout.tsx`) to resolve `WorkspaceBranding` + `UniversalTenantRecord` server-side across all `/dashboard/*` routes (dynamic brand mark/title, `dir="rtl"` for RTL locales, clickable `🌍 Sector • LANG` header badge).
+- [x] **Hetzner Scheduler & External Lead Bug Fixes:** Fixed `src/lib/sync-scheduler.ts` (`resolveInternalAppUrl` probing `127.0.0.1:${PORT || 3000}` instead of hardcoded `localhost:3000` on Hetzner `:3210`, eliminating PM2 error-log noise) and guarded `assignedAgentEmail` in `src/app/api/leads/external/route.ts`; expanded unit suite with `tests/billing.test.mts` (`44 pass / 0 fail`).
+
+### v0.65.0 completed & active items (2026-11-14)
+- [x] Read latest Muse Code sessions (`01a1d1b1-80df-7332-a991-f33c319e51b0` + `01a1d8a5-5a46-7782-9652-6266f74e0270` up to 17:00 EST) + `preferences.md` (`always deploy please`, local servers off, BelowNormal priority) + Edge CDP `:9222` state.
+- [x] **Universal CRM Phase 2 — Tenant Provisioning (`docs/UNIVERSAL_CRM.md` Rollout #2):** Built `src/lib/universal/tenant.ts`, `src/app/api/universal/tenant/route.ts` (`GET`/`PUT` with `manage:workspace` RBAC + Prisma `WorkspaceBranding` sync), `src/components/universal/UniversalProvisioner.tsx`, inline `Universal Sector & Language` tab (`/dashboard/settings?tab=sector-pack`, 11 inline settings domains), public `/universal` configurator + B2B pilot request funnel (`POST /api/leads/external`), and `CommandCenter.tsx` Universal CRM cards (preserving 36/36 `/dashboard/*` route coverage + 100% tooltips).
+- [x] **Full 16-Language Dictionary:** Expanded `STRINGS` in `src/lib/universal/platform.ts` across all 16 launch locales (`en/es/fr/de/pt/it/nl/pl/ar-RTL/hi/zh/ja/ko/ru/tr/vi`) with live `dir="rtl"` preview for Arabic.
+- [x] **Sign-In Form Resilience:** Updated `src/components/auth/signin-form.tsx` with `FormData` fallback + `signIn('credentials', { redirect: false })` inline error & router redirect handling so password managers, autofill, and headless browsers submit reliably.
+- [x] **Offline-Server Test Resilience & Coverage Guard:** Updated `tests/e2e-api.test.mts` and `tests/money-paths.test.mts` to skip live HTTP suites cleanly when `:3000` is off per owner rule (`TEST_BASE_URL` / `REQUIRE_LIVE_SERVER=1` runs them in full), extracted canonical `isDealStage` unit test, and expanded `tests/universal.test.mts` (`39 pass / 0 fail`, plus automated 36/36 `CommandCenter` directory coverage check; Python foreclosure tests `47/47`).
+- [x] **Workspace Hygiene:** Added `archive/backups/*.bak*` and `data/email-settings.json` to `.gitignore` while tracking non-sensitive `data/*.json` and `.tormentnexus/` state; synced `VERSION.md`, `package.json`, and `package-lock.json` to `0.65.0`.
+- [x] **Owner Proposal Wording:** Robert approved Hank pilot proposal wording (v0.66.8; 60-day, $500 setup + $500/mo, United Beats LLC; Mercury, pilot fee, no-Lykins settled). `gh auth login` also confirmed restored.
+- [ ] **Hank Signature (Bobbi's lane):** Hank signs the approved proposal; then Hank enters MLS Member ID + Office ID/OUID + broker RESO token at `/dashboard/settings?tab=integrations`. No Hank outreach from this lane.
+- [ ] **Owner Keys / Monetization (Tier 1):** `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (TSF \$997 / \$1,497 checkout + Universal CRM add-on billing), RESO MLS token + pilot Member ID, `TWILIO_PHONE_NUMBER` (SID/auth already set), and `RESEND_API_KEY`.
+- [ ] **Owner Keys (Tier 2):** `OPENAI_API_KEY` (RAG embeddings / voice fallback), Whitepages or PDL skip-trace key, `BSA_API_KEY` or `REALCOMP_API_KEY`, `TAVILY_API_KEY` / `NEWSAPI_KEY`, media/social OAuth keys.
+
 ### v0.63.7 completed & active items (2026-11-12)
 - [x] Execute full Executive Protocol repo sync across `RealEstateCRMLLC/RealEstateCRM` + all 8 submodules (`git submodule sync --recursive`, `git fetch --all --tags`, 23 feature branches audited & reverse-synced to `main`, 0 conflict markers).
 - [x] Archive duplicate CDP variants & one-off root scratch scripts nondestructively into `scripts/archive/` & `archive/backups/`, track non-sensitive `data/*.json` & `.tormentnexus/` state, and normalize legacy CP1252 docs to UTF-8.
@@ -8,7 +36,7 @@
 - [x] Consolidate `/dashboard/marketing` into a unified single-page tabbed hub (`Studio & 10 Channels`, `SMS Sign Riders & Text Codes`, `Trust Services & Public Funnels`) and keep `/dashboard/workflows` wizard launches inside the `/dashboard/workflows/*` shell.
 - [x] Redesign `CommandCenter.tsx` & `SidebarNav.tsx`: All-in-One single-page mode + Focused mode, instant tool search, 6-card live KPI strip (`/api/reporting` extended with `Task`, `SmartPlan`, `WorkflowSession`), TSF Master Bundle (`/trust-services`) + Live Portal (`/portal`) cards, server-side 12-service TCP health API (`/api/system/health`), and localhost-aware Sub-Project URLs.
 - [x] Fix runtime bugs caught during deep audit: `MyPlusImportModal.tsx` missing `importCsvAction` import, `/api/posts` querying `published` instead of `isPublished`, `myPlusLeadsIntegration.findUnique` -> `findFirst` in `integrations.ts` & `/api/sync-history`, duplicate React key in `SidebarNav.tsx`, and `tsconfig.json` `apps` exclusion.
-- [ ] **Owner / Prod Gate:** Wire nginx reverse-proxy mounts on Hetzner for `/aicrm/` (`:3216`), `/leadcaller/` (`:3217`), and `/prototype/` (`:3218`) + deploy `v0.63.7` main CRM build when ready.
+- [x] **Owner / Prod Gate:** Wire nginx reverse-proxy mounts on Hetzner for `/aicrm/` (`:3218`), `/leadcaller/` (`:3219`), and `/prototype/` (`:3221` + API `:3012`) + deploy main CRM build (completed in `v0.64.2`–`v0.65.0`).
 - [ ] **Owner Keys / Monetization:** Stripe Checkout keys for `/trust-services` ($997 / $1,497) & `/trust-course` ($497), pilot agent RESO MLS token + Member ID, dedicated Twilio SMS phone number, and SendGrid/Resend verified production sender.
 - [ ] **Local Optional Infra:** Local PostgreSQL + PostGIS on `:5432` (for `legacyleads` `/listings` local queries; returns clean structured status when absent) and local Redis on `:6379` (for `live-audio-server` & `media-workflow` pub/sub; degrades gracefully when absent).
 
@@ -67,6 +95,12 @@
 - [x] RAG Consolidation: Refactor overlapping logic in `src/lib/rag.ts` and `src/lib/rag-sync.ts`.
 - [x] **AI Tool Calling:** Integrate `@ai-sdk/react` function calling to execute CRM actions (Lead routing, Task creation, Segments management).
 - [x] **AI Drip Execution:** Connect Twilio/SendGrid for automated SMS/Email dispatching led by Gemini.
+- [x] **RAG context staleness (fixed v0.67.22):** `buildChatContext` reported capped sample lengths (take 8/8/6/12) as totals — "leads=8" vs the real 17. Counts are now live COUNT queries and the lists are labeled samples; verified live (chat quoted 17/24/9 from context alone).
+- [x] **Duplicate workflows surfaces (resolved v0.67.22 follow-up):** not two implementations after all — `/dashboard/workflows/<slug>` were already redirect stubs into the real `/workflows/<slug>` pages. The only true duplicate (a second index) was removed: bare `/workflows` now redirects to the canonical `/dashboard/workflows` index. All five redirects pinned in `tests/consolidation.test.mts`; chain browser-verified.
+- [ ] **ContentPlanner real login (owner):** CP has no working prod login — needs a GitHub OAuth app (`GITHUB_ID`/`GITHUB_SECRET` in CP `.env`) or a password system (`User.passwordHash` + register flow). Login page is honest about it since v0.67.21.
+- [x] **ContentPlanner nav links leave the mount (fixed v0.67.30):** CP was the only sub-app with `assetPrefix` instead of `basePath`; links like `/dashboard` escaped to the main CRM. Fixed with `basePath: '/contentplanner'` (CP submodule 76e61be) + nginx full-path `proxy_pass` for the CP block (live sites-enabled copy + repo scripts). Verified live: all dashboard hrefs mount-prefixed, `/contentplanner/dashboard|login|ai-studio|campaigns` 200, assets 200.
+- [ ] **Lead duplicate guard (product call):** `POST /api/leads` happily creates a second contact+lead for an identical email (verified live, two 201s). Decide: 409 on exact email match in-workspace, merge, or leave permissive for imports — `/api/leads/external` and webhooks may rely on permissive creates, so don't change semantics without a call.
+- [ ] **Real OpenAI key (owner Tier-1):** vault `openai` row is a dev fixture (`test-key-123`, undecryptable in prod). Since v0.67.23 the Settings panel labels it "key unreadable — re-save below" and refuses to activate it. Owner: re-save a real key in Settings → AI Models, then switch Active Provider back from DeepSeek if desired.
 
 ## Tech Debt & Improvements
 - [x] Evaluate Drizzle ORM for edge compatibility (See docs/DRIZZLE_EVALUATION.md).
@@ -103,6 +137,8 @@
 - [x] Reverse-merge: 14 stale feature branches fast-forwarded to main and pushed
 - [x] Version sync 0.47.0 â†’ 0.53.0 across VERSION.md / package.json / package-lock.json / CHANGELOG.md
 - [x] Un-ignore databases (dev.db, prisma/dev.db, metamcp.db, data/, audit*.jsonl) per retention policy
+- [x] AgentCore: execute interpreted intents (done v0.67.17 — whitelist of read-only executors: summarize/list contacts/leads/tasks, count hot leads, get contact; writes stay rule-based).
+- [x] AgentCore rule parser: possessive "my" misread as a contact name (fixed v0.67.17 — determiner guard + summary phrasing route; intent logic extracted to lib/agentcore/intents.ts with tests).
 - [x] Regenerate submodule structural map in docs/LIBRARIES.md
 - [x] Update ROADMAP.md with completed Phase 2-12 features
 
@@ -247,7 +283,7 @@
 - [x] Regenerate docs/SUBMODULE_MAP.md + docs/LIBRARIES.md
 
 ### Follow-ups for next session
-- [ ] Delete 10 redundant remote feature branches (manual: `git push origin --delete <branch>`)
+- [x] Delete redundant remote feature branches (done v0.66.7: 6 origin branches deleted, 0 unique commits vs main; SHAs in HANDOFF)
 - [ ] Wire real API keys (Stripe, Twilio, SendGrid, Mapbox, etc.)
 - [ ] Deploy 8 sub-services to Hetzner
 
@@ -259,11 +295,11 @@
 #### Real gaps found (ordered by impact)
 - [ ] **5 API routes still return mock data**: `skip-trace` (whitepages/public-records mocks), `property-data` (source='mock'), `avatar`, `agents/handshake`, `cron/mls-scrub` â€” these need real provider keys or honest "demo mode" labeling in UI
 - [ ] **Root e2e tests need a running server** (node:test against localhost:3000) â€” not wired into CI; add a CI job with a service container or convert to Playwright
-- [ ] **foreclosureworkflow has 0 tests** â€” the only subproject with none; parser logic (LLMNoticeParser) is the riskiest untested code
+- [x] **foreclosureworkflow has 0 tests (fixed v0.67.31)** â€” the only subproject with none; parser logic (LLMNoticeParser) is the riskiest untested code
 - [ ] **legacyleads `/listings` mock data** â†’ real MLS/property-data
 - [ ] **main CRM `tsconfig.json` has `ignoreBuildErrors: true`** â€” type errors ship silently; tighten gradually
 - [ ] **API keys still unwired**: Twilio, SendGrid/Resend, Stripe, Google Maps, HubSpot OAuth, BS&A, Magnific, OpenAI (embeddings/voice)
-- [ ] 10 redundant remote feature branches safe to delete (`git push origin --delete <branch>`)
+- [x] Redundant remote feature branches deleted (v0.66.7; origin now main only)
 
 ### Cross-Service Integration Gap (2026-10-22, found during UI click-through)
 - [x] **Workspace mapping between main CRM and ContentPlanner** â€” DONE (v0.58.58): CRM proxy syncs the active workspace into ContentPlanner (same id) and signs it into the service JWT; API reads scope to the JWT workspace claim.

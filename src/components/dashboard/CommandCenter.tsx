@@ -125,13 +125,13 @@ const SECTIONS: Section[] = [
         statKey: 'pipeline',
       },
       {
-        label: 'TSF Master Bundle ($997 / $1,497)',
+        label: 'TSF Master Bundle',
         description: 'Flagship Personal Property Trust kit, 8-module course, and Done-With-You trust assembly funnel.',
         href: '/trust-services',
         external: true,
         icon: '🏛️',
         tooltip:
-          'High-ticket public conversion funnel at /trust-services ($0 Free Branded 3-Doc Kit, $997 Done-With-You Assembly, $1,497 Master Bundle). Every signup lands directly in Leads with Trust source tags.',
+          'Public conversion funnel at /trust-services (Free Branded 3-Doc Kit, 8-Module Course, and Done-With-You Trust Assembly inquiry). Every signup lands directly in Leads with Trust source tags.',
         priority: 3,
         badge: 'FLAGSHIP',
       },
@@ -200,8 +200,8 @@ const SECTIONS: Section[] = [
         priority: 1,
       },
       {
-        label: 'Trust Funding 101 Funnel ($0 / $497)',
-        description: 'Educational mini-course + $497 1-on-1 trust funding package that feeds inbound leads.',
+        label: 'Trust Funding 101 Funnel',
+        description: 'Educational mini-course + 1-on-1 guided trust funding inquiry funnel that feeds inbound leads.',
         href: '/trust-course',
         external: true,
         icon: '🎓',
@@ -255,6 +255,15 @@ const SECTIONS: Section[] = [
     tagline: 'Generate, brand, schedule, and publish listing & brand content across 10 channels',
     features: [
       {
+        label: 'Marketing Studio',
+        description: 'Tool launcher for AI content, social scheduling, branding, and campaign creative.',
+        href: '/dashboard/marketing-studio',
+        icon: '🎨',
+        tooltip:
+          'Standalone studio page (/dashboard/marketing-studio) linking the AI Content Studio, Social Studio, and brand tools with live ContentPlanner metrics.',
+        priority: 0,
+      },
+      {
         label: 'Unified Marketing & Funnels Hub',
         description: 'All-in-one tabbed hub combining 10-channel Studio, SMS Text Codes, and Public Funnels.',
         href: '/dashboard/marketing',
@@ -285,7 +294,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Media Studio (Photo → Video)',
         description: 'Turn listing photos into storyboards, branded reels, and FFmpeg promo videos.',
-        href: '/dashboard/workflows/marketing-media',
+        href: '/dashboard/workflows?tab=marketing-media',
         icon: '🎬',
         tooltip:
           'Guided media workflow inside the dashboard shell that generates video assets with brokerage brand overlays.',
@@ -412,7 +421,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Foreclosure Intake Pipeline',
         description: 'Macomb & Bay County legal-notice parser with BS&A tax-assessor equity prefill.',
-        href: '/dashboard/workflows/foreclosure-intake',
+        href: '/dashboard/workflows?tab=foreclosure-intake',
         icon: '⚖️',
         tooltip:
           'Converts weekly county foreclosure notices into enriched, scored CRM leads with auction & redemption tracking.',
@@ -466,7 +475,7 @@ const SECTIONS: Section[] = [
       {
         label: 'MLS Listing Entry Wizard',
         description: 'Validated step-by-step property onboarding with photo ordering and AI remarks.',
-        href: '/dashboard/workflows/listing-entry',
+        href: '/dashboard/workflows?tab=listing-entry',
         icon: '🏡',
         tooltip:
           'Walks agents through complete MLS data capture and syncs directly to the Listings board.',
@@ -475,7 +484,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Offer Draft Wizard',
         description: 'Guided purchase agreement builder with earnest money, contingencies, and e-sign.',
-        href: '/dashboard/workflows/offer-draft',
+        href: '/dashboard/workflows?tab=offer-draft',
         icon: '📝',
         tooltip:
           'Generates clean offer packets from Deal/Lead context and routes for broker review or client signature.',
@@ -553,13 +562,33 @@ const SECTIONS: Section[] = [
     tagline: 'IDX websites, client transaction portal, inline settings console, and operator training',
     features: [
       {
-        label: 'Unified Settings Console (All 10 Tabs)',
-        description: 'Inline Integrations, AI Keys, Voice, Email, Branding, Team, Routing, Memory, MCP & Folders.',
+        label: 'Unified Settings Console (All 11 Tabs)',
+        description: 'Inline Integrations, AI Keys, Voice, Email, Branding, Universal Sector & Locale, Team, Routing, Memory, MCP & Folders.',
         href: '/dashboard/settings',
         icon: '⚙️',
         tooltip:
-          'Single-page settings console rendering every configuration form directly inline without page hops.',
+          'Single-page settings console rendering every configuration form — including Universal CRM Sector Pack & 16-Language Provisioning — directly inline without page hops.',
         priority: 0,
+      },
+      {
+        label: 'Universal CRM Sector & Language Provisioning',
+        description: 'Configure your workspace sector pack (8 industries), 16 launch languages (incl. RTL Arabic), and United Beats add-ons.',
+        href: '/dashboard/settings?tab=sector-pack',
+        icon: '🌍',
+        tooltip:
+          'Provision any workspace across Real Estate, Healthcare, Legal, Finance, Construction, Retail, Hospitality, or Home Services with plain-language vocabulary, compliance guardrails, and live localization.',
+        priority: 1,
+        badge: 'UNIVERSAL',
+      },
+      {
+        label: 'Universal CRM Public Showcase & Configurator',
+        description: 'External multi-sector white-label configurator (`/universal`) with B2B pilot blueprint intake.',
+        href: '/universal',
+        external: true,
+        icon: '🏛️',
+        tooltip:
+          'Opens the public Universal CRM showcase by United Beats LLC (Bob & Lum), featuring the live 8-sector / 16-language configurator and inbound B2B pilot request funnel.',
+        priority: 2,
       },
       {
         label: 'Agent IDX Websites',
@@ -701,7 +730,7 @@ const SECTIONS: Section[] = [
         external: true,
         icon: '🤖',
         tooltip:
-          'Submodule apps/aicrm (RealEstateCRMLLC/aicrm). Runs on local port 3007 (prod 3216) with tracked SQLite dev.db.',
+          'Submodule apps/aicrm (RealEstateCRMLLC/aicrm). Runs on local port 3007 (prod 3218 at /aicrm/) with tracked SQLite dev.db.',
         priority: 5,
         badge: ':3007',
       },
@@ -713,7 +742,7 @@ const SECTIONS: Section[] = [
         external: true,
         icon: '☎️',
         tooltip:
-          'Submodule apps/leadcaller (RealEstateCRMLLC/realestateleadcaller). Runs on local port 3008 (prod 3217).',
+          'Submodule apps/leadcaller (RealEstateCRMLLC/realestateleadcaller). Runs on local port 3008 (prod 3219 at /leadcaller/).',
         priority: 6,
         badge: ':3008',
       },
@@ -725,7 +754,7 @@ const SECTIONS: Section[] = [
         external: true,
         icon: '🧪',
         tooltip:
-          'Submodule apps/prototype (RealEstateCRMLLC/realestateprototype). API runs on local port 3009.',
+          'Submodule apps/prototype (RealEstateCRMLLC/realestateprototype). Local API port 3009; production client port 3221 + API 3012 at /prototype/.',
         priority: 7,
         badge: ':3009',
       },

@@ -83,19 +83,27 @@ export const authOptions: NextAuthOptions = {
         const demoEmail = process.env.AUTH_DEMO_EMAIL?.trim() || process.env.MIREALSOURCE_USERNAME?.trim() || '';
         const demoPassword = process.env.AUTH_DEMO_PASSWORD?.trim() || process.env.MIREALSOURCE_PASSWORD?.trim() || '';
 
-        // Universal Admin for Dev
-        if (identifier === 'admin@excellegacyrealtygroup.site' && password === 'admin123') {
+        // Universal Admin (dev/demo only): env-gated, never hardcoded.
+        // Disabled unless AUTH_UNIVERSAL_ADMIN_PASSWORD is set on the server.
+        const universalAdminEmail =
+          process.env.AUTH_UNIVERSAL_ADMIN_EMAIL?.trim() || 'admin@excellegacyrealtygroup.site';
+        const universalAdminPassword = process.env.AUTH_UNIVERSAL_ADMIN_PASSWORD?.trim() || '';
+        if (
+          universalAdminPassword &&
+          identifier.toLowerCase() === universalAdminEmail.toLowerCase() &&
+          password === universalAdminPassword
+        ) {
           return {
             id: 'universal-admin',
             name: 'Universal Admin',
-            email: 'admin@excellegacyrealtygroup.site',
+            email: universalAdminEmail,
             role: 'OWNER',
             workspaceSlug: DEFAULT_WORKSPACE_SLUG,
             workspaceId: DEFAULT_WORKSPACE_SLUG,
           } satisfies AuthUser;
         }
 
-        if (demoEmail && demoPassword && identifier === demoEmail && password === demoPassword) {
+        if (demoEmail && demoPassword && identifier.toLowerCase() === demoEmail.toLowerCase() && password === demoPassword) {
           return {
             id: 'demo-user',
             name: process.env.AUTH_DEMO_NAME ?? 'Excel Legacy Admin',
@@ -106,8 +114,14 @@ export const authOptions: NextAuthOptions = {
           } satisfies AuthUser;
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: identifier },
+        const user = await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: identifier },
+              { email: identifier.toLowerCase() },
+              { email: identifier.toUpperCase() },
+            ],
+          },
           select: { id: true, name: true, email: true, role: true, passwordHash: true },
         });
 

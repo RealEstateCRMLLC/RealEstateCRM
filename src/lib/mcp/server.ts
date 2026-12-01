@@ -8,6 +8,7 @@
  */
 
 import prisma from '@/lib/prisma';
+import { rankTools, matchSiblings } from './tool-catalog';
 
 export const MCP_PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'agentcore-crm';
@@ -34,6 +35,8 @@ export const MCP_TOOLS: MCPToolDefinition[] = [
   { name: 'summarize_workspace', description: 'Get workspace summary statistics.', inputSchema: { type: 'object', properties: {} } },
   { name: 'search_contacts', description: 'Search contacts by free-text query.', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
   { name: 'log_activity', description: 'Log an activity against a lead.', inputSchema: { type: 'object', properties: { leadId: { type: 'string' }, type: { type: 'string' }, description: { type: 'string' } }, required: ['description'] } },
+  { name: 'find_tools', description: 'Discover which tool (on this server or a sibling CRM server) fits a job, e.g. "call a lead", "move a lead stage", "summarize my brokerage". Returns ranked local tools plus sibling-server pointers (endpoint, transport, auth). Read-only discovery - start here when unsure which tool to call.', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
+  { name: 'list_all_tools', description: 'List every tool across all CRM MCP servers (this server + aicrm live-merged; LeadCaller by pointer - it streams over SSE). Use to see the full capability surface in one call.', inputSchema: { type: 'object', properties: {} } },
 ];
 
 type ToolExecutor = (session: MCPSession, args: Record<string, unknown>) => Promise<unknown>;
@@ -52,7 +55,16 @@ const executors: Record<string, ToolExecutor> = {
     return prisma.contact.findMany({ where, take: Math.min(limit, 100), orderBy: { updatedAt: 'desc' } });
   },
   async get_contact(session, args) {
-    return prisma.contact.findFirst({ where: { id: args['id'] as string, workspaceId: session.workspaceId }, include: { leads: true, Activity: { orderBy: { createdAt: 'desc' }, take: 20 } } });
+    // A missing id must never reach the query: Prisma treats undefined
+    // as "no filter", which would return the workspace's first contact
+    // for a bogus id. And a nonexistent id is an error, not null.
+    const id = (args['id'] ?? args['contactId']) as string;
+    if (!id || typeof id !== 'string') {
+      throw new Error('get_contact requires a contact id');
+    }
+    const contact = await prisma.contact.findFirst({ where: { id, workspaceId: session.workspaceId }, include: { leads: true, Activity: { orderBy: { createdAt: 'desc' }, take: 20 } } });
+    if (!contact) throw new Error(`Contact "${id}" not found`);
+    return contact;
   },
   async create_contact(session, args) {
     return prisma.contact.create({ data: { workspaceId: session.workspaceId, firstName: args['firstName'] as string, lastName: args['lastName'] as string, email: (args['email'] as string) || null, phone: (args['phone'] as string) || null } });
@@ -90,7 +102,61 @@ const executors: Record<string, ToolExecutor> = {
     ] }, take: 25 });
   },
   async log_activity(session, args) {
-    return prisma.activity.create({ data: { type: (args['type'] as string) || 'NOTE', content: args['description'] as string, userId: session.userId, workspaceId: session.workspaceId, leadId: (args['leadId'] as string) || null } });
+    // Validate the target lead first: creating against a bogus id
+    // used to surface a raw Prisma FK dump instead of a clean error.
+    const leadId = (args['leadId'] as string) || null;
+    if (leadId) {
+      const lead = await prisma.lead.findFirst({ where: { id: leadId, workspaceId: session.workspaceId }, select: { id: true } });
+      if (!lead) throw new Error(`Lead "${leadId}" not found`);
+    }
+    return prisma.activity.create({ data: { type: (args['type'] as string) || 'NOTE', content: args['description'] as string, userId: session.userId, workspaceId: session.workspaceId, leadId } });
+  },
+  async list_all_tools(_session) {
+    const servers: Record<string, unknown> = {
+      [SERVER_NAME]: MCP_TOOLS.map((t) => t.name),
+    };
+    // Live-merge aicrm when the shared sibling token is configured.
+    const siblingToken = process.env.MCP_SIBLING_TOKEN;
+    if (siblingToken) {
+      try {
+        const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://excellegacyrealtygroup.site';
+        const res = await fetch(`${origin}/aicrm/api/mcp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${siblingToken}` },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+        });
+        const j = (await res.json()) as { result?: { tools?: { name: string }[] } };
+        servers['aicrm'] = j.result?.tools?.map((t) => t.name) || 'unreachable';
+      } catch {
+        servers['aicrm'] = 'unreachable';
+      }
+    } else {
+      servers['aicrm'] = 'not merged (MCP_SIBLING_TOKEN not configured on this server)';
+    }
+    servers['leadcaller'] = 'connect directly (SSE transport): /leadcaller/api/mcp - tools: query_mls_inventory, list_callable_leads, start_outbound_call, get_lead_call_history, check_agent_availability';
+    return { totalServers: 3, servers };
+  },
+  async find_tools(_session, args) {
+    const query = (args['query'] as string) || '';
+    const local = rankTools(query, MCP_TOOLS.filter((t) => t.name !== 'find_tools'))
+      .slice(0, 5)
+      .map((r) => ({ server: SERVER_NAME, tool: r.tool.name, description: r.tool.description, score: r.score }));
+    const siblings = matchSiblings(query).map((s) => ({
+      server: s.server,
+      endpoint: s.endpoint,
+      transport: s.transport,
+      auth: s.auth,
+      tools: s.tools,
+      note: s.note,
+    }));
+    return {
+      query,
+      matches: local,
+      siblingServers: siblings,
+      hint: siblings.length > 0
+        ? 'A sibling CRM server holds the specialized tools for this job - connect there next.'
+        : 'Local matches above run on this server with your current token/session.',
+    };
   },
 };
 

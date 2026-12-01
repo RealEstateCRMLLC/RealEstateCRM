@@ -1,3 +1,24 @@
+## v0.66.2 status (2026-11-15)
+Shipped **Public SKU Sweep & Hank Pilot Demo Polish (`v0.66.2`)**: Cleared all remaining legacy `v0.63.0` static `$497 / $997 / $1,497` price tags across `/`, `/trust-services` (incl. JSON-LD), `/trust-course`, and dashboard funnel cards (verified `0` matches across `src/` and live HTML), polished `/dashboard/settings?tab=integrations` (`MlsConnectionForm.tsx`) with explicit **MLS Member ID**, **MLS Office ID / Organization ID (OUID)**, and **Broker / Server RESO Token (encrypted at rest)** fields, and added formula-injection-safe RFC-4180 workspace CSV exports (`GET /api/export?entity=foreclosures|deals|leads|contacts` + UI buttons on Deals, Workflows, and `WorkflowStudio`) plus searchable Foreclosure/Workflow sessions (`npm test`: `46 pass / 0 fail`).
+
+## v0.66.1 status (2026-11-15)
+Shipped **Pricing & Billing Governance Patch (`v0.66.1`)**: Disarmed unapproved self-serve checkout/invoicing (`$199/mo` Universal CRM and `$497/$997/$1,497` checkout SKUs, `INV-UB-*` invoices, and auto-created `PROPOSAL` deals) behind `BILLING_CHECKOUT_ENABLED=true` (default `false`; `GET /api/billing/checkout` -> `mode: 'lead_only'`, `POST` -> `403`), and reverted `TrustLeadForm.tsx` (`/trust-services`) and `UniversalProvisioner.tsx` (`/universal`) to lead-only capture via `POST /api/leads/external`. Confirmed `0` orders/invoices/deals were created on production during `v0.66.0`. Preserved live `DashboardLayout` brand/RTL/sector shell adaptation, `sync-scheduler.ts` `:3210` loopback fix, `assignedAgentEmail` guard, and HMAC-SHA256 Stripe webhook infrastructure. Only approved RealEstateCRM commercial terms on record: **Hank 60-day pilot (`$500` setup + `$500/mo`)**. Owner split: Hank-only = broker approval + MLS Member/Office ID + broker RESO token via secure CRM integrations UI; Robert/United Beats LLC-only = Twilio phone number, Resend, Stripe. Hetzner `.env` presence checks remain `lane-reported (key-name presence only, not end-to-end verified)`.
+
+## v0.66.0 status (2026-11-14)
+Shipped **Dual-Mode Stripe / Mercury Billing Engine + Live Dashboard Sector Shell + Hetzner Scheduler Fix** (`docs/UNIVERSAL_CRM.md` Rollout #3 & #4 + TSF Checkout): `src/lib/billing/checkout.ts`, `src/lib/billing/order-store.ts`, `GET/POST /api/billing/checkout`, `POST /api/billing/webhook` (HMAC-SHA256 verified), interactive checkout/invoice generation in `TrustLeadForm.tsx` (`/trust-services`) and `UniversalProvisioner.tsx` (`/universal` + `/dashboard/settings?tab=sector-pack`), live white-label + RTL + sector badge resolution in `DashboardLayout`, and `resolveInternalAppUrl()` in `src/lib/sync-scheduler.ts` fixing Hetzner `:3210` self-probe error logs (`npm test`: 44 pass / 0 fail). Remaining external frontier: Hank pilot proposal wording approval + signature, `gh auth login`, and live provider keys (Stripe, RESO MLS, Twilio number, Resend).
+
+## v0.65.0 status (2026-11-14)
+Shipped **Universal CRM Phase 2 — Tenant Provisioning & 16-Language White-Label Configurator** (`workspace -> sector pack -> brand -> language + 3-generation UX + United Beats add-ons`): `src/lib/universal/tenant.ts`, `GET/PUT /api/universal/tenant`, inline `/dashboard/settings?tab=sector-pack`, interactive `/universal` configurator with live RTL preview + B2B pilot request funnel (`POST /api/leads/external`), full 16-locale UI dictionary in `src/lib/universal/platform.ts`, `SignInForm` autofill/headless `FormData` resilience fix, and offline-server-aware test suite (`39 pass / 0 fail`, plus automated 36/36 `CommandCenter` route coverage assertion). Next software/business frontier: first non-real-estate pilot tenant, Hank pilot proposal wording approval + signature, and Tier-1 owner keys (Stripe, RESO MLS token + Member ID, Twilio number, Resend).
+
+## v0.64.14 status (2026-11-14)
+Rebuild verified green. Frontier unchanged: owner-gated keys/signature only.
+
+## v0.64.13 status (2026-11-14)
+Steady state holds. Remaining frontier is owner-gated only: Hank pilot signature + proposal wording, RESO MLS token/Member ID, Stripe/Twilio/Resend keys, gh re-auth. No structural gaps: dashboard single-page consolidated (36/36), CI green streak, all mounts public.
+
+## v0.64.9 status (2026-11-13)
+Org transfer complete (RealEstateCRMLLC, 9 repos). Production live: main CRM v0.64.7 + 8 sub-services on Hetzner with Postgres/SQLite DBs provisioned and all nginx mounts public (incl. /aicrm/, /leadcaller/, /prototype/ added v0.64.2). CI fully green streak (8 runs). Dashboard: single Command Center, 36/36 pages, every card tooltip'd. Next functional frontier remains owner-gated: pilot Hank proposal signature, RESO MLS feed + pilot Member ID, Stripe/Twilio-number/Resend keys (see TODO Owner Keys).
+
 
 ## v0.62.3 repository sync (2026-11-06)
 All submodule feature branches reconciled to main (zero unique commits found; reverse-merged by fast-forward). Next functional frontier is live MLS data: pilot agent Member ID / broker RESO feed, then provider keys (Twilio number, Resend, OpenAI). See SUBMODULE_MAP.md for the structural map.
@@ -178,7 +199,7 @@ _Last synced 2026-10-06 (v0.57.6). Chat, learning/memory, SEO/sitemap, and OG sh
 - [x] Forward-merge audit: 5 AI-generated feature branches fully contained in main (no unique work lost)
 - [x] Reverse catch-up: all 5 feature branches fast-forwarded locally to e07aa1d (remote push pending credentials)
 - [x] Submodule audit: no submodules present (no-op)
-- [ ] Push credentials: restore authenticated GitHub push so branch catch-up + version bump can deploy
+- [x] Push credentials: authenticated GitHub push restored (gh keyring robertpelloni; verified v0.66.7, CI green)
 
 ## v0.63.0 (2026-11-10)
 Trust, Security & Future (TSF) Master Bundle live on /trust-services: realtor-teachable course + branded trust docs + gated lead magnet, deployed to Hetzner. Next: Stripe checkout, hard download gate, social launch kit.
@@ -189,6 +210,23 @@ Trust, Security & Future (TSF) Master Bundle live on /trust-services: realtor-te
 - [x] Redesigned **Command Center** (`/dashboard`) with All-in-One Page mode, instant tool search, live 6-KPI executive strip (`/api/reporting` extended with `Task`, `SmartPlan`, and `WorkflowSession` aggregates), TSF Master Bundle cards, and localhost-aware Sub-Project routing.
 - [x] Added server-side 12-service TCP health probe (`/api/system/health`) + upgraded `ServiceHealthGrid`, `build-all.ps1` (10 targets), `start-all.ps1` / `start-all.bat` (12 services at `BelowNormal`), `watch-services.ps1`, and non-blocking `system-tray.ps1` (GDI handle leak fixed, single-pass `netstat`).
 - [x] Fixed runtime Prisma/import bugs discovered during deep audit (`MyPlusImportModal` missing `importCsvAction`, `/api/posts` `isPublished` field mismatch, `myPlusLeadsIntegration.findFirst` unique-key fix, `tsconfig.json` submodule exclusion).
+
+## Post-roast hardening (2026-11-17, from the ChatGPT/Gemini/Bobbi brutal-roast review)
+The three-AI roast converged on systemic items beyond individual bugs. Standing decisions from it:
+- [x] Cross-app auth smoke gate (`deploy/smoke-auth.mjs`): unauthenticated-write refusals + real test-identity sessions for all six mounted apps; run after every deploy. (v0.67.28)
+- [x] MCP mutation integrity: every write tool validates its target exists and errors on no-ops; reads error on nonexistent ids instead of returning null or the wrong record. (v0.67.24-28)
+- [ ] Deploy FOOM/universal merge with a dedicated auth regression pass (it touches `src/lib/auth.ts`); do not fold into routine swaps.
+- [ ] FREEZE new sub-apps/features until first paying pilot closes. Consolidation candidates when unfrozen: CP nav/mount honesty, duplicate workflows already merged; sector arms stay PARKED until real-estate revenue (unchanged 90-day rule).
+- [ ] Commercial validation before expansion: Hank signature, then exactly the Tier-1 integrations the pilot needs (Phase 17), in that order.
+
+## Phase 18 — HyperNexus MCP Router + Sector Arms (BYO-AI) [IN PROGRESS]
+Core (built once): HyperNexus as MCP router — drops the exact tool to whichever AI is talking, shifts gears between LLMs, cross-LLM memory (its brain in a sub-file/store), so swapping models loses nothing. CRM exposes functions as MCP tools; the realtor connects ANY LLM service (ChatGPT, Gemini, Claude, ...) and drives the CRM by voice/text — plug-and-play inference, no wiring ritual.
+- [x] Provider switching v1 (v0.67.10): Settings → AI Model Keys "Active AI Provider" (OpenAI/Anthropic/Gemini/DeepSeek/Qwen) + one resolver (`lib/ai/active-provider.ts`) used by AgentCore + lead scoring; verified live with a real completion.
+- [x] CRM MCP servers exist: main (9 tools), aicrm (12 tools), LeadCaller (SSE transport, nginx unbuffered).
+- [ ] Voice control: expose LeadCaller call tools (start/monitor/end) as MCP tools with approval gates; voice → AI → MCP → CRM audit trail. Needs telephony number first (Phase 17 key).
+- [ ] Per-user MCP connection (OAuth/token per realtor in Integrations settings) — today: session cookie (per-user) + workspace bearer token.
+- [ ] HyperNexus tool-drop routing in front of CRM MCP (relevant-tools-only context) — accelerator, never a lock-in; direct MCP must keep working.
+Arms (repeat sales, same core, new tool set + branding): #1 Real Estate (this CRM — must pay first, Hank pilot is the wedge). PARKED until real-estate revenue: dental (Roy's), medical billing, other verticals — revenue before expansion per 90-day rules. Tool-count honesty: ~2,000 is the owner's figure; counts on record are 12,158 catalog rows / 781 verified — quote neither publicly until the ordered stress test settles it.
 
 ## Phase 17 — Live External Provider Cutover & Monetization [NEXT]
 - [ ] Stripe Checkout + webhook gating on `/trust-services` ($997 Done-With-You Assembly & $1,497 TSF Master Bundle) and `/trust-course` ($497 1-on-1 Package).

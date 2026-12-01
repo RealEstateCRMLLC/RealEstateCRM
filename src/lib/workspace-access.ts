@@ -3,6 +3,7 @@ import type { Session } from 'next-auth';
 import { NextResponse } from 'next/server';
 
 import prisma from './prisma';
+import { isAtLeastRole, type AppRole } from './permissions';
 import { DEFAULT_WORKSPACE_SLUG, getActiveWorkspaceSlug } from './workspace-context';
 
 export class WorkspaceAccessError extends Error {
@@ -139,12 +140,10 @@ export async function requireWorkspaceAccess(session?: Session | null) {
   return access;
 }
 
-import { hasPermission, type UserRole } from './roles';
-
-export async function requireWorkspaceRole(session: Session | null | undefined, requiredRole: UserRole) {
+export async function requireWorkspaceRole(session: Session | null | undefined, requiredRole: AppRole) {
   const access = await requireWorkspaceAccess(session);
 
-  if (!hasPermission(access.workspaceRole, requiredRole)) {
+  if (!isAtLeastRole(access.workspaceRole, requiredRole)) {
     throw new WorkspaceAccessError('Insufficient permissions for this action.', 403);
   }
 

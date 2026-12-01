@@ -25,7 +25,8 @@ One rule for all: **three taps to any action**, plain words (the pack's own voca
 Platform fee per tenant + add-ons. Sector customization and new packs are United Beats LLC services (Bob & Lum). The TSF trust system is the proof: a real-estate-born add-on now reusable by Legal and Finance packs.
 
 ## Rollout
-1. ✅ Core extracted as packs + i18n + add-on registry + `/universal` showcase.
-2. Tenant provisioning: workspace → sector pack → brand → language (builds on existing WorkspaceBranding).
-3. First non-real-estate pilot tenant; pack feedback loop.
-4. Add-on billing (Stripe), hard sector-template library, more languages.
+1. ✅ Core extracted as packs + i18n + add-on registry + `/universal` showcase (`v0.64.0`).
+2. ✅ Tenant provisioning: workspace → sector pack → brand → language + 3-generation UX + United Beats add-on configurator (`v0.65.0`: `src/lib/universal/tenant.ts`, `src/lib/universal/tenant-store.ts`, `GET/PUT /api/universal/tenant`, inline `/dashboard/settings?tab=sector-pack`, interactive `/universal` configurator + B2B pilot lead funnel, full 16-language UI dictionary incl. RTL Arabic).
+3. ✅ Live Dashboard Shell Adaptation (`v0.66.0`): `DashboardLayout` resolves `WorkspaceBranding` + `UniversalTenantRecord` on every `/dashboard/*` route, rendering dynamic brand mark/title, `dir="rtl"` for RTL locales, and an interactive Sector & Locale header badge (`🌍 Sector • LANG`).
+4. 🔒 Owner-Gated Billing & Webhook Plumbing (`v0.66.1`): `src/lib/billing/checkout.ts` (`isBillingCheckoutArmed`, `buildCustomBillingQuote`), `src/lib/billing/order-store.ts`, `GET/POST /api/billing/checkout` (disarmed by default unless `BILLING_CHECKOUT_ENABLED=true`; public forms capture leads only via `POST /api/leads/external`), and `POST /api/billing/webhook` (HMAC-SHA256 verified) stand ready until owner sets retail/SaaS prices and provides Stripe keys.
+5. First non-real-estate pilot tenant onboarding; hard sector-template library & additional locales.

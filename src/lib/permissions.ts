@@ -2,15 +2,19 @@
  * Formal Role Hierarchy and Permission Matrix for RealEstateCRM
  */
 
-export enum AppRole {
-  OWNER = 'OWNER',
-  BROKER = 'BROKER',
-  ASSOCIATE_BROKER = 'ASSOCIATE_BROKER',
-  REALTOR_AGENT = 'REALTOR_AGENT',
-  AGENT = 'AGENT',
-  OFFER_MANAGER = 'OFFICE_MANAGER',
-  ADMIN = 'ADMIN',
-}
+// Const-object (not a TS enum) so node:test type-stripping can import this
+// module directly; consumers use AppRole.X values and the AppRole type
+// exactly as before.
+export const AppRole = {
+  OWNER: 'OWNER',
+  BROKER: 'BROKER',
+  ASSOCIATE_BROKER: 'ASSOCIATE_BROKER',
+  REALTOR_AGENT: 'REALTOR_AGENT',
+  AGENT: 'AGENT',
+  OFFICE_MANAGER: 'OFFICE_MANAGER',
+  ADMIN: 'ADMIN',
+} as const;
+export type AppRole = (typeof AppRole)[keyof typeof AppRole];
 
 // Higher number = higher priority/power
 export const ROLE_HIERARCHY: Record<AppRole, number> = {
@@ -19,7 +23,7 @@ export const ROLE_HIERARCHY: Record<AppRole, number> = {
   [AppRole.ASSOCIATE_BROKER]: 60,
   [AppRole.REALTOR_AGENT]: 40,
   [AppRole.AGENT]: 40,
-  [AppRole.OFFER_MANAGER]: 20,
+  [AppRole.OFFICE_MANAGER]: 20,
   [AppRole.ADMIN]: 90, // Admin has high system power but may not have legal brokerage power
 };
 
@@ -87,7 +91,7 @@ export const PERMISSION_MATRIX: Record<AppRole, AppPermission[]> = {
     'view:deals',
     'view:tasks',
   ],
-  [AppRole.OFFER_MANAGER]: [
+  [AppRole.OFFICE_MANAGER]: [
     'view:dashboard',
     'view:leads',
     'view:contacts',

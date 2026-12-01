@@ -5,6 +5,21 @@ import { sendSmsAction } from '@/lib/actions/sms';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  // Cron gate (same fail-closed posture as agents/handshake): this job
+  // CLOSES leads and pauses campaigns, so it must never run for anonymous
+  // callers. CRON_SECRET is required in production; unset means disabled.
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Cron unavailable: CRON_SECRET is not configured.' },
+        { status: 503 }
+      );
+    }
+  } else if (request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   // ?simulate=true is a DRY RUN: it reports what would be suppressed using
   // real listing data, but performs no DB mutations and fabricates nothing.

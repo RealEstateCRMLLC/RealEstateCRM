@@ -1,13 +1,16 @@
 #!/bin/bash
 # Add ContentPlanner proxy to nginx config
+# Live nginx serves the sites-enabled COPY of this site (not a symlink) —
+# prefer it when present, else fall back to sites-available.
 NGINX_CONF=/etc/nginx/sites-available/excellegacyrealtygroup.site
+[ -f /etc/nginx/sites-enabled/excellegacyrealtygroup.site ] && NGINX_CONF=/etc/nginx/sites-enabled/excellegacyrealtygroup.site
 
 if grep -q "location /contentplanner/" "$NGINX_CONF"; then
     echo "ContentPlanner nginx location already exists"
 else
     sed -i '/location \/foreclosure\/ {/i\
     location /contentplanner/ {\
-        proxy_pass http://127.0.0.1:3213/;\
+        proxy_pass http://127.0.0.1:3213;\
         proxy_http_version 1.1;\
         proxy_set_header Upgrade $http_upgrade;\
         proxy_set_header Connection "upgrade";\

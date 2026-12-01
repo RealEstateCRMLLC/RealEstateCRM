@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { requireWorkspaceAccess } from '@/lib/workspace-access';
 
 /**
  * Skip Trace API — cascade lookup across multiple providers.
@@ -139,7 +140,12 @@ async function cascadeSkipTrace(address: string): Promise<SkipTraceResult[]> {
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  let access;
+  try {
+    access = await requireWorkspaceAccess(session);
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
   try {
     let body;
@@ -156,8 +162,8 @@ export async function POST(request: NextRequest) {
 
     let lookupAddress = address;
     if (!lookupAddress && leadId) {
-      const lead = await prisma.lead.findUnique({
-        where: { id: leadId },
+      const lead = await prisma.lead.findFirst({
+        where: { id: leadId, workspaceId: access.workspaceId },
         include: { contact: true },
       });
       if (!lead) return NextResponse.json({ error: 'Lead not found' }, { status: 404 });
@@ -174,7 +180,7 @@ export async function POST(request: NextRequest) {
     // If found, update the lead/contact with new info
     if (best?.found && leadId) {
       try {
-        const lead = await prisma.lead.findUnique({ where: { id: leadId }, select: { contactId: true } });
+        const lead = await prisma.lead.findFirst({ where: { id: leadId, workspaceId: access.workspaceId }, select: { contactId: true } });
         if (lead) {
           const updateData: Record<string, string> = {};
           if (best.phone) updateData.phone = best.phone;
