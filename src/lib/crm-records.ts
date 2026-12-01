@@ -5,6 +5,19 @@ import { DEFAULT_WORKSPACE_SLUG } from '@/lib/workspace-context';
 
 export type WorkflowKind = 'offer-draft' | 'listing-entry';
 
+/**
+ * Structural input accepted by the record->form builders.
+ *
+ * Why: the guided-wizard CRM prefill (src/components/workflows/wizards)
+ * resolves live Lead/Deal rows and file-store records into a small
+ * context object. The builders only read displayName/status/payload
+ * plus optional provenance fields, so their input is widened from the
+ * full CrmRecord (which the previous `any`-typed callers bypassed) to
+ * exactly what they consume.
+ */
+export type CrmRecordInput = Pick<CrmRecord, 'displayName' | 'status' | 'payload'> &
+  Partial<Pick<CrmRecord, 'sourceSystem' | 'sourceRecordId' | 'primaryAddress'>>;
+
 export type CrmRecord = {
   id: string;
   workspaceId: string;
@@ -164,7 +177,7 @@ export function getRecordDisplayLabel(record: CrmRecord) {
   return record.primaryAddress ? `${record.displayName} • ${record.primaryAddress}` : record.displayName;
 }
 
-export function buildOfferDefaults(record: CrmRecord | null): Record<string, string> {
+export function buildOfferDefaults(record: CrmRecordInput | null): Record<string, string> {
   const payload = record?.payload ?? {};
   // Form defaults come from the real CRM record only. Missing fields are
   // left EMPTY for the agent to fill in — never pre-filled with fabricated
@@ -182,7 +195,7 @@ export function buildOfferDefaults(record: CrmRecord | null): Record<string, str
   };
 }
 
-export function buildListingDefaults(record: CrmRecord | null): Record<string, string> {
+export function buildListingDefaults(record: CrmRecordInput | null): Record<string, string> {
   const payload = record?.payload ?? {};
   // Same principle as buildOfferDefaults: real data or empty.
   return {
@@ -200,7 +213,7 @@ export function buildListingDefaults(record: CrmRecord | null): Record<string, s
   };
 }
 
-export function buildOfferSummaryItems(record: CrmRecord | null) {
+export function buildOfferSummaryItems(record: CrmRecordInput | null) {
   const payload = record?.payload ?? {};
   return [
     { label: 'Buyer', value: payload.buyerName || 'Not provided', source: 'CRM' },
@@ -215,7 +228,7 @@ export function buildOfferSummaryItems(record: CrmRecord | null) {
   ];
 }
 
-export function buildListingSummaryItems(record: CrmRecord | null) {
+export function buildListingSummaryItems(record: CrmRecordInput | null) {
   const payload = record?.payload ?? {};
   return [
     { label: 'Seller', value: payload.sellerName || 'Not provided', source: 'CRM' },
@@ -230,7 +243,7 @@ export function buildListingSummaryItems(record: CrmRecord | null) {
   ];
 }
 
-export function buildOfferActivitySeed(record: CrmRecord | null) {
+export function buildOfferActivitySeed(record: CrmRecordInput | null) {
   return [
     {
       title: 'Loaded from live CRM record',
@@ -247,7 +260,7 @@ export function buildOfferActivitySeed(record: CrmRecord | null) {
   ];
 }
 
-export function buildListingActivitySeed(record: CrmRecord | null) {
+export function buildListingActivitySeed(record: CrmRecordInput | null) {
   return [
     {
       title: 'Loaded from live CRM record',
@@ -264,8 +277,13 @@ export function buildListingActivitySeed(record: CrmRecord | null) {
   ];
 }
 
+/**
+ * Canonical deep link for a record's wizard. The four wizards live as
+ * tabs of the consolidated /dashboard/workflows page (?tab=<slug>);
+ * the recordId param is resolved server-side into CRM prefill context.
+ */
 export function getWorkflowHref(workflowType: WorkflowKind, recordId: string) {
-  return `/workflows/${workflowType}?recordId=${encodeURIComponent(recordId)}`;
+  return `/dashboard/workflows?tab=${workflowType}&recordId=${encodeURIComponent(recordId)}`;
 }
 
 export function buildDashboardCards(records: CrmRecord[]): CrmDashboardCard[] {

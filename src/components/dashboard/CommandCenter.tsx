@@ -294,7 +294,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Media Studio (Photo → Video)',
         description: 'Turn listing photos into storyboards, branded reels, and FFmpeg promo videos.',
-        href: '/dashboard/workflows/marketing-media',
+        href: '/dashboard/workflows?tab=marketing-media',
         icon: '🎬',
         tooltip:
           'Guided media workflow inside the dashboard shell that generates video assets with brokerage brand overlays.',
@@ -421,7 +421,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Foreclosure Intake Pipeline',
         description: 'Macomb & Bay County legal-notice parser with BS&A tax-assessor equity prefill.',
-        href: '/dashboard/workflows/foreclosure-intake',
+        href: '/dashboard/workflows?tab=foreclosure-intake',
         icon: '⚖️',
         tooltip:
           'Converts weekly county foreclosure notices into enriched, scored CRM leads with auction & redemption tracking.',
@@ -475,7 +475,7 @@ const SECTIONS: Section[] = [
       {
         label: 'MLS Listing Entry Wizard',
         description: 'Validated step-by-step property onboarding with photo ordering and AI remarks.',
-        href: '/dashboard/workflows/listing-entry',
+        href: '/dashboard/workflows?tab=listing-entry',
         icon: '🏡',
         tooltip:
           'Walks agents through complete MLS data capture and syncs directly to the Listings board.',
@@ -484,7 +484,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Offer Draft Wizard',
         description: 'Guided purchase agreement builder with earnest money, contingencies, and e-sign.',
-        href: '/dashboard/workflows/offer-draft',
+        href: '/dashboard/workflows?tab=offer-draft',
         icon: '📝',
         tooltip:
           'Generates clean offer packets from Deal/Lead context and routes for broker review or client signature.',

@@ -1,6 +1,7 @@
 ## v0.67.39 (2026-11-30)
 
 ### Provider-spend endpoints gated; skip-trace cross-workspace write scoped
+
 - `/api/avatar` POST created HeyGen/D-ID streaming sessions with the server's API keys for anonymous callers (cost/quota abuse once keys exist); now workspace-gated. The static avatar catalog GET stays public.
 - `/api/property-data` spent BS&A/Realcomp lookup quota anonymously (mock data until keys land); now workspace-gated — its only caller is the dashboard page.
 - `/api/skip-trace` had a session check but resolved leads by bare id: any signed-in user could read a foreign workspace lead's address and **write traced phone/email onto its contact**. Both lead lookups are now scoped to the caller's workspace.
@@ -9,6 +10,7 @@
 ## v0.67.38 (2026-11-30)
 
 ### Canva brand-kit leak + anonymous listing writes — closed; cross-workspace audit
+
 - The cross-workspace/by-id audit found `/api/canva` was not the static catalog it was filed as: GET returned any workspace's brand kits (names/colors/fonts) and POST anonymously wrote `CANVA_DESIGN` activity records into any workspace and echoed a brand kit loaded by bare id. Both handlers now require a workspace session; brand-kit lookup and writes are scoped to the caller's workspace.
 - `/api/listings` keeps its documented public GET feed, but POST/PATCH created and edited listings (price, status, any workspace) anonymously. Writes now require a session, land in the caller's workspace, and PATCH 404s on foreign listings (workspaceId/createdAt stripped from payloads).
 - Also verified in this audit: chat messages are participant-scoped, agentcore workflow PATCH is workspace-scoped, workflow-sessions/sync-queue/branding/team are access-scoped.
@@ -17,6 +19,7 @@
 ## v0.67.37 (2026-11-30)
 
 ### Anonymous lead injection + website-template writes — closed
+
 - Follow-up inspection of routes previously cleared by pattern-matching only: `/api/lead-gen/social` created contacts/leads in any caller-supplied workspace and listed social leads with contact PII anonymously; `/api/websites/templates` anonymously listed and **created** templates carrying arbitrary HTML (rendered into published sites) for any workspace.
 - Both now require a workspace session and are scoped to the caller's workspace (a mismatched `workspaceId` is a 404; template creation always lands in the caller's workspace). Verified live: anonymous 401 on GET/POST; authenticated consumers 200 (templates, social leads). Guard pins extended.
 - Routes verified safe by reading (fail-closed token checks): integrations/content, integrations/media, integrations/trigger/*, webhooks/voice. `leads/external` remains the documented public lead-capture form endpoint; `system/health` remains a TCP-status-only probe used by the live gates.
@@ -25,6 +28,7 @@
 ## v0.67.36 (2026-11-30)
 
 ### Anonymous lead-closing cron + sold-comp leak — closed
+
 - Deeper sweep (all 90 route files, not just top-level dirs) found `/api/cron/mls-scrub` completely unauthenticated: an anonymous GET could scan 161 worked leads and, without `?simulate=true`, **close leads, pause their campaigns, write activities/notifications, and trigger agent SMS alerts**. It now requires `CRON_SECRET` (503 in production while unset — the job is disabled until the owner sets it; 401 on mismatch), matching the agents/handshake fail-closed posture.
 - `/api/mls/historical` answered anonymously with every workspace's sold listings, offer amounts, and seller contact ids. Now workspace-gated and scoped to the caller's workspace (its dashboard consumer keeps working; the public feeds remain `/api/listings` + `/api/idx`).
 - `/api/voice/accent-morphing` (GET catalog + POST) answered anonymously; now workspace-gated like its settings-UI caller.
@@ -34,6 +38,7 @@
 ## v0.67.35 (2026-11-30)
 
 ### Anonymous full CRUD on deal requirements/stakeholders — closed
+
 - A fresh anonymous sweep found two routes the earlier batches missed because they answer 400 (not 401) when `dealId` is absent: `/api/deal-requirements` and `/api/deal-stakeholders` had **no auth at all** — anonymous GET (stakeholders include contact names/emails/phones), POST, PUT, and DELETE all worked against any deal id.
 - Both routes now resolve `requireWorkspaceAccess` in every handler and scope through the parent deal's workspace (404 for foreign/nonexistent deals), following the v0.67.29 pattern. Guard pins extended in `tests/api-auth-batch.test.mts`.
 - Verified live: all anonymous verbs 401; authenticated create → read-back → delete round-trip works; bogus deal 404. Root suite 174 pass / 0 fail; verify-live-prod + smoke-auth ALL PASSED. Deployed md5 `c497ea3b80350b7c61b989878cfdc36c`.
@@ -42,6 +47,7 @@
 ## v0.67.34 (2026-11-30)
 
 ### Rate limiter fails closed; RESO/geocode/rate-limit coverage completed
+
 - `rateLimit()` with a non-positive limit used to succeed (a misconfiguration would silently mean "unlimited" on the `/api/mcp` and `/api/agentcore` guards). It now fails closed without creating a bucket; both production callers use positive limits, so behavior there is unchanged.
 - New tests: `tests/rate-limit.test.mts` (window accounting, isolation, expiry, fail-closed, client-IP precedence) and `tests/geocode.test.mts` (stubbed fetch: empty-address short-circuit, coordinate mapping, null-on-any-failure contract). `tests/mls-reso.test.mts` extended with the RESO status-map variants, messy-numeric/date coercion, address assembly, and photo fallbacks.
 - Root suite 172 pass / 0 fail. Deployed to Hetzner (md5 `6e14b635011bf41b328ebfe352990243`): verify-live-prod + smoke-auth ALL PASSED.
@@ -49,6 +55,7 @@
 ## v0.67.33 (2026-11-30)
 
 ### Office-manager team invites always failed (400); RBAC consolidated to one module
+
 - Proven live before fixing: `POST /api/team` with the role the Team Settings UI actually sent (`OFFER_MANAGER`) returned 400 "Invalid role", while the canonical `OFFICE_MANAGER` returned 201. Cause: `AppRole.OFFER_MANAGER = 'OFFICE_MANAGER'` — the enum member name drifted from its stored value, and TeamSettings keyed its labels/ranks/dropdown by the member name.
 - Fixed the spelling at every surface: enum member renamed to `OFFICE_MANAGER` (value unchanged), TeamSettings `ROLE_LABELS`/`ROLE_RANK` keys corrected so office managers render with label + rank and the invite dropdown emits the canonical string.
 - Removed the dead duplicate RBAC module `src/lib/roles.ts` (zero importers by name, but one relative consumer the build caught: `workspace-access.ts` `requireWorkspaceRole`, now on the canonical `isAtLeastRole` — pass/fail set for its `BROKER` gate is identical). Its divergent hierarchy (no `AGENT`, different ranks) was a same-export-name landmine.
@@ -59,6 +66,7 @@
 ## v0.67.32 (2026-11-30)
 
 ### CSV formula-injection guard hardened; commission + CSV math pinned by tests
+
 - `sanitizeCsvValue` (src/lib/csv-export.ts) only anchored its formula trigger at the first character, so cells like `"  =SUM(...)"` slipped past — several spreadsheet importers trim leading whitespace and then evaluate. The guard now also checks the trimmed form. Phones (`+1...`) and negative numbers remain untouched.
 - New tests: `tests/csv-export.test.mts` (RFC-4180 escaping, formula guard incl. whitespace bypass, CRLF output, empty-row headers) and `tests/commission.test.mts` (bps clamping, sold-over-list basis, default/override concessions). Root suite 152 pass / 0 fail.
 - Deployed to Hetzner (tarball md5 `632142261de6fa539d979d56feb64f18`): verify-live-prod ALL PASSED, smoke-auth ALL PASSED.
@@ -66,6 +74,7 @@
 ## v0.67.31 (2026-11-30)
 
 ### Foreclosure notice parser: first tests, three real extraction bugs fixed
+
 - foreclosureworkflow was the only subproject with zero tests. New `tests/foreclosure-parser.test.mts` (root suite) covers the Macomb county parser + the LLM parser's async-only contract; writing it surfaced three live defects, all fixed in FC submodule `b819527`:
   - Owner name collapsed to one letter ("Jane Doe" → "J"): the mortgagor regex's bare `an`/`to` terminators matched inside names. Terminators are now whole-word/delimiter bounded.
   - City collapsed to one letter ("Sterling Heights" → "S") and the address capture ate the rest of the sentence: replaced with structured street/city/zip capture groups.
@@ -75,6 +84,7 @@
 ## v0.67.30 (2026-11-30)
 
 ### ContentPlanner navigation escaped its mount
+
 - CP was the only sub-app using `assetPrefix` instead of `basePath`: JS loaded, but every Link (`/dashboard`, `/campaigns`, ...) resolved to the domain root — the main CRM. Fixed with `basePath: '/contentplanner'` (same pattern as leadg/foreclosure/aicrm/leadcaller) in CP submodule `76e61be`.
 - nginx: the `/contentplanner/` block stripped the prefix (`proxy_pass ...:3213/;`) while siblings pass the full path; flipped live (both sites-available and the sites-enabled COPY nginx actually serves — the repo script now prefers sites-enabled) and in `deploy/add-contentplanner-nginx.sh` + `deploy/add-all-subservices-nginx.sh`.
 - Verified live: `/contentplanner/` 308→`/contentplanner`, `/contentplanner/dashboard|login|ai-studio|campaigns` 200, every href in the dashboard HTML mount-prefixed, JS/CSS chunks 200, main CRM `/` 200, root suite 136 pass / 0 fail. CP rollback backup: `/tmp/contentplanner-backup-20261130-105733`.
@@ -83,7 +93,9 @@
 ## v0.67.29 (2026-11-17)
 
 ### Sixteen internal APIs gated (external probe found them open)
+
 An independent re-probe (Bobbi) found the flagship still answering anonymous callers on a batch of data routes the earlier sweeps never covered — and she was right, re-verified live before fixing. All now require an authenticated workspace session, scoped to the caller's workspace:
+
 - **Data leaks closed:** `/api/scoring` (full scored lead list with names), `/api/gamification` (staff names/emails), `/api/reporting`, `/api/data-quality`, `/api/search-alerts` (lead names/emails), `/api/client-portal` list (contact details).
 - **Write surfaces closed:** audit-entry forging (`/api/audit` POST), voice API-key overwrite (`/api/voice-settings` PUT), S3 presign minting (`/api/uploads`), folder config + filesystem scans (`/api/folder-detection`), and full CRUD on `/api/offers`, `/api/partners`, `/api/referrals`, `/api/objections`, `/api/partner-permissions`, `/api/websites` (list/create/edit), `/api/client-portal` create.
 - **One write path could never work:** partner-permissions PUT used an invalid Prisma upsert (no unique key) and always threw — replaced with find-then-write.
@@ -94,7 +106,9 @@ An independent re-probe (Bobbi) found the flagship still answering anonymous cal
 ## v0.67.28 (2026-11-17)
 
 ### Brutal-roast fix pass (ChatGPT + Gemini roasts collected; Bobbi's pending in her thread)
+
 The three-AI roast mostly re-ranked this lane's own verified findings (all already fixed in .21–.27). The systemic remainder shipped here:
+
 - **Standing cross-app auth gate** (`deploy/smoke-auth.mjs`): unauthenticated writes refused + real test-identity sessions across all six mounted apps — 12/12 PASS. Run after every deploy.
 - **MCP reads can no longer return the wrong record.** `get_contact` (main + AICRM) treated a missing id as "no filter" (Prisma undefined semantics) and returned the tenant's first contact for a bogus id; AICRM `log_activity` could log against the wrong contact the same way, and main `log_activity` dumped raw Prisma FK errors. All now validate targets and error cleanly — verified live across all three MCP servers.
 - **FOOM pricing is behind the billing gate.** The merged FOOM code published an unapproved add-on price list ($49–$199/mo) on `/universal`, violating billing governance. Prices now render only when `BILLING_CHECKOUT_ENABLED=true` (fail-closed); otherwise "Pilot pricing". This also means the FOOM universal code + its `auth.ts` change are now deployed (they rode along in these builds); all auth surfaces re-verified via the smoke gate + full verify.
@@ -105,6 +119,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.27 (2026-11-17)
 
 ### LeadCaller + LeadG logins were broken; LeadG was inert for ~15s per page
+
 - **LeadCaller (submodule): nobody could sign in through the UI.** The root layout had no `SessionProvider`, so next-auth/react posted credentials to the domain-root (main CRM) auth routes and every login failed with "Invalid email or password" — while the same credentials worked against LeadCaller's own API. Added the mount-pinned provider (`/leadcaller/api/auth`), mirroring Foreclosure's earlier fix. Also: the globally-mounted web dialer fetched a Twilio token on every page including login (401 console errors); it now only fetches when signed in, and the expected "telephony not configured" state no longer console-errors. Verified: browser login reaches the dashboard with a clean console.
 - **LeadG (submodule): the whole app appeared dead for ~15 seconds per page.** Its layout loaded fonts from Google Fonts at runtime; that stylesheet took ~11s in-browser and a pending stylesheet blocks all script execution — pages rendered but never hydrated, so forms submitted natively (lead data went out as GET query strings) until the CSS arrived. Fonts are now self-hosted via `next/font` (build-time download, own origin); hydration is immediate. Same missing-`SessionProvider` login fix as LeadCaller. Verified: login reaches the dashboard; lead creation posts properly.
 - **LeadG lead detail crashed for every lead (React #438).** The page used the Next 15 `use(params)` Promise pattern on Next 14, where params is a plain object. Now reads params directly. Two more root-absolute template fetches in LeadG were also rewired to `apiUrl()`. Verified: the detail page renders contact, timeline, and actions with zero errors.
@@ -113,6 +128,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.26 (2026-11-17)
 
 ### Foreclosure writes were all hitting the main CRM; AICRM stage moves silently no-opped
+
 - **Foreclosure (submodule): every client write went to the wrong app.** The Foreclosure app is mounted at `/foreclosure`, but 18 client fetches used root-absolute `/api/...`, which resolves to the main CRM — creating a lead, notes, tasks, SMS/email actions, sequence enroll, tags, documents, contacts, relatives, enrichment, CSV import, user management, and settings all received the main app's 401 and silently failed. The `apiUrl()` helper existed for exactly this (and LeadG already used it everywhere) but was wired into only 3 FC files. All 18 call sites now go through `apiUrl()`, with a regression test that walks the FC tree and fails on any root-absolute fetch. Verified in a real browser: Add Lead now creates the lead and lands on its detail page.
 - **AICRM (submodule): `update_lead_stage` silently did nothing.** It ignored the natural `stageName` argument and, given nothing it recognized, returned the unchanged lead with a success shape — even for a nonexistent stage. It now resolves stage names against the brokerage's pipeline stages (case-insensitive in code; the libsql datasource lacks Prisma's insensitive mode), validates status against the enum, verifies stage IDs, and errors clearly on a no-op update. Verified live: move to "Contacted" and back, bogus stage and empty update both error.
 - Foreclosure login itself is healthy (DB user + bcrypt; bootstrap credential correctly gated to non-production), and LeadG was audited clean for the same fetch disease (22 mount-aware calls, zero bare).
@@ -120,6 +136,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.25 (2026-11-17)
 
 ### Deals + campaigns write paths verified; approvals views fixed
+
 - **Deals UI write verified end-to-end:** New Deal modal → pipeline → detail page, with the row confirmed in the database (stage whitelist on stage moves was already in place). No code change needed.
 - **Campaign lifecycle verified end-to-end:** created a Smart Plan in the UI, applied it to a test lead from the lead page (the full 3-step drip schedule materialized with correct delays), then stopped it (pending drip tasks cleared, audit activity written). No outbound was possible: with no Twilio/Resend keys, send attempts throw before dispatch — checked in code and by design of the test (test lead, fake contacts).
 - **Approvals: the Approved/Rejected views could never show anything.** `GET /api/approvals` only returned PENDING items, so after any refresh the decided filters were permanently empty. GET now returns recent approvals in all states and the page filters client-side. Also, the page toasted "Approval approved" even when the API refused (409/400) — it now surfaces the API's reason. And the PATCH whitelist from v0.67.24 learned the dashboard's vocabulary: the UI sends `approved`/`rejected`, the API accepts verb + past-tense and stores the canonical form. Verified in a real browser: seed → approve in UI → appears under the Approved filter.
@@ -128,6 +145,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.24 (2026-11-17)
 
 ### Task creation was silently broken; approvals deciding is now guarded
+
 - **Add Task never worked.** The modal has no dueTime input, so `formData.get('dueTime')` is `null`; the zod schema's `.optional()` rejects null (zod v4 calls it a bare "Invalid input"), so every submit failed validation and no task was ever created. Both task write actions now normalize FormData fields to `string|undefined` before validating. Verified end-to-end in a real browser: modal submits, closes, and the task is in the database and the list. (Sibling actions audited: activity/workflow schemas are null-safe; deal actions take typed objects.)
 - **Approvals PATCH hardened.** It used to look up any activity by id (any workspace, any type), store whatever `action` string arrived uppercased as the status ("banana" → "BANANA"), and let decided approvals be flipped back and forth. It now scopes to the caller's workspace + APPROVAL activities, whitelists approve/reject into APPROVED/REJECTED, and returns 409 on an already-decided approval. Verified live: banana → 400, approve → APPROVED, re-decide → 409.
 - Write-path battery otherwise green: leads create/read-back (201), validation 400s, unauthenticated 401s, inbox shape healthy. Noted for a product call: duplicate lead creates are silently accepted (two 201s for one email) — filed, semantics unchanged.
@@ -136,6 +154,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.23 (2026-11-17)
 
 ### Settings key health: unreadable keys are labeled, and cannot be activated
+
 - The AI Models panel happily listed OpenAI as configured even though its stored key is a dev fixture that prod cannot decrypt. `GET /api/ai/provider-setting` now reports per-provider `keyHealth` (decrypt probe; key material never leaves the server), the provider select labels it "OpenAI (key unreadable — re-save below)", and the switch endpoint refuses to activate an unreadable key with a plain re-save instruction. Verified live: switch attempt → 400 with that message; the active provider stayed DeepSeek.
 - "Test Connection" no longer rubber-stamps: the probe budget rose from 16 to 512 tokens (reasoning models were truncating the marker and "passing" with reasoning fragments) and the endpoint now verifies the `provider-ok` marker (whitespace-tolerant) before reporting success. Verified live: `{"ok":true,"reply":"provider-ok"}` from DeepSeek.
 - Full dashboard sweep this pass: all 36 sections render with zero console errors and zero 5xx; lead/deal detail pages hydrate cleanly (the old PM2 InvariantError noise does not reproduce on the current build); calendar renders; all 8 settings tabs verified.
@@ -143,6 +162,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.22 (2026-11-17)
 
 ### RAG counts made true + the fake workflows assistant made real
+
 - **RAG context counts were sample lengths, not totals.** `buildChatContext` capped its lists at 8/8/6/12 and reported those lengths as the workspace counts, so the chat model believed "leads=8" in a 17-lead workspace. Counts are now live COUNT queries and the lists are labeled "sample of N". Verified live: chat quoted leads=17, contacts=24, deals=9 from context alone, no tools.
 - **The workflows sidebar "AI Assistant" was simulated.** It answered with canned text after an 800ms delay behind a green "Active Copilot" badge. It now posts to the real AgentCore endpoint (rules + active-provider LLM) and renders real results, with honest failure states. Verified in a real browser: clicking "Hot Leads" returned the live answer ("0 hot leads right now. Next step: work the newest leads…"). Quick prompts now use commands that actually execute.
 - **Provider-neutral branding:** chat widget header/greeting and the sidebar no longer claim to be "Gemini" — the provider is whatever Settings selects (currently DeepSeek).
@@ -154,6 +174,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.21 (2026-11-17)
 
 ### BYO-AI chat + voice surfaces made real (and one silent downgrade exposed)
+
 - **Security:** `/api/agentcore/voice-command` answered unauthenticated requests with lead names/phone numbers. It now resolves workspace+user from the NextAuth session (`requireWorkspaceAccess`); verified live: unauthenticated 401, authenticated 200 with real data. Its parser also routes "show me the report" to the report instead of search.
 - **Dashboard AI chat rebuilt on the active provider.** It was hardwired to DeepSeek through a version-skewed AI SDK stack that 500'd in prod (`toAIStreamResponse is not a function`, then `Unhandled chunk type: response-metadata`). It now speaks the OpenAI-compatible Chat Completions API via `getActiveChatEndpoint()` (OpenAI/DeepSeek/Qwen/Gemini), executes its 7 CRM tools server-side in a bounded 3-round loop, and streams text in the format the client parses. Verified live: `getLeadCount` returned the true 17; `createTask` created a real task.
 - **Silent provider downgrade exposed and fixed.** The stored "OpenAI" vault key was a dev fixture (`test-key-123`) encrypted under the dev fallback secret, so prod decryption failed and every "OpenAI active" completion silently ran DeepSeek. The vault now logs decrypt failures, and the chat returns an explicit 503 ("re-save the key") when the selected provider's key cannot load. Active Provider switched to DeepSeek (env key) — the only provider with a working key today; a real OpenAI key re-save + switch-back is an owner Tier-1 item.
@@ -164,72 +185,85 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.20 (2026-11-16)
 
 ### CRM servers registered in HyperNexus (docs)
+
 - All three CRM MCP servers registered in the kernel config: kernel search surfaces LeadCaller first for "call a lead". Live call proxying is not implemented in this kernel build, so direct MCP (find_tools/list_all_tools) remains the working path — HyperNexus as discovery accelerator, never a lock-in, per the BYO-AI principle.
 
 ## v0.67.19 (2026-11-16)
 
 ### LeadCaller MCP auth sealed + cross-server tool fan-out
+
 - LeadCaller MCP was fully unauthenticated (lead names + phone numbers readable by anyone). It now requires a session cookie or `LC_MCP_TOKEN` bearer (401 verified, bearer verified).
 - New `list_all_tools` on the main MCP server live-merges aicrm's tool list via a shared sibling token (deploy-preserved on both sides), with LeadCaller by SSE pointer — one call sees all three servers. 82 tests pass.
 
 ## v0.67.18 (2026-11-16)
 
 ### find_tools — cross-server tool discovery
+
 - Main MCP server gains `find_tools`: ask in plain words ("call a lead", "summarize my brokerage") and get ranked local tools plus pointers to the sibling server that holds the specialized ones (endpoint, transport, auth). Verified live through a per-user token. 81 tests pass.
 
 ## v0.67.17 (2026-11-16)
 
 ### AgentCore interpreted intents execute for real
+
 - The LLM fallback used to return its interpreted plan as text. It now maps to a whitelist of read-only executors (summary, contact/lead/task lists, hot-lead count, contact lookup) and runs them; writes remain on auditable rule patterns. Fixed the rule parser reading possessive "my" as a contact name. Verified live: all three previously-broken commands return real data. 79 tests pass.
 
 ## v0.67.16 (2026-11-16)
 
 ### AgentCore live verification (docs)
+
 - NL commands run live through the switched OpenAI provider (interpretation 2.7s, usedLLM). Filed: LLM fallback interprets but does not yet execute queries; rule parser misreads possessive "my" as a contact name. One post-swap 504 was cold-start transient (re-ran 200).
 
 ## v0.67.15 (2026-11-16)
 
 ### ContentPlanner auth sealed; mount outage recovered
+
 - Credentials login authenticated any known email with no password check (no password field exists) — now credentials succeed only via the gated local demo path; real users use GitHub OAuth. Fail-closed verified live (401). Sign-in redirect keeps the `/contentplanner` mount; dead demo button hidden in prod.
 - Incident: a failed build's stub tarball briefly took the mount down (~15 min); recovered via fixed rebuild (MD5-verified) and the packager now aborts on incomplete builds.
 
 ## v0.67.14 (2026-11-16)
 
 ### Chat consolidation + repo sanitization + docs refresh
+
 - `/dashboard/chat` (duplicate of the inbox's TeamChat over the same data) now redirects to `/dashboard/inbox`; duplicate sidebar item removed, coverage-rule card link retained. Verified live.
 - Deleted 5 duplicate local branches (all 0-ahead of main); all 8 submodules confirmed at their origin tips. MEMORY/VISION/IDEAS/DEPLOY refreshed with the v0.67.x architecture (auth guards, mount-prefix discipline, provider resolver, MCP/token model, Super-Arm phase). 75 tests pass, verify-live-prod ALL PASSED.
 
 ## v0.67.13 (2026-11-16)
 
 ### Per-user MCP tokens (BYO-AI identity)
+
 - Settings → MCP Server: "Connect Your Own AI" — generate/rotate/revoke a personal `recm_` token (shown once, stored as SHA-256 hash only). The MCP endpoint accepts it as Bearer and runs every tool strictly as that user in their workspace; the env service token remains as fallback. Full lifecycle verified live (generate → Bearer-only calls → revoke → 401). 74 tests pass.
 
 ## v0.67.12 (2026-11-16)
 
 ### Full MCP tool matrix verified (docs)
+
 - All 26 MCP tools across main CRM (9), aicrm (12), and LeadCaller (5) exercised live: reads, writes (with cleanup), gated voice actions, and honest not-configured/not-found degradations. No code changes.
 
 ## v0.67.11 (2026-11-16)
 
 ### LeadCaller voice tools over MCP (approval-gated)
+
 - New MCP tools: `list_callable_leads`, `get_lead_call_history`, and `start_outbound_call` — the last requires explicit `confirm: true` and genuine Vapi configuration, and refuses honestly otherwise (never a mock call). Placeholder Vapi phone-number ID and webhook domain replaced with settings/env values. Verified live over the SSE transport (gate + not-configured paths).
 - Disk self-defense: pruned deploy churn (91% → 86%); `swap-safe.sh` now keeps only the newest 2 backups. 72 tests pass, verify-live-prod ALL PASSED.
 
 ## v0.67.10 (2026-11-16)
 
 ### Plug-and-play AI provider switching
+
 - Settings → AI Model Keys gains an **Active AI Provider** switch (OpenAI, Anthropic, Gemini, DeepSeek, Qwen + model + Test Connection). One resolver (`lib/ai/active-provider.ts`) now powers the command engine and lead scoring — previously DeepSeek-hardcoded, so other stored keys were never used. Verified live with a real completion ("provider-ok"). 69 tests pass.
 - Recorded the BYO-AI / Super-Arm roadmap (ROADMAP Phase 18): HyperNexus as MCP router with cross-LLM memory, sector arms (real estate first; dental/medical parked until revenue), per-user MCP + voice control as next builds. Not pitch-ready until verified in a real MCP client session.
 
 ## v0.67.9 (2026-11-16)
 
 ### Team Chat create fixed + Agent Websites hydration fixed
+
 - Team Chat "New Chat" always 400'd: the form hardcoded `participantIds: []`. It now loads workspace members from `/api/team`, requires a selection (1 for DM, 2+ for groups), and shows errors inline. Verified live (room created, then cleaned up).
 - `/dashboard/agent-websites` threw React #418: history rows were `<button>`s nesting action `<button>`s (invalid HTML). Rows are now keyboard-accessible divs. Regression tests added for both.
 
 ## v0.67.8 (2026-11-16)
 
 ### LiveAudio console spam fixed, settings routes consolidated, LeadG auth guard
+
 - LiveAudioMonitor no longer dials `ws://localhost:8090` from public origins (localhost/env-gated, reconnect capped at 3, quiet "Local only" state). Verified live: zero WS attempts.
 - Settings: 8 duplicate subpages now redirect into the consolidated `?tab=` settings page; Branding/Team panels extracted to shared components (tabs importing route files crashed - pinned by test).
 - LeadG: inert `withAuth` replaced with the getToken guard (logged-out dashboard hung on "Loading…"); built on Hetzner (laptop npm TLS-blocked) and deployed - 307 to /leadg/login verified.
@@ -237,11 +271,13 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.7 (2026-11-16)
 
 ### Consolidation audit + LeadG bootstrap (docs)
+
 - Verified prior consolidation holds (reporting/analytics redirect, one-page CommandCenter, tidy scripts). LeadG had never been bootstrapped on prod (no organizations): created test org + admin and verified its authenticated screens live. Noted logged-out LeadG dashboard hangs on a loading state instead of redirecting to login.
 
 ## v0.67.6 (2026-11-16)
 
 ### Sub-app auth saga closed + aicrm register/MCP repaired + LC MCP unblocked
+
 - Foreclosure login bounce root-caused: its SessionProvider called the main CRM's `/api/auth/session`, deleting the foreclosure session cookie. `basePath="/foreclosure/api/auth"` (fc c7165c3) + regression test; full authenticated tour passes. Sign-in redirects now keep the mount prefix; stale session cookies are expired on both cookie paths (fc/lc/main).
 - aicrm: registration 500 fixed (create Tenant before Brokerage, ada3d61); MCP 500 fixed (missing Linux libsql binary; deploy script self-heals); MCP tool executors aligned to the real schema (tenantId scoping, 97df985). MCP verified end-to-end (12 tools, CRUD + summarize 200). Regression tests added (52 pass).
 - LeadCaller MCP SSE was swallowed by nginx proxy buffering: patched live + `deploy/add-leadcaller-nginx.sh`; handshake/initialize/tools-list flow through the domain.
@@ -250,39 +286,46 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.67.5 (2026-11-16)
 
 ### Loop pass 6 - live prod deep interactions (docs)
+
 - On prod only: CSV export (real 18-row download), calculator live recompute, MLS form, mobile nav (drawer -> Listings -> close), branded 404, auth matrices (401/307 across sub-apps). Zero console errors, no code changes.
 
 ## v0.67.4 (2026-11-16)
 
 ### Owner rule: live-only testing + calendar hydration fix
+
 - No local servers anymore: killed local dev, enabled env-gated break-glass admin on Hetzner (server .env only) and ran the full 38-route dashboard tour live on prod (38/38).
 - Fixed React #418 on /dashboard/calendar (server-clock SSR vs browser-clock hydration): date now mounts client-only. Deployed (MD5 matched); re-probe clean, verify-live-prod ALL PASSED. Loop job c20b60f1 carries the live-only rule.
 
 ## v0.67.3 (2026-11-16)
 
 ### Loop pass 5 - interaction & API verification (docs)
+
 - Verified: sign-out lifecycle, CommandCenter filter (incl. empty state), offer-draft form, client portal, reporting/health/listings APIs. Pruned own old Hetzner backups (85%, 12G free). No code changes.
 
 ## v0.67.2 (2026-11-16)
 
 ### SECURITY: aicrm auth guard activated (was fully public)
+
 - `/aicrm/api/contacts` served contact PII unauthenticated: the JWT guard lived in `src/proxy.ts`, unrecognized on Next 15 (empty middleware manifest deployed). Renamed to `middleware.ts` + Turbopack root pin (aicrm dfb072c), deployed; set a real server-side `JWT_SECRET` (the fallback was public in-repo) and made deploy-aicrm.sh preserve it. Verified: APIs 401, pages 307 to /login, forged old-secret cookie rejected.
 - Tray audited + launch-tested; 404/stale-cookie/Esc/lead-detail paths verified; prod logs swept (benign noise; legacyleads Redis errors are other-lane).
 
 ## v0.67.1 (2026-11-16)
 
 ### Loop pass 3 - feature verification (docs)
+
 - Verified in browser: dark mode full cycle, Cmd-K palette navigation, Focused Section mode, print-media rendering. Prod mounts + webhook guards re-probed healthy. No code changes.
 
 ## v0.67.0 (2026-11-16)
 
 ### Loop pass 2 - mobile nav, settings dedup, webhook hardening
+
 - New MobileNav (hamburger + SidebarNav drawer) verified in browser (47 links, auto-close). Settings duplicate heading removed; 11 tabs + MLS fields verified.
 - Foreclosure voice webhook: 400 on malformed callbacks (was 500). aicrm 408 transient (4/4 healthy). Deployed; verify-live-prod ALL PASSED.
 
 ## v0.66.9 (2026-11-16)
 
 ### Exhaustive browser test pass - 3 production defects fixed & deployed
+
 - Tested (Edge CDP + agent-browser, desktop + mobile, prod + local): public pages, 37/37 dashboard routes, tooltip hover confirmed, calculator live recompute, lead form, Universal sector/RTL switching, all mounts. Tests 52 pass; verify-live-prod 17/17.
 - leadcaller: prefix-aware `apiUrl()` for all 25 client API calls (stats/dialer were hitting the main CRM and failing JSON parse).
 - leadcaller + foreclosure: replaced inert `withAuth` middleware with getToken guard (pages 307 to /login, APIs 401 JSON); foreclosure login no longer advertises default credentials; Prisma clients regenerated with debian engine (fixes 500s).
@@ -291,37 +334,44 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.66.8 (2026-11-16)
 
 ### Proposal wording approved (docs)
+
 - Owner approved Bobbi's Hank pilot proposal wording (60-day, $500 setup + $500/mo, United Beats LLC). Bobbi notified via CDP; Hank signature is next on her side. Docs-only; prod app v0.66.3.
 
 ## v0.66.7 (2026-11-16)
 
 ### Catch-up + redundant branch cleanup (docs)
+
 - Session catch-up (01a1d1b1 + 01a1d8a5): tests 49 pass / 0 fail, verify-live-prod ALL PASSED, Hetzner disk 84% + 14 PM2 online. gh CLI auth confirmed restored (CI 5/5 green).
 - Deleted 6 redundant origin branches (0 unique commits vs main; SHAs recorded in HANDOFF for restore). Synced package.json version to 0.66.7. Docs-only; prod app v0.66.3.
 
 ## v0.66.6 (2026-11-15)
 
 ### Focused test pass (docs)
+
 - Focused suites green: auth-guard + billing + universal 16/16 (auth env-gate pinned, billing stays disarmed by default). Prod v0.66.3 healthy (14 PM2, / 200). Docs-only bump.
 
 ## v0.66.5 (2026-11-15)
 
 ### Hetzner disk cleanup (docs)
+
 - Pruned stale rollback dirs keeping newest per app (ercm 1794826859 kept; removed 2x324M ercm, 121M legacyleads-api, misc small): disk 85% -> 84%. Main consumer is /var/www/fwber 6.9G (other lane - untouched). Prod re-verified: 14 PM2 online, / 200. Docs-only; prod app v0.66.3.
 
 ## v0.66.4 (2026-11-15)
 
 ### Steady-state + log watch (docs)
+
 - Sync 0/0 at 360ecbb; dashboard 36/36 linked, 87 tooltip refs. Prod: 14/14 PM2 online, error log only stale Server Action browser noise, verify-live-prod green on v0.66.3. Watch: server disk 85% (11G free, was 80%) - cleanup candidate next pass (keep newest backups). Docs-only; prod app remains v0.66.3.
 
 ## v0.66.3 (2026-11-15)
 
 ### Security: hardcoded universal-admin credential removed
-- src/lib/auth.ts: the unconditional admin@excellegacyrealtygroup.site / admin123 OWNER login (found by the Antigravity lanes auth audit, idx 1304-1313) is now env-gated behind AUTH_UNIVERSAL_ADMIN_PASSWORD (+ optional AUTH_UNIVERSAL_ADMIN_EMAIL); unset env = disabled. Env-gated demo-user unchanged. New tests/auth-guard.test.mts (2/2) pins this; money-paths test reads the env password. NOT yet deployed - production still runs v0.66.2 until the next deploy.
+
+- src/lib/auth.ts: the unconditional <admin@excellegacyrealtygroup.site> / admin123 OWNER login (found by the Antigravity lanes auth audit, idx 1304-1313) is now env-gated behind AUTH_UNIVERSAL_ADMIN_PASSWORD (+ optional AUTH_UNIVERSAL_ADMIN_EMAIL); unset env = disabled. Env-gated demo-user unchanged. New tests/auth-guard.test.mts (2/2) pins this; money-paths test reads the env password. NOT yet deployed - production still runs v0.66.2 until the next deploy.
 
 ## v0.66.2 (2026-11-15)
 
 ### Public SKU Sweep & Hank Pilot Demo Polish (MLS Office ID + Workspace CSV Exports)
+
 - **Full Public & Dashboard SKU Sweep:** Removed all remaining legacy `v0.63.0` static `$497 / $997 / $1,497` (`497`, `997`, `1497`) price tags and invoice promises across `/`, `/trust-services` (including JSON-LD `Offer` metadata), `/trust-course`, `CommandCenter.tsx`, `SidebarNav.tsx`, `dashboard/marketing/page.tsx`, and `dashboard/help-center/page.tsx`, replacing them with consultation/proposal inquiry copy and adding automated source + live-production regression assertions (`tests/billing.test.mts`, `deploy/verify-live-prod.mjs`).
 - **Broker MLS Office ID & Encrypted Token Polish (`MlsConnectionForm.tsx`):** Updated `/dashboard/settings?tab=integrations` with explicit **MLS Member ID (Broker / List Agent Key)**, **MLS Office ID / Organization ID (OUID)**, and **Broker / Server RESO Token (encrypted at rest)** labels and saved-connection badges (`Office ID`, `token encrypted`) for Hank's live brokerage walkthrough.
 - **Workspace RFC-4180 CSV Exports & Searchable Foreclosure Sessions (`src/lib/csv-export.ts`, `src/app/api/export/route.ts`, `WorkflowSessionsPanel.tsx`, `workflow-studio.tsx`, `deals/page.tsx`):** Added formula-injection-safe RFC-4180 CSV serializer (`objectsToCsv`), workspace-scoped `GET /api/export?entity=foreclosures|deals|leads|contacts`, one-click **Export CSV** buttons on Deals Pipeline, Workflows Hub, and inside `WorkflowStudio`, and upgraded `WorkflowSessionsPanel` on `/dashboard/workflows` to surface all saved `DRAFT`/`IN_PROGRESS`/`COMPLETED` sessions with instant search across mortgagor/owner, address, county, and parcel ID (`46 pass / 0 fail`).
@@ -329,6 +379,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.66.1 (2026-11-15)
 
 ### Pricing & Billing Governance Patch — Disarm Self-Serve Checkout & Restore Lead-Only Forms
+
 - **Self-Serve Billing & Invoice Gate Disarmed (`src/lib/billing/checkout.ts`, `src/app/api/billing/checkout/route.ts`):** Removed unapproved `$199/mo` Universal CRM core and `$497 / $997 / $1,497` checkout SKUs, `INV-UB-*` invoice issuance, and automatic `PROPOSAL` `Deal` creation from `/api/billing/checkout`. Self-serve checkout now defaults to disarmed (`isBillingCheckoutArmed` requires explicit `BILLING_CHECKOUT_ENABLED=true`, never arming from `STRIPE_SECRET_KEY` alone; `GET` returns `{ armed: false, mode: 'lead_only' }`, `POST` returns HTTP `403`). Replaced fixed SKU quoting with `buildCustomBillingQuote()` for explicit owner-approved proposals only (Robert's only approved RealEstateCRM commercial terms on record: Hank 60-day pilot at `$500` setup + `$500/mo`).
 - **Lead-Only Public Inquiry Forms Restored (`TrustLeadForm.tsx`, `UniversalProvisioner.tsx`):** Reverted `/trust-services` (`TrustLeadForm.tsx`) and `/universal` (`UniversalProvisioner.tsx`) public forms to capture lead inquiries strictly via `POST /api/leads/external` with zero automatic invoicing or `PROPOSAL` deal creation, while preserving all `v0.66.0` non-billing improvements (`DashboardLayout` live brand/RTL/sector shell, `sync-scheduler.ts` `127.0.0.1:${PORT || 3000}` loopback fix, `assignedAgentEmail` guard, and `POST /api/billing/webhook` HMAC-SHA256 verifier).
 - **Production Audit & Owner-Split Governance:** Read-only Hetzner SQLite/filesystem audit confirmed **zero** `data/billing-orders.json` records, **zero** checkout leads, and **zero** unapproved `PROPOSAL` deals were created during `v0.66.0`. Documented strict credential owner boundaries (Hank-only: broker approval, MLS Member/Office ID, and broker RESO token entered via secure CRM integrations UI; Robert/United Beats LLC-only: Twilio phone number, Resend key, Stripe keys) and labeled Hetzner `.env` checks as `lane-reported (key-name presence only, not end-to-end verified)`.
@@ -336,6 +387,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.66.0 (2026-11-14)
 
 ### Dual-Mode Stripe / Mercury Billing Engine, Live Dashboard Sector Shell & Prod Scheduler Fix
+
 - **Unified Checkout & Invoice Engine (`docs/UNIVERSAL_CRM.md` Rollout #4 + TSF Checkout):** Added client-safe `src/lib/billing/checkout.ts`, server-only `src/lib/billing/order-store.ts` (`data/billing-orders.json`), `GET/POST /api/billing/checkout`, and `POST /api/billing/webhook` (RFC HMAC-SHA256 `stripe-signature` verification + replay-window check). Supports all 5 TSF SKUs (`$497` course, `$997` assembly, `$997` Excel Legacy client bundle, `$1,497` standalone bundle, `$1,497` concierge) and recurring Universal CRM subscriptions (`$199/mo` core + sector-filtered United Beats LLC add-ons). Launches live Stripe Checkout automatically when `STRIPE_SECRET_KEY` is present, or issues an official itemized invoice (`INV-UB-YYYYMMDD-XXXX`) payable via Mercury ACH/Wire or Check payable to United Beats LLC while creating linked CRM `Contact`, `Lead`, and `Deal` (`stage: 'PROPOSAL'`; auto-advances to `'CLOSED_WON'` on Stripe webhook).
 - **Interactive Checkout UI Wiring:** Upgraded `src/components/trust/TrustLeadForm.tsx` on `/trust-services` (including `$997` Excel Legacy client-rate toggle on Master Bundle) and `src/components/universal/UniversalProvisioner.tsx` on `/universal` + `/dashboard/settings?tab=sector-pack` to issue real checkouts/invoices with one-click copyable invoice references.
 - **Live Dashboard White-Label & Sector Shell (`src/app/dashboard/layout.tsx`):** Resolved `WorkspaceBranding` + `UniversalTenantRecord` directly inside `DashboardLayout` so every `/dashboard/*` route reflects the workspace's live brand mark/name, applies `dir="rtl"` for RTL locales (`ar`), and renders a clickable header Sector & Locale badge (`🌍 Sector • LANG`) with vocabulary tooltip.
@@ -344,6 +396,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.65.0 (2026-11-14)
 
 ### Universal CRM Phase 2 — Tenant Provisioning, 16-Language Dictionary, Sign-In & Test Resilience
+
 - **Tenant Provisioning Engine (`docs/UNIVERSAL_CRM.md` Rollout #2):** Added client-safe `src/lib/universal/tenant.ts`, server-only `src/lib/universal/tenant-store.ts`, and `src/app/api/universal/tenant/route.ts` (`GET` public catalog + workspace resolver; `PUT` RBAC-guarded `manage:workspace` provisioning that updates Prisma `Workspace` white-label brand fields alongside zero-migration `data/universal-tenants.json` sector/locale/UX/add-on state).
 - **Interactive Configurator & Inline Settings Tab:** Built `src/components/universal/UniversalProvisioner.tsx` and wired it both publicly on `/universal` (with live white-label preview, JSON pack manifest export, one-click workspace apply for signed-in admins, and inbound B2B pilot request capture via `POST /api/leads/external`) and inline inside `/dashboard/settings?tab=sector-pack` (`SettingsTabs.tsx`, now 11 inline domains with tooltips). Added Universal CRM cards to `CommandCenter.tsx` and aligned sub-project prod port tooltips (`3218`, `3219`, `3221 / API 3012`).
 - **Complete 16-Language Dictionary & RTL:** Expanded `STRINGS` in `src/lib/universal/platform.ts` so all 16 launch languages (`en/es/fr/de/pt/it/nl/pl/ar/hi/zh/ja/ko/ru/tr/vi`) resolve all core shell keys, with automatic `dir="rtl"` preview on Arabic (`ar`), plus `getLanguage()` and `calculateAddOnSelection()`.
@@ -353,12 +406,14 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.14 (2026-11-14)
 
 ### Below-normal rebuild verification (docs)
+
 - Lint 0 errors (16 warnings); next build compiled successfully in 31.6s (Dynamic-server-usage notices pre-existing). Tests 36 pass / 9 fail, all 9 ECONNREFUSED :3000 (server-dependent; local servers off per owner rule - 40/40 with server up per v0.63.1).
 - Dashboard consolidation re-verified in code: 36/36 routes linked, 74 card hrefs, 61 descriptions, 85 tooltip refs, Money Now first. Prod app remains v0.64.11; docs-only bump.
 
 ## v0.64.13 (2026-11-14)
 
 ### Steady-state verification + headless browser pass
+
 - Sync: root 0/0 at c91d9b2, all feature branches 0 unique vs main, 8 submodules pinned.
 - Headless (agent-browser, production): Command Center renders live KPIs (17 leads, \,069,000 pipeline, 8 listings), Money Now first, info badges on every card; Leads nav renders 17 rows. Screenshots inspected. Tooltip layer did not conclusively pop on synthetic headless hover (markers verified present); FPS re-measure timed out on busy shared Edge (prior pass 58 FPS stands).
 - Tray Quit All Servers verified in code (system-tray.ps1:373); GUI runtime unexercised headless. Docs-only release; prod app remains v0.64.11.
@@ -366,6 +421,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.12 (2026-11-13)
 
 ### Autonomous steady-state loop
+
 - Sync verified: root + 8 submodules 0/0, CI streak green (gh CLI token expired on this machine - git credentials unaffected; owner to re-auth gh).
 - Dashboard re-verified: 36/36 pages covered (UNCOVERED none), 65/65 cards with tooltips; tray Quit All Servers verified in code.
 - Prod: 14 PM2 online, only stale Server Action browser noise in logs; disk 80%. Docs-only release; prod app build remains v0.64.11.
@@ -373,16 +429,19 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.11 (2026-11-13)
 
 ### System health prod ports corrected
+
 - /api/system/health registry prodPorts were the pre-deploy plan (3216/3217/3218) - actual Hetzner assignments: contentplanner-api 3216, legacyleads-api 3217, aicrm 3218, leadcaller 3219, prototype client 3221. TCP health probes now check the real ports (dashboard ServiceHealthGrid labels match reality).
 
 ## v0.64.10 (2026-11-13)
 
 ### Sidebar version sync fix
+
 - Browser verification of prod Command Center (headless, authenticated) caught the sidebar showing VERSION 0.61.8 while prod ran 0.64.7: src/lib/version.ts reads VERSION.md from the deploy dir at runtime, but deploy/package-v3.py never shipped it. Packager now includes VERSION.md; live file updated on Hetzner (no rebuild needed - runtime read). Browser pass also confirmed: KPI strip live (17 leads, ,069,000 pipeline, 8 listings), hub section switching, 58 FPS, /api/reporting 200.
 
 ## v0.64.9 (2026-11-13)
 
 ### Steady-state verification loop
+
 - Sync: root + 8 submodules 0/0, all feature branches redundant (0 unique). CI green streak continues.
 - Prod sweep: 14 PM2 processes online, disk 89%->79% after build-tree cleanup (newest backups kept), no fresh project errors (only stale Server Action browser noise; unrelated vhost errors belong to other lanes).
 - Dashboard re-verified: 36/36 pages covered, 65/65 cards with tooltips; tray Quit All Servers verified in code.
@@ -391,12 +450,14 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.8 (2026-11-13)
 
 ### Deploy-script DB safety net
+
 - deploy-aicrm.sh / deploy-leadcaller.sh: after db push, restore the previous dev.db from backup if push produced a 0-byte file (Prisma .env-precedence pitfall found in v0.64.6) instead of shipping an empty database.
 - Owner: United Beats LLC Mercury account confirmed open (proposal bank blocker resolved, relayed to Bobbi).
 
 ## v0.64.7 (2026-11-13)
 
 ### Dashboard coverage + rate-limit hardening
+
 - CommandCenter: restored Marketing Studio card (other lanes consolidation had dropped /dashboard/marketing-studio - coverage back to 36/36 pages, 65/65 cards with tooltips).
 - contentplanner (4c724d9): express trust proxy=1 behind nginx (ERR_ERL_UNEXPECTED_X_FORWARDED_FOR hardening; deployed to Hetzner contentplanner-api, verified 401 auth + 200 health through the proxy).
 - Prod log audit triage: stale Server Action warnings (post-deploy browsers), legacyleads-api Oct crash log (process healthy), media-workflow Redis socket (1 restart/21d, graceful) - no live errors remain.
@@ -404,12 +465,14 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.6 (2026-11-13)
 
 ### MCP real data + prod DB seeding fixes
+
 - leadcaller (1413ce6): query_mls_inventory now queries the real CRM Lead table (zip/city) with honest empty results - removed hardcoded Downtown/Macomb mock listings; check_agent_availability reports calendar-not-connected instead of invented slots. Verified live via MCP tools/call.
 - Prod DB seeding: leadcaller + aicrm sqlite DBs were empty/missing on Hetzner (db push silently no-oped via .env precedence / Prisma 7 config) - seeded from their build-tree DBs, verified APIs return real data (aicrm /api/contacts 200). Deploy scripts should push with explicit schema + env in future (noted in HANDOFF).
 
 ## v0.64.5 (2026-11-13)
 
 ### LeadCaller MCP 500 fixed (live on Hetzner)
+
 - Two stacked defects: (1) standalone tarball dropped .next/node_modules hashed externals (fixed packager v0.64.4), (2) src/pages/api/mcp.ts connected a module-level singleton MCP Server to every SSE transport - second connect threw Already connected to a transport. Now a fresh Server per connection (leadcaller 8f658bb), message endpoint derived from NEXTAUTH_URL so it carries the /leadcaller prefix.
 - Verified live on Hetzner: SSE endpoint event with prefixed session URL, MCP initialize 202, tools/list returns query_mls_inventory + check_agent_availability. Log audit also fixed foreclosure @prisma/client-<hash> symlink live.
 - Known follow-up (pre-existing, flagged): query_mls_inventory returns hardcoded mock listings - replace with real MLS/DB query or label as demo (fake-data purge precedent).
@@ -417,18 +480,21 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.4 (2026-11-13)
 
 ### Fix: standalone packager dropped Turbopack hashed externals (LeadCaller MCP 500)
+
 - Root cause: deploy packaging walked the standalone tree without following symlinks; .next/node_modules/@modelcontextprotocol/sdk-<hash> (a symlinked dir) never made the tarball, so /api/mcp 500d with ERR_MODULE_NOT_FOUND on Hetzner. Same class as the @prisma/client-<hash> symlink fixed live for foreclosure.
 - New durable deploy/package-standalone.py (followlinks + dereference) replaces ad-hoc packaging; regression test tests/deploy-package.test.mts proves a symlinked hashed external lands in the tarball with real content (pass). Live leadcaller repaired by restoring .next/node_modules from the server build.
 
 ## v0.64.3 (2026-11-12)
 
 ### Reproducible deploys for the 3 new apps
+
 - Added deploy/deploy-aicrm.sh (:3218), deploy/deploy-leadcaller.sh (:3219), deploy/deploy-prototype.sh (api :3012 + client :3221) mirroring the deploy-leadg.sh pattern: timestamped backups, prisma schema restore, absolute sqlite DATABASE_URL pushed in place, PM2 start + save. The v0.64.2 server deploys used ad-hoc /tmp scripts; these are the durable repo versions (nginx mounts are in excellegacyrealtygroup site config; see add-*-nginx.sh pattern).
 - CI: v0.64.1 + v0.64.2 runs fully green (3 consecutive).
 
 ## v0.64.2 (2026-11-12)
 
 ### Hetzner DBs provisioned + 3 new public mounts (owner decisions)
+
 - DATABASE_URL set to Hetzner Postgres for leadg + foreclosure (schemas are postgresql; .env pointed at a sqlite file): provisioned leadg/foreclosure roles+DBs (passwords /root/.leadg-pgpass, /root/.foreclosure-pgpass 600), prisma db push (full schemas verified), PM2 restarted, logins 200. Deploy scripts now read the pgpass URL so deploys cannot revert it.
 - Public nginx mounts added (full-prefix forward, basePath pattern): /aicrm/ (aicrm 01e9b56, PM2 :3218, sqlite pushed at /var/www/aicrm/prisma/dev.db), /leadcaller/ (leadcaller b84fb2b, PM2 :3219, sqlite at /var/www/leadcaller/prisma/dev.db), /prototype/ (prototype 1e760fd, client PM2 :3221 + Express API :3012 via client rewrite; /prototype/api/health 200 publicly). All login pages verified 200.
 - Owner decisions relayed to Bobbi (muse.ai): pilot = pilot fee (not salary), Rob Lykins excluded from the proposal.
@@ -436,6 +502,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.64.1 (2026-11-12)
 
 ### Prod fix: /leadg/ and /foreclosure/ mounts (basePath)
+
 - Public /leadg/ and /foreclosure/ 404d: apps had no basePath, so /_next assets and the /login auth redirect resolved to the domain root (main CRM). Added basePath /leadg (leadG 45b0faa) and /foreclosure (forclosureworkflow dd0f852, incl. new lib/api-base apiUrl + 7 prefixed fetch sites); nginx proxy_pass for both mounts now forwards the full prefix (no trailing slash). Built both apps on Hetzner (nice -n 10), deployed via deploy-*.sh (old builds backed up). Verified: /leadg/login and /foreclosure/login 200 with prefix-correct /leadg/_next + /foreclosure/_next assets.
 - deploy-leadg.sh / deploy-foreclosure.sh: restore prisma/schema.prisma from backup after extract when tarball lacks it.
 - Antigravity v0.63.7 reconciliation + v0.64.0 Universal CRM deployed in the same session chain (see HANDOFF).
@@ -443,15 +510,19 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.63.7+merge (2026-11-12)
 
 ### Antigravity session reconciliation (merged atop v0.64.0)
+
 - Reconciled the parallel Antigravity (Gemini) lane's uncommitted v0.63.7 work: CommandCenter/Sidebar/Settings UI consolidation, marketing + workflows pages, ServiceHealthGrid, tray/watch/start/build script rewrites (BelowNormal), docs overhaul (VISION/IDEAS/ROADMAP/MEMORY), scripts cleanup (CDP variants + scratch archived nondestructively), new /api/system/health. Verified by Muse lane: eslint 0 errors, root build OK, foreclosure 47/47. Submodule mains fast-forwarded to current tips (other lanes advanced them). Version superseded by v0.64.0 Universal CRM foundation from the remote lane; this entry records the reconciliation merge.
 
 ## v0.64.0 (2026-11-10)
 
 ### Universal CRM  sector packs on HyperNexus
-- Core split into sector packs (src/lib/universal/): 8 launch sectors with vocabulary/stages/templates/compliance; Real Estate is Pack #1. 16 languages (incl. RTL Arabic) via 	(); United Beats LLC (Bob & Lum) add-on registry. /universal showcase + docs/UNIVERSAL_CRM.md + tests 4/4.
+
+- Core split into sector packs (src/lib/universal/): 8 launch sectors with vocabulary/stages/templates/compliance; Real Estate is Pack #1. 16 languages (incl. RTL Arabic) via  (); United Beats LLC (Bob & Lum) add-on registry. /universal showcase + docs/UNIVERSAL_CRM.md + tests 4/4.
+
 ## v0.63.6 (2026-11-12)
 
 ### Remaining submodule CI builds fixed
+
 - leadcaller (7ebe374): pin turbopack.root - Next inferred the parent CRM as workspace root and compiled its instrumentation/email-config (missing SES/nodemailer deps in this app).
 - legacyleads (d890579): remove Windows-only @next/swc-win32-x64-msvc dep (EBADPLATFORM on Linux; Next supplies per-platform SWC).
 - contentplanner (84aef5a): 25 strict TS errors fixed (env/payload/query bracket access, JWT parts undefined) - api tsc clean; CI adds prisma generate prebuild.
@@ -460,6 +531,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.63.5 (2026-11-12)
 
 ### Submodule CI builds fixed
+
 - leadg (4648a7c, pushed to RealEstateCRMLLC/leadG): added missing tailwind.config.js + postcss.config.js (Tailwind v3) - fresh next build failed on Next's @tailwindcss/postcss v4 fallback; only the prebuilt standalone bundle worked. Verified locally: webpack compile now succeeds (later @vapi-ai/web type error is a local registry-TLS install gap; dep is in package.json+lock, CI installs it).
 - ci.yml matrix: prisma generate prebuild + CI DATABASE_URL for aicrm/leadcaller/leadg; contentplanner and legacyleads-frontend use npm install (lock drift / Windows-pinned lock) instead of npm ci, with reasons commented.
 - GitHub CI at v0.63.4: Build Main CRM GREEN (lint fix confirmed), Foreclosure Parser Tests GREEN; submodule matrix failures diagnosed above.
@@ -467,6 +539,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.63.4 (2026-11-12)
 
 ### Lint debt cleared - CI Build Main CRM unblocked
+
 - Fixed all 42 src lint errors: 15x jsx-no-duplicate-props (duplicate button type=; last-wins behavior preserved by removing the first), 18x react-hooks/error-boundaries in LeadDetailLayoutClient (JSON.parse isolated in try, JSX rendered after), 6x unescaped entities, missing TooltipContent import (imports page - real bug), missing key on CALCULATOR block, LiveAudioMonitor reconnect via ref (immutability).
 - eslint.config: CommonJS ops scripts (scripts/, deploy/, *.cjs) exempt from no-require-imports (70 errors; require() is correct there), apps/** ignored at root (submodules lint in their own repos; root lint no longer crawls submodule .next output).
 - Result: npx eslint . = 0 errors (16 pre-existing img/alt warnings remain). Local verification: root build OK, npm test 40/40, foreclosure unittest 47/47, 12/12 services HTTP 200.
@@ -474,12 +547,14 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.63.3 (2026-11-12)
 
 ### CI: foreclosure parser job + new app builds
+
 - Added test-foreclosure-parsers job (Python 3.12 + tzdata, unittest discover on scripts/pipelines/foreclosure, 47 tests) - closes Bobbi's gate1 ci.yml leftover directly with owner token (App Workflows permission not needed).
 - Build matrix adds aicrm and leadcaller (both production builds verified locally below-normal).
 
 ## v0.63.2 (2026-11-12)
 
 ### New submodules wired into launchers + push released
+
 - Owner released the push hold in-session: root main pushed to RealEstateCRMLLC/RealEstateCRM (3cc22f4..5ccb815, incl. Gate 1 merge c1e865b + v0.63.1 869869a). Root feature branches (dashboard-newest, 2x jules, 2x rag-consolidation) pushed reverse-synced to main.
 - Wired AI CRM (3007), Lead Caller (3008), Prototype API (3009) into start-all.ps1, start-all.bat, check-status.ps1, and scripts/system-tray.ps1 service registry (12 services). check-status Prototype path now /api/health.
 - AI CRM had only a dev .next (no BUILD_ID): production build run below-normal, then started. All 12 services verified HTTP 200 (foreclosure 308 signin redirect; LegacyLeads web 404 on / known).
@@ -488,6 +563,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.63.1 (2026-11-12)
 
 ### Org transfer to RealEstateCRMLLC + Executive Protocol sync
+
 - All remotes repointed from candlestixxx to RealEstateCRMLLC (root RealEstateCRM + 8 app repos verified live via ls-remote; old remote kept as legacy, tips identical). .gitmodules updated; each repo origin now tracks RealEstateCRMLLC/*.
 - Registered apps/aicrm, apps/leadcaller, apps/prototype as submodules (previously embedded untracked repos); gitdirs absorbed into .git/modules. Total submodules: 8.
 - Fetch --all --tags on root + 8 repos; every main fast-forwarded to origin/main (root v0.63.0 TSF/Command Center included). Branch audit: every feature branch had zero unique commits vs main except root gate1/foreclosure-parser-tests.
@@ -499,14 +575,17 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.63.0 (2026-11-10)
 
 ### TSF Master Bundle  Trust, Security & Future
+
 - New /trust-services page (SEO + Service JSON-LD): TSF Master Bundle by THE EXCEL LEGACY REALTY GROUP  8-module/24-lesson complete course taught by any team realtor, instructor guide + student workbook (PDF/DOCX).
 - Branded newly revised trust docs (Declaration, Appointment of Trustee, Affidavit/Certificate) with circular EL logo, in public/trust-docs/ (PDF + DOCX); generators in scripts/brand-trust-docs.py, brand-trust-pdfs.py, build-master-bundle.py.
 - Lead-magnet gating: Starter Kit unlocks only after full name, email, validated phone, and property address post to /api/leads/external. Pricing: Bundle $1,497 standalone / $997 client add-on, concierge +$500.
 - Homepage services section opens with Trust Services; sitemap adds /trust-services + /trust-course.
 - Executive Protocol repo sync: root + 5 submodules fetched with tags; zero unique commits on every feature branch (no merges needed, nothing dropped); submodules clean at origin/main.
+
 ## v0.62.4 (2026-11-07)
 
 ### Repository synchronization (Executive Protocol)
+
 - Root + all 5 submodules fetched (tags). No upstream fork parent (origin only). Every submodule working tree clean on main; root clean except untracked .opencode/.
 - Branch audit: all 10 feature branches across submodules have ZERO unique commits vs main (identical both directions) — prior v0.62.3 reconciliation holds. No forward merges, cherry-picks, or reverse merges required; nothing dropped.
 - .gitignore retention verified: dev.db / prisma/dev.db / *.sqlite intentionally tracked (check-ignore empty); no memory/session/db exclusions present.
@@ -516,6 +595,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.62.3 (2026-11-06)
 
 ### Repository synchronization (Executive Protocol)
+
 - Root + all 5 submodules fetched (tags, recursive). No upstream fork parent (origin only, not a GitHub fork). Every submodule working tree clean; root had only tracked prisma/dev.db schema churn.
 - Branch audit: every feature branch in every submodule had ZERO unique commits vs main (all prior work already merged). Reverse merge executed: all 10 feature branches fast-forwarded to their repo main and pushed (contentplanner 2, foreclosureworkflow 3, leadg 1, legacyleads 1, media-workflow 3). No forward merges or cherry-picks were necessary; nothing was dropped.
 - Scripts validated: start-all.bat / build-all.ps1 / check-status.ps1 targets all exist at their current paths; no restructuring needed.
@@ -524,26 +604,31 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.62.2 (2026-11-06)
 
 ### Prod DB schema sync + unified credential secret
+
 - Production SQLite DB was behind the schema (missing OwnedProperty/Contract/ContractSignature/ChatRoom/ChatParticipant/ChatMessage tables, Contact lat/lng, User.passwordHash, and all Workspace branding columns). Applied the Prisma-generated additive diff on the server with a timestamped DB backup; row counts preserved (User 4, Workspace 1, Listing 8, Deal 8, Contact 24) and prisma/seed-listings.mjs now runs cleanly against prod.
 - mls-crypto now derives its key from the shared ENCRYPTION_SECRET master first (MLS_ENC_KEY / NEXTAUTH_SECRET kept as decrypt fallbacks), unifying both MLS credential stores on one server secret. No MLS credentials were stored yet, so nothing was invalidated. Note: 2 pre-existing SocialAccount tokens were encrypted under the old fallback key and may need reconnecting.
 
 ## v0.62.1 (2026-11-06)
 
 ### Fail-closed encryption guard
+
 - src/lib/encryption.ts now throws in production if ENCRYPTION_SECRET is unset (previously fell back to a public repo default). ENCRYPTION_SECRET + MLS_ENC_KEY were generated and set on Hetzner (values never logged) before any pilot MLS token is stored.
 
 ## v0.62.0 (2026-11-05)
 
 ### Per-agent MLS connections (RESO) + commission override (owner option b)
+
 - New `MlsConnection` model: each realtor connects their own MLS (MiRealSource / Realcomp / other RESO) with a RESO server token or OAuth client, or registers Member ID only for the brokerage feed. Secrets AES-256-GCM encrypted, never returned by API, never logged. MLS browser passwords are rejected by design.
 - `src/lib/reso-normalize.ts` (pure, tested) + rebuilt `src/lib/reso-api.ts`: RESO OData fetch, test-connection, per-agent sync, and brokerage-feed sync that auto-assigns listings to agents by MLS Member ID. Sync now writes the dashboard `Listing` model (was `PropertyListing`, unread by the UI).
 - APIs: `GET/POST/DELETE/PATCH /api/mls/connections` (test + per-agent sync via PATCH action) and `POST /api/mls/sync` (agent or broker scope), all session + workspace authenticated.
 - Settings -> Integrations gains a Connect MLS form (save / test / sync mine / disconnect / sync brokerage feed).
 - Commission (option b): `Listing.commissionBps` (default 300 = 3%) and `buyerConcessionBps`, editable per listing in the detail modal, validated 0-1000 bps in the listings API; money strip now sums per-listing rates and shows the negotiability notice. Shared math in `src/lib/commission.ts`.
 - Local verification: production build passes on the base commit (Gemini's claimed CI build failure not reproduced); new `tests/mls-reso.test.mts` + calculators 11/11.
+
 ## v0.61.12 (2026-11-05)
 
 ### Meeting of the Minds - RED seller ask vs GREEN integrity price
+
 - The Number layer now draws the seller ask (RED line) against the agent integrity price (GREEN line) with a fair-room band (+/-3%) on one simple scale
 - Green logic in plain 5th-grade words: MLS facts weigh 60%, county BSA/Realist market value 40%, assessed value shown for taxes; every reason printed as simple sentences
 - 5-year projection from presentation day: red path vs green path year by year at the editable market growth rate
@@ -553,6 +638,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.61.11 (2026-11-05)
 
 ### One House, Many Layers + Realtor MLS Connection (Excel Legacy Realty Group)
+
 - Layered calculator: left icon rail (House photo / Numbers / Records / MLS / The Number) over one property at /dashboard/calculators
 - Photo upload: downscaled on device (localStorage for the live appointment) + Save-to-listing via PATCH /api/listings photos
 - Public records layer via existing /api/property-data (BS&A county first, Realcomp fallback) - full record with honest not-configured state, never fabricated; Use market value / Use county tax feed the calculator
@@ -563,6 +649,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.61.10 (2026-11-05)
 
 ### HIGHER or LOWER - find the one number (Excel Legacy Realty Group)
+
 - Solve-for-price game in /dashboard/calculators: agent picks the win condition (DSCR, cash-on-cash, % of income, monthly payment for buyers; walk-away net for sellers) and the calculator solves the exact price where the profit works
 - Live higher/lower play: price slider + steppers, HIGHER / LOWER / AT THE NUMBER banner, gap to the number, profit at the number, one-click 'Take me to the number' / 'Price it at the number'
 - Closed-form solvers in src/lib/calculators.ts (buyerPriceForDSCR/CashOnCash/Affordability/Payment, sellerPriceForNet, priceGame); +4 round-trip tests (10 total, all passing)
@@ -571,11 +658,14 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.61.9 (2026-11-05)
 
 ### Listings are money: homes live in the CRM
+
 - `prisma/seed-listings.mjs`: idempotent seeder, 6 Michigan homes upserted by MLS number (ACTIVE/PENDING/SOLD) + matching Deals (value = price) so the pipeline reflects listing dollars; safe to re-run, wipes nothing
 - `/dashboard/listings` money strip: Active inventory, Pending, Closed volume, Est. commission (3%), Open offers Ã¢â‚¬â€ computed live from listings
+
 ## v0.61.5 (2026-11-03)
 
 ### Investment calculators for client presentations
+
 - Buyer + seller calculator at /dashboard/calculators (affordability, DSCR, cap rate, cash-on-cash, net sheets, plain-English verdict)
 - Shared engine in src/lib/calculators.ts, embeddable CALCULATOR block for agent tenant sites, linked in Command Center + sidebar
 - Fixed stray import in tenant page and stray brace in SidebarNav from prior session; new tests/calculators.test.mts (6 tests)
@@ -583,6 +673,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.61.4 (2026-11-02)
 
 ### Live ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â legacyleads backend on Hetzner (:3217)
+
 - Fixed `tsc` output path (`dist/index.js`, not `dist/src/index.js`) in backend `start` + deploy script
 - `deploy-legacyleads-api.sh` now grants the app role table access post-migration (fresh DBs 500'd with 42501 otherwise) and keeps LF endings (CRLF breaks the remote run; never pipe scripts to ssh via PowerShell ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â scp + run)
 - Installed `postgresql-16-postgis-3` on the server; provisioned role/DB/migrations; nginx `/legacyleads-api/` live
@@ -591,6 +682,7 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.61.3 (2026-11-02)
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â legacyleads backend deploy pipeline (:3217)
+
 - `migrations/02_listings_schema.sql`: the `listings` table (`StandardStatus`/`ListPrice`/`PostalCode`/geom + GIST) the API queries but no migration defined (table starts empty; ingestion gateway still pending)
 - Backend `build` (`tsc`) + `start` (`node dist/src/index.js`) scripts (tsc clean, backend suite 13/13)
 - `deploy/package-legacyleads-api.py` + `deploy/deploy-legacyleads-api.sh` + `deploy/add-legacyleads-api-nginx.sh`: idempotent Postgres role/DB/PostGIS/migrations, pm2 `legacyleads-api`
@@ -600,40 +692,47 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.61.2 (2026-10-31)
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â service launch + health probes
+
 - `start-all.ps1` + `scripts/system-tray.ps1` media-workflow entries now pass `PORT=3004` (was defaulting to 3000 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ EADDRINUSE crash; matches `start-all.bat`). 9/9 services verified up.
 - `check-status.ps1` probe timeout 3s ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 10s (cold Next.js standalone renders flaked on 3s; LeadG healthy at 200)
 - legacyleads `GET /listings` returned opaque `{"error":""}` when Postgres unreachable ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ honest fallback message + `code` (submodule `1a450af`), with DB-down regression test (backend suite 13/13)
 
 ### Verified
+
 - Root unit tests 18/18, legacyleads backend 13/13, `load-test.js` ALL PASS 350/350, `e2e-smoke.js` 21/22 (sole fail = /listings 500 with no local Postgres ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â environmental, now honestly reported)
 - ROADMAP Phase 7 load-testing checkbox closed
 
 ## v0.61.1 (2026-10-31)
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â UI consolidation (nav gaps closed)
+
 - CommandCenter: new Marketing Hub, Settings Hub, AI Memory, Branding, Team cards (all with tooltips)
 - SidebarNav: new Marketing Hub link in Outreach & Marketing
 - SMS Text Codes + Website Builder cards/links repointed to canonical parents (`/dashboard/marketing`, `/dashboard/websites`)
 - Stale Gemini references corrected to DeepSeek V4 (AI Co-Pilot + AI Model Keys tooltips)
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â tasks page dead controls
+
 - "Complete" button was dead (no handler) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ now a real Complete/Reopen toggle via existing `toggleTaskStatusAction`
 - Removed dead "Edit" button with no handler (fake-UI class)
 - Fixed duplicate `type="button"` + `type="submit"` on Search button
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â scripts/probes
+
 - `check-status.ps1` now probes 9/9 services (added ContentPlanner API :3031)
 - `scripts/e2e-smoke.js` now covers ContentPlanner API `/health`
 - `scripts/watch-services.ps1` LeadG command aligned to canonical `.next/standalone/server.js`
 - Archived tracked root `build-*.txt` logs to `scripts/archive/root-logs-2026-10/` (history-preserving renames)
 
 ### Docs
+
 - `DEPLOY.md`: DeepSeek as primary LLM, OpenAI embeddings/voice fallback note, ContentPlanner API :3216 + Postgres + service-JWT secret notes
 - `HANDOFF.md`: v0.61.0 entry covering v0.59ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“v0.61 + CDP lane
 
 ## v0.61.0 (2026-10-26)
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â fake-UI sweep (full-page pattern audit, 5 fakes killed)
+
 - AddDealModal 'Cancel' fired a success toast while discarding the form
 - CampaignsListClient folders: claimed 'created' but never persisted (now saved, honest label)
 - CampaignsListClient template preview: 'Mock details preview' did nothing -> real step-preview modal
@@ -641,15 +740,18 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 - AgentProfileModal: browser-only storage no longer claims server success
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â deal pipeline stage drift
+
 - Canonical `lib/deal-stages.ts` (LEAD -> ... -> CLOSED_WON | CLOSED_LOST): LEAD deals were invisible on both kanbans and no CLOSED_LOST existed anywhere
 - Stage strings validated in dealSchema and updateDealStageAction (previously any string persisted silently)
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â money-path test suite (tests/money-paths.test.mts, 6/6 passing)
+
 - Auth regression (wrong password -> no session), e-sign lifecycle with consent/integrity/attribution assertions, team RBAC, branding validation, deal stage whitelist
 
 ## v0.60.0 (2026-10-26)
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â White-label Branding (B phase 3)
+
 - Per-workspace identity: logo, primary/accent colors, portal slug (globally unique), email footer, brokerage phone/address
 - `/api/branding` GET/PUT (manage:workspace RBAC, hex-color and slug validation, uniqueness checks)
 - Settings -> Branding page with color pickers and live client-portal preview
@@ -659,20 +761,24 @@ The three-AI roast mostly re-ranked this lane's own verified findings (all alrea
 ## v0.59.0 (2026-10-26)
 
 ### Security ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â CRITICAL auth bypass (found while building team invites)
+
 `CredentialsProvider.authorize()` returned any DB user found by email with **no password verification** ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â anyone knowing an agent's email could sign in as them (prod has 4 real users incl. a BROKER). `User.passwordHash` (scrypt) is now enforced; passwordless accounts cannot password-sign in until set via team admin flow or magic link. Verified live: wrong-password login as the broker now returns 401 with an empty session.
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Team Management (white-label team phase 2)
+
 - `/api/team` GET/POST/PATCH/DELETE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â RBAC via existing permission matrix, hierarchy guards (cannot assign above own rank), last-OWNER protection
 - Invites create accounts with one-time temp passwords (shown once, never stored plaintext)
 - Admin password reset + self-service change (current password required)
 - Settings -> Team page: members table, role dropdowns, invite, reset, remove
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â v0.58.63 recap
+
 - Real e-sign contracts replacing the fabricated "blockchain" contracts API (deleted)
 
 ## v0.58.63 (2026-10-22)
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lead Detail "Properties" tab (found via 'Simulated:' toast report)
+
 The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added secondary property fields!'), two hardcoded duplicate cards showed invented stats ('3 beds | 2 baths | 1386 sqft') and a fake fallback address ('45409 North Ave...').
 
 - **New `OwnedProperty` model** (contact-scoped, workspace-tenant-safe) + prod migration
@@ -684,6 +790,7 @@ The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added 
 ## v0.58.62 (2026-10-22)
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Vapi Web SDK (client-side key now live)
+
 - **"Talk to Riley (Browser)"** in LeadG's NativeDialer: live in-browser voice conversation with the assistant via `@vapi-ai/web` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the Vapi PUBLIC key's actual purpose (was stored but unused).
 - `GET /api/vapi/config` (LeadG) serves public SDK values dynamically ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â key rotation needs no rebuild.
 - NativeDialer now has 3 calling modes: **Talk to Riley (Browser)** Ãƒâ€šÃ‚Â· **AI Call (Riley)** (server-side outbound, private key) Ãƒâ€šÃ‚Â· **Live Call (Twilio WebRTC)**.
@@ -691,20 +798,24 @@ The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added 
 ## v0.58.61 (2026-10-22)
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â systemic sub-app fetch routing (production-only bug)
+
 - **Every sub-app client fetch('/api/...') hit the MAIN CRM instead of its own API** (root-absolute paths under the nginx /leadg//contentplanner/ mounts ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 404s; LeadG pages could not load ANY data in production). Added prefix-aware `apiUrl()` helpers (`src/lib/api-base.ts`) in LeadG + ContentPlanner web; all 24 client fetches converted. Verified: `/leadg/api/*` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 401/200 (own routes) vs root `/api/*` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 404 (main CRM).
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Vapi AI call trigger
+
 - `POST /api/vapi/call` (LeadG): server-side Vapi outbound call ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â assistant Riley dials the lead through the Vapi line; private key never reaches the browser.
 - NativeDialer: **"AI Call (Riley)"** button alongside the Twilio WebRTC call (works today without a Twilio number).
 
 ## v0.58.60 (2026-10-22)
 
 ### Fixed (from live console errors)
+
 - **`GET /api/leads` 404**: the route never existed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the Lead Map fetched it on load and crashed. New `GET/POST /api/leads` (workspace-scoped listing with limit/status/type/q + lead creation).
 - **Lead Map had no coordinate data model**: added `latitude`/`longitude` to Contact (migrated on prod SQLite) + Nominatim geocoding (`src/lib/geocode.ts`, keyless) on lead creation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â leads now plot on the map.
 - **`Cannot read properties of undefined (reading 'avg')`** in Reporting: MarketTrendsSection read `trends.deals.*` but `/api/syndication` returns `dataPoints.*`. Rewrote to the real shape; privacy-suppressed values ('suppressed'/'insufficient_data') render as 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â' instead of crashing.
 
 ### Verified on prod
+
 - `/api/leads?limit=200` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 401 (route exists, auth required ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â was 404)
 - `/api/syndication` shape matches the component
 - 7/7 services green
@@ -712,6 +823,7 @@ The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added 
 ## v0.58.59 (2026-10-22)
 
 ### Connected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Vapi voice AI + Twilio
+
 - **Vapi wired live**: private/public keys + assistant "Riley" (`915f9d01-...`) + phone number `+1 (586) 737-3387` (`7f1c7bc5-...`). Assistant bound to the phone number so inbound calls also reach Riley. LeadG adapters fall back to `VAPI_API_KEY`/`VAPI_ASSISTANT_ID`/`VAPI_PHONE_NUMBER_ID` env when per-user settings are absent.
 - **Twilio wired live**: account active; **Twilio Lookup (skip-trace provider A) verified live** ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the skip-trace cascade in the main CRM + LegacyLeads now hits real carrier data. LeadG Twilio SMS env fallback added (`TWILIO_SID`/`TWILIO_TOKEN`/`TWILIO_FROM_NUMBER`).
 - **SendGrid + Lob env fallback** added to LeadG adapters (keys work the moment they're provided).
@@ -719,11 +831,13 @@ The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added 
 - `apps/leadg/.env.example` documents all integration variables.
 
 ### Pending
+
 - Twilio phone number purchase (account has 0 numbers) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â required for SMS/WhatsApp dispatch + Twilio voice fallback.
 
 ## v0.58.58 (2026-10-22)
 
 ### Added ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â cross-service workspace mapping
+
 - The CRM proxy now resolves the caller's active workspace (`resolveWorkspaceAccess`) and mirrors it into ContentPlanner via `POST /workspace/sync` (same id ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â idempotent upsert).
 - Service JWTs carry a `workspaceId` claim; ContentPlanner API routes default their read scope to it (explicit query params still win). Dashboard panels now see only their active workspace's data instead of recent-across-workspace.
 - Verified on Hetzner: workspace sync persists, scoped reads return workspace-filtered results, all 7 panel endpoints 200.
@@ -731,6 +845,7 @@ The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added 
 ## v0.58.57 (2026-10-22)
 
 ### Fixed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â UI panel click-through findings
+
 - **All ContentPlanner panel endpoints returned 401 in the browser** (posts/campaigns/analytics/notifications/video/podcast/social): the API requires a Bearer JWT the browser cannot hold. New session-authenticated proxy `/api/contentplanner/[...path]` signs a short-lived service JWT server-side (`CONTENTPLANNER_SERVICE_SECRET` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Â API `AUTH_JWT_SECRET`) and forwards ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â verified all 7 panel endpoints return 200.
 - **OAuth flow broken**: `/social/auth-url` + `/social/callback` were behind the API's auth (the provider's browser redirect carries no token). Now mounted as public PKCE-secured endpoints; account listing stays protected.
 - **Deploy scripts wiped runtime config**: `deploy-contentplanner.sh` reverted the Postgres DATABASE_URL to a SQLite path; `deploy-contentplanner-api.sh` dropped `AUTH_JWT_SECRET`. Both now preserve DATABASE_URL/DEEPSEEK/AUTH_JWT_SECRET across redeploys.
@@ -738,27 +853,32 @@ The tab was fabricated UI: 5 buttons fired fake toasts (incl. 'Simulated: Added 
 - Dashboard bundle verified: proxy path present, 0 stale `localhost:3031` refs.
 
 ### Verified
+
 - Tests: 116 passing (contentplanner 35, media-workflow 60, leadg 9, legacyleads 12)
 - Click-through: 7/7 panel endpoints 200 on Hetzner; OAuth auth-url returns honest 503 (Twitter/LinkedIn/Meta client keys pending)
 
 ## v0.58.56 (2026-10-22)
 
 ### Added
+
 - **ContentPlanner Express API deployed on Hetzner** (PM2 `contentplanner-api`, port 3216, public at `/contentplanner-api/` with WebSocket proxying). Previously undeployed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the dashboard's Content Pipeline, notifications, engagement, video/podcast panels silently fetched from a nonexistent service in production.
 - ContentPlanner Postgres database provisioned on Hetzner (was SQLite URL with a postgres-only schema ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â every DB call would fail).
 
 ### Fixed
+
 - **Prisma Linux engines**: contentplanner/leadg/foreclosure schemas now declare `binaryTargets = [native, windows, debian-openssl-3.0.x]` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Windows builds only packaged `query_engine-windows.dll`, so every DB call on Hetzner threw `PrismaClientInitializationError`.
 - Dashboard hardcoded `http://localhost:3031` fetches (marketing-studio ÃƒÆ’Ã¢â‚¬â€6, social ÃƒÆ’Ã¢â‚¬â€3) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ relative `/contentplanner-api/` via `contentPlannerApiUrl()` helper (works on any host; local dev via `NEXT_PUBLIC_CONTENT_PLANNER_API_URL`).
 - `trigger/content` route fallback URL fixed (stale port 3008 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ `127.0.0.1:3031`).
 - contentplanner: `dotenv`/`tsx` declared (were hoisting-only deps ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â fresh installs failed); `@next/swc-win32-x64-msvc` moved to optionalDependencies (EBADPLATFORM on Linux).
 
 ### Deployment
-All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56), LeadG, Foreclosure, ContentPlanner web + **API (new)**, MediaWorkflow, LegacyLeads.
+
+All 7 services green on <https://excellegacyrealtygroup.site>: Main CRM (v0.58.56), LeadG, Foreclosure, ContentPlanner web + **API (new)**, MediaWorkflow, LegacyLeads.
 
 ## v0.58.55 (2026-10-21)
 
 ### Removed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â all mock/placeholder data (production live-data readiness)
+
 - **Main CRM**: skip-trace now uses real Twilio Lookup + Whitepages Pro cascade; property-data returns 503 when BS&A/Realcomp unconfigured (was fabricating a fake parcel record); avatar returns 503 (was fake `wss://` stream URL); mls-scrub suppresses only on real listings (`?simulate=true` = dry run; was fabricating MLS numbers/prices); agents/handshake requires AGENT_SECRET (was accepting any token) and enrolls campaigns for real (was fake success); workflow forms default empty instead of pre-filled fake buyers/sellers; demo record seeding opt-in via `DEMO_SEED=true`.
 - **contentplanner**: AI providers throw explicit config errors (was returning "Mocked ... generation"); real Tavily/NewsAPI/RSS research providers; notifications/video/podcast routes persist to real Prisma tables (were in-memory stores with fabricated data); social OAuth does real codeÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢token exchange (was MOCK_*_CLIENT_ID + fake connected accounts); **auth middleware now validates HS256 JWTs** (was attaching a mock OWNER user to every request ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â security fix); WebSocket broadcasts real queue counts (was random numbers).
 - **leadg**: adapters fail explicitly when unconfigured (were silently returning fake success via Mock*Providers); Vapi phone number ID + server URL from env (were placeholder strings); warm transfer executes for real; appointment dates extracted via LLM (was hardcoded "tomorrow"); call summaries report "Not provided" for missing fields (was fabricated motivation/timeline).
@@ -767,15 +887,18 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - **foreclosureworkflow**: real BS&A tax-assessor scraping (was hardcoded "123 Resolved Main St").
 
 ### Tests
+
 - 116 passing across 4 submodules (contentplanner 35, media-workflow 60, leadg 9, legacyleads 12) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â rewritten against the live-provider contracts with network/SDK mocked at the boundary.
 
 ## v0.58.54 (2026-10-21)
 
 ### Fixed
+
 - **Post-login redirect bug**: middleware used `req.url` (internal upstream URL `0.0.0.0:3210`) for `callbackUrl`. Now relative (`url.pathname + url.search`) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â verified on prod: `callbackUrl=%2Fdashboard`.
 - **Deploy scripts wiped DEEPSEEK_API_KEY**: all 5 `deploy-*.sh` rewrote `.env` with hardcoded values on every deploy. They now preserve `DEEPSEEK*` lines and move old builds to timestamped backups instead of deleting.
 
 ### Changed
+
 - **All 5 sub-services (LeadG, Foreclosure, ContentPlanner, MediaWorkflow, LegacyLeads) rebuilt + redeployed** with DeepSeek V4 LLM code. Live-verified from the server (`SUBSERVICE LIVE` via `deepseek-v4-flash`).
 - Probed DeepSeek V4 endpoints: **no embeddings (404) and no audio (404)** ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â RAG embeddings + voice TTS/STT confirmed to stay on OpenAI.
 - PM2 error scan post-deploy: 0 new errors on fresh traffic (historical "Failed to find Server Action" lines are stale-browser artifacts from the redeploy).
@@ -783,6 +906,7 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## v0.58.53 (2026-10-21)
 
 ### Changed
+
 - **DeepSeek as the primary LLM** for all chat/completion calls across the main CRM and 4 submodules (LeadG, ContentPlanner, Foreclosure, MediaWorkflow). Driven by `DEEPSEEK_API_KEY` + `DEEPSEEK_MODEL` (default `deepseek-v4-flash`; set `deepseek-v4-pro` for the highest-quality tier).
   - Main CRM: AI chat, lead parsing, AgentCore, lead qualification, social copy.
   - LeadG: sentiment/email/score prediction, conversation + reflection engines, Twilio gather/status.
@@ -790,6 +914,7 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - All DeepSeek clients are OpenAI-compatible (base URL `https://api.deepseek.com/v1`); OpenAI remains the automatic fallback when `DEEPSEEK_API_KEY` is unset.
 
 ### Notes / Runtime Verification (DeepSeek V4)
+
 - **Embeddings**: RAG vector sync remains on OpenAI (`OPENAI_API_KEY`) pending confirmation whether DeepSeek V4 exposes an embeddings endpoint ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â `fallbackEmbedding` covers the gap gracefully.
 - **Voice TTS/STT**: `src/lib/voice.ts` remains on OpenAI pending confirmation DeepSeek has an audio API.
 - **Structured outputs**: LeadG structured prompts use `json_object` mode (works across all DeepSeek generations). `generateObject` (lead parsing) + `streamText` tool-calling to be verified with a live key against `deepseek-v4-flash`.
@@ -797,28 +922,34 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## v0.58.52 (2026-10-17)
 
 ### Fixed
+
 - **LeadG NextAuth Configuration error**: LeadG uses JWT sessions which require `NEXTAUTH_SECRET`, but its standalone server command didn't set it, so `/api/auth/signin` redirected to `/api/auth/error?error=Configuration`. Added `NEXTAUTH_SECRET`/`NEXTAUTH_URL` to all three launchers (`system-tray.ps1`, `start-all.bat`, `start-all.ps1`).
 
 ### Changed
+
 - Archived 8 one-off diagnostic/fix scripts (`add-tooltips.py`, `audit-ui.py`, `code-quality-scan.py`, `extended-scan.py`, `fix-buttons.py`, `fix-console-logs.py`, `fix-localhost-refs.py`, `fix-localhost-refs2.py`) from `scripts/` root into `scripts/archive/` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â root now holds only reusable utilities.
 
 ### Notes (full-service smoke test)
+
 - All 9 services start and bind their ports. Two non-fatal warnings: (1) `next start` emits an advisory "output: standalone" warning for the 4 Next.js web apps ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â they still serve correctly; (2) `media-workflow` and `legacyleads-api` log Redis `ECONNREFUSED` (graceful degradation, already documented).
 
 ## v0.58.51 (2026-10-17)
 
 ### Changed
+
 - Repository synchronization: all 5 submodules verified at `origin/main` (clean working trees, no nested submodules)
 - Upstream `robertpelloni/realestatecrm` confirmed identical to `origin/main` (no divergent upstream to merge)
 - `start-all.ps1` reconciled with canonical service definitions (9 services, standalone Next.js server paths) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â added ContentPlanner API (3031), LeadG standalone server, corrected contentplanner/legacyleads start paths
 - Version string synchronized: `package.json`/`package-lock.json` 0.58.43 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 0.58.51 (VERSION.md/CHANGELOG already at 0.58.50)
 
 ### Notes
+
 - All 10 feature branches across submodules re-verified as fully merged (ancestors of `main`, zero unique commits) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no forward/reverse merge required
 
 ## v0.58.50 (2026-10-17)
 
 ### Fixed
+
 - **Missing React hook imports**:** added `useState`/`useEffect`/`useRef` imports to 5 files (marketing-studio, canva, LeadDetailLayoutClient, SettingsTabs) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â fixes `ReferenceError: useState is not defined` in production
 - **`/api/posts` 404**: created route for publishing calendar ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â reads from BlogPost model, maps to calendar's expected shape
 - **`/api/contracts` 400**: fixed payload shape mismatch ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â UI sends `{ template: { type }, parties, action }` but API expected `{ template, workspaceId, action }`. Now auto-resolves workspaceId from session and normalizes template shape
@@ -830,6 +961,7 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - **`react-hot-toast` vs `sonner`**: VoiceCommandPanel used `sonner` (not installed) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â switched to `react-hot-toast`
 
 ### Added
+
 - **`VoiceCommandPanel`**: new UI component wiring `/api/agentcore/voice-command` on AgentCore page ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â natural language command input with parsed action + confidence display
 - **`/api/leads/[id]/read`**: View Detail button on lead alerts now marks lead as read
 - **`audit-ui.py`**: consolidated nav coverage + API wiring + tooltip coverage audit script
@@ -837,12 +969,14 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - **`package-v3.py`**: production deploy packaging script (83 MB tarball)
 
 ### Documentation
+
 - DEPLOY.md: added full Hetzner production deployment section (server details, DNS, deploy process, critical notes)
 - TODO.md: added production deploy checklist + remaining gaps
 
 ## v0.58.49 (2026-10-09)
 
 ### Fixed
+
 - **Critical**: fixed Server Components render error (digest `3737717021`) on all dashboard pages ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â `access` variable was block-scoped inside `try` but used outside it in `DashboardLayout`. Hoisted to outer scope with null safety.
 - **Lead alerts**: created missing `/api/leads/latest-unread` (GET) and `/api/leads/[id]/read` (POST) API routes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â `LeadAlertListener` was polling a 404 endpoint every 10 minutes
 - **Google Maps**: only load Maps script when `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is configured ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â eliminates `NoApiKeys`/`InvalidKey` console warnings
@@ -850,66 +984,80 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## v0.58.48 (2026-10-09)
 
 ### Fixed
+
 - **Accessibility**: added `type="button"` to 470 buttons across 127 files ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prevents unintended form submission (HTML default is `type="submit"`)
 
 ## v0.58.47 (2026-10-09)
 
 ### Fixed
+
 - **Dark mode**: replaced all 369 hardcoded `bg-white`, `text-gray-*`, `bg-gray-*`, `border-gray-*`, `text-slate-*`, `bg-slate-*`, `border-slate-*`, `text-zinc-*`, `bg-zinc-*`, `border-zinc-*` classes across 87+ files with theme tokens (`bg-card`, `text-muted-foreground`, `text-foreground`, `border-border`, `bg-muted`) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â dark mode now renders correctly everywhere
 
 ## v0.58.46 (2026-10-09)
 
 ### Added
+
 - `scripts/watch-services.ps1` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â auto-restart watchdog for all 9 services (checks every 60s)
 - System tray "Start Watchdog" menu item
 
 ### Fixed
+
 - `start-all.bat` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â removed `/min` flag (breaks non-interactive contexts) and blocking `timeout`
 
 ## v0.58.45 (2026-10-09)
 
 ### Changed
+
 - Social page Connect button now tries ContentPlanner OAuth flow (`/social/auth-url`) first, falls back to local record when mock keys are detected
 - Archived 12 unused legacy components to `src/components/_archive/` (superseded by LeadDetailLayoutClient)
 
 ## v0.58.44 (2026-10-09)
 
 ### Added
+
 - `start-all.bat` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â one-command startup for all 9 services with log redirection
 
 ### Fixed
+
 - Contracts page: heading tooltips, action button tips (deploy/execute/dispute), try/catch on generate handler
 - Map page: lead list empty state guard when filter yields no results
 - Imports page: aria-label on hidden file input for accessibility
 
 ### Changed
+
 - Help Center social topic expanded to cover Content Pipeline (videos/podcasts) and Social Analytics engagement metrics
 
 ## v0.58.43 (2026-10-09)
 
 ### Changed
+
 - Repository synchronization: all 5 submodules fast-forwarded to latest `origin/main` (foreclosureworkflow +2, legacyleads +1, media-workflow +3; leadg gitlink advanced 2 commits to `origin/main`)
 - Committed submodule launcher scripts (`foreclosureworkflow/start-3002.js|.bat`, `media-workflow/start-3004.bat`) and gitignored transient logs
 - `start-all.ps1` media-workflow start path corrected (`dist/index.js` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ `dist/src/index.js`)
 - Version string synchronized across `VERSION.md`, `package.json`, `package-lock.json` (0.54.0 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 0.58.43)
 
 ### Notes
+
 - All feature branches across all 5 submodules verified as fully merged (ancestors of `main`, zero unique commits) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no forward-merge or cherry-pick required
 
 ## v0.58.42 (2026-10-07)
 
 ### Added
+
 - ContentPlanner API (port 3031) added to ServiceHealthGrid for full 9-service visibility
 
 ### Changed
+
 - Removed unused imports across 21 dashboard files (33 imports total)
 
 ## v0.58.41 (2026-10-07)
 
 ### Fixed
+
 - MarketingStats now fetches from ContentPlanner Express API (port 3031) instead of Next.js web (port 3003) which does not serve JSON endpoints
 
 ### Added
+
 - Platform breakdown section in Marketing Stats (per-platform views/likes/shares from ContentPlanner analytics API)
 - ContentPlanner notifications panel on Marketing Studio (unread badge, latest 5 notifications)
 - Content Pipeline section on Marketing Studio (video projects + podcast episodes from ContentPlanner API)
@@ -919,191 +1067,225 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## v0.58.40 (2026-10-07)
 
 ### Fixed
+
 - ContentPlanner API startup: removed @langchain/textsplitters dependency (broken CJS exports-map under tsx/Node 26), replaced with pure-JS text chunking. Lazy-import scrapeUrlText to avoid module-load failures.
 - ContentPlanner API runs via ts-node-dev (local binary) instead of npx tsx which auto-restored deleted node_modules.
 
 ## v0.58.39 (2026-10-07)
 
 ### Added
-- 6 missing pages added to SidebarNav: Property Data, Data Imports, Canva Designs, Objection Handling, AI Avatar Video, Client Portal
 
+- 6 missing pages added to SidebarNav: Property Data, Data Imports, Canva Designs, Objection Handling, AI Avatar Video, Client Portal
 
 ## v0.58.38 (2026-10-07)
 
 ### Added
+
 - Workflow Sessions resume panel on workflows page (wires /api/workflow-sessions)
 - Canva Connect button now POSTs to /api/canva with clear error on missing API key
-
 
 ## v0.58.37 (2026-10-07)
 
 ### Fixed
-- TeamChat currentUserId now uses real session user instead of hardcoded 'current-user'
 
+- TeamChat currentUserId now uses real session user instead of hardcoded 'current-user'
 
 ## v0.58.36 (2026-10-07)
 
 ### Added
+
 - ContentPlanner recent posts panel on social page (fetches from :3031/posts)
 - ContentPlanner API (port 3031) registered in system tray as 'Content Planner (API)'
 - start-api.bat launcher for ContentPlanner Express API
 
 ### Fixed
+
 - @langchain/core module resolution broken in ContentPlanner (tsx/ts-node-dev exports map) - added document.cjs/documents.cjs + utils/tiktoken shims
 
-
 ## v0.58.35 - 2026-10-07
+
 - 2 new help topics: Data Export & Market Trends, Folder Monitoring & Comparable Sales (16 total)
+
 ## v0.58.34 - 2026-10-07
+
 - ContentPlanner analytics (views/likes/shares) integrated into Marketing Studio stats
+
 ## v0.58.33 - 2026-10-07
+
 - Marketing Studio stats now fetch live data from ContentPlanner API (posts, scheduled, campaigns)
+
 ## v0.58.32 - 2026-10-07
+
 - ContentPlanner + LegacyLeads integration cards in Marketing Studio (HANDOFF item 5 progress)
 - ContentPlanner: Posts, Campaigns, Brand Kits, Analytics (port 3003)
 - LegacyLeads: Property Search, Skip Trace, Compliance (port 3005)
+
 ## v0.58.31 - 2026-10-07
+
 - Remove 33 unused imports across 21 files (icons, actions, utils)
+
 ## v0.58.30 - 2026-10-07
+
 - Bulk assign/tag now works across all pages (selectAllMode uses displayLeads IDs)
 - Social connect toast clarifies simulated OAuth status
 - Listing Entry workflow status fixed: Coming Soon -> Ready (page exists at /workflows/listing-entry)
+
 ## v0.58.29 - 2026-10-07
+
 - Wire /api/voice/accent-morphing to voice settings as Accent Morphing Test panel (5 APIs wired this session)
 - All user-facing unused APIs now wired (remaining: crm-records via server-action, lead-gen/social needs HubSpot keys)
+
 ## v0.58.28 - 2026-10-07
+
 - Wire /api/mls/historical to listings page as Comparable Sales panel (4 APIs wired this session)
 - Remaining unused: /api/crm-records (server-action), /api/lead-gen/social (needs HubSpot keys), /api/voice/accent-morphing
+
 ## v0.58.27 - 2026-10-07
+
 - Wire /api/folder-detection to SettingsTabs as Folder Monitoring tab (8th tab)
 - 3 previously unused APIs now wired: /api/export, /api/syndication, /api/folder-detection
+
 ## v0.58.26 - 2026-10-07
+
 - Wire /api/export to reporting page as CSV export button
 - Wire /api/syndication to reporting page as Market Trends widget (avg deal value, volume, list price, deals closed)
+
 ## v0.58.25 - 2026-10-06
+
 - AICreatorTab step 2 wizard blocks.map empty state fix (was double-guarded in preview)
 - Verified all state-array .map() calls now have empty states (3 remaining scan hits are false positives)
+
 ## v0.58.24 - 2026-10-06
+
 - Empty states for 16 unguarded state-array .map() calls across 12 components (CampaignEditor, CampaignsListClient, EditLeadModal, LeadTableClient, LeadTagsEditor, TeamChat, WebsiteBuilder, AICreatorTab, SEOBlogTab, SocialAgentTab, WebsitesClient, workflow-studio)
+
 ## [0.58.12] - 2026-10-06
 
 ### Added
-- Empty states for LeadScoreWidget factors and recommendations
 
+- Empty states for LeadScoreWidget factors and recommendations
 
 ## [0.58.11] - 2026-10-06
 
 ### Added
-- Loading states for CommandCenter, WebsiteBuilder, LeadAlertListener, image-workflow, ServiceHealthGrid, workflow-studio
 
+- Loading states for CommandCenter, WebsiteBuilder, LeadAlertListener, image-workflow, ServiceHealthGrid, workflow-studio
 
 ## [0.58.10] - 2026-10-06
 
 ### Added
-- Empty states for AIChat, IntegrationCenter, SidebarAIAssistant, LeadContactInfoCard
 
+- Empty states for AIChat, IntegrationCenter, SidebarAIAssistant, LeadContactInfoCard
 
 ## [0.58.9] - 2026-10-06
 
 ### Added
-- Loading states for AI memory, AI models, MCP settings, deal detail, lead table components
 
+- Loading states for AI memory, AI models, MCP settings, deal detail, lead table components
 
 ## [0.58.8] - 2026-10-06
 
 ### Added
-- Global focus-visible styles for keyboard navigation accessibility
 
+- Global focus-visible styles for keyboard navigation accessibility
 
 ## [0.58.7] - 2026-10-06
 
 ### Fixed
+
 - WorkflowStudio tooltip moved from SummaryCard to main title (dynamic per workflow type)
 
 ### Added
-- Tooltip markers on workflow studio, AI models, email, MCP, AI memory, segments components
 
+- Tooltip markers on workflow studio, AI models, email, MCP, AI memory, segments components
 
 ## [0.58.6] - 2026-10-06
 
 ### Fixed
+
 - LeadScoreWidget API response shape (tier, probability, recommendations[])
 
 ### Verified
+
 - Load test 350/350 pass (p95 under 232ms)
 - All 8 services healthy
-
 
 ## [0.58.5] - 2026-10-06
 
 ### Added
+
 - LeadScoreWidget ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â predictive lead scoring UI in lead detail (wired to /api/scoring)
 - RoutingRulesWidget ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â lead routing rules management in SettingsTabs
 - Nav coverage scan + API usage scan scripts
 
-
 ## [0.58.4] - 2026-10-06
 
 ### Added
+
 - Empty states for pipeline-trigger, agent-site-chat, analytics, SEO blog, landing pages, workflow screen components
 
 ### Fixed
-- Error boundaries + loading states for `deals/[id]` and `leads/[id]` detail pages ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prevents 404 on layout crashes
 
+- Error boundaries + loading states for `deals/[id]` and `leads/[id]` detail pages ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prevents 404 on layout crashes
 
 ## [0.58.3] - 2026-10-06
 
 ### Added
+
 - Tooltip markers on campaigns, integrations, websites, settings, lead-detail, deal-detail components
 - Tooltip markers on chat, vault, calendar, voice-settings pages
 - Header + tooltip for Team Chat and Document Vault pages
 - Total tooltip coverage: 33+ dashboard pages and components
 
-
 ## [0.58.2] - 2026-10-06
 
 ### Added
+
 - Loading states for dashboard root, agent-websites, agentcore (all pages now covered)
 - Empty states for ContactTable, LeadCampaignEnrollment, LeadAutomations, LeadIntelligence
 - Tooltip markers on 17 dashboard pages (partners, listings, social, audit, leaderboard, map, agent-studio, agentcore, approvals, data-quality, deals, help-center, inbox, marketing-studio, sync-queue, tasks, workflows)
 
-
 ## [0.58.1] - 2026-10-06
 
 ### Added
+
 - Help-center 10 to 12 topics: keyboard shortcuts + team collaboration
 - Loading states for 8 more pages (agent-studio, approvals, map, social, workflows, settings, help-center, marketing-studio)
 - Error states for deals/[id] and leads/[id] detail pages
 
 ### Changed
+
 - Remote: TextCodes + WebsiteBuilder refactored into components
 - Remote: partner-permissions API auth guards
-
 
 ## [0.58.0] - 2026-10-06
 
 ### Added
+
 - CommandPalette quick navigation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 10 page shortcuts shown when no query typed (Cmd+K)
 
 ### Changed
+
 - Condensed `marketing/text-codes` into `/dashboard/marketing` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â extracted `TextCodes` component, subpage redirects for bookmarks
 - Condensed `websites/builder` into `/dashboard/websites` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â extracted `WebsiteBuilder` component, subpage redirects for bookmarks
 - Reduced dashboard subpage count from 50 to 46 (settings already tabbed, reporting/analytics already redirects)
 
 ### Verified
+
 - System tray: full quit + per-service Start/Stop/Restart confirmed
 - E2E smoke: 21/21 pass
 - All 8 services healthy
 - CRM restarted with latest build
 
-
 ## [0.57.9] - 2026-10-06
 
 ### Added
+
 - Editable partner permission toggles in partners page (wired to PartnerPermission API)
 - CRM restarted with latest build for new routes
 
 ### Fixed
+
 - FK validation + P2025 guards on 8 API routes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â all now return 400/404 instead of 500:
   - `deal-stakeholders` POST ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â dealId FK ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 404 on missing Deal
   - `deal-requirements` POST ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â dealId FK ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 404 on missing Deal
@@ -1115,29 +1297,31 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
   - `websites` PATCH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â P2025 guard ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 404 on missing id
 
 ### Verified
+
 - All 8 services healthy
 - E2E smoke: 21/21 pass
 - Zero template literal bugs across all submodules
 - All Prisma models confirmed in use (scan false positives resolved)
 - All 57 API routes represented in CommandCenter with tooltips
 
-
 ## [0.57.8] - 2026-10-06
 
 ### Added
+
 - Deal Requirements + Stakeholders tabs in deal detail page (wired to new APIs)
 - Loading/error states for 9 new pages from remote (avatar, canva, chat, client-portal, contracts, imports, objections, property-data, vault)
 - Sidebar nav entries for Team Chat, Contracts, Document Vault
 - 7 new REST APIs: AuditLog, VoiceSettings, SearchAlert, WorkflowSession, PartnerPermission, DealRequirements, DealStakeholders
 
 ### Changed
+
 - Audit API rewritten to use proper AuditLog model (was Activity JSON blobs)
 - Archived one-off scan/fix scripts to scripts/archive/
-
 
 ## [0.57.7] - 2026-10-06
 
 ### Added
+
 - ServiceHealthGrid ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â real-time 8-service status widget in CommandCenter Platform section (auto-polls every 30s)
 - JSON-LD structured data on public pages (WebPage + RealEstateAgent schema.org)
 - 8 new dashboard pages: vault (document storage), contracts (lease/earnest/purchase), chat (team messaging), client-portal (external dashboard), imports (CSV/Excel bulk), avatar (HeyGen AI video), canva (design integration), objections (AI scripts), property-data (MLS/RESO lookup)
@@ -1145,28 +1329,31 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - E2E smoke test suite (scripts/e2e-smoke.js) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 21 endpoint checks across all 8 services
 
 ### Changed
+
 - ROADMAP.md: SEO/JSON-LD and OG share widgets marked complete
 - Main CRM restarted to serve latest build (sitemap.xml, robots.txt now live)
-
 
 ## [0.57.6] - 2026-10-06
 
 ### Added
+
 - AI Learning & Memory controls page (settings/ai-memory) with conversation memory retention, learning preferences, custom instructions, and data export/delete
 - A/B variant email/SMS content override fields in leadG campaign setup UI (emailSubject, emailBody, smsBody per variant)
 - Loading and error states for AI Memory settings page
 
 ### Changed
+
 - Settings sidebar tooltip now mentions AI Memory controls
 - TODO.md: marked chat, learning/memory, SEO, OG share widgets, CI builds as complete
 
 ### Fixed
-- leadG A/B variant engine now supports per-variant email/SMS content overrides (previously only agent routing)
 
+- leadG A/B variant engine now supports per-variant email/SMS content overrides (previously only agent routing)
 
 ## [0.57.6] - 2026-10-06
 
 ### UI Page Completion + Error Boundaries + Layout Hardening
+
 - **Root cause of dashboard 404s**: `requireWorkspaceAccess` in dashboard layout was uncaught ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â threw WorkspaceAccessError which crashed the layout. Pages with `error.tsx` recovered; pages without returned 404.
 - **Layout fix**: wrapped `requireWorkspaceAccess` + workspace query in try/catch ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â layout never crashes from access errors.
 - **New parent hub pages**: `marketing/page.tsx` (SMS text codes hub), `websites/page.tsx` (site builder hub) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â sidebar links now resolve.
@@ -1178,6 +1365,7 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## [0.55.4] - 2026-06-10
 
 ### Dashboard Route Consolidation
+
 - **Unified workflow routes**: foreclosure-intake, listing-entry, offer-draft, marketing-media now accessible under /dashboard/workflows/ via redirect wrappers. Original /workflows/* routes preserved.
 - **SidebarNav + CommandCenter**: all workflow wizard links now use unified /dashboard/workflows/ paths.
 - **Full dashboard navigation tree**: every page in the product is now reachable from within /dashboard/.
@@ -1185,6 +1373,7 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## [0.55.3] - 2026-06-10
 
 ### System Tray Fix & Navigation Improvements
+
 - **System tray foreclosure fix**: Added NODE_ENV=production, PORT=3002, NEXTAUTH_SECRET, NEXTAUTH_URL to startup command. Previously would fail with NO_SECRET or port collision.
 - **SidebarNav additions**: Listing Entry and Offer Draft wizard pages now accessible from Automation group.
 - **Merged remote P2025 fixes**: PATCH/DELETE return 404 on non-existent IDs in listings/offers/partners/referrals.
@@ -1193,6 +1382,7 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 ## [0.55.1] - 2026-06-10
 
 ### Script Cleanup, Bug Fixes & Full Service Verification
+
 - **All 8 services verified running**: Main CRM (3000), LeadG (3001), Foreclosure (3002), ContentPlanner (3003), Media Workflow (3004), LegacyLeads Frontend (3005), LegacyLeads Backend (3006), Live Audio WS (8090).
 - **Foreclosure NO_SECRET fix**: NextAuth crash resolved by setting NEXTAUTH_SECRET env var at startup.
 - **CommandCenter template literal fix**: Stats fetch URL used single quotes preventing variable interpolation. Fixed to string concatenation.
@@ -1201,9 +1391,11 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - **Remote merge integrated**: P2002 unique constraint handling (409 responses), batch JSON parse guards (400 not 500), validation fixes across 43+ API routes.
 
 ÃƒÂ¯Ã‚Â»Ã‚Â¿
+
 ## [0.55.0] - 2026-06-10
 
 ### Repository Synchronization & Intelligent Merge
+
 - **Full fetch + sync**: All 5 submodules + main repo synced to latest `origin/main`. Discovered and integrated substantial remote changes (dashboard refactor, workspace libs, auth, social providers, new frontend pages).
 - **Feature branch reconciliation**: All 10 feature branches across 5 submodules analyzed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â zero unique commits found (already merged). All branches reverse-merged with latest `main` and pushed to prevent drift.
 - **Main repo** (`333aff9`): Script archival, CommandCenter/SidebarNav/SettingsTabs components, workspace-access/client/constants libs, settings page, kill-port/system-tray utilities.
@@ -1212,9 +1404,11 @@ All 7 services green on https://excellegacyrealtygroup.site: Main CRM (v0.58.56)
 - **foreclosureworkflow** (`24e7e0b`): Server.js improvements, package updates.
 - **media-workflow** (`275bb27`): MicroserviceOrchestrator fix, tsconfig updates.
 - **legacyleads** (`d2c49c5`): New frontend pages (contacts, fsbo-expired, help, neighborhoods, settings), PageShell/Sidebar components, API client.
+
 ## [0.54.0] - 2026-10-01
 
 ### Build Repair Across All Submodules
+
 Every component now installs and builds green. Root `npm run build` and the
 production server were already healthy; this release makes the five `apps/*`
 submodules match.
@@ -1260,40 +1454,44 @@ submodules match.
   Next.js frontend builds clean; backend `tsc --noEmit` already clean.
 
 ### Tooling
+
 - `scripts/system-tray.ps1` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Windows tray controller (see 0.53.2).
 - One-shot repair scripts kept beside their packages for auditability.
-
 
 ## [0.53.0] - 2026-10-01
 
 ### Repository Synchronization & Intelligent Merge
+
 - **Dual-direction merge engine** ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¿Ãƒâ€šÃ‚Â½ verified all feature branches across root + 5 submodules; zero unique commits remained unmerged (prior sessions already forward-merged everything).
 - **Reverse-merge drift prevention** ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¿Ãƒâ€šÃ‚Â½ fast-forwarded and pushed 14 stale feature branches to current `main` (root: 5; contentplanner: 2; foreclosureworkflow: 3; leadg: 1; legacyleads: 1; media-workflow: 3).
 - **Version governance** ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¿Ãƒâ€šÃ‚Â½ synchronized `VERSION.md` / `package.json` / `package-lock.json` to `0.53.0` (was out-of-sync at `0.47.0` while CHANGELOG was at `0.52.0`).
 - **Database tracking** ÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¿Ãƒâ€šÃ‚Â½ removed `dev.db`, `prisma/dev.db`, `metamcp.db`, `data/`, `audit*.jsonl` from `.gitignore` so local state and documentation stay tracked per retention policy.
 - **Submodule map regenerated** in `docs/LIBRARIES.md` with remote URLs, pinned commits, and archive status.
 
-
 ## [0.52.0] - 2026-06-10
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Cross-Tenant Syndication + Social Lead Gen + Blockchain Contracts
+
 - **Cross-Tenant Syndication API** (`/api/syndication`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â anonymized market trends across brokerages with min 5-sample privacy threshold, market heat indicators, demand index.
 - **HubSpot/Salesforce Social Lead Gen** (`/api/lead-gen/social`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â captures leads from social media engagement, auto-creates contacts, syncs to HubSpot and Salesforce CRMs.
 - **Blockchain Smart Contracts** (`/api/contracts`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â lease agreements, earnest money deposits, purchase agreements with deploy/execute/dispute lifecycle.
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â A/B Testing Engine + Enhanced Dashboard (leadG)
+
 - **Weighted A/B variant picker** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â `pickVariantByWeight()` in campaign-engine.ts using configured weights (was hardcoded 50/50).
 - **A/B Analytics API** (`/api/campaigns/ab-test`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â per-variant conversion/contact rates, winner detection, statistical comparison.
 - **ABTestDashboard component** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â visual variant comparison with progress bars and winner highlighting.
 - **Enhanced Campaign Dashboard** (`/dashboard`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â overview stats, A/B test setup wizard, quick actions panel.
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â AI Brand Compliance Review (media-workflow)
+
 - **AIBrandReviewService** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Fair Housing violation detection, FTC disclosure checks, misleading claims detection, image quality scoring, brand consistency validation, platform-specific caption limits, hashtag count limits.
 - **ApprovalWorkflowService** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â real AI auto-approval (replaced simulation stub), reject with reason, compliance logging with Slack/Discord alerts.
 
 ## [0.51.0] - 2026-06-10
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Planned Features Batch
+
 - **AWS S3 Document Upload** (`/api/uploads`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â presigned URLs when AWS configured, local fallback.
 - **Folder Detection Service** (`/api/folder-detection`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â magic byte detection for 8 formats (PDF/DOCX/XLSX/JPG/PNG/ZIP/CSV/EML).
 - **Data Quality Dashboard** (`/dashboard/data-quality`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â contact field completeness scoring with recommendations.
@@ -1308,6 +1506,7 @@ submodules match.
 ## [0.50.0] - 2026-06-10
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Live Production Wiring
+
 - **SendGrid API email transport** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â prefers `@sendgrid/mail`, falls back to SMTP (nodemailer) in campaign-worker.
 - **WebSocket live-audio server** (`scripts/live-audio-server.mjs`) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Twilio Media Streams monitoring on port 8090 with monitor/barge-in roles.
 - **LiveAudioMonitor** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â connects to WebSocket server for real-time call audio monitoring.
@@ -1315,6 +1514,7 @@ submodules match.
 ## [0.49.0] - 2026-09-29
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â AgentCore UI Dashboard (Sprint 1)
+
 - **AgentCore Command Console** (src/components/AgentCoreConsole.tsx) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â interactive NL terminal with example commands, intent badges, LLM fallback toggle, and real-time streaming to `POST /api/agentcore`.
 - **AgentCore Workflow Builder** (src/components/AgentCoreWorkflowBuilder.tsx) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â visual if/then automation editor with trigger selection, conditional filters, multi-action support (update status, create task, add activity, notify), and inline list management (pause/resume/edit/delete).
 - **AI Model Keys Settings** (src/app/dashboard/settings/ai-models/) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â vault UI for 5 LLM providers (OpenAI, Anthropic, Gemini, DeepSeek, Qwen) with add/update/remove and configuration status indicators.
@@ -1324,6 +1524,7 @@ submodules match.
 - **Sidebar Navigation** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â new "ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â§Ãƒâ€šÃ‚Â  AgentCore" menu group with Command Console, Workflow Builder, AI Model Keys, and MCP Server links.
 
 ### Fixed
+
 - AgentCore engine.ts schema mismatches with main CRM Prisma (Lead nameÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢contact relation, Activity descriptionÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢content, Task userIdÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢assignedToId, Task completedÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢status, SQLite mode:insensitive removal, named regex groupsÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢numbered for ES2017 target).
 - AgentCore workflows.ts schema mismatches (Task priority removed, Activity descriptionÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢content, workspaceId added).
 - MCP server.ts schema mismatches (same Prisma model field corrections).
@@ -1331,6 +1532,7 @@ submodules match.
 ## [0.48.0] - 2026-09-22
 
 ### Added ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â AgentCore AI Orchestration Engine (ported from aicrm)
+
 - **AgentCore NL Command Engine** (src/lib/agentcore/engine.ts) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 8 natural language intents: update lead status, create task, list contacts, summarize workspace, list tasks, get contact, negotiate, draft content. Rule-based with LLM fallback.
 - **AgentCore Workflow Engine** (src/lib/agentcore/workflows.ts) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â conditional if/then automation with 6 trigger events and 4 action types.
 - **MCP Server** (src/lib/mcp/server.ts + src/app/api/mcp/route.ts) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 9 CRM tools via Model Context Protocol (JSON-RPC 2.0). Bearer token or session auth.
@@ -1341,7 +1543,9 @@ submodules match.
 - **ApiKey Prisma model** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â encrypted provider key storage.
 
 ### Renamed
+
 - All references to "HyperNexus" renamed to "AgentCore" (name conflict with external tool).
+
 # CHANGELOG.md
 
 ## [0.48.0] - Repository Synchronization & Intelligent Merge
@@ -1359,7 +1563,6 @@ submodules match.
 - **Lead Detail Quick Actions:** Added a compact "Quick Edit" modal next to the Phone and Email list headers in the detailed lead view sidebar.
 - **Dynamic Contact Formatting:** Upgraded database parsing of additional phones and emails, supporting labels such as Cell Phone 1/2/3, Home, Work, and Other, and ensuring the first item in the list is automatically saved as the primary contact number.
 
-
 ## [0.46.0] - Lead Intelligence & AI Assistant Tool Calling
 
 - **Lead Profile Intelligence Center:** Overhauled the Lead Profile layout into a multi-tab interface with research actions for social media profiles and public records.
@@ -1367,7 +1570,6 @@ submodules match.
 - **Omnichannel Tools:** Wired SMS and Showing communication forms with server-side actions, enabling timeline logging and automated keyword trigger logic.
 - **AI Tool Calling (Agentic Co-Pilot):** Upgraded the global AI chat assistant model to `gemini-2.0-flash-001` with support for server-side function calling, allowing it to dynamically fetch lead count, create tasks, and lookup contacts.
 - **Prisma Schema Update:** Added `DealStakeholder` and `DealRequirement` models to the database schema.
-
 
 ## [0.45.0] - AI-Driven Segmentation & Bulk Workflows
 
@@ -1408,8 +1610,6 @@ submodules match.
 - Hardened `saveWorkflowSession` and `submitWorkflowSession` to strictly enforce `workspaceId` matching.
 - Added rigorous explicit Prisma `where: { workspaceId }` filtering into dashboard page read operations.
 
-
-
 ## [0.40.0] - AI Assistant Refinement & Dashboard Consolidation
 
 - Added Vercel AI SDK tool calling functionality (`getLeadCount`, `getRecentDeals`) to `/api/chat` route.
@@ -1417,7 +1617,6 @@ submodules match.
 - Fixed NextAuth credential login bug by correcting the expected payload from `username` to `email`.
 - Consolidated duplicate `/dashboard` routes and layouts to ensure the AI assistant mounts globally across the main CRM application.
 - Resolved `ai` and `zod` module resolution conflicts to pass all TypeScript and ESLint checks.
-
 
 ## [0.39.0] - RAG Consolidation & Code Clean-up
 
@@ -1638,17 +1837,20 @@ submodules match.
 - Fixed Next.js linting errors related to unescaped apostrophes in UI copy.
 
 ## [0.46.2] - Theming, Node 20 CI Fixes & Test Readiness
+
 - Added `next-themes` and a visual Light/Dark mode toggle into the Dashboard Header.
 - Fixed GitHub Actions CI suite failing on `@ai-sdk` peer dependency resolutions by explicitly setting `--legacy-peer-deps` on the build runner.
 - Resolved CI ESLint errors by tuning `eslint.config.mjs` rules (like disabling `react-hooks/set-state-in-effect`) that were causing false positive job failures.
 - Updated node test execution for CRM integration modules (lofty/myplus), resolving internal import module path resolution failures (`ERR_MODULE_NOT_FOUND`).
 
 ## [0.46.3] - Upstream Reconciliation & System Stability
+
 - **Repository Sync:** Intelligently merged `origin/main` upstream features (MyPlusLeads backend modules, Roles configuration) into the active working tree.
 - **Conflict Resolution:** Handled complex Prisma configuration changes and React hook theme implementations, ensuring 0 functionality regressions.
 - **Node Test Module Fixes:** Addressed missing path extensions in integration tests and re-established native ESM loader success.
 
 ## [0.46.4] - Repository Merge Reconciliation & Sync Infrastructure
+
 - **Forward Merge (jules branch):** Integrated routing/security fixes, multi-tenant websites scaffold (agent site chat widget, domain routing), RESO API module, role definitions, and E2E API tests into main.
 - **Stash Reconciliation:** Applied pending MyPlus sync improvements (cron route lastID fix, webhook auto-segmentation, sync scheduler, AgentProfileModal, CommunicationsHub enhancements).
 - **Reverse Merge (all branches):** Updated `jules-*`, `rag-consolidation-cleanup`, and `rag-consolidation-cleanup-17409520208133646924` feature branches with the latest main.
@@ -1656,11 +1858,13 @@ submodules match.
 - **Documentation:** Synced ROADME, TODO, CHANGELOG with reconciled feature state.
 
 ## [0.46.6] - AI Drip Execution
+
 - Added `listCampaigns` and `enrollInCampaign` tools to the Gemini AI chatbot logic (`src/app/api/chat/route.ts`).
 - Added `listCampaigns` and `enrollInCampaign` tools to the Gemini AI chatbot logic (`src/app/api/chat/route.ts`).
 - Gemini can now automatically list and enroll leads into Drip Campaigns to dispatch live SMS/emails as part of agent workflow automation.
 
 ## [0.47.0] - Voice & Speech Provider Selection
+
 - Implemented `VoiceSettingsClient` and `VoiceSettingsPage` under `/dashboard/settings/voice` to manage STT/TTS credentials.
 - Added foundational configuration support (`src/lib/voice-config.ts`) allowing users to easily toggle between OpenAI, ElevenLabs, and Simulation modes for VoiceForge pipelines.
 - Migrated Voice settings storage to Prisma SQLite (`VoiceSettings` model) ensuring proper multi-tenant workspace isolation.
@@ -1668,28 +1872,40 @@ submodules match.
 - **VoiceForge Pipeline Base:** Created `src/lib/voice.ts` containing foundational STT/TTS abstractions that read configuration dynamically from `getVoiceConfig(workspaceId)`, supporting Simulation, OpenAI, and ElevenLabs API integration streams.
 - **Voice Assistant Integration:** Added a mock Conversational Mode trigger (microphone button) to `AIChat.tsx` to enable users to toggle Voice STT capture dynamically from the global dashboard AI interface.
 
-
-
-
 ## 0.61.6 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Shared buyer and seller campaigns (2026-11-04)
+
 - Added four original brokerage-wide default plans, editable delay units through years, calendar month-end handling, validated schedules, workspace enrollment checks, atomic pending task replacement, and a minute-based server dispatcher.
 - Automated sends require live providers. Call and general tasks remain open for agents. Failed sends are retained as ERROR for review.
 
 ## 0.61.7 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Campaign list verification fix (2026-11-04)
+
 - Restored the missing useEffect import found by the Hetzner campaign type check. Expanded regression checks to cover all four default templates.
 
 ## 0.61.8 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lead options menu layering (2026-11-04)
+
 - Render the lead detail three-dot options panel in a body portal, positioned against its trigger and above the sidebar. Clamp to the viewport, track scrolling/resizing, preserve outside-click dismissal, and restore trigger focus on Escape.
 
 ## 0.62.5 - Trust Funding course + priority rule (2026-11-08)
+
 - New public route /trust-course: free Trust Funding 101 mini-course (email gate to lead capture) plus  full 1-on-1 package with buy-reserve and free-consult scheduling, branded Excel Legacy Realty Group.
 - New scripts/with-low-priority.sh: house rule that heavyweight processes run below normal priority (nice/ionice on Linux, BelowNormal inheritance on Windows).
-
 
 ## v0.67.40 (2026-11-30)
 
 ### Server actions workspace-scoped (deal timeline, search-alert delete, MyPlusLeads creds)
+
 - `addDealDocumentRequestAction` / `addDealMessageAction` attached activities/messages to any deal id (cross-workspace timeline injection); both now verify the deal belongs to the caller's workspace before writing.
 - `deleteSearchAlertAction` deleted any SearchAlert by bare id; SearchAlert has no workspaceId of its own, so ownership is now scoped through its parent lead.
 - `saveMyPlusLeadsCredentialsAction` trusted the client-supplied `workspaceId` (any signed-in user could overwrite another workspace's integration credentials); now resolved server-side via `requireWorkspaceAccess`.
 - New pin suite `tests/action-workspace-scope.test.mts`. Root suite 187 pass / 0 fail / 2 skipped.
+
+## v0.67.41 (2026-11-30)
+
+### Workflow wizards consolidated into one dashboard page (UI restructure)
+- The four guided wizards (Foreclosure Intake, Offer Draft, Listing Entry, Media Studio) lived as standalone pages at `/workflows/*` — **outside the dashboard shell** (no sidebar/header) — with redirect stubs under `/dashboard/workflows/*` pointing back out. Same feature at two depths, fragmented chrome.
+- All four are now tabs of the single consolidated `/dashboard/workflows` page (`?tab=<slug>`), with a shared tab bar (`WorkflowTabs`, tooltip-annotated). Overview tab keeps the wizard catalog, connected automation engines, and resumable sessions panel.
+- Wizard implementations extracted to `src/components/workflows/wizards/*` as server components; the triplicated lead/deal CRM-prefill block (3× ~35 lines) is deduplicated into `resolveWizardConnection` (`wizards/crm-context.ts`).
+- All eight legacy routes (both depths) now redirect via `workflowTabHref`, preserving CRM prefill params (`leadId`, `dealId`, `sessionId`, `recordId`, `listingId`) so record deep links keep working.
+- **Latent dead-link bug fixed:** `/api/crm-records` card hrefs pointed at `/workflows/<type>?recordId=` — a legacy route whose `recordId` param no wizard consumed (silent no-op prefill). Cards now link to the canonical tab URL and the resolver loads the record payload.
+- Builders in `lib/crm-records.ts` widened from `CrmRecord` to structural `CrmRecordInput` (the old pages passed `any`, hiding the mismatch).
+- Sidebar/CommandCenter/landing/quick-actions deep links migrated to `?tab=` form; sidebar active-state is now tab-aware (was highlighting all wizard links at once). New consolidation pins in `tests/consolidation.test.mts`. Root suite 189 pass / 0 fail / 2 skipped; production build green.

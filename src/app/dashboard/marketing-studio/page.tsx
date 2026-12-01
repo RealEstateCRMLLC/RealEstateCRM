@@ -30,7 +30,7 @@ const TOOLS = [
     icon: '🎬',
     title: 'Media Studio',
     description: 'Create video content, reels, and visual assets.',
-    href: '/dashboard/workflows/marketing-media',
+    href: '/dashboard/workflows?tab=marketing-media',
     color: 'bg-blue-500/10 text-blue-500',
   },
   {
