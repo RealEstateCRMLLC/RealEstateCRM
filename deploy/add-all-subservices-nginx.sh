@@ -9,7 +9,7 @@ else
     # Create new config with all sub-service locations
     cat > /tmp/nginx-subsites.conf << 'NGINXEOF'
     # Sub-services
-    location /leadg/ {
+    location /leadg {
         proxy_pass http://127.0.0.1:3211/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -20,7 +20,7 @@ else
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 86400;
     }
-    location /foreclosure/ {
+    location /foreclosure {
         proxy_pass http://127.0.0.1:3212/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;

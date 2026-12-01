@@ -10,8 +10,8 @@ else
     # Insert before the last closing brace of the server block
     # We'll add it after the /api/ location block
     sed -i '/location \/api\/ {/i\
-    location /leadg/ {\
-        proxy_pass http://127.0.0.1:3211/;\
+    location /leadg {\
+        proxy_pass http://127.0.0.1:3211;\
         proxy_http_version 1.1;\
         proxy_set_header Upgrade $http_upgrade;\
         proxy_set_header Connection "upgrade";\

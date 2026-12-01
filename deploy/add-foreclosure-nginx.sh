@@ -6,8 +6,8 @@ if grep -q "location /foreclosure/" "$NGINX_CONF"; then
     echo "Foreclosure nginx location already exists"
 else
     sed -i '/location \/leadg\/ {/i\
-    location /foreclosure/ {\
-        proxy_pass http://127.0.0.1:3212/;\
+    location /foreclosure {\
+        proxy_pass http://127.0.0.1:3212;\
         proxy_http_version 1.1;\
         proxy_set_header Upgrade $http_upgrade;\
         proxy_set_header Connection "upgrade";\
