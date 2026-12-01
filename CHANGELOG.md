@@ -1926,5 +1926,6 @@ submodules match.
 ## v0.67.43 (2026-12-01)
 
 ### Redis outage no longer floods logs (Legacyleads backend)
+
 - With Redis absent, `src/redis.ts` (node-redis) logged a full stack trace per reconnect attempt and `src/queue.ts` (BullMQ) had **no** 'error' listeners at all — uncaught 'error' events made Node dump a bare `AggregateError` stack on every retry (~860KB/hr measured). Both are now throttled (first error in full, then one summary line per 5 min with a suppressed count). Verified: err-log growth dropped from ~2.1KB/15s to 0 bytes/30s; `:3006/health` OK.
 - Note: message-queue features remain degraded until Redis (:6379) is provisioned — callers fail safe; this change only stops the log flood.
