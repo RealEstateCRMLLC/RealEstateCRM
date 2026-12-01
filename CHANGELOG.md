@@ -1914,6 +1914,7 @@ submodules match.
 ## v0.67.42 (2026-12-01)
 
 ### Local service orchestration: registry unification + real runtime fixes
+
 - **Foreclosure custom server 308-loop fixed** (`apps/foreclosureworkflow/server.js`): passing a WHATWG `URL` to Next 16's request handler broke basePath handling — *every* request (incl. favicon) permanently self-redirected. Proven by A/B against the standalone server on the same build (200 vs loop). Now `url.parse(url, true)` (the shape Next expects); socket.io stays. Live: `/foreclosure/login` 200.
 - **Service registry single-source** (`scripts/lib/service-registry.ps1`): the 12-service registry (ports/cmds/workdirs/logs) was duplicated in `system-tray.ps1` + `watch-services.ps1`. Both now dot-source the shared lib (originals backed up in `scripts/archive/pre-registry-extraction/`).
 - **New `scripts/start-services-headless.ps1`**: headless Start-All at BelowNormal priority with the same per-service log filenames the tray's View-Logs menu opens; `-SkipPorts` for ports held by foreign apps; never kills foreign listeners.
@@ -1921,3 +1922,9 @@ submodules match.
 - **LeadG build unblocked**: `@vapi-ai/web` type-check failure (see v0.67.27) now has an ambient fallback declaration (`apps/leadg/src/types/vapi-ai-web.d.ts`) — build succeeds whether or not the optional dep installs; `.next/standalone` now produced locally.
 - **HealthPath corrections** in the registry for basePath'd apps (`/leadg/login`, `/foreclosure/login`, `/contentplanner/`, `/aicrm/login`, `/leadcaller/login`) — the old paths false-404'd.
 - Verified 9/9 runnable services up (3001-3004, 3006-3009, 3031) at BelowNormal; root suite 189 pass / 0 fail. Known local port conflicts (foreign processes, not killed): :3000 Chamber Law, :3005 Tabby renderer, :8090 WSL relay.
+
+## v0.67.43 (2026-12-01)
+
+### Redis outage no longer floods logs (Legacyleads backend)
+- With Redis absent, `src/redis.ts` (node-redis) logged a full stack trace per reconnect attempt and `src/queue.ts` (BullMQ) had **no** 'error' listeners at all — uncaught 'error' events made Node dump a bare `AggregateError` stack on every retry (~860KB/hr measured). Both are now throttled (first error in full, then one summary line per 5 min with a suppressed count). Verified: err-log growth dropped from ~2.1KB/15s to 0 bytes/30s; `:3006/health` OK.
+- Note: message-queue features remain degraded until Redis (:6379) is provisioned — callers fail safe; this change only stops the log flood.
