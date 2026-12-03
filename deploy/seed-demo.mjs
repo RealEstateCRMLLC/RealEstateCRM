@@ -35,9 +35,44 @@ const COUNT = countIdx > 0 ? parseInt(process.argv[countIdx + 1], 10) || 12 : 12
 
 // Believable personas for a metro brokerage pipeline. Emails/domains/phones
 // are reserved-for-examples (RFC 2606 / 555-01xx) — realistic, never routable.
-const FIRST = ['Marcus', 'Alicia', 'Devon', 'Priya', 'Tom', 'Renata', 'Jamal', 'Kara', 'Ellis', 'Nina', 'Hugo', 'Sofia'];
-const LAST = ['Whitfield', 'Reyes', 'Okafor', 'Sharma', 'Brennan', 'Costa', 'Ahmed', 'Lindqvist', 'Maddox', 'Petrov', 'Salas', 'Kim'];
-const SOURCES = ['Zillow', 'Realtor.com', 'Open House', 'Referral', 'Facebook', 'Website Form', 'Sign Call', 'Past Client'];
+const FIRST = [
+  'Marcus',
+  'Alicia',
+  'Devon',
+  'Priya',
+  'Tom',
+  'Renata',
+  'Jamal',
+  'Kara',
+  'Ellis',
+  'Nina',
+  'Hugo',
+  'Sofia',
+];
+const LAST = [
+  'Whitfield',
+  'Reyes',
+  'Okafor',
+  'Sharma',
+  'Brennan',
+  'Costa',
+  'Ahmed',
+  'Lindqvist',
+  'Maddox',
+  'Petrov',
+  'Salas',
+  'Kim',
+];
+const SOURCES = [
+  'Zillow',
+  'Realtor.com',
+  'Open House',
+  'Referral',
+  'Facebook',
+  'Website Form',
+  'Sign Call',
+  'Past Client',
+];
 const NOTES = [
   'Pre-approved, looking 30-45 days',
   'Wants school district info first',
@@ -58,7 +93,7 @@ function buildLead(i) {
     email: `${first}.${last}@example.com`.toLowerCase(),
     phone: `555-01${String(10 + (i % 89)).padStart(2, '0')}`,
     source: 'DEMO_KIT_SEED',
-    notes: NOTES[i % NOTES.length],
+    notes: SOURCES[i % SOURCES.length] + ' — ' + NOTES[i % NOTES.length],
   };
 }
 
@@ -67,7 +102,9 @@ async function main() {
   if (!APPLY) {
     for (let i = 0; i < COUNT; i++) {
       const l = buildLead(i);
-      console.log(`  would create: ${l.firstName} ${l.lastName} <${l.email}> (${l.source}) — ${l.notes}`);
+      console.log(
+        `  would create: ${l.firstName} ${l.lastName} <${l.email}> (${l.source}) — ${l.notes}`,
+      );
     }
     console.log('No changes made. Re-run with --apply to seed.');
     return;
@@ -79,15 +116,22 @@ async function main() {
   // Sign in (same dance as smoke-auth.mjs / tenant-zero-dry-run.mjs)
   const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
   const csrf = (await csrfRes.json()).csrfToken;
-  const cookie = csrfRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const cookie = csrfRes.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ');
   const loginRes = await fetch(`${BASE}/api/auth/callback/credentials`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
     body: new URLSearchParams({ email, password: pw, csrfToken: csrf, json: 'true' }),
     redirect: 'manual',
   });
-  const authCookie = [cookie, ...loginRes.headers.getSetCookie().map((c) => c.split(';')[0])].join('; ');
-  const session = await (await fetch(`${BASE}/api/auth/session`, { headers: { cookie: authCookie } })).json();
+  const authCookie = [cookie, ...loginRes.headers.getSetCookie().map((c) => c.split(';')[0])].join(
+    '; ',
+  );
+  const session = await (
+    await fetch(`${BASE}/api/auth/session`, { headers: { cookie: authCookie } })
+  ).json();
   if (!session?.user) throw new Error('sign-in produced no session');
 
   let created = 0;
@@ -102,10 +146,17 @@ async function main() {
       created++;
       console.log(`  ✓ ${lead.firstName} ${lead.lastName}`);
     } else {
-      console.log(`  ✗ ${lead.firstName} ${lead.lastName}: HTTP ${res.status} ${await res.text()}`.slice(0, 160));
+      console.log(
+        `  ✗ ${lead.firstName} ${lead.lastName}: HTTP ${res.status} ${await res.text()}`.slice(
+          0,
+          160,
+        ),
+      );
     }
   }
-  console.log(`SEEDED: ${created}/${COUNT} leads (label: source=DEMO_KIT_SEED — filter to review/clean)`);
+  console.log(
+    `SEEDED: ${created}/${COUNT} leads (label: source=DEMO_KIT_SEED — filter to review/clean)`,
+  );
 }
 
 main().catch((e) => {

@@ -8,10 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 // chokepoint — every action module and export surface must bind the caller
 // workspace through it, never through request-supplied IDs.
 
-const accessSrc = readFileSync(
-  new URL('../src/lib/workspace-access.ts', import.meta.url),
-  'utf8',
-);
+const accessSrc = readFileSync(new URL('../src/lib/workspace-access.ts', import.meta.url), 'utf8');
 
 test('workspace-access derives the workspace from the session (chokepoint exists)', () => {
   assert.ok(
@@ -32,8 +29,13 @@ test('every server-action module routes workspace access through the chokepoint'
   const dir = new URL('../src/lib/actions/', import.meta.url);
   const files = readdirSync(dir).filter((f) => f.endsWith('.ts'));
   assert.ok(files.length > 0, 'src/lib/actions must exist');
+  // Narrow allowlist: workspace CREATION is the bootstrap action — there is no
+  // existing workspace to scope to (the founder becomes OWNER of the new one).
+  // Everything else that touches prisma must bind through the chokepoint.
+  const bootstrap = new Set(['create-workspace.ts']);
   const offenders = [];
   for (const f of files) {
+    if (bootstrap.has(f)) continue;
     const src = readFileSync(new URL(`../src/lib/actions/${f}`, import.meta.url), 'utf8');
     // Only modules that touch the database need the chokepoint.
     if (src.includes('prisma.') && !src.includes('requireWorkspaceAccess')) {
@@ -58,8 +60,5 @@ test('/api/export binds the caller workspace and uses a column whitelist', () =>
   );
   // Column whitelists (v0.67.x class): exports select known columns, never '*'.
   assert.ok(!/select:\s*true/.test(exportSrc), 'export must not select all columns');
-  assert.ok(
-    /COLUMNS/.test(exportSrc),
-    'export must go through explicit column whitelists',
-  );
+  assert.ok(/COLUMNS/.test(exportSrc), 'export must go through explicit column whitelists');
 });
