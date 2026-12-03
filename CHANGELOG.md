@@ -1940,11 +1940,20 @@ submodules match.
 
 ## v0.67.45 (2026-12-02)
 
-### Security: two live IDORs fixed in /api/leads/[id]/* + regression suite
+### Security: two live IDORs fixed in /api/leads/[id]/\* + regression suite
 
 - `/api/leads/[id]/read` marked ANY workspace's lead read (blind `update({ where: { id } })`) → now `updateMany` scoped to `access.workspaceId` via `requireWorkspaceAccess`.
 - `/api/leads/[id]/qualify` GET leaked any lead's AI qualification (financials) cross-workspace → lookup now scoped `lead: { workspaceId: access.workspaceId }`.
 - New `tests/realestatecrm-security.test.mts` (rebuild of lost suite class): regression pins on both fixes, repo-wide sweep — no bare `where: { id }` mutation without workspace scoping, every `[id]` route authenticates. Suite: 197 tests, 0 fail.
 
 ### Deploy record (2026-12-02)
+
 Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → deploy.sh): auth session 200, unauth mark-read 401, tenant-zero dry run 29/29 PASS. Note: `deploy/deploy-all.sh` was ALSO untracked and lost in the sync wipe — the tracked pipeline (package-v3.py + deploy.sh + per-service scripts) replaces it; orchestrator rebuild is in the HANDOFF incident list.
+
+## v0.67.46 (2026-12-02)
+
+### QA fixes from dual-track audit (CDP console + muse.ai internal browser)
+
+- MAJOR (public sales page): /universal promised "8 launch packs" in 5 places while the provisioner ships 17 sectors — copy corrected everywhere (16-language claim verified correct, unchanged).
+- UX: UniversalProvisioner dropped add-on picks on sector switch (A→B→A = selection lost) — now preserved; saves still write only the derived compatible set (no cross-sector leak).
+- Docs scrub: consensus/handoff "8 sectors" claims → 17 sector packs.

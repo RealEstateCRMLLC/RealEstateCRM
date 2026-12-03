@@ -1,12 +1,12 @@
 # Multi-Model Consensus — RealEstateCRM State & Direction (2026-12-01)
 
-*Coordination: pi/mimo-v2.6-pro lane, via msedge CDP :9222. Legs: muse.ai RealEstateCRM sidechat (Bobbi, coordinator) + Google Gemini + ChatGPT. The fleet's lanes share the CDP browser, so two of the three web legs were queued behind parallel consensus rounds (AngelAgent/IronBeat, UnitedBeats); ChatGPT's leg had not landed at decision time and its deltas are to be folded in when it does. Consensus is recorded as ADOPTED by convergence of the legs that landed; per the standing gate, owner rulings still trump.*
+_Coordination: pi/mimo-v2.6-pro lane, via msedge CDP :9222. Legs: muse.ai RealEstateCRM sidechat (Bobbi, coordinator) + Google Gemini + ChatGPT. The fleet's lanes share the CDP browser, so two of the three web legs were queued behind parallel consensus rounds (AngelAgent/IronBeat, UnitedBeats); ChatGPT's leg had not landed at decision time and its deltas are to be folded in when it does. Consensus is recorded as ADOPTED by convergence of the legs that landed; per the standing gate, owner rulings still trump._
 
 ## Leg positions (verbatim intent)
 
 **Gemini** (answering the same question structure): stop feature work; ship proof; unplug the money path first. Cut list: freeze feature backlogs, pause expansion work, zero new integrations pre-revenue. Named risk: **cognitive overload at contact** — the product is too sprawling for a cold stranger; demos must hide 90% of the machinery behind one simple hook.
 
-**Bobbi (coordinator doctrine)**: "polish is for the second tenant — there is no first tenant yet"; the top *buildable* item is a **tenant-zero dry run** (provision as a real pilot would, run the promise against the clock, log what breaks); agent work should target "making the first yes survivable"; security/tenant isolation is **step zero, not step N**; the owner is not the constraint — **one signed pilot + first collected dollar is**; signed ≠ funded.
+**Bobbi (coordinator doctrine)**: "polish is for the second tenant — there is no first tenant yet"; the top _buildable_ item is a **tenant-zero dry run** (provision as a real pilot would, run the promise against the clock, log what breaks); agent work should target "making the first yes survivable"; security/tenant isolation is **step zero, not step N**; the owner is not the constraint — **one signed pilot + first collected dollar is**; signed ≠ funded.
 
 **ChatGPT**: pending at decision time (browser lane contention). Deltas to fold in on landing.
 

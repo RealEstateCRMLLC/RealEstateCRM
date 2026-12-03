@@ -572,7 +572,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Universal CRM Sector & Language Provisioning',
-        description: 'Configure your workspace sector pack (8 industries), 16 launch languages (incl. RTL Arabic), and United Beats add-ons.',
+        description: 'Configure your workspace sector pack (17 industries), 16 launch languages (incl. RTL Arabic), and United Beats add-ons.',
         href: '/dashboard/settings?tab=sector-pack',
         icon: '🌍',
         tooltip:

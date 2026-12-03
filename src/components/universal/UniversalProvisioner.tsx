@@ -5,7 +5,7 @@
  *
  * Powers two surfaces from one unified component (`mode`):
  *   1. `mode="public"` on `/universal`: lets prospective business owners across all
- *      8 launch sectors pick their sector pack, brand palette, primary language
+ *      17 launch sectors pick their sector pack, brand palette, primary language
  *      (16 locales including RTL Arabic), generational UX mode, and United Beats LLC
  *      add-ons — previewing their white-label CRM live in real time, exporting a JSON
  *      manifest, or submitting a B2B Pilot Request directly into CRM Leads. If the
@@ -158,16 +158,21 @@ export default function UniversalProvisioner({
 
   function handleSectorChange(nextSectorId: string) {
     setSectorId(nextSectorId);
-    const nextCompatible = new Set(addOnsForSector(nextSectorId).map((a) => a.id));
     setEnabledAddOnIds((prev) => {
-      const filtered = prev.filter((id) => nextCompatible.has(id));
+      // UX fix (2026-12-02, QA finding): never DROP picks here — an add-on that
+      // is merely hidden in the next sector (not compatible) must survive a
+      // switch-back, or the user's selection silently resets (the reported
+      // "add-on state lost on sector switch"). Saves are safe: saveToWorkspace
+      // writes the DERIVED compatible selection (enabledAddOns), so kept ids
+      // never leak into a tenant config for the wrong sector.
+      const kept = [...prev];
       // Auto-include $0 included sector add-ons (such as TSF in real-estate/legal/finance)
       for (const addon of addOnsForSector(nextSectorId)) {
-        if (addon.priceMonthly === 0 && !filtered.includes(addon.id)) {
-          filtered.push(addon.id);
+        if (addon.priceMonthly === 0 && !kept.includes(addon.id)) {
+          kept.push(addon.id);
         }
       }
-      return filtered;
+      return kept;
     });
   }
 
@@ -308,7 +313,7 @@ export default function UniversalProvisioner({
                 <InfoTip text="Selects your industry's pipeline stages, starter templates, compliance guardrails, and plain-language nouns (Customer, Work Unit, Offering). Switching packs never deletes existing records." />
               </label>
               <span className="text-[11px] text-muted-foreground">
-                8 launch packs • validated schema
+                17 launch packs • validated schema
               </span>
             </div>
 

@@ -49,7 +49,7 @@ export default function UniversalPage() {
             <p className="text-xs font-bold uppercase tracking-widest text-secondary">Interactive Tenant Provisioner</p>
             <h2 className="mt-1 text-3xl font-bold">Configure your sector pack, brand &amp; language live</h2>
             <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-              Choose one of the 8 launch industries, customize your vocabulary and brand colors, test all 16 launch
+              Choose one of the 17 launch industries, customize your vocabulary and brand colors, test all 16 launch
               languages (including automatic right-to-left Arabic), and toggle United Beats LLC add-ons.
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function UniversalPage() {
         </section>
 
         <section>
-          <h2 className="text-3xl font-bold">All 8 launch sector packs — pure configuration, never a rebuild</h2>
+          <h2 className="text-3xl font-bold">All 17 launch sector packs — pure configuration, never a rebuild</h2>
           <div className="mt-6 space-y-4">
             {SECTOR_PACKS.map((s) => (
               <article key={s.id} className="border border-border p-5">
