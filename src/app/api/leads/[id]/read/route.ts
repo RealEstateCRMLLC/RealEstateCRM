@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { requireWorkspaceAccess } from '@/lib/workspace-access';
 
 export async function POST(
   request: NextRequest,
@@ -11,21 +12,23 @@ export async function POST(
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  // IDOR fix (2026-12-02): the caller may only mark leads in THEIR workspace.
+  // updateMany with the workspace in the WHERE — no blind update by id.
+  const access = await requireWorkspaceAccess(session);
 
   const { id } = await params;
 
   try {
-    const lead = await prisma.lead.update({
-      where: { id },
+    const result = await prisma.lead.updateMany({
+      where: { id, workspaceId: access.workspaceId },
       data: { isRead: true },
-      select: { id: true, isRead: true },
     });
-
-    return NextResponse.json({ success: true, lead });
-  } catch (error: any) {
-    if (error?.code === 'P2025') {
+    if (result.count === 0) {
       return NextResponse.json({ error: 'Lead not found' }, { status: 404 });
     }
+
+    return NextResponse.json({ success: true, lead: { id, isRead: true } });
+  } catch (error: any) {
     console.error('Error marking lead as read:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
