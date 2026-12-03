@@ -1,0 +1,86 @@
+#!/bin/bash
+# deploy-all.sh — one-path deploy orchestrator for excellegacyrealtygroup (Hetzner).
+#
+# Rebuilt 2026-12-02 after the original (untracked) orchestrator was lost in a
+# working-tree wipe. Composes only TRACKED pieces:
+#   gates   → tsc + eslint + npm run build
+#   package → deploy/package-v3.py (main) or deploy/package-<app>.py (sub-apps)
+#   ship    → scp tarball + server-side deploy script to /tmp, run remotely
+#   smokes  → deploy/smoke-auth.mjs, deploy/tenant-zero-dry-run.mjs against prod
+#
+# Usage:
+#   bash deploy/deploy-all.sh main      # main app only (the common case)
+#   bash deploy/deploy-all.sh <app>     # one sub-app (e.g. leadg)
+#   bash deploy/deploy-all.sh all       # main + every packaged sub-app
+#   SKIP_GATES=1 bash deploy/deploy-all.sh main   # skip gates (emergency deploys)
+#
+# Convention (verified against the tracked scripts): packagers write
+# deploy-<app>.tar.gz (main = deploy-v3.tar.gz); server scripts untar
+# /tmp/deploy-<app>.tar.gz (main = /tmp/deploy-v3.tar.gz).
+set -euo pipefail
+
+SCOPE="${1:-main}"
+HOST="hetzner"
+MAIN_TARBALL="deploy-v3.tar.gz"
+
+step() { echo "==> $*"; }
+ok()   { echo "✓ $*"; }
+
+# ---- gates -----------------------------------------------------------------
+if [ "${SKIP_GATES:-0}" != "1" ]; then
+  step "GATES"
+  npx tsc --noEmit && ok "typecheck"
+  npx eslint . && ok "lint"
+  npm run build >/dev/null 2>&1 && ok "build"
+else
+  echo "==> GATES SKIPPED (SKIP_GATES=1)"
+fi
+
+deploy_main() {
+  step "DEPLOY main app"
+  python deploy/package-v3.py
+  scp -q "$MAIN_TARBALL" "$HOST:/tmp/"
+  scp -q deploy/deploy.sh "$HOST:/tmp/"
+  ssh "$HOST" "bash /tmp/deploy.sh"
+  ok "main app"
+}
+
+deploy_app() {
+  local app="$1"
+  step "DEPLOY $app"
+  python "deploy/package-$app.py"
+  scp -q "deploy-$app.tar.gz" "$HOST:/tmp/"
+  scp -q "deploy/deploy-$app.sh" "$HOST:/tmp/"
+  ssh "$HOST" "bash /tmp/deploy-$app.sh"
+  ok "$app"
+}
+
+smokes() {
+  step "SMOKES (prod)"
+  node deploy/smoke-auth.mjs && ok "smoke-auth"
+  node deploy/tenant-zero-dry-run.mjs && ok "tenant-zero dry run"
+}
+
+# ---- dispatch --------------------------------------------------------------
+if [ "$SCOPE" = "main" ]; then
+  deploy_main
+  smokes
+elif [ "$SCOPE" = "all" ]; then
+  deploy_main
+  for pkg in deploy/package-*.py; do
+    app=$(basename "$pkg" .py); app="${app#package-}"
+    # v3 = main (already done); standalone is an upstream helper, not an app.
+    [ "$app" = "v3" ] && continue
+    [ "$app" = "standalone" ] && continue
+    [ -f "deploy/deploy-$app.sh" ] || continue
+    deploy_app "$app"
+  done
+  smokes
+elif [ -f "deploy/package-$SCOPE.py" ]; then
+  deploy_app "$SCOPE"
+else
+  echo "Unknown scope: '$SCOPE' (use main | all | one of: $(ls deploy/package-*.py | sed 's/.*package-//;s/\.py//' | grep -vE '^(v3|standalone)$' | tr '\n' ' '))"
+  exit 1
+fi
+
+step "DONE ($SCOPE)"
