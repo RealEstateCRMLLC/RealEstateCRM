@@ -25,6 +25,7 @@
 - [ ] Disk: Hetzner at ~84% — owner pruning policy for `~/.old-excellegacyrealtygroup-20261128` + `~/realestatecrm-backup`.
 - [ ] `.gitmodules` historical duplicates: warnings during rebase come from old commits' file; live file is clean. Cosmetic — never rewrite history for it.
 - [ ] main-vs-aicrm MCP surface reconciliation (drift noted in MEMORY.md).
+- [ ] IDX GET `domain` filter is half-wired (param accepted, never applied — feed is MLS-wide for every agent site): product decision, then wire or drop (idx/search/route.ts).
 - [ ] README/docs numbers discipline: every count in prose (pages, packs, tests) greps against data before commit (the 8→17 lesson).
 
 ## Standing hygiene

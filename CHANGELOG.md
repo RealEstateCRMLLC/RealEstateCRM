@@ -1970,3 +1970,12 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 
 - `/api/vault` POST/DELETE accepted ANY signed-in session — any agent could overwrite or wipe the instance-global provider keys (MLS/AI/messaging tokens) or plant a key to intercept traffic. Writes now require `manage:workspace` (Owner/Broker/Admin) via `requireKeyManager`; GET still returns existence/metadata only.
 - Rebuilt `identity-vaulting` test (AES-256-GCM envelope, production fail-closed, encrypt-before-persist, role gate, no key material in reads) and `workflow-builder` test (4 wizards exist + registered + tooltip'd on the consolidated page, scoped write paths). Suite: 213 tests, 0 fail.
+
+## v0.67.49 (2026-12-02)
+
+### CORRECTION + IDX public-surface fixes
+
+- **Correction:** commit `f77d331`'s message claimed "229 tests, 0 fail" — it was false (231 tests, 228 pass, 1 fail; the commit chain swallowed the failure). Renounced here per the truth-discipline rule. The failing test itself exposed the real design: `POST /api/idx/search` is lead-capture (SAVED_SEARCH activity), not a bug — the test has been re-pinned to guard its true invariants.
+- Security: the saved-search contact attach matched by bare `email` — a public visitor could attach activities to a contact in ANY workspace. Lookup now scoped to `DEFAULT_WORKSPACE_SLUG`.
+- Hardened `idx/search` GET URL parsing (400 on malformed, no throw) and removed a dead `domain` binding.
+- Finding recorded (TODO): the GET-side `domain` filter is half-wired — the public IDX feed is MLS-wide for every agent site. Product decision needed (wire or drop).

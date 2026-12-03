@@ -24,8 +24,17 @@ test('public IDX search uses a column whitelist (no private fields)', () => {
   }
 });
 
-test('public IDX search is read-only', () => {
-  assert.ok(!/export async function (POST|PUT|PATCH|DELETE)/.test(searchSrc), 'IDX search must not mutate');
+test('POST is lead-capture only and stays tenant-safe', () => {
+  // POST /idx/search saves a search as a SAVED_SEARCH Activity — the one
+  // intended public write (lead capture). Invariants: fixed activity type,
+  // bound to the public site's workspace, and the contact attach is scoped
+  // to that workspace (2026-12-02 fix: bare-email lookup leaked cross-tenant).
+  assert.ok(/type:\s*'SAVED_SEARCH'/.test(searchSrc), 'POST may only create SAVED_SEARCH activities');
+  assert.ok(
+    /where:\s*\{\s*email,\s*workspaceId:\s*DEFAULT_WORKSPACE_SLUG\s*\}/.test(searchSrc),
+    'contact attach must be scoped to the public site workspace',
+  );
+  assert.ok(!/export async function (PUT|PATCH|DELETE)/.test(searchSrc), 'no other mutating verbs');
 });
 
 test('no wildcard selects anywhere in the IDX surface', () => {
