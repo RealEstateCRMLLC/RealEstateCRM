@@ -1963,3 +1963,10 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 ### Sign-in copy polish (QA minor)
 
 - Removed dev jargon from the public sign-in card ("Local dev falls back to seeded data…" → customer-facing invite copy). Demo-kit rule: no dev-speak on customer surfaces.
+
+## v0.67.48 (2026-12-02)
+
+### Security: API-key vault writes role-gated + two test rebuilds
+
+- `/api/vault` POST/DELETE accepted ANY signed-in session — any agent could overwrite or wipe the instance-global provider keys (MLS/AI/messaging tokens) or plant a key to intercept traffic. Writes now require `manage:workspace` (Owner/Broker/Admin) via `requireKeyManager`; GET still returns existence/metadata only.
+- Rebuilt `identity-vaulting` test (AES-256-GCM envelope, production fail-closed, encrypt-before-persist, role gate, no key material in reads) and `workflow-builder` test (4 wizards exist + registered + tooltip'd on the consolidated page, scoped write paths). Suite: 213 tests, 0 fail.
