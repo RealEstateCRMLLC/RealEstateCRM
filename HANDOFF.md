@@ -1046,6 +1046,8 @@ A multi-model consensus pass for the umbrella was mistakenly executed from this 
 
 **What happened:** the vitest suite of 32 files (`tests/unit/*.test.ts` + `tests/api/*.test.ts` + `tests/api/_helpers.ts`, 189 passing / 0 failing / 1 flake) was **never tracked in git** and was deleted from the working tree between the last green run (~02:00Z) and the v0.67.44 `git add -A` (~03:30Z). Not recoverable locally: not in any commit (`git log --all -- tests/unit` empty), not in dangling blobs (fsck found only tool-script blobs), not in `RealEstateCRM_Clean`, not anywhere in the workspace.
 
+**Also lost in the same wipe:** `deploy/deploy-all.sh` (untracked orchestrator; the tracked `package-v3.py` + `deploy.sh` + per-service scripts replace it — v0.67.45 shipped via the tracked path). An untracked `smoke-uis.mjs`/`prod-smoke.mjs` may also be gone; `smoke-auth.mjs`, `verify-live-prod.mjs`, `tenant-zero-dry-run.mjs` survive (tracked).
+
 **Root cause:** untracked important files + a concurrent "Protocol #336" (<opencode@bot.com>) sync process operating in this checkout in that window ("chore: track dirty state", "merge: origin/main sync — local-wins conflicts"). Deploy scripts exonerated (no `git clean`). **Prevention rule: every test/doc is committed the session it is created. Never let tests be untracked.**
 
 **Rebuild inventory (32 files, priority = security first):**

@@ -1941,6 +1941,10 @@ submodules match.
 ## v0.67.45 (2026-12-02)
 
 ### Security: two live IDORs fixed in /api/leads/[id]/* + regression suite
+
 - `/api/leads/[id]/read` marked ANY workspace's lead read (blind `update({ where: { id } })`) → now `updateMany` scoped to `access.workspaceId` via `requireWorkspaceAccess`.
 - `/api/leads/[id]/qualify` GET leaked any lead's AI qualification (financials) cross-workspace → lookup now scoped `lead: { workspaceId: access.workspaceId }`.
 - New `tests/realestatecrm-security.test.mts` (rebuild of lost suite class): regression pins on both fixes, repo-wide sweep — no bare `where: { id }` mutation without workspace scoping, every `[id]` route authenticates. Suite: 197 tests, 0 fail.
+
+### Deploy record (2026-12-02)
+Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → deploy.sh): auth session 200, unauth mark-read 401, tenant-zero dry run 29/29 PASS. Note: `deploy/deploy-all.sh` was ALSO untracked and lost in the sync wipe — the tracked pipeline (package-v3.py + deploy.sh + per-service scripts) replaces it; orchestrator rebuild is in the HANDOFF incident list.
