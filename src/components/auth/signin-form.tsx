@@ -138,8 +138,8 @@ export function SignInForm({ error }: SignInFormProps) {
         </form>
 
         <div className="rounded-2xl border border-border bg-muted/20 p-4 text-sm text-muted-foreground">
-          Production mode uses Prisma/Postgres + credentialed users. Local dev still falls back to seeded data if
-          the database is not configured.
+          Secure, credentialed access to your brokerage&apos;s live workspace. Need an account? Ask your
+          administrator for an invitation.
         </div>
       </div>
     </div>

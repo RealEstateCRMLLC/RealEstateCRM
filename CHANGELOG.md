@@ -1957,3 +1957,9 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 - MAJOR (public sales page): /universal promised "8 launch packs" in 5 places while the provisioner ships 17 sectors — copy corrected everywhere (16-language claim verified correct, unchanged).
 - UX: UniversalProvisioner dropped add-on picks on sector switch (A→B→A = selection lost) — now preserved; saves still write only the derived compatible set (no cross-sector leak).
 - Docs scrub: consensus/handoff "8 sectors" claims → 17 sector packs.
+
+## v0.67.47 (2026-12-02)
+
+### Sign-in copy polish (QA minor)
+
+- Removed dev jargon from the public sign-in card ("Local dev falls back to seeded data…" → customer-facing invite copy). Demo-kit rule: no dev-speak on customer surfaces.
