@@ -9,3 +9,11 @@
 **Complementarity:** muse.ai's internal browser (Bobbi) does the render/functional/UX sweep — its browser cannot capture console output (confirmed on the fwber pass), so the two tracks cover each other exactly.
 
 **Earlier bug in the tool itself (kept honest):** first run reported "11/11 clean" because route discovery skipped `(portal)`-style route groups and pointed at a nonexistent `(dashboard)` dir — i.e. it silently missed 52 pages. Fixed: route groups are transparent in URL mapping; the "N/N clean" claim is only meaningful with the page count shown.
+
+## Render spot-check (cdp-shots.mjs, 1600×900)
+
+/, /universal, /trust-services, /auth/signin all render clean (hero layouts, RTL language strip, tenant provisioner, TSF bundle page, sign-in card). No overlaps/clipping observed.
+
+**Drift candidate found:** /universal copy says "8 launch packs / 8 launch industries" while 17 sector packs are live in `universal/sectors.ts`. Either the page deliberately shows a launch subset (then label it "8 of 17 launch packs") or the copy is stale (the same 8→17 drift caught in the demo kit). Needs a one-line decision, not a silent edit.
+
+**muse.ai track:** Bobbi's internal browser sweep accepted (write-smokes gated to demo records with restore — good discipline). Public pass running; authenticated pass paused on a vault login. Note: the site's admin login is the account saved in the demo browser (`admin@excellegacyrealtygroup.site`), not a Google account.
