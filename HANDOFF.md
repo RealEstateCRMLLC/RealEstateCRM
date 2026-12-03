@@ -1041,3 +1041,14 @@ Hetzner validation: 0.61.6 build passed, three campaign tests passed, four COMPA
 **This lane = RealEstateCRM ONLY.** The UnitedBeats umbrella has its own lane (`workspace/unitedbeats`). Do not commit to, push to, or run consensus rounds as "the unitedbeats lane" from here.
 
 A multi-model consensus pass for the umbrella was mistakenly executed from this lane (commits `d3c4cdb`, `2f6d452`, `f4ec84c`, `5fab027` on `unitedbeats/main` — docs only: consensus record, truth scrub of stale Mercury/$5k/Hank facts, product accountability cards, demo-surface probe notes). These are **handed off to the unitedbeats lane** for review and absorption; not reverted because they correct documented falsehoods. Anything else umbrella-related stays out of this lane.
+
+## TEST SUITE LOSS INCIDENT (2026-12-02) — rebuild required
+
+**What happened:** the vitest suite of 32 files (`tests/unit/*.test.ts` + `tests/api/*.test.ts` + `tests/api/_helpers.ts`, 189 passing / 0 failing / 1 flake) was **never tracked in git** and was deleted from the working tree between the last green run (~02:00Z) and the v0.67.44 `git add -A` (~03:30Z). Not recoverable locally: not in any commit (`git log --all -- tests/unit` empty), not in dangling blobs (fsck found only tool-script blobs), not in `RealEstateCRM_Clean`, not anywhere in the workspace.
+
+**Root cause:** untracked important files + a concurrent "Protocol #336" (<opencode@bot.com>) sync process operating in this checkout in that window ("chore: track dirty state", "merge: origin/main sync — local-wins conflicts"). Deploy scripts exonerated (no `git clean`). **Prevention rule: every test/doc is committed the session it is created. Never let tests be untracked.**
+
+**Rebuild inventory (32 files, priority = security first):**
+`realestatecrm-security` (10) · `tenancy-guard` (7) · `identity-vaulting` (6) · `duplicate-guard` (9) · `aicrm-registration` (7) · `office-provisioning` (11) · `byoai-crm-ready` (12) · `programs.real` (20, had the SSE-close SIGTERM flake) · `compliance-packs` (10) · `compliance-templates` (10) · `disclosures` (10) · `emds` (12) · `contract-editor` (10) · `seller-net` (9) · `deal-timeline` (7) · `invoice-items` (7) · `smart-mailer` (9) · `call-transcription` (12) · `contact-info-scan` (11) · `address-fabrication` (7) · `hud-ai` (12) · `idx-integrations` (10) · `google-contacts` (9) · `landing-forms` (7) · `listing-embed` (8) · `market-report` (8) · `mock-data-remediation` (7) · `order-form` (7) · `referral` (10) · `workflow-builder` (15) · `ai-tips-placeholder` (7) · `export-dropbox` (8) · `tests/api/leads.test.ts` (4) + `_helpers.ts`.
+
+The tracked `tests/*.test.mts` suite (43 files) is intact and green. Rebuilds go THERE (or as tracked vitest files), committed immediately.
