@@ -1035,3 +1035,9 @@ Hetzner validation: 0.61.6 build passed, three campaign tests passed, four COMPA
 
 - First send had gone to a fresh blank Muse tab (auto-picked, titles not loaded yet). Retried with MUSE_CDP_TAB_ID=C0C0A204... (Chat-Bobbi) via wide-timeout sender (60s/120s).
 - Receipt TYPE:TYPED + SENT; full-page DOM search hit v0.62.5b at 22109. Temp helpers/logs removed.
+
+## LANE BOUNDARY (2026-12-02, owner-corrected)
+
+**This lane = RealEstateCRM ONLY.** The UnitedBeats umbrella has its own lane (`workspace/unitedbeats`). Do not commit to, push to, or run consensus rounds as "the unitedbeats lane" from here.
+
+A multi-model consensus pass for the umbrella was mistakenly executed from this lane (commits `d3c4cdb`, `2f6d452`, `f4ec84c`, `5fab027` on `unitedbeats/main` — docs only: consensus record, truth scrub of stale Mercury/$5k/Hank facts, product accountability cards, demo-surface probe notes). These are **handed off to the unitedbeats lane** for review and absorption; not reverted because they correct documented falsehoods. Anything else umbrella-related stays out of this lane.
