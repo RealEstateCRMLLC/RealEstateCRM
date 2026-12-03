@@ -24,63 +24,66 @@ HOST="hetzner"
 MAIN_TARBALL="deploy-v3.tar.gz"
 
 step() { echo "==> $*"; }
-ok()   { echo "✓ $*"; }
+ok() { echo "✓ $*"; }
 
 # ---- gates -----------------------------------------------------------------
 if [ "${SKIP_GATES:-0}" != "1" ]; then
-  step "GATES"
-  npx tsc --noEmit && ok "typecheck"
-  npx eslint . && ok "lint"
-  npm run build >/dev/null 2>&1 && ok "build"
+	step "GATES"
+	npx tsc --noEmit && ok "typecheck"
+	npx eslint . && ok "lint"
+	npm run build >/dev/null 2>&1 && ok "build"
 else
-  echo "==> GATES SKIPPED (SKIP_GATES=1)"
+	echo "==> GATES SKIPPED (SKIP_GATES=1)"
 fi
 
 deploy_main() {
-  step "DEPLOY main app"
-  python deploy/package-v3.py
-  scp -q "$MAIN_TARBALL" "$HOST:/tmp/"
-  scp -q deploy/deploy.sh "$HOST:/tmp/"
-  ssh "$HOST" "bash /tmp/deploy.sh"
-  ok "main app"
+	step "DEPLOY main app"
+	python deploy/package-v3.py
+	scp -q "$MAIN_TARBALL" "$HOST:/tmp/"
+	scp -q deploy/deploy.sh "$HOST:/tmp/"
+	ssh "$HOST" "bash /tmp/deploy.sh"
+	ok "main app"
 }
 
 deploy_app() {
-  local app="$1"
-  step "DEPLOY $app"
-  python "deploy/package-$app.py"
-  scp -q "deploy-$app.tar.gz" "$HOST:/tmp/"
-  scp -q "deploy/deploy-$app.sh" "$HOST:/tmp/"
-  ssh "$HOST" "bash /tmp/deploy-$app.sh"
-  ok "$app"
+	local app="$1"
+	step "DEPLOY $app"
+	python "deploy/package-$app.py"
+	scp -q "deploy-$app.tar.gz" "$HOST:/tmp/"
+	scp -q "deploy/deploy-$app.sh" "$HOST:/tmp/"
+	# $app is a client-side variable — expansion here is intentional.
+	# shellcheck disable=SC2029
+	ssh "$HOST" "bash /tmp/deploy-$app.sh"
+	ok "$app"
 }
 
 smokes() {
-  step "SMOKES (prod)"
-  node deploy/smoke-auth.mjs && ok "smoke-auth"
-  node deploy/tenant-zero-dry-run.mjs && ok "tenant-zero dry run"
+	step "SMOKES (prod)"
+	node deploy/smoke-auth.mjs && ok "smoke-auth"
+	node deploy/tenant-zero-dry-run.mjs && ok "tenant-zero dry run"
 }
 
 # ---- dispatch --------------------------------------------------------------
 if [ "$SCOPE" = "main" ]; then
-  deploy_main
-  smokes
+	deploy_main
+	smokes
 elif [ "$SCOPE" = "all" ]; then
-  deploy_main
-  for pkg in deploy/package-*.py; do
-    app=$(basename "$pkg" .py); app="${app#package-}"
-    # v3 = main (already done); standalone is an upstream helper, not an app.
-    [ "$app" = "v3" ] && continue
-    [ "$app" = "standalone" ] && continue
-    [ -f "deploy/deploy-$app.sh" ] || continue
-    deploy_app "$app"
-  done
-  smokes
+	deploy_main
+	for pkg in deploy/package-*.py; do
+		app=$(basename "$pkg" .py)
+		app="${app#package-}"
+		# v3 = main (already done); standalone is an upstream helper, not an app.
+		[ "$app" = "v3" ] && continue
+		[ "$app" = "standalone" ] && continue
+		[ -f "deploy/deploy-$app.sh" ] || continue
+		deploy_app "$app"
+	done
+	smokes
 elif [ -f "deploy/package-$SCOPE.py" ]; then
-  deploy_app "$SCOPE"
+	deploy_app "$SCOPE"
 else
-  echo "Unknown scope: '$SCOPE' (use main | all | one of: $(ls deploy/package-*.py | sed 's/.*package-//;s/\.py//' | grep -vE '^(v3|standalone)$' | tr '\n' ' '))"
-  exit 1
+	echo "Unknown scope: '$SCOPE' (use main | all | one of: $(find deploy -maxdepth 1 -name 'package-*.py' -printf '%f\n' | sed 's/^package-//;s/\.py$//' | grep -vE '^(v3|standalone)$' | tr '\n' ' '))"
+	exit 1
 fi
 
 step "DONE ($SCOPE)"
