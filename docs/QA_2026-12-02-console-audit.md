@@ -1,0 +1,11 @@
+# QA — Full-site console audit (2026-12-02)
+
+**Tool:** `scripts/cdp-console-audit.mjs` (new; route list derived from `src/app` so pages can't drift from the audit — 63 routes discovered: 52 dashboard, 11 public/portal/workflows).
+
+**Method:** msedge CDP :9222, real navigation per page (2.5s settle), capturing `Runtime.consoleAPICalled` (error/warning), `Runtime.exceptionThrown`, `Log.entryAdded` (error), `Network.responseReceived` ≥ 400, `Network.loadingFailed`. Authed sweep via API sign-in + session-cookie injection (break-glass creds never enter pages).
+
+**Result: 63/63 pages CLEAN** — zero console errors, zero page exceptions, zero failed/4xx/5xx requests. Includes all 52 dashboard pages (agent-studio … workflows), public pages, /portal, and the 4 workflow wizards.
+
+**Complementarity:** muse.ai's internal browser (Bobbi) does the render/functional/UX sweep — its browser cannot capture console output (confirmed on the fwber pass), so the two tracks cover each other exactly.
+
+**Earlier bug in the tool itself (kept honest):** first run reported "11/11 clean" because route discovery skipped `(portal)`-style route groups and pointed at a nonexistent `(dashboard)` dir — i.e. it silently missed 52 pages. Fixed: route groups are transparent in URL mapping; the "N/N clean" claim is only meaningful with the page count shown.

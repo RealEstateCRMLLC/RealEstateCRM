@@ -1,0 +1,223 @@
+/**
+ * cdp-console-audit.mjs — walk the live site in msedge CDP (:9222) and capture
+ * console errors, page exceptions, and failed/4xx/5xx network requests per page.
+ *
+ * Why: the demo kit demands the demo run on a clean console. This is the tool
+ * that proves it (and re-proves it before every demo). Route list is derived
+ * from the app directory so pages can't drift from the audit.
+ *
+ * Usage:
+ *   node scripts/cdp-console-audit.mjs                # public + authed sweep
+ *   node scripts/cdp-console-audit.mjs --public       # public pages only
+ *   node scripts/cdp-console-audit.mjs --auth         # dashboard sweep only
+ *   node scripts/cdp-console-audit.mjs --base https://excellegacyrealtygroup.site
+ *
+ * Auth uses the break-glass files (%TEMP%/prod-admin-email.txt + prod-admin-pw.txt):
+ * it signs in via the API, then injects the session cookie into the browser
+ * context — no password typing into pages, values never printed.
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CDP = process.env.CDP_HTTP || 'http://127.0.0.1:9222';
+const BASE = (process.argv.find((a) => a.startsWith('--base=')) || '').split('=')[1]
+  || process.env.PROD_BASE_URL || 'https://excellegacyrealtygroup.site';
+const DO_PUBLIC = !process.argv.includes('--auth');
+const DO_AUTH = !process.argv.includes('--public');
+const SETTLE_MS = 2500;
+
+// ---- route discovery (drift-proof: derive from the app itself) -------------
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+
+function routesUnder(dir, prefix) {
+  const out = [];
+  let entries = [];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const e of entries) {
+    if (e.isDirectory()) {
+      if (e.name.startsWith('[') || e.name.startsWith('@')) continue; // dynamic / parallel
+      // Route groups (parenthesized) contribute NO URL segment — recurse transparently.
+      const seg = e.name.startsWith('(') ? '' : `/${e.name}`;
+      out.push(...routesUnder(path.join(dir, e.name), `${prefix}${seg}`));
+    } else if (e.name === 'page.tsx') {
+      out.push(prefix || '/');
+    }
+  }
+  return out;
+}
+
+const allRoutes = routesUnder(path.join(repoRoot, 'src/app'), '');
+const publicRoutes = allRoutes;
+const dashboardRoutes = allRoutes.filter((r) => r.startsWith('/dashboard'));
+const authPages = ['/auth/signin'];
+const portalPages = allRoutes.filter((r) => r.startsWith('/portal'));
+
+// ---- CDP plumbing ----------------------------------------------------------
+async function json(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res.json();
+}
+
+async function newTab(url = 'about:blank') {
+  const tab = await json('PUT', `${CDP}/json/new?${encodeURIComponent(url)}`);
+  return tab;
+}
+
+function connect(tab) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(tab.webSocketDebuggerUrl);
+    let id = 0;
+    const pending = new Map();
+    const listeners = [];
+    ws.onopen = () => resolve({
+      send(method, params = {}) {
+        return new Promise((res) => {
+          const msgId = ++id;
+          pending.set(msgId, res);
+          ws.send(JSON.stringify({ id: msgId, method, params }));
+        });
+      },
+      on(fn) {
+        listeners.push(fn);
+      },
+      close() {
+        ws.close();
+      },
+    });
+    ws.onerror = () => reject(new Error('CDP ws error'));
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && pending.has(msg.id)) {
+        pending.get(msg.id)(msg.result || msg.error);
+        pending.delete(msg.id);
+      } else {
+        for (const fn of listeners) fn(msg);
+      }
+    };
+  });
+}
+
+async function auditPage(cdp, url) {
+  const issues = { console: [], exceptions: [], network: [] };
+  let title = '';
+
+  const handler = (msg) => {
+    if (msg.method === 'Runtime.consoleAPICalled' && (msg.params.type === 'error' || msg.params.type === 'warning')) {
+      const text = (msg.params.args || [])
+        .map((a) => a.value ?? a.description ?? '')
+        .join(' ')
+        .slice(0, 300);
+      issues.console.push(`[${msg.params.type}] ${text}`);
+    } else if (msg.method === 'Runtime.exceptionThrown') {
+      const d = msg.params.exceptionDetails || {};
+      issues.exceptions.push(`${d.text || 'exception'} ${(d.exception && d.exception.description || '').split('\n')[0]}`.slice(0, 300));
+    } else if (msg.method === 'Log.entryAdded' && msg.params.entry && msg.params.entry.level === 'error') {
+      const e = msg.params.entry;
+      issues.network.push(`[log:${e.source}] ${e.text}`.slice(0, 300));
+    } else if (msg.method === 'Network.responseReceived' && msg.params.response && msg.params.response.status >= 400) {
+      const r = msg.params.response;
+      issues.network.push(`HTTP ${r.status} ${r.url}`.slice(0, 300));
+    } else if (msg.method === 'Network.loadingFailed' && !/ERR_ABORTED/i.test(msg.params.errorText || '')) {
+      issues.network.push(`LOAD FAIL ${msg.params.errorText} ${msg.params.blockedReason || ''}`.slice(0, 200));
+    }
+  };
+  cdp.on(handler);
+
+  await cdp.send('Page.navigate', { url });
+  await new Promise((r) => setTimeout(r, SETTLE_MS));
+  try {
+    const doc = await cdp.send('Runtime.evaluate', { expression: 'document.title', returnByValue: true });
+    title = (doc && doc.result && doc.result.value) || '';
+  } catch { /* page may not expose title */ }
+
+  return { url, title, ...issues };
+}
+
+async function loginAndExtractCookie() {
+  const email = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-email.txt'), 'utf8').trim();
+  const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').trim();
+  const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
+  const csrf = (await csrfRes.json()).csrfToken;
+  const cookie = csrfRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const loginRes = await fetch(`${BASE}/api/auth/callback/credentials`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
+    body: new URLSearchParams({ email, password: pw, csrfToken: csrf, json: 'true' }),
+    redirect: 'manual',
+  });
+  const cookies = [cookie, ...loginRes.headers.getSetCookie().map((c) => c.split(';')[0])];
+  return cookies.join('; ');
+}
+
+// ---- main ------------------------------------------------------------------
+const tab = await newTab();
+const cdp = await connect(tab);
+await cdp.send('Runtime.enable');
+await cdp.send('Log.enable');
+await cdp.send('Network.enable');
+await cdp.send('Page.enable');
+
+const results = [];
+
+if (DO_PUBLIC) {
+  const pages = [...new Set([...publicRoutes.filter((r) => !r.startsWith('/dashboard')), ...authPages, ...portalPages])];
+  for (const p of pages) {
+    results.push(await auditPage(cdp, BASE + p));
+    process.stdout.write('.');
+  }
+}
+
+if (DO_AUTH) {
+  const cookieStr = await loginAndExtractCookie();
+  for (const pair of cookieStr.split('; ')) {
+    const eq = pair.indexOf('=');
+    if (eq > 0) {
+      await cdp.send('Network.setCookie', {
+        name: pair.slice(0, eq),
+        value: pair.slice(eq + 1),
+        domain: new URL(BASE).hostname,
+        path: '/',
+      });
+    }
+  }
+  const pages = [...new Set(['/dashboard', ...dashboardRoutes])];
+  for (const p of pages) {
+    results.push(await auditPage(cdp, BASE + p));
+    process.stdout.write('.');
+  }
+}
+
+cdp.close();
+// Tab close returns plain text ("Target is closing"), not JSON.
+try {
+  await fetch(`${CDP}/json/close/${tab.id}`, { method: 'DELETE' });
+} catch { /* tab may already be gone */ }
+
+// ---- report ----------------------------------------------------------------
+console.log('\n\nCDP CONSOLE AUDIT —', BASE, '\n');
+let dirty = 0;
+for (const r of results) {
+  const n = r.console.length + r.exceptions.length + r.network.length;
+  if (n === 0) {
+    console.log(`✓ ${r.url}  ${r.title ? `(${r.title.slice(0, 40)})` : ''}`);
+  } else {
+    dirty++;
+    console.log(`✗ ${r.url}  ${r.title ? `(${r.title.slice(0, 40)})` : ''}`);
+    for (const c of r.console) console.log(`    console  ${c}`);
+    for (const e of r.exceptions) console.log(`    except   ${e}`);
+    for (const x of r.network) console.log(`    network  ${x}`);
+  }
+}
+console.log(`\nAUDIT: ${results.length - dirty}/${results.length} pages clean`);
+if (dirty > 0) process.exit(1);
