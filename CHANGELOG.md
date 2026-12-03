@@ -1979,3 +1979,12 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 - Security: the saved-search contact attach matched by bare `email` — a public visitor could attach activities to a contact in ANY workspace. Lookup now scoped to `DEFAULT_WORKSPACE_SLUG`.
 - Hardened `idx/search` GET URL parsing (400 on malformed, no throw) and removed a dead `domain` binding.
 - Finding recorded (TODO): the GET-side `domain` filter is half-wired — the public IDX feed is MLS-wide for every agent site. Product decision needed (wire or drop).
+
+## v0.67.50 (2026-12-02)
+
+### Public lead-capture hardening + two rebuilds
+
+- `/api/leads/external` (the one unauthenticated write surface: trust pages + agent websites) had NO rate limiting and echoed internal error messages to anonymous callers. Now: 10 req/hour/IP via `lib/rate-limit`, 429 with retry-after, generic 500s.
+- Rebuilt `market-report` as REAL behavioral tests (Market Oracle is pure: deterministic, exact deal/lead math, clamped inputs never NaN, bottlenecks named when capacity falls short, CAC benchmark respected) + `landing-forms` (funnel links intact, validation, rate-limit pinned, no internals leak). Suite: 240 tests, 0 fail.
+- `google-contacts` re-scoped in the rebuild inventory (surface gone from src).
+- tsconfig: `allowImportingTsExtensions` (lets tests import modules behaviorally under node type-stripping).

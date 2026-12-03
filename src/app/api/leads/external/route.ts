@@ -1,9 +1,23 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { syncContactToVectorStore, syncLeadToVectorStore } from '@/lib/rag';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
   try {
+    // Public write surface hardening (2026-12-02): this endpoint creates leads
+    // AND RAG vectors with no auth — unbounded bot traffic would flood the
+    // pipeline and the vector store. Per-IP limit: generous for real visitors
+    // (a site form is submitted once), hostile to scripted abuse.
+    const ip = getClientIp(req);
+    const rl = rateLimit({ limit: 10, windowMs: 60 * 60 * 1000, identifier: `leads-external:${ip}` });
+    if (!rl.success) {
+      return NextResponse.json(
+        { success: false, error: 'Too many submissions. Please try again later.' },
+        { status: 429, headers: { 'retry-after': String(rl.retryAfterSeconds) } },
+      );
+    }
+
     let parsed;
     try {
       parsed = await req.json();
@@ -83,6 +97,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, leadId: lead.id });
   } catch (err: any) {
     console.error('Failed to register external lead:', err);
-    return NextResponse.json({ success: false, error: err.message || 'Internal server error.' }, { status: 500 });
+    // Never echo internal error details to an anonymous caller.
+    return NextResponse.json({ success: false, error: 'Internal server error.' }, { status: 500 });
   }
 }
