@@ -57,6 +57,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'type, partnerId required' }, { status: 400 });
   }
 
+  // Integrity fix (2026-12-02): every referenced record must belong to the
+  // caller's workspace — otherwise a member could link this workspace's
+  // referrals to a FOREIGN partner/lead/deal/contact (no composite FK enforces
+  // cross-table workspace consistency in the schema, so the route must).
+  const scoped = async (model: any, id: unknown) =>
+    typeof id === 'string' && id
+      ? Boolean(await model.findFirst({ where: { id, workspaceId: access.workspaceId }, select: { id: true } }))
+      : true; // optional refs omitted are fine
+  const partnerOk = await scoped(prisma.partner, partnerId);
+  const refsOk =
+    (await scoped(prisma.lead, leadId)) &&
+    (await scoped(prisma.deal, dealId)) &&
+    (await scoped(prisma.contact, contactId));
+  if (!partnerOk || !refsOk) {
+    return NextResponse.json({ error: 'Referenced record not found' }, { status: 404 });
+  }
+
   const referral = await prisma.referral.create({
     data: { type, partnerId, leadId, dealId, contactId, commissionRate, notes, workspaceId: access.workspaceId },
   });

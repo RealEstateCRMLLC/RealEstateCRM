@@ -1988,3 +1988,10 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 - Rebuilt `market-report` as REAL behavioral tests (Market Oracle is pure: deterministic, exact deal/lead math, clamped inputs never NaN, bottlenecks named when capacity falls short, CAC benchmark respected) + `landing-forms` (funnel links intact, validation, rate-limit pinned, no internals leak). Suite: 240 tests, 0 fail.
 - `google-contacts` re-scoped in the rebuild inventory (surface gone from src).
 - tsconfig: `allowImportingTsExtensions` (lets tests import modules behaviorally under node type-stripping).
+
+## v0.67.51 (2026-12-02)
+
+### Security: referral create validated (cross-workspace record linking) + rebuild
+- `POST /api/referrals` wrote partnerId/leadId/dealId/contactId unchecked — a member could link their workspace's referrals to a FOREIGN partner/lead/deal/contact (no composite cross-table workspace FKs in the schema to stop it; corrupts reporting + leaks associations). Create now validates every referenced record against the caller's workspace (404 on foreign refs) before any write. PATCH was already ownership-checked.
+- Rebuilt `referral` test pinning chokepoint/ownership/reference-validation invariants. Known gap recorded in TODO: `canCreateReferral`/`canEditReferral` partner flags are stored + UI-only (enforced nowhere — the partner-facing flow doesn't exist).
+- `listing-embed`/`export-dropbox` re-scoped in the inventory (embed = idx surface, already pinned; Dropbox surface gone from src). Suite: 259 tests, 0 fail.
