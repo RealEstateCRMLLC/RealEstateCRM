@@ -61,6 +61,7 @@ smokes() {
 	step "SMOKES (prod)"
 	node deploy/smoke-auth.mjs && ok "smoke-auth"
 	node deploy/tenant-zero-dry-run.mjs && ok "tenant-zero dry run"
+	node deploy/isolation-probe.mjs && ok "isolation probe"
 }
 
 # ---- dispatch --------------------------------------------------------------
