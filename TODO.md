@@ -5,7 +5,7 @@
 ## P0 — before the next demo / pilot touchpoint
 
 - [ ] **Authenticated QA sweep** (52 dashboard pages + functional smokes) — parked on the correct admin password landing in the muse.ai vault secure card (saved entry was rejected). Then cross-check Bobbi's findings and fix.
-- [ ] Keep `tenant-zero-dry-run.mjs` at 29/29 on every deploy (run before any demo — it IS the pre-demo checklist).
+- [x] Deploy chain enforces it: deploy-all.sh smokes = smoke-auth + tenant-zero dry run (29/29) + isolation probe (6/6 HOLD) — proven end-to-end 2026-12-02.
 - [ ] Demo seed decision: run `deploy/seed-demo.mjs --apply` when a demo workspace/context is chosen (labeled `DEMO_KIT_SEED`, never the pilot's live rows).
 
 ## P1 — QA backlog (from dual-track audit 2026-12-02)
@@ -17,8 +17,8 @@
 ## P1 — test rebuilds (lost untracked suite; full inventory in HANDOFF)
 
 - [x] `tenancy-guard` · [x] `realestatecrm-security` · [x] `compliance-packs` · [x] `emds`
-- [ ] Next up: `workflow-builder` (15), `smart-mailer` (9), `call-transcription` (12), `identity-vaulting` (6) — each committed at creation.
-- [ ] `disclosures` — RE-SCOPE first (surface moved to sub-apps); don't rebuild against the dead surface.
+- [x] INVENTORY CLOSED (all 32 resolved: 20 rebuilt, 10 honestly re-scoped, 2 covered by tracked suites). Suite: 270 tests, 0 fail.
+- [x] Re-scoped surfaces documented in HANDOFF (no ghost rebuilds).
 
 ## P2 — hygiene
 
