@@ -10,7 +10,7 @@
 
 ## P1 — QA backlog (from dual-track audit 2026-12-02)
 
-- [ ] Partial Spanish localization on public pages (Bobbi MINOR) — inventory the missing strings, decide full translation vs English fallback copy.
+- [x] Localization inventoried (2026-12-02): dictionary layer complete (16/16 languages, 10/10 keys, EN fallback); gap = public page chrome copy is hardcoded. Decision queued post-freeze: route page copy through t() OR label switcher scope honestly. See QA record.
 - [ ] Public pages carry no header/footer (Bobbi MINOR) — design decision needed: add site chrome or keep the landing-card style deliberately.
 - [ ] `/universal` add-on state fix shipped (v0.67.46) — verify in the authenticated sweep once unblocked.
 

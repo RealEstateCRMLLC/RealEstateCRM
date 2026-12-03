@@ -32,3 +32,11 @@ New `deploy/isolation-probe.mjs` — negative tests against PROD (the consensus'
 | 6 | `/api/vault` | anonymous write → 401 | ✅ 401 |
 
 **ISOLATION PROBE: 6/6 HOLD.** Run before every demo and after every deploy that touches a workspace-scoped surface (`node deploy/isolation-probe.mjs`; exits 1 on any breach).
+
+## Localization inventory (2026-12-02, for Bobbi's "partial Spanish" MINOR)
+
+Root cause found precisely: the `t()` dictionary layer is **complete** — all 16 languages (en, es, fr, de, pt, it, nl, pl, ar, hi, zh, ja, ko, ru, tr, vi) carry full 10/10 key parity with a safe English fallback (`STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key`). The "partial" impression comes from the **public page chrome** (hero, section copy, CTAs) being hardcoded English — the language switch localizes the provisioner strings and preview vocabulary, not the marketing copy around it.
+
+*Scan-side note (kept honest): an initial parity scan reported "Hebrew missing" — that was my scan artifact (`he` is not a language in this product at all; the 16 codes verified directly from `LANGUAGES`). Checked before changing anything.*
+
+**Decision queued (product, post-freeze):** either route public page copy through the `t()` layer in one pass (16-language marketing pages), or label the switcher scope honestly ("workspace language" vs "page language"). Not a code fix today — feature freeze.
