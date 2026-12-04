@@ -59,6 +59,7 @@ deploy_app() {
 
 smokes() {
 	step "SMOKES (prod)"
+	node deploy/verify-live-prod.mjs && ok "verify-live-prod (unapproved-SKU guard)"
 	node deploy/smoke-auth.mjs && ok "smoke-auth"
 	node deploy/tenant-zero-dry-run.mjs && ok "tenant-zero dry run"
 	node deploy/isolation-probe.mjs && ok "isolation probe"

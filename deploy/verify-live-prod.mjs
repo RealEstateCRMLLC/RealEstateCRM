@@ -3,7 +3,7 @@
  * Verifies:
  *   1. Core routes (/, /universal, /trust-services, /trust-course, /auth/signin) return 200
  *      AND contain zero unapproved $199, $497, $997, $1,497, or INV-UB- SKU strings
- *   2. Universal CRM API: /api/universal/tenant (8 sectors, 16 languages, 6 add-ons)
+ *   2. Universal CRM API: /api/universal/tenant (17 sector packs, 16 languages)
  *   3. Disarmed Billing Gate: GET /api/billing/checkout -> armed=false, mode="lead_only"; POST -> 403
  *   4. Workspace CSV Export Guard: GET /api/export?entity=foreclosures -> 401 when unauthenticated
  *   5. Auth & DB integrity: /api/auth/session, /api/listings (EXL-1001 preserved), /api/system/health
@@ -66,7 +66,7 @@ async function main() {
     const sectors = json.catalog?.sectors?.length ?? 0;
     const langs = json.catalog?.languages?.length ?? 0;
     const addons = json.catalog?.addOns?.length ?? 0;
-    // Catalog pinned deliberately: 8 launch sectors until the FOOM
+    // Catalog pinned deliberately (17 packs since the far-off sectors landed):
     // merge (Protocol #336) expanded SECTOR_PACKS to 17. If this trips
     // again, the catalog changed on purpose or by accident — decide
     // which before bumping the number.

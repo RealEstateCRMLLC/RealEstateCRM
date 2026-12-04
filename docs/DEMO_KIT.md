@@ -38,7 +38,7 @@ That's it. Not AI. Not 17 sectors. Not 16 languages. **Nothing goes cold.**
 
 ## Demo-day checklist
 
-- [ ] Prod green before the call: `node deploy/tenant-zero-dry-run.mjs` (expect 29/29), `node deploy/smoke-auth.mjs`, and `node deploy/isolation-probe.mjs` (expect 6/6 HOLD).
+- [ ] Prod green before the call: `node deploy/tenant-zero-dry-run.mjs` (expect 29/29), `node deploy/smoke-auth.mjs`, and `node deploy/isolation-probe.mjs` (expect 6/6 HOLD), `node deploy/verify-live-prod.mjs` (expect ALL LIVE PRODUCTION CHECKS PASSED — the unapproved-price guard).
 - [ ] Pre-warm the site (first hit can be slow; open the dashboard once before screen-share).
 - [ ] Seed realistic data: `node deploy/seed-demo.mjs` (dry run) → `--apply` when ready. Rows land in the caller's workspace labeled `source=DEMO_KIT_SEED` (reserved example.com emails / 555-01xx phones — realistic but never routable; filter on the source label to clean up).
 - [ ] Clean the sidebar: Sidebar Preferences → hide anything not on this path.
