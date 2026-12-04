@@ -30,3 +30,6 @@
 - Deploy backups on Hetzner at `~/realestatecrm-deploy-*` (newest-per-app kept; the disk sits ~84% — monitor).
 - The shared Edge CDP browser (:9222) is multi-lane territory — `scripts/muse-cdp.js` targets tabs explicitly; `scripts/cdp-console-audit.mjs` and `scripts/cdp-shots.mjs` are the QA tools (route discovery is drift-proof: derived from `src/app`).
 - A concurrent "Protocol #336" (opencode) sync process shares this checkout — its working-tree churn shows up as modified files; leave its dirt alone, rebase your commits on top.
+
+## [2026-12-02] Third untracked-file loss + the "stray copy" trap (docs path confusion)
+docs/smoke-results/ proof packs vanished again (3rd sync-process cleanup of untracked files). NEW root-cause twist: session edits to "docs/DEPLOY.md" succeeded all along against a STRAY UNTRACKED COPY while the tracked governance file is root DEPLOY.md — the notes silently died with the stray. HARDENED RULE: before editing any doc, verify it is TRACKED (`git ls-files <path>`) — editing an untracked copy feels identical but the work evaporates on the next cleanup. Proof packs regenerated and committed same-turn (isolation 6/6 HOLD, dry run 29/29).

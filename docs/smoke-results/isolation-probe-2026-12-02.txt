@@ -1,0 +1,9 @@
+
+PASS     57ms  leads/[id]/read rejects foreign lead (404)
+PASS     69ms  leads/[id]/qualify leaks nothing for foreign lead
+PASS     94ms  referrals POST rejects foreign partner/lead refs
+PASS     78ms  esign PATCH rejects foreign contract (404)
+PASS    161ms  CSV export carries only caller-workspace rows
+PASS     90ms  vault POST anonymous must 401
+
+ISOLATION PROBE: 6/6 HOLD

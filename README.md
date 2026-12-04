@@ -1,5 +1,7 @@
 # NexusPulse OS & RealEstateCRM
+
 ### Universal Business Operating System, Multi-Agent Second Team & Central CRM
+
 **Under the UNITED BEATS LLC Technology Umbrella**
 
 > 🚀 **MAJOR PLATFORM EVOLUTION:** This repository has expanded from its real estate brokerage roots into a **Universal Operating System & Autonomous Growth CRM** for any business scale—from mom-and-pop shops and boutique medical clinics to construction trades, restaurants, retail stores, factories, and tech enterprises.
@@ -59,7 +61,10 @@ written up but the brokerage has not agreed to them.
 - The Hermes agent sessions that feed the pipeline live on a collaborator's
   machine; the verification report from that machine is still outstanding,
   and the brokerage login for live-listing pulls has not been provided.
-- Real API keys are unwired; production deploy is undone.
+- **Production IS deployed** (excellegacyrealtygroup.site, live since v0.61.5)
+  with real Postgres, Resend email, and Twilio SMS. Remaining unwired: the
+  paid-feed API keys above, the brokerage MLS login, and the owner/CP
+  logins (see `docs/OWNER_DECISIONS.md`).
 
 ## Architecture
 
@@ -68,14 +73,14 @@ as git submodules under `apps/` and appear as subpages in the dashboard
 (8 submodules as of the 2026-11-12 org transfer to RealEstateCRMLLC,
 including the newly added `aicrm`, `leadcaller`, and `prototype`):
 
-| Submodule | Purpose |
-|-----------|---------|
-| `apps/leadg` | Lead generation & AI outreach |
-| `apps/contentplanner` | Social content planning & publishing |
-| `apps/foreclosureworkflow` | Pre-foreclosure pipeline automation |
-| `apps/media-workflow` | Media production & asset management |
-| `apps/legacyleads` | Legacy lead data migration & archive |
-| `apps/aicrm`, `apps/leadcaller`, `apps/prototype` | New in v0.63.1–v0.63.2 |
+| Submodule                                         | Purpose                              |
+| ------------------------------------------------- | ------------------------------------ |
+| `apps/leadg`                                      | Lead generation & AI outreach        |
+| `apps/contentplanner`                             | Social content planning & publishing |
+| `apps/foreclosureworkflow`                        | Pre-foreclosure pipeline automation  |
+| `apps/media-workflow`                             | Media production & asset management  |
+| `apps/legacyleads`                                | Legacy lead data migration & archive |
+| `apps/aicrm`, `apps/leadcaller`, `apps/prototype` | New in v0.63.1–v0.63.2               |
 
 ### AgentCore
 

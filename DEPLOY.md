@@ -36,10 +36,24 @@ Or the orchestrator: `bash deploy/deploy-all.sh main | all | <app>` (gates → p
 ## Post-deploy verification (never skip)
 
 ```bash
-node deploy/smoke-auth.mjs            # auth surface against prod
-node deploy/tenant-zero-dry-run.mjs   # 29-flow pilot walkthrough — must be 29/29
-node scripts/cdp-console-audit.mjs    # full-site console sweep (needs Edge CDP :9222)
+node deploy/verify-live-prod.mjs       # unapproved-price guard + billing disarm + mounts
+node deploy/smoke-auth.mjs             # auth surface against prod
+node deploy/tenant-zero-dry-run.mjs    # 29-flow pilot walkthrough — must be 29/29
+node deploy/isolation-probe.mjs        # cross-tenant negative probes — must be 6/6 HOLD
+node scripts/cdp-console-audit.mjs     # full-site console sweep (needs Edge CDP :9222)
 ```
+
+All four probes run automatically via `deploy/deploy-all.sh`'s smoke step.
+First four are tracked in `docs/smoke-results/` after each proof run
+(commit them — untracked files here have been lost to a sync process twice).
+
+**Rollback:** restore the pre-deploy snapshot on the server (see
+`~/realestatecrm-deploy-*` backups), then `pm2 restart all`.
+
+**Release tag:** after a successful deploy, tag the release commit:
+`git tag -a vX.Y.Z <commit> -m "X.Y.Z"` and `git push origin vX.Y.Z`.
+(Tags were absent for v0.61–v0.67; v0.67.52 is the first under this
+convention.)
 
 ## Credentials & secrets
 

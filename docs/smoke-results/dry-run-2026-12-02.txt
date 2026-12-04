@@ -1,0 +1,32 @@
+
+PASS   1068ms  Sign-in (break-glass)
+PASS     42ms  Public /
+PASS     56ms  Public /trust-services
+PASS     45ms  Public /trust-course
+PASS     58ms  Public /universal
+PASS     56ms  Public /auth/signin
+PASS    157ms  Dashboard /dashboard
+PASS    177ms  Dashboard /dashboard/leads
+PASS    138ms  Dashboard /dashboard/deals
+PASS    102ms  Dashboard /dashboard/tasks
+PASS    122ms  Dashboard /dashboard/campaigns
+PASS     76ms  Dashboard /dashboard/contracts
+PASS     79ms  Dashboard /dashboard/marketing
+PASS     85ms  Dashboard /dashboard/workflows
+PASS     81ms  Dashboard /dashboard/settings
+PASS     99ms  Dashboard /dashboard/reporting
+PASS    100ms  API /api/reporting
+PASS    104ms  API /api/listings
+PASS     55ms  API /api/universal/tenant
+PASS    145ms  API /api/system/health
+PASS    117ms  CSV export /api/export?entity=leads
+PASS    129ms  WRITE probe: create lead
+PASS    255ms  MCP /api/mcp initialize + tools/list
+PASS    195ms  Sub-app /leadg/login
+PASS    273ms  Sub-app /foreclosure/login
+PASS     92ms  Sub-app /leadcaller/login
+PASS     50ms  Sub-app /aicrm/login
+PASS     52ms  Sub-app /contentplanner/login
+PASS     57ms  Portal /portal (public render)
+
+TENANT-ZERO DRY RUN: 29/29 PASS
