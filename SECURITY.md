@@ -38,3 +38,8 @@ deployed v0.67.26; six further tables completed v0.67.28).
 - **Role gates** on admin surfaces (pricing editor, API-key vault) —
   cross-role probes preserved in `deploy/tenant-zero-dry-run.mjs` and
   `deploy/smoke-auth.mjs`.
+- **Public capture verified caller-scoped** (2026-12-02 review verification):
+  `POST /api/leads` derives workspace/user from the session via
+  `requireWorkspaceAccess` — no caller-controlled workspaceId exists in the
+  route (a review advisory suggesting otherwise was stale/mismapped; this
+  note exists so the claim is not re-chased).
