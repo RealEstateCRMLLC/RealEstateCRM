@@ -8,15 +8,15 @@ import { isBillingCheckoutArmed, buildCustomBillingQuote } from '../src/lib/bill
 // these pin the disarm contract and the pure line-item quote math. The
 // promise in checkout.ts: zero hardcoded unapproved retail SKU prices.
 
-const routeSrc = readFileSync(
+const routeSrc: string = readFileSync(
   new URL('../src/app/api/billing/checkout/route.ts', import.meta.url),
   'utf8',
 );
 
 test('checkout is disarmed unless explicitly armed by env', () => {
-  assert.strictEqual(isBillingCheckoutArmed({}), false);
-  assert.strictEqual(isBillingCheckoutArmed({ BILLING_CHECKOUT_ENABLED: 'false' }), false);
-  assert.strictEqual(isBillingCheckoutArmed({ BILLING_CHECKOUT_ENABLED: 'TRUE' }), true);
+  assert.ok(!isBillingCheckoutArmed({}));
+  assert.ok(!isBillingCheckoutArmed({ BILLING_CHECKOUT_ENABLED: 'false' }));
+  assert.ok(isBillingCheckoutArmed({ BILLING_CHECKOUT_ENABLED: 'TRUE' }));
 });
 
 test('disarmed POST refuses and points callers to lead capture', () => {
@@ -36,12 +36,12 @@ test('armed-without-SKUs never invents a price', () => {
 });
 
 test('quote builder validates inputs (no NaN/negative/unknown intervals)', () => {
-  assert.strictEqual(buildCustomBillingQuote({ summaryTitle: '', items: [{ id: 'a', amountUsd: 1, interval: 'one_time' }] } as any).ok, false);
-  assert.strictEqual(buildCustomBillingQuote({ summaryTitle: 'x', items: [] } as any).ok, false);
-  const bad = buildCustomBillingQuote({ summaryTitle: 'x', items: [{ id: 'a', amountUsd: -5, interval: 'one_time' }] } as any);
-  assert.strictEqual(bad.ok, false);
-  const badInterval = buildCustomBillingQuote({ summaryTitle: 'x', items: [{ id: 'a', amountUsd: 5, interval: 'year' }] } as any);
-  assert.strictEqual(badInterval.ok, false);
+  assert.ok(!buildCustomBillingQuote({ summaryTitle: '', items: [{ id: 'a', amountUsd: 1, interval: 'one_time' }] } as unknown as Parameters<typeof buildCustomBillingQuote>[0]).ok);
+  assert.ok(!buildCustomBillingQuote({ summaryTitle: 'x', items: [] } as unknown as Parameters<typeof buildCustomBillingQuote>[0]).ok);
+  const bad = buildCustomBillingQuote({ summaryTitle: 'x', items: [{ id: 'a', amountUsd: -5, interval: 'one_time' }] } as unknown as Parameters<typeof buildCustomBillingQuote>[0]);
+  assert.ok(!bad.ok);
+  const badInterval = buildCustomBillingQuote({ summaryTitle: 'x', items: [{ id: 'a', amountUsd: 5, interval: 'year' }] } as unknown as Parameters<typeof buildCustomBillingQuote>[0]);
+  assert.ok(!badInterval.ok);
 });
 
 test('quote totals are exact interval sums and items pass through unchanged', () => {
@@ -50,7 +50,7 @@ test('quote totals are exact interval sums and items pass through unchanged', ()
     { id: 'monthly', amountUsd: 500, interval: 'month' },
     { id: 'extra', amountUsd: 150, interval: 'one_time' },
   ];
-  const res = buildCustomBillingQuote({ kind: 'pilot', summaryTitle: 'Pilot', items } as any);
+  const res = buildCustomBillingQuote({ kind: 'pilot', summaryTitle: 'Pilot', items } as unknown as Parameters<typeof buildCustomBillingQuote>[0]);
   assert.strictEqual(res.ok, true);
   if (res.ok) {
     assert.strictEqual(res.quote.oneTimeTotalUsd, 650);
