@@ -53,7 +53,7 @@ written up but the brokerage has not agreed to them.
   live-MLS, and the agent handshake) — they no longer fabricate mock data,
   but they are not wired to real data either. Lofty sync and paid feeds are
   Phase 2, explicitly out of demo scope.
-- **E2E tests are not wired into CI.**
+- **Root test suite runs in CI** (`test-main` job, node --test, added 2026-12-02). Browser E2E is not wired into CI.
 - **`ignoreBuildErrors` stays on, with justification:** ~173 TypeScript
   errors (~165 real). Removing it is a cleanup project, not demo prep.
 - The Hermes agent sessions that feed the pipeline live on a collaborator's
