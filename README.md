@@ -16,7 +16,7 @@
 - **Universal AI Gateway with Meta Muse (`src/lib/universal/ai-gateway.ts`):** Multi-model sequencing bus supporting Meta Muse (creative/visual inspection), Google Gemini (voice receptionist), Anthropic Claude (contracts), OpenAI GPT-4o, DeepSeek (margin math), and local Ollama.
 - **Market Oracle & Business Truth Mathematics (`src/lib/universal/market-oracle.ts`):** Zero-hallucination business modeling calculating exact lead volume, CAC benchmarks, labor capacity bottlenecks, and month-by-month milestone pacing.
 - **Double Vault Safe Security:** AES-256-GCM hardware-isolated secret vault at rest combined with an in-memory runtime enclave preventing AI prompt token leakage.
-- **Root Test Suite:** **109 active tests pass** (111 total assertions, 0 failures, 2 skipped offline tests).
+- **Root Test Suite:** **270 tests, 0 failures** (268 pass, 2 skipped; all tracked, run with `npm test`). Historical counts in dated sections below reflect their era and are left as written.
 
 ---
 
