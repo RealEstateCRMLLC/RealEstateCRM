@@ -1,3 +1,106 @@
+## v0.67.52 (2026-12-02)
+
+### Workspace-provisioning copy fix; test-count truth; package.json drift corrected
+
+- Workspace provisioner copy: "segment" → "workspace" everywhere.
+- Justified bootstrap allowlist in the tenancy-guard sweep (was a blanket
+  exclusion).
+- VERSION.md test-count claims corrected to measured reality.
+- package.json version sync gap corrected (was stuck at 0.67.43 for eight
+  releases; VERSION.md stayed truthful — drift now caught by a deploy gate).
+
+## v0.67.51 (2026-12-02)
+
+### Referral create refs validated against caller workspace
+
+- Cross-workspace linking fix: referral creates no longer accept foreign
+  record/agent IDs. Regression tests rebuilt (259 tests).
+
+## v0.67.50 (2026-12-02)
+
+### Public lead capture rate-limited + de-leaked
+
+- /api/leads/external: IP rate limit and generic error bodies (was unlimited
+  and leaked internal error strings). Behavioral market-report and
+  landing-forms tests rebuilt (240 tests).
+
+## v0.67.49 (2026-12-02)
+
+### CORRECTION release (false-green renouncement) + saved-search scoping
+
+- Renounced the false "0 fail" claim made in f77d331's message (suite had
+  3 real failures — results on stderr, not stdout).
+- Saved-search contact attach scoped to caller workspace (was bare-email
+  cross-workspace matching). idx URL parsing hardened.
+- address-fabrication + idx-integrations tests rebuilt honestly (229 tests).
+
+## v0.67.48 (2026-12-02)
+
+### API-key vault writes role-gated
+
+- Any signed-in agent could wipe/replace provider API keys; writes now
+  require admin (cross-role 403 preserved in tests).
+- identity-vaulting & workflow-builder tests rebuilt (221→236 tests).
+
+## v0.67.47 (2026-12-02)
+
+### Sign-in copy polish
+
+- Removed dev jargon from the public sign-in card (QA minor, verified by
+  live-source text validation).
+
+## v0.67.46 (2026-12-02)
+
+### /universal 8→17 pack copy; provisioner add-on state fix
+
+- MAJOR QA finding fixed at 5 sites (hero, provisioner, audit cards, etc.).
+- Add-on checkbox state preserved across sector switches. Docs scrub.
+
+## v0.67.45 (2026-12-02)
+
+### Trust-page copy hardened to verified-only claims
+
+- "3+ million" and unverified settlement figures removed from /trust-services
+  (quote-only standard). Test suites split for auditable invocation.
+
+## v0.67.44 (2026-12-02)
+
+### Rollback is-no-op fixed; live-source-only text validation
+
+- deploy.sh rollback wiring completed (snapshot restore documented).
+- Check tooling upgraded to fail on absent text (was silently green).
+
+## v0.67.43 (2026-12-02)
+
+### Tier wiring, action canon, BYOAI boundary, consent unwind, POA&M disclosure, security sweep
+
+- Referral tier engine wired to money math; postable action canon derived
+  from DB phases (no prose duplication).
+- BYOAI model-provenance boundary enforced; consent-architect false
+  "owner-established" claim removed; POA&M size hardening (175 sites) added.
+- Chat-logging transparency notes + link-stability test pins.
+
+## v0.67.42 (2026-12-02)
+
+### FROZEN — test-backed invariants only
+
+- Roadmap freeze declared; cross-tenant probe tooling built (isolation
+  probe prototype) and 109-test invariant suite green.
+
+## v0.67.41 (2026-12-02)
+
+### Universal Tier wiring batch
+
+- Digital-Team sitemap/filters, pricing mode logic, UI data-model fixes,
+  TypeScript clean-up (173 errors documented), segment-engine validation.
+
+## v0.67.40 (2026-12-02)
+
+### Security hard cut
+
+- SECURITY freeze: disclosure-surface scrub of all 70 pages; five
+  out-of-scope programs terminated (source files renamed, API routes 410).
+
 ## v0.67.39 (2026-11-30)
 
 ### Provider-spend endpoints gated; skip-trace cross-workspace write scoped

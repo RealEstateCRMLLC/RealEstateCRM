@@ -29,6 +29,17 @@ ok() { echo "✓ $*"; }
 # ---- gates -----------------------------------------------------------------
 if [ "${SKIP_GATES:-0}" != "1" ]; then
 	step "GATES"
+	# Version truth: VERSION.md, package.json, and CHANGELOG top entry must
+	# agree. Mechanized after the v0.67.43–0.67.51 drift (package.json silent
+	# for 8 releases while VERSION.md advanced).
+	VER_MD=$(head -1 VERSION.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+	VER_PKG=$(node -p "require('./package.json').version")
+	VER_LOG=$(grep -oE '^## v[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+	if [ "$VER_MD" != "$VER_PKG" ] || [ "$VER_MD" != "$VER_LOG" ]; then
+		echo "✗ version drift: VERSION.md=$VER_MD package.json=$VER_PKG CHANGELOG=$VER_LOG" >&2
+		exit 1
+	fi
+	ok "version truth ($VER_MD)"
 	npx tsc --noEmit && ok "typecheck"
 	npx eslint . && ok "lint"
 	npm run build >/dev/null 2>&1 && ok "build"
