@@ -247,6 +247,24 @@ async function main() {
         return;
       }
 
+      // Raw JS evaluation — needed for dynamic/collapsed DOM surfaces (e.g.
+      // the muse.ai side-chat sidebar) that innerText snapshots miss.
+      if (cmd === '--eval') {
+        const expr = positional.slice(1).join(' ') || process.env.MUSE_CDP_EVAL || '';
+        if (!expr) {
+          console.error('Usage: --eval "<js expression>"');
+          process.exit(1);
+        }
+        const r = await send(
+          'Runtime.evaluate',
+          { expression: expr, returnByValue: true, awaitPromise: true },
+          30000,
+        );
+        const v = r && r.result ? r.result.value : r;
+        console.log(typeof v === 'string' ? v : JSON.stringify(v, null, 2));
+        return;
+      }
+
       if (cmd === '--read') {
         const maxChars = Number(positional[1] || 8000);
         // Use innerText (not textContent) so Next.js RSC script payloads are excluded.
