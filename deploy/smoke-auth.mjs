@@ -17,9 +17,13 @@ import fs from 'node:fs';
 const ORIGIN = 'https://excellegacyrealtygroup.site';
 const TEMP = process.env.TEMP || '';
 const read = (name) => fs.readFileSync(`${TEMP}\\${name}`, 'utf8').trim();
+// The loop-test sub-account password lives in the same %TEMP% spot the temp
+// cleaner keeps wiping. Missing it must not kill the whole smoke — skip those
+// checks with a visible note instead (same policy as cdp-console-audit).
+const readOptional = (name) => { try { return read(name); } catch { return null; } };
 const adminEmail = read('prod-admin-email.txt');
 const adminPw = read('prod-admin-pw.txt');
-const subPw = read('subtest-pw.txt');
+const subPw = readOptional('subtest-pw.txt');
 const SUB_USER = 'loop-test@excellegacyrealtygroup.site';
 
 let failures = 0;
@@ -136,6 +140,9 @@ for (const [label, path, expect] of [
   const main = await nextAuthLogin(ORIGIN, 'email', adminEmail, adminPw);
   check('main break-glass session', main.ok, main.stage);
 }
+if (!subPw) {
+  console.log('SKIP loop-test sub-app sessions — %TEMP%\\subtest-pw.txt missing (restore it to enable)');
+} else {
 for (const [label, base, field] of [
   ['aicrm', '/aicrm', 'email'],
   ['leadcaller', '/leadcaller', 'email'],
@@ -157,7 +164,7 @@ for (const [label, base, field] of [
   const me = await fetch(ORIGIN + '/aicrm/api/auth/me', { headers: { Cookie: jar.header() } }).catch(() => null);
   check('aicrm loop-test session', r.status === 200, `login ${r.status}${me ? ', me ' + me.status : ''}`);
 }
-// ContentPlanner has no working login by design (owner decision pending);
+}// ContentPlanner has no working login by design (owner decision pending);
 // its providers endpoint must answer and must NOT offer a dead GitHub flow.
 {
   const r = await fetch(ORIGIN + '/contentplanner/api/auth/providers');
