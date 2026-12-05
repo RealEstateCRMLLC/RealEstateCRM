@@ -1,3 +1,28 @@
+## v0.67.55 (2026-12-02)
+
+### POST /api/leads: array-tags 500 fixed (caught live by new cloud-fn smoke) + geocode hardening
+
+- **Bug (live-confirmed):** clients naturally send `tags: [...]`, but the schema column is a comma-separated
+  `String?` — the raw array flowed into Prisma and the catch surfaced an opaque 500 "Failed to create lead".
+  Discriminating probe: no-tags 201 / string-tags 201 / array-tags 500. Now arrays coerce to comma-joined
+  strings, non-string/non-array tags get a clear 400, and every free-text field type-checks to a 400 instead
+  of a Prisma cast 500.
+- **Geocode hardening:** `geocodeAddress()` (Nominatim) was awaited uncaught — an outage would have failed
+  every lead creation. It's enrichment, not a requirement: failures now fall back to null coords.
+- **New E2E cloud-function smoke (`scripts/cloud-fn-smoke.mjs`):** authenticated CRUD lifecycle against prod
+  with [QA-AUDIT-TEST]-labeled records (degradation-first: skips when %TEMP% creds are absent). Discovered
+  the real API surface: create/list are REST, read-detail is `/api/crm-records/[recordId]`, read-marker is
+  `/api/leads/[id]/read`, and update/delete are Server Actions (deleteLeadAction) — no REST PATCH/DELETE
+  exists by design (an early smoke draft probed phantom verbs).
+- **New maintenance sweep (`scripts/cloud-fn-cleanup.sh`):** ssh server-side prisma sweep of [QA-AUDIT-TEST]
+  artifacts (the smoke cannot delete over HTTP since deletion is a Server Action). Ran live: swept the 2
+  probe leads + 2 orphan contacts; production data otherwise untouched.
+- **Regression suite** `tests/leads-create-hardening.test.mts` (3 pins: array coercion, geocode fallback,
+  string type guards). Suite green (2 skipped as always).
+- `ws://localhost:8090` lead from the dev audit CLOSED as working-as-designed: `LiveAudioMonitor` self-gates
+  via `canAutoConnect()` (only connects when `NEXT_PUBLIC_LIVE_AUDIO_WS_URL` is set or hostname is localhost)
+  — prod has the var unset, hence zero visitor WS attempts and clean prod sweeps.
+
 ## v0.67.54 (2026-12-02)
 
 ### React #310 investigation closed (framework race, non-blocking) + audit capture hardening
@@ -8,7 +33,7 @@
 
 ## v0.67.53 (2026-12-02)
 
-### Agent-seat metadata fix (title/OG no longer "Page Not Found") + /site/* audit coverage
+### Agent-seat metadata fix (title/OG no longer "Page Not Found") + /site/\* audit coverage
 
 - Route-manifest audit (Phase 2 drift check) found the whole /site/[slug] family
   unaudited: the route walker skips [param] dirs. Concrete instances added to
