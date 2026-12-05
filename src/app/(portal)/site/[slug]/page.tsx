@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
+import { getAgentSeat } from '@/lib/agent-seats';
 import LandingPagePortalClient from '@/components/websites/LandingPagePortalClient';
 import ShareWidget from '@/components/ShareWidget';
 
@@ -12,6 +13,20 @@ type PageProps = {
 // the page title and a rich preview on Facebook/LinkedIn/X.
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { slug } = await props.params;
+  // Agent seats live outside the LandingPage table (see src/lib/agent-seats).
+  // Without this branch every agent page shipped a "Page Not Found" title in
+  // the browser tab, search results and OG shares while its body rendered
+  // fine (caught 2026-12-02 by the route-manifest audit).
+  const seat = getAgentSeat(slug);
+  if (seat) {
+    const title = `${seat.name} - Excel Legacy Realty Group`;
+    return {
+      title,
+      description: `Connect directly with ${seat.name} (${seat.role}) for custom property marketing, listings sync, and virtual walkthroughs.`,
+      openGraph: { title, description: `Connect directly with ${seat.name} (${seat.role}).`, type: 'website' },
+      twitter: { card: 'summary_large_image', title, description: `Connect directly with ${seat.name} (${seat.role}).` },
+    };
+  }
   const landingPage = await prisma.landingPage.findUnique({ where: { slug }, select: { title: true, blocks: true } });
   if (!landingPage) return { title: 'Page Not Found' };
   return {
@@ -36,28 +51,7 @@ export default async function PublicLandingPage(props: PageProps) {
 
   // Handle agent seats dynamic routing simulation
   if (slug.startsWith('agent-')) {
-    const agentNameMap: Record<string, { name: string; email: string; phone: string; role: string }> = {
-      'agent-hank-mendez': {
-        name: 'Hank Mendez',
-        email: 'hankrealtyexec@gmail.com',
-        phone: '586-405-3333',
-        role: 'Broker / Team Leader',
-      },
-      'agent-harry-kourlos': {
-        name: 'Harry Kourlos',
-        email: 'harryrealtyexec@gmail.com',
-        phone: '586-883-3333',
-        role: 'Realtor Associate',
-      },
-      'agent-don-sobieski': {
-        name: 'Don Sobieski',
-        email: 'realtordon26@gmail.com',
-        phone: '586-306-0051',
-        role: 'Listing Agent',
-      },
-    };
-
-    const agent = agentNameMap[slug];
+    const agent = getAgentSeat(slug);
 
     if (!agent) {
       notFound();

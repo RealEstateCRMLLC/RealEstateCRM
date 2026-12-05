@@ -1,3 +1,16 @@
+## v0.67.53 (2026-12-02)
+
+### Agent-seat metadata fix (title/OG no longer "Page Not Found") + /site/* audit coverage
+
+- Route-manifest audit (Phase 2 drift check) found the whole /site/[slug] family
+  unaudited: the route walker skips [param] dirs. Concrete instances added to
+  the console audit (agent seats enumerable from source).
+- The audit immediately caught a live P1: agent-seat pages rendered bodies
+  correctly but shipped "Page Not Found" as the document/OG title —
+  generateMetadata queried only the LandingPage table. Fix: seat registry
+  extracted to src/lib/agent-seats.ts (single source for metadata + body);
+  3 regression tests (273 total).
+
 ## v0.67.52 (2026-12-02)
 
 ### Workspace-provisioning copy fix; test-count truth; package.json drift corrected

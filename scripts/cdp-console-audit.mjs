@@ -55,7 +55,18 @@ function routesUnder(dir, prefix) {
   return out;
 }
 
-const allRoutes = routesUnder(path.join(repoRoot, 'src/app'), '');
+const allRoutes = [
+  ...routesUnder(path.join(repoRoot, 'src/app'), ''),
+  // Dynamic-route concrete instances — the walker skips [param] dirs by
+  // design (can't self-instantiate), which silently excluded the whole
+  // /site/[slug] family (public landing pages, robots.txt explicitly Allows
+  // /site/). The agent seats are enumerable from the page source; DB-managed
+  // LandingPage slugs have no public listing API — registry gap tracked in
+  // TODO ("dynamic route instance registry").
+  '/site/agent-hank-mendez',
+  '/site/agent-don-sobieski',
+  '/site/agent-harry-kourlos',
+];
 const publicRoutes = allRoutes;
 const dashboardRoutes = allRoutes.filter((r) => r.startsWith('/dashboard'));
 const authPages = ['/auth/signin'];
@@ -231,22 +242,22 @@ if (DO_AUTH) {
     );
   } else {
     const cookieStr = await loginAndExtractCookie();
-  for (const pair of cookieStr.split('; ')) {
-    const eq = pair.indexOf('=');
-    if (eq > 0) {
-      await cdp.send('Network.setCookie', {
-        name: pair.slice(0, eq),
-        value: pair.slice(eq + 1),
-        domain: new URL(BASE).hostname,
-        path: '/',
-      });
+    for (const pair of cookieStr.split('; ')) {
+      const eq = pair.indexOf('=');
+      if (eq > 0) {
+        await cdp.send('Network.setCookie', {
+          name: pair.slice(0, eq),
+          value: pair.slice(eq + 1),
+          domain: new URL(BASE).hostname,
+          path: '/',
+        });
+      }
     }
-  }
-  const pages = [...new Set(['/dashboard', ...dashboardRoutes])];
-  for (const p of pages) {
-    results.push(await auditPage(cdp, BASE + p));
-    process.stdout.write('.');
-  }
+    const pages = [...new Set(['/dashboard', ...dashboardRoutes])];
+    for (const p of pages) {
+      results.push(await auditPage(cdp, BASE + p));
+      process.stdout.write('.');
+    }
   }
 }
 
