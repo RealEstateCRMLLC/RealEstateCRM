@@ -31,7 +31,10 @@ test('the two fixed IDOR routes stay scoped (regression pins)', () => {
     readSrc.includes('updateMany') && readSrc.includes('workspaceId: access.workspaceId'),
     'leads/[id]/read must scope its update to the caller workspace',
   );
-  assert.ok(!/lead\.update\(\{\s*where:\s*\{\s*id\s*\}/.test(readSrc), 'blind update by id regressed');
+  assert.ok(
+    !/lead\.update\(\{\s*where:\s*\{\s*id\s*\}/.test(readSrc),
+    'blind update by id regressed',
+  );
 
   const qualSrc = readFileSync(join(apiRoot, 'leads/[id]/qualify/route.ts'), 'utf8');
   assert.ok(

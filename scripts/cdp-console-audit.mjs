@@ -23,8 +23,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CDP = process.env.CDP_HTTP || 'http://127.0.0.1:9222';
-const BASE = (process.argv.find((a) => a.startsWith('--base=')) || '').split('=')[1]
-  || process.env.PROD_BASE_URL || 'https://excellegacyrealtygroup.site';
+const BASE =
+  (process.argv.find((a) => a.startsWith('--base=')) || '').split('=')[1] ||
+  process.env.PROD_BASE_URL ||
+  'https://excellegacyrealtygroup.site';
 const DO_PUBLIC = !process.argv.includes('--auth');
 const DO_AUTH = !process.argv.includes('--public');
 const SETTLE_MS = 2500;
@@ -80,21 +82,22 @@ function connect(tab) {
     let id = 0;
     const pending = new Map();
     const listeners = [];
-    ws.onopen = () => resolve({
-      send(method, params = {}) {
-        return new Promise((res) => {
-          const msgId = ++id;
-          pending.set(msgId, res);
-          ws.send(JSON.stringify({ id: msgId, method, params }));
-        });
-      },
-      on(fn) {
-        listeners.push(fn);
-      },
-      close() {
-        ws.close();
-      },
-    });
+    ws.onopen = () =>
+      resolve({
+        send(method, params = {}) {
+          return new Promise((res) => {
+            const msgId = ++id;
+            pending.set(msgId, res);
+            ws.send(JSON.stringify({ id: msgId, method, params }));
+          });
+        },
+        on(fn) {
+          listeners.push(fn);
+        },
+        close() {
+          ws.close();
+        },
+      });
     ws.onerror = () => reject(new Error('CDP ws error'));
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);
@@ -113,7 +116,10 @@ async function auditPage(cdp, url) {
   let title = '';
 
   const handler = (msg) => {
-    if (msg.method === 'Runtime.consoleAPICalled' && (msg.params.type === 'error' || msg.params.type === 'warning')) {
+    if (
+      msg.method === 'Runtime.consoleAPICalled' &&
+      (msg.params.type === 'error' || msg.params.type === 'warning')
+    ) {
       const text = (msg.params.args || [])
         .map((a) => a.value ?? a.description ?? '')
         .join(' ')
@@ -121,27 +127,51 @@ async function auditPage(cdp, url) {
       issues.console.push(`[${msg.params.type}] ${text}`);
     } else if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params.exceptionDetails || {};
-      issues.exceptions.push(`${d.text || 'exception'} ${(d.exception && d.exception.description || '').split('\n')[0]}`.slice(0, 300));
-    } else if (msg.method === 'Log.entryAdded' && msg.params.entry && msg.params.entry.level === 'error') {
+      issues.exceptions.push(
+        `${d.text || 'exception'} ${((d.exception && d.exception.description) || '').split('\n')[0]}`.slice(
+          0,
+          300,
+        ),
+      );
+    } else if (
+      msg.method === 'Log.entryAdded' &&
+      msg.params.entry &&
+      msg.params.entry.level === 'error'
+    ) {
       const e = msg.params.entry;
       issues.network.push(`[log:${e.source}] ${e.text}`.slice(0, 300));
-    } else if (msg.method === 'Network.responseReceived' && msg.params.response && msg.params.response.status >= 400) {
+    } else if (
+      msg.method === 'Network.responseReceived' &&
+      msg.params.response &&
+      msg.params.response.status >= 400
+    ) {
       const r = msg.params.response;
       issues.network.push(`HTTP ${r.status} ${r.url}`.slice(0, 300));
-    } else if (msg.method === 'Network.loadingFailed' && !/ERR_ABORTED/i.test(msg.params.errorText || '')) {
-      issues.network.push(`LOAD FAIL ${msg.params.errorText} ${msg.params.blockedReason || ''}`.slice(0, 200));
+    } else if (
+      msg.method === 'Network.loadingFailed' &&
+      !/ERR_ABORTED/i.test(msg.params.errorText || '')
+    ) {
+      issues.network.push(
+        `LOAD FAIL ${msg.params.errorText} ${msg.params.blockedReason || ''}`.slice(0, 200),
+      );
     }
   };
   cdp.on(handler);
 
+  const t0 = Date.now();
   await cdp.send('Page.navigate', { url });
   await new Promise((r) => setTimeout(r, SETTLE_MS));
   try {
-    const doc = await cdp.send('Runtime.evaluate', { expression: 'document.title', returnByValue: true });
+    const doc = await cdp.send('Runtime.evaluate', {
+      expression: 'document.title',
+      returnByValue: true,
+    });
     title = (doc && doc.result && doc.result.value) || '';
-  } catch { /* page may not expose title */ }
+  } catch {
+    /* page may not expose title */
+  }
 
-  return { url, title, ...issues };
+  return { url, title, ms: Date.now() - t0, ...issues };
 }
 
 async function loginAndExtractCookie() {
@@ -149,7 +179,10 @@ async function loginAndExtractCookie() {
   const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').trim();
   const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
   const csrf = (await csrfRes.json()).csrfToken;
-  const cookie = csrfRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const cookie = csrfRes.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ');
   const loginRes = await fetch(`${BASE}/api/auth/callback/credentials`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
@@ -171,7 +204,13 @@ await cdp.send('Page.enable');
 const results = [];
 
 if (DO_PUBLIC) {
-  const pages = [...new Set([...publicRoutes.filter((r) => !r.startsWith('/dashboard')), ...authPages, ...portalPages])];
+  const pages = [
+    ...new Set([
+      ...publicRoutes.filter((r) => !r.startsWith('/dashboard')),
+      ...authPages,
+      ...portalPages,
+    ]),
+  ];
   for (const p of pages) {
     results.push(await auditPage(cdp, BASE + p));
     process.stdout.write('.');
@@ -202,7 +241,9 @@ cdp.close();
 // Tab close returns plain text ("Target is closing"), not JSON.
 try {
   await fetch(`${CDP}/json/close/${tab.id}`, { method: 'DELETE' });
-} catch { /* tab may already be gone */ }
+} catch {
+  /* tab may already be gone */
+}
 
 // ---- report ----------------------------------------------------------------
 console.log('\n\nCDP CONSOLE AUDIT —', BASE, '\n');
@@ -210,7 +251,7 @@ let dirty = 0;
 for (const r of results) {
   const n = r.console.length + r.exceptions.length + r.network.length;
   if (n === 0) {
-    console.log(`✓ ${r.url}  ${r.title ? `(${r.title.slice(0, 40)})` : ''}`);
+    console.log(`✓ ${r.url}  ${r.ms}ms  ${r.title ? `(${r.title.slice(0, 40)})` : ''}`);
   } else {
     dirty++;
     console.log(`✗ ${r.url}  ${r.title ? `(${r.title.slice(0, 40)})` : ''}`);
@@ -218,6 +259,12 @@ for (const r of results) {
     for (const e of r.exceptions) console.log(`    except   ${e}`);
     for (const x of r.network) console.log(`    network  ${x}`);
   }
+}
+const times = results.map((r) => r.ms).filter(Boolean);
+const slowest = results.reduce((a, b) => ((b.ms || 0) > (a.ms || 0) ? b : a), results[0]);
+if (times.length) {
+  const avg = Math.round(times.reduce((s, n) => s + n, 0) / times.length);
+  console.log(`TIMING: avg ${avg}ms, slowest ${slowest.ms}ms (${slowest.url})`);
 }
 console.log(`\nAUDIT: ${results.length - dirty}/${results.length} pages clean`);
 if (dirty > 0) process.exit(1);

@@ -33,7 +33,10 @@ test('every sector pack carries real compliance guidance', () => {
   assert.strictEqual(arrays.length, packCount, 'every pack needs a compliance array');
   for (const [i, body] of arrays.entries()) {
     const items = body.split(',').filter((s) => s.trim().length > 0);
-    assert.ok(items.length >= 2, `pack #${i + 1} compliance array is too thin (${items.length} items)`);
+    assert.ok(
+      items.length >= 2,
+      `pack #${i + 1} compliance array is too thin (${items.length} items)`,
+    );
     for (const item of items) {
       assert.ok(
         item.replace(/["']/g, '').trim().length > 10,

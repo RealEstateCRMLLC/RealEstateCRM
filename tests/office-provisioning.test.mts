@@ -27,8 +27,14 @@ test('founder becomes OWNER in the workspace create (atomic membership)', () => 
 });
 
 test('name is required and the copy says workspace (not the old "segment" era)', () => {
-  assert.ok(/Workspace name is required\./.test(src), 'missing-name error must demand a workspace name');
-  assert.ok(!/[Ss]egment/.test(src), 'leftover "segment" copy resurfaced — this action manages workspaces');
+  assert.ok(
+    /Workspace name is required\./.test(src),
+    'missing-name error must demand a workspace name',
+  );
+  assert.ok(
+    !/[Ss]egment/.test(src),
+    'leftover "segment" copy resurfaced — this action manages workspaces',
+  );
 });
 
 test('success returns the workspace id for downstream provisioning', () => {

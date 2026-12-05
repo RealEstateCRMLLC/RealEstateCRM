@@ -1,24 +1,24 @@
 # DEPLOY.md — Deployment & Environment (2026-12-02)
 
-*Single source of truth for shipping this product. The old untracked `deploy-all.sh` was rebuilt (`6a9ea3a`) over tracked pieces only — if this doc and a script disagree, fix the doc.*
+_Single source of truth for shipping this product. The old untracked `deploy-all.sh` was rebuilt (`6a9ea3a`) over tracked pieces only — if this doc and a script disagree, fix the doc._
 
 ## Topology
 
-| Piece | Where | Port | Process |
-|---|---|---|---|
-| Main app (excellegacyrealtygroup.site) | Hetzner `/var/www/excellegacyrealtygroup` | 3210 | PM2 `excellegacyrealtygroup` |
-| leadg | `/var/www/leadg` | 3211 | PM2 `leadg` |
-| foreclosure | `/var/www/foreclosure` | 3212 | PM2 `foreclosure` |
-| aicrm | `/var/www/aicrm` | 3213 | PM2 `aicrm` |
-| contentplanner | `/var/www/contentplanner` | 3214 | PM2 `contentplanner` |
-| contentplanner-api | `/var/www/contentplanner-api` | 3215 | PM2 `contentplanner-api` |
-| legacyleads | `/var/www/legacyleads` | 3217 | PM2 `legacyleads` |
-| legacyleads-api | `/var/www/legacyleads-api` | 3222 | PM2 `legacyleads-api` |
-| media-workflow | `/var/www/media-workflow` | 3216 | PM2 `media-workflow` |
-| leadcaller | `/var/www/leadcaller` | 3218 | PM2 `leadcaller` |
-| prototype | `/var/www/prototype` | 3219 | PM2 `prototype` |
-| prototype-api | — | — | PM2 `prototype-api` |
-| nginx | — | 80/443 | TLS via Let's Encrypt |
+| Piece                                  | Where                                     | Port   | Process                      |
+| -------------------------------------- | ----------------------------------------- | ------ | ---------------------------- |
+| Main app (excellegacyrealtygroup.site) | Hetzner `/var/www/excellegacyrealtygroup` | 3210   | PM2 `excellegacyrealtygroup` |
+| leadg                                  | `/var/www/leadg`                          | 3211   | PM2 `leadg`                  |
+| foreclosure                            | `/var/www/foreclosure`                    | 3212   | PM2 `foreclosure`            |
+| aicrm                                  | `/var/www/aicrm`                          | 3213   | PM2 `aicrm`                  |
+| contentplanner                         | `/var/www/contentplanner`                 | 3214   | PM2 `contentplanner`         |
+| contentplanner-api                     | `/var/www/contentplanner-api`             | 3215   | PM2 `contentplanner-api`     |
+| legacyleads                            | `/var/www/legacyleads`                    | 3217   | PM2 `legacyleads`            |
+| legacyleads-api                        | `/var/www/legacyleads-api`                | 3222   | PM2 `legacyleads-api`        |
+| media-workflow                         | `/var/www/media-workflow`                 | 3216   | PM2 `media-workflow`         |
+| leadcaller                             | `/var/www/leadcaller`                     | 3218   | PM2 `leadcaller`             |
+| prototype                              | `/var/www/prototype`                      | 3219   | PM2 `prototype`              |
+| prototype-api                          | —                                         | —      | PM2 `prototype-api`          |
+| nginx                                  | —                                         | 80/443 | TLS via Let's Encrypt        |
 
 Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewritten by `deploy.sh`). Redis is optional — media-workflow/legacyleads brokers degrade gracefully without it.
 

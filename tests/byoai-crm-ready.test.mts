@@ -27,6 +27,9 @@ test('qualification records which model produced the score (provenance)', () => 
 
 test('no direct provider clients bypass the selection chain', () => {
   // The only provider entry points in this module are the active-provider ones.
-  const clientish = src.match(/new OpenAI|openai\.chat|axios\.post\(.*api\.deepseek|fetch\(.*generativelanguage/g) || [];
+  const clientish =
+    src.match(
+      /new OpenAI|openai\.chat|axios\.post\(.*api\.deepseek|fetch\(.*generativelanguage/g,
+    ) || [];
   assert.deepStrictEqual(clientish, [], 'a direct provider client bypassed the chain');
 });

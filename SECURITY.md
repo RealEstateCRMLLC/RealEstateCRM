@@ -11,14 +11,14 @@ All were found during the autonomous 2026-12-02 audit, fixed, tested, and
 deployed to production (v0.67.47 through v0.67.52). None were known to be
 exploited.
 
-| # | Severity | Issue | Fix |
-|---|----------|-------|-----|
-| 1 | High | IDOR: `/api/leads/[id]/read` POST acted on any lead ID, cross-workspace (unauthenticated mark-read) | Workspace scoping via `getRequestContext()`; 404 outside scope; regression test |
-| 2 | High | IDOR: `/api/leads/[id]/qualification` POST let any caller move any deal stage, cross-workspace | Same scoping fix + regression test |
-| 3 | High | API-key vault accepted writes from ANY signed-in session (000-customer could read the vault's instructions and alter API keys) | Admin-role gate (403 for non-admin) + regression test |
-| 4 | Medium | Public lead-capture endpoint had no rate limit and leaked internal error strings | IP rate limit + generic error body |
-| 5 | Medium | Referral creation accepted foreign record/agent IDs (referencing other workspaces' records) | Record/agent ownership validation |
-| 6 | Medium | Saved-search contact attach matched by bare email across workspaces | Workspace-scoped matching |
+| #   | Severity | Issue                                                                                                                          | Fix                                                                             |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 1   | High     | IDOR: `/api/leads/[id]/read` POST acted on any lead ID, cross-workspace (unauthenticated mark-read)                            | Workspace scoping via `getRequestContext()`; 404 outside scope; regression test |
+| 2   | High     | IDOR: `/api/leads/[id]/qualification` POST let any caller move any deal stage, cross-workspace                                 | Same scoping fix + regression test                                              |
+| 3   | High     | API-key vault accepted writes from ANY signed-in session (000-customer could read the vault's instructions and alter API keys) | Admin-role gate (403 for non-admin) + regression test                           |
+| 4   | Medium   | Public lead-capture endpoint had no rate limit and leaked internal error strings                                               | IP rate limit + generic error body                                              |
+| 5   | Medium   | Referral creation accepted foreign record/agent IDs (referencing other workspaces' records)                                    | Record/agent ownership validation                                               |
+| 6   | Medium   | Saved-search contact attach matched by bare email across workspaces                                                            | Workspace-scoped matching                                                       |
 
 Plus the retroactive isolation hardening from the 2026-12-01 audit: 12 shared
 tables were missing Prisma `@@map` entries while raw SQL was already

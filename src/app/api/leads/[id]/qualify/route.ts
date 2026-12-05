@@ -9,10 +9,7 @@ import { qualifyLead } from '@/lib/ai/qualify';
  * POST /api/leads/[id]/qualify — Run AI qualification on a lead.
  * GET  /api/leads/[id]/qualify — Get latest qualification for a lead.
  */
-export async function POST(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -35,10 +32,7 @@ export async function POST(
   }
 }
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   // IDOR fix (2026-12-02): qualification data (financials) is workspace-private.

@@ -46,15 +46,22 @@ const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').
 // Sign in via API (break-glass; creds never enter pages or output).
 const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
 const csrf = (await csrfRes.json()).csrfToken;
-const cookie = csrfRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+const cookie = csrfRes.headers
+  .getSetCookie()
+  .map((c) => c.split(';')[0])
+  .join('; ');
 const loginRes = await fetch(`${BASE}/api/auth/callback/credentials`, {
   method: 'POST',
   headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
   body: new URLSearchParams({ email, password: pw, csrfToken: csrf, json: 'true' }),
   redirect: 'manual',
 });
-const authCookie = [cookie, ...loginRes.headers.getSetCookie().map((c) => c.split(';')[0])].join('; ');
-const session = await (await fetch(`${BASE}/api/auth/session`, { headers: { cookie: authCookie } })).json();
+const authCookie = [cookie, ...loginRes.headers.getSetCookie().map((c) => c.split(';')[0])].join(
+  '; ',
+);
+const session = await (
+  await fetch(`${BASE}/api/auth/session`, { headers: { cookie: authCookie } })
+).json();
 if (!session?.user) throw new Error('sign-in failed');
 
 const authed = { 'content-type': 'application/json', cookie: authCookie };
@@ -63,7 +70,8 @@ const anon = { 'content-type': 'application/json' };
 // 1. Foreign lead mark-read must 404 (the fixed IDOR class).
 await probe('leads/[id]/read rejects foreign lead (404)', async () => {
   const r = await fetch(`${BASE}/api/leads/${FOREIGN_A}/read`, { method: 'POST', headers: authed });
-  if (r.status !== 404) throw new Error(`HTTP ${r.status} (want 404) — possible cross-tenant write`);
+  if (r.status !== 404)
+    throw new Error(`HTTP ${r.status} (want 404) — possible cross-tenant write`);
   return '404';
 });
 
@@ -84,7 +92,8 @@ await probe('referrals POST rejects foreign partner/lead refs', async () => {
     headers: authed,
     body: JSON.stringify({ type: 'SENT', partnerId: FOREIGN_A, leadId: FOREIGN_B }),
   });
-  if (r.status !== 404) throw new Error(`HTTP ${r.status} (want 404) — possible cross-tenant linking`);
+  if (r.status !== 404)
+    throw new Error(`HTTP ${r.status} (want 404) — possible cross-tenant linking`);
   return '404';
 });
 
@@ -126,7 +135,9 @@ const pass = results.filter((r) => r.status === 'PASS').length;
 const fail = results.filter((r) => r.status === 'FAIL');
 console.log('');
 for (const r of results) {
-  console.log(`${r.status}  ${String(r.ms).padStart(5)}ms  ${r.name}${r.status === 'FAIL' ? ' — ' + r.detail : ''}`);
+  console.log(
+    `${r.status}  ${String(r.ms).padStart(5)}ms  ${r.name}${r.status === 'FAIL' ? ' — ' + r.detail : ''}`,
+  );
 }
 console.log(`\nISOLATION PROBE: ${pass}/${results.length} HOLD`);
 if (fail.length) {

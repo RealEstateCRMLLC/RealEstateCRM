@@ -41,7 +41,10 @@ let authCookie = '';
 async function login() {
   const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
   const csrf = (await csrfRes.json()).csrfToken;
-  const cookie = csrfRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const cookie = csrfRes.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ');
   const loginRes = await fetch(`${BASE}/api/auth/callback/credentials`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', cookie },
@@ -50,7 +53,9 @@ async function login() {
   });
   const cookies = [cookie, ...loginRes.headers.getSetCookie().map((c) => c.split(';')[0])];
   authCookie = cookies.join('; ');
-  const session = await (await fetch(`${BASE}/api/auth/session`, { headers: { cookie: authCookie } })).json();
+  const session = await (
+    await fetch(`${BASE}/api/auth/session`, { headers: { cookie: authCookie } })
+  ).json();
   if (!session?.user) throw new Error('sign-in produced no session');
   return `signed in as ${session.user.email}`;
 }
@@ -69,7 +74,8 @@ async function api(name, url, expect, marker) {
   await check(name, async () => {
     const r = await fetch(`${BASE}${url}`, { headers: { cookie: authCookie } });
     const body = await r.text();
-    if (r.status !== expect) throw new Error(`HTTP ${r.status} (want ${expect}): ${body.slice(0, 120)}`);
+    if (r.status !== expect)
+      throw new Error(`HTTP ${r.status} (want ${expect}): ${body.slice(0, 120)}`);
     if (marker && !body.includes(marker)) throw new Error(`marker missing: ${marker}`);
     return `HTTP ${r.status}`;
   });
@@ -136,7 +142,8 @@ if (!NO_WRITE) {
       }),
     });
     const body = await r.text();
-    if (r.status !== 201 && r.status !== 200) throw new Error(`HTTP ${r.status}: ${body.slice(0, 140)}`);
+    if (r.status !== 201 && r.status !== 200)
+      throw new Error(`HTTP ${r.status}: ${body.slice(0, 140)}`);
     return `created (label source=TENANT_ZERO_DRY_RUN; test.local address)`;
   });
 }
@@ -146,7 +153,16 @@ await check('MCP /api/mcp initialize + tools/list', async () => {
   const init = await fetch(`${BASE}/api/mcp`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', cookie: authCookie },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'tenant-zero-dry-run', version: '1' } } }),
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2024-11-05',
+        capabilities: {},
+        clientInfo: { name: 'tenant-zero-dry-run', version: '1' },
+      },
+    }),
   });
   const list = await fetch(`${BASE}/api/mcp`, {
     method: 'POST',
@@ -161,7 +177,13 @@ await check('MCP /api/mcp initialize + tools/list', async () => {
 });
 
 // F. Sub-app mounts (the pilot will click into these)
-for (const p of ['/leadg/login', '/foreclosure/login', '/leadcaller/login', '/aicrm/login', '/contentplanner/login']) {
+for (const p of [
+  '/leadg/login',
+  '/foreclosure/login',
+  '/leadcaller/login',
+  '/aicrm/login',
+  '/contentplanner/login',
+]) {
   await check(`Sub-app ${p}`, async () => {
     const r = await fetch(`${BASE}${p}`, { redirect: 'manual' });
     if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
@@ -181,7 +203,9 @@ const pass = results.filter((r) => r.status === 'PASS').length;
 const fail = results.filter((r) => r.status === 'FAIL');
 console.log('');
 for (const r of results) {
-  console.log(`${r.status}  ${String(r.ms).padStart(5)}ms  ${r.name}${r.status === 'FAIL' ? ' — ' + r.detail : ''}`);
+  console.log(
+    `${r.status}  ${String(r.ms).padStart(5)}ms  ${r.name}${r.status === 'FAIL' ? ' — ' + r.detail : ''}`,
+  );
 }
 console.log(`\nTENANT-ZERO DRY RUN: ${pass}/${results.length} PASS`);
 if (fail.length) {

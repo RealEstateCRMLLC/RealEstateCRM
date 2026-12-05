@@ -2095,6 +2095,7 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 ## v0.67.51 (2026-12-02)
 
 ### Security: referral create validated (cross-workspace record linking) + rebuild
+
 - `POST /api/referrals` wrote partnerId/leadId/dealId/contactId unchecked — a member could link their workspace's referrals to a FOREIGN partner/lead/deal/contact (no composite cross-table workspace FKs in the schema to stop it; corrupts reporting + leaks associations). Create now validates every referenced record against the caller's workspace (404 on foreign refs) before any write. PATCH was already ownership-checked.
 - Rebuilt `referral` test pinning chokepoint/ownership/reference-validation invariants. Known gap recorded in TODO: `canCreateReferral`/`canEditReferral` partner flags are stored + UI-only (enforced nowhere — the partner-facing flow doesn't exist).
 - `listing-embed`/`export-dropbox` re-scoped in the inventory (embed = idx surface, already pinned; Dropbox surface gone from src). Suite: 259 tests, 0 fail.
@@ -2102,9 +2103,11 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 ## v0.67.52 (2026-12-02)
 
 ### Workspace-provisioning copy fix + sweep allowlist + seed polish
+
 - `create-workspace.ts` error copy said "Segment" (leftover from the old era): "Workspace name is required." / "Failed to create workspace." Dead `requireWorkspaceAccess` import removed.
 - `tenancy-guard` sweep gained a narrow, justified allowlist: workspace CREATION is the bootstrap action (no existing workspace to scope to; founder becomes OWNER atomically). Everything else stays chokepoint-bound — the sweep caught this change itself, which is the point.
 - `seed-demo.mjs`: channel flavor folded into notes (SOURCES was dead; the `source=DEMO_KIT_SEED` label stays the cleanup hook). Suite: 263 tests, 0 fail.
 
 ### Version-sync note (same release)
+
 package.json had been stuck at `0.67.43` since v0.67.44 (that release bumped VERSION.md but skipped package.json, and every later sed targeted a version string that was never there). Corrected to `0.67.52` here; the VERSION.md string remained authoritative and accurate throughout — only the package.json mirror lagged.
