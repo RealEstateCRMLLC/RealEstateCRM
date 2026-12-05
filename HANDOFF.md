@@ -1072,3 +1072,9 @@ The tracked `tests/*.test.mts` suite (43 files) is intact and green. Rebuilds go
 - `apps/aicrm` MCP surface reconciliation with main (`/api/mcp` = 11 tools validated).
 
 **Caution notes for successors:** a concurrent sync process shares this checkout (rebase before pushing; leave its churn alone — autostash handles it). The shared Edge CDP browser (:9222) is multi-lane: target tabs explicitly with `scripts/muse-cdp.js --tab <id>`; `--new` NOW creates a real tab via `/json/new` (fixed 2026-12-02; the old footgun that navigated the default tab is gone). Never print break-glass creds; cookie-inject, don't type them into pages.
+
+### Cycle addendum (protocol pass, 2026-12-02, late session)
+- **Branch reconciliation DONE (Executive Protocol Step 2):** media-workflow's `feature/init-media-pipeline-*` + `jules-*` branches carry 0 unique commits vs main (verified — fully merged, nothing lost); root `FOOM-AI-CRM` had 0 unique commits and was 78 behind — fast-forwarded to main (pure FF). No unmerged progress remains in the root repo or its submodules.
+- **%TEMP% break-glass creds lost AGAIN** (2nd temp-cleaner wipe). The console audit now DEGRADES GRACEFULLY instead of aborting: public sweep runs, auth pages report "AUTH SKIPPED" with the restore instruction. Verified live: 11/11 public pages clean, TIMING baseline landed (avg 2680ms, slowest 2903ms /portal). Dashboard (52 pages) coverage needs the creds restored — Bobbi's authenticated sweep holds the same dependency.
+- Timing layer in cdp-console-audit.mjs: per-page `ms` + `TIMING: avg/slowest` summary line.
+- eslint verified clean on the tooling (two lint "blockers" this cycle were stale mid-edit snapshots — `npx eslint <file>` settled both; precedent: verify lints against the live file before acting).
