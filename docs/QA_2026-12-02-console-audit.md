@@ -40,3 +40,11 @@ Root cause found precisely: the `t()` dictionary layer is **complete** — all 1
 *Scan-side note (kept honest): an initial parity scan reported "Hebrew missing" — that was my scan artifact (`he` is not a language in this product at all; the 16 codes verified directly from `LANGUAGES`). Checked before changing anything.*
 
 **Decision queued (product, post-freeze):** either route public page copy through the `t()` layer in one pass (16-language marketing pages), or label the switcher scope honestly ("workspace language" vs "page language"). Not a code fix today — feature freeze.
+
+## Phase 2 route-manifest drift check (2026-12-02, later cycle)
+
+Sitemap/robots cross-check found the **/site/[slug] family entirely unaudited** (the route walker skips [param] dirs — structural gap, now closed with a concrete-instance table). The audit extension immediately caught a **live P1**: all 3 agent-seat pages rendered correct bodies but shipped `Page Not Found` as the document/OG title (generateMetadata consulted only the LandingPage table). **Fixed and deployed v0.67.53** (seat registry extracted to `src/lib/agent-seats.ts`, 3 regression tests, verified live: title now "Hank Mendez - Excel Legacy Realty Group").
+
+**P2 notes for the record:**
+- `/site/*` pages are absent from sitemap.xml (6 URLs only) — DB-managed LandingPage slugs have no public listing API, so neither crawlers nor the audit can enumerate them. Tracked in TODO ("dynamic route instance registry").
+- robots.txt **Disallows `/workflows`** — a public marketing section kept out of search crawlers. Product/SEO call for the owner.
