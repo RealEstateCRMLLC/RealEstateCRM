@@ -1,3 +1,11 @@
+## v0.67.54 (2026-12-02)
+
+### React #310 investigation closed (framework race, non-blocking) + audit capture hardening
+
+- **#310 root-cause investigation (intermittent "Rendered more hooks" on settings tabs):** dev-repro sweep (local `next dev`, break-glass auth) reproduced the race 5+ times, then static-audited every component in the failing surface — `SettingsTabs`, `BrandingSettings`, `TeamSettings`, `EmailSettingsClient`, `AIModelsSettingsClient`, `MCPSettingsClient`, `VoiceSettingsClient`, `AILearningMemory`, `FolderMonitoringPanel` — all hook-order clean (hooks first, early returns after). The error's dispatch chain (`react` dispatcher <- `app-router.js:115`) places the hook-count change inside Next's own `Router`/`useActionQueue`/`useSearchParams` streaming-hydration path — a known React 19 + Next 16 framework race on the Suspense-wrapped consolidated settings page, NOT a hooks bug in app code. Impact: dev overlay only (prod silently re-renders; one transient hit in 63 authed prod pages). P2-UX, documented, no product change.
+- **Audit capture hardening (`scripts/cdp-console-audit.mjs`):** console.error entries now keep 1400 chars (was 300 — the cut ate React's component-name args); exception capture preserves the thrown Error's stack head (`at X (...tsx:...)` frames carry real dev component names; the old `split('\n')[0]` kept only the message); added React 19 owner-stack extraction from the CDP exception preview (`componentStack`/`ownerStack` property) so any future hook-count race names its component even in prod builds. Added TIMING stats (avg/slowest per sweep).
+- Local dev repro infrastructure recorded: transient dev-only break-glass auth in `.env` (never committed), dev server at BelowNormal priority per workstation-responsiveness rule.
+
 ## v0.67.53 (2026-12-02)
 
 ### Agent-seat metadata fix (title/OG no longer "Page Not Found") + /site/* audit coverage

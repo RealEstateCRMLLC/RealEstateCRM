@@ -142,10 +142,14 @@ async function auditPage(cdp, url) {
       msg.method === 'Runtime.consoleAPICalled' &&
       (msg.params.type === 'error' || msg.params.type === 'warning')
     ) {
+      // Errors get a deeper slice: React dev appends "The above error occurred
+      // in the <X> component" AFTER the message args, and the 300-char cut was
+      // eating the component name we need to attribute hook-count races.
+      const slice = msg.params.type === 'error' ? 1400 : 300;
       const text = (msg.params.args || [])
         .map((a) => a.value ?? a.description ?? '')
         .join(' ')
-        .slice(0, 300);
+        .slice(0, slice);
       issues.console.push(`[${msg.params.type}] ${text}`);
     } else if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params.exceptionDetails || {};
@@ -155,9 +159,28 @@ async function auditPage(cdp, url) {
         .slice(0, 16)
         .map((f) => `${(f.url || '').split('/').pop()}:${f.lineNumber}:${f.columnNumber}`)
         .join(' <- ');
+      // The thrown Error's `description` is multi-line in dev: line 1 is the
+      // message, the following `at X (...tsx:...)` lines carry REAL component
+      // names (React dev). The old split('\n')[0] kept only the message, which
+      // is why hook-count races couldn't be attributed. Keep the head of the stack.
+      const desc = ((d.exception && d.exception.description) || '')
+        .split('\n')
+        .slice(0, 10)
+        .join(' ⏎ ');
+      // React 19 attaches an owner/component stack to the error object itself
+      // (`error.componentStack`) instead of logging "The above error occurred
+      // in <X>" to console. It surfaces in CDP's exception preview properties;
+      // extract it so a hook-count race names its component without a dev build.
+      const ownerStack = (
+        ((d.exception && d.exception.preview && d.exception.preview.properties) || []).find(
+          (p) => p.name === 'componentStack' || p.name === 'ownerStack',
+        ) || {}
+      ).value;
       issues.exceptions.push(
-        `${d.text || 'exception'} ${((d.exception && d.exception.description) || '').split('\n')[0]}`.slice(0, 300) +
-          (frames ? ` [${frames}]` : ''),
+        `${d.text || 'exception'} ${desc}${ownerStack ? ` ⟶ OWNER:${String(ownerStack).slice(0, 400)}` : ''}`.slice(
+          0,
+          1400,
+        ) + (frames ? ` [${frames}]` : ''),
       );
     } else if (
       msg.method === 'Log.entryAdded' &&
@@ -227,9 +250,14 @@ async function auditPage(cdp, url) {
     });
     const errs = JSON.parse((r && r.result && r.result.value) || '[]');
     for (const e of errs) {
-      if (e.c) issues.exceptions.push(`componentStack: ${e.c.split('\n').slice(0, 6).join(' | ').slice(0, 400)}`);
+      if (e.c)
+        issues.exceptions.push(
+          `componentStack: ${e.c.split('\n').slice(0, 6).join(' | ').slice(0, 400)}`,
+        );
     }
-  } catch { /* non-fatal */ }
+  } catch {
+    /* non-fatal */
+  }
   return { url, title, ms: Date.now() - t0, ...issues };
 }
 

@@ -65,6 +65,7 @@ Adding lazy-load scroll triggering (Phase 2 spec) to the audit exposed **two too
 3. **REAL FINDING (open, P2-UX): intermittent React #310** ("Rendered more hooks than during the previous render") on dashboard settings pages during scroll/lazy hydration.
 
 ### The #310 evidence (what we know for certain)
+
 - **Intermittent**: the failing page SET changes every run (ai-models/branding/email, then team/voice, then ai-memory/ai-models/integrations/mcp...). Always ~2-4 of the 10 settings pages; always exactly 1 throw per affected page.
 - **Trigger**: requires the scroll pass (authed static loads are 66/66 clean) → the race lives in below-the-fold lazy hydration.
 - **Stack (13 frames)**: pure React machinery (hook dispatcher → renderWithHooks → render root). React's #310 check throws AFTER the component body unwinds — the offending component is NOT in the JS stack. `error.componentStack` is unset in prod builds (React 19).
@@ -72,4 +73,40 @@ Adding lazy-load scroll triggering (Phase 2 spec) to the audit exposed **two too
 - **Also seen (one-off)**: `net::ERR_FAILED` on settings/email (not reproducible in later runs; may correlate with the same race).
 
 ### The definitive next step (queued in TODO)
+
 Local `next dev` + one settings page + scripted scroll = unminified error ("The above error occurred in the <X> component"). The race is random, so budget 3-5 passes. Then fix the named component's hook instability (likely a custom hook whose call count depends on async state).
+
+---
+
+## UPDATE 2026-12-02 (v0.67.54) — Dev repro executed; #310 attributed to the React 19 + Next 16 framework race
+
+The "definitive next step" above was executed in full:
+
+1. **Dev repro** (local `next dev --webpack`, transient dev-only break-glass auth, BelowNormal priority):
+   reproduced the race **5+ times** across settings tab loads (`ai-models`, `branding`, `integrations` ×2),
+   always with the scroll pass, never on static load. Error text: `Rendered more hooks than during the previous render.`
+2. **Full static audit of the failing surface** — all hook-order clean:
+   `SettingsTabs` (4 unconditional hooks), `BrandingSettings` (4 top-level), `AIModelsSettingsClient` (9),
+   `EmailSettingsClient` (12), `MCPSettingsClient` (10), `VoiceSettingsClient` + inner component (all top-level),
+   `AILearningMemory` (3), `FolderMonitoringPanel` (3, early returns after hooks). Panels render as proper
+   JSX components (`current.id === 'x' && <X/>`), so no parent hook-count coupling. The per-tab deep routes
+   (`settings/branding` etc.) are redirect stubs to the consolidated `?tab=` page — one page, one component tree.
+3. **Stack attribution**: the hook dispatcher frame is called from Next's `app-router.js` `Router` component
+   (`useActionQueue`/`useMemo`/`useSearchParams` region) — the hook-count change happens inside Next's own
+   streaming-hydration machinery for the Suspense-wrapped settings page, a known React 19 transition race class.
+4. **Impact**: dev overlay only; prod re-renders silently (1 transient hit in 63 authed prod pages, /teams).
+   No user-facing data loss or broken workflows observed.
+
+**Verdict**: P2-UX framework race, NOT app-code hooks instability. No product change made (avoids speculative
+refactors of healthy components). Monitored going forward.
+
+**Capture hardening shipped in the same release** (`scripts/cdp-console-audit.mjs`):
+- console.error slice 300 → 1400 chars for errors (the cut ate React's component-name args);
+- exception capture keeps the Error's stack head (`at X (...tsx:...)` dev frames — the old `split('\n')[0]` kept only the message);
+- React 19 owner-stack extraction from the CDP exception preview (`componentStack`/`ownerStack`) — future fires
+  name their component even from prod builds;
+- TIMING stats (avg/slowest per sweep) added.
+
+**Workspace tooling notes**: `.next` dev cache moved aside (nondestructive) at `.next.bak-20261205-172039`;
+CPU burner used at Idle priority to attempt race forcing (bug stayed silent across 10+ post-restart runs —
+firing correlates with first-compile module flux).

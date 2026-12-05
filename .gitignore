@@ -75,3 +75,6 @@ _staging/
 # HyperNexus runtime state (never track)
 .hypernexus/
 **/.hypernexus/
+
+# Dev/build caches (regenerable; never commit)
+.next*
