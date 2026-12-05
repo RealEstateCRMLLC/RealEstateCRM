@@ -35,3 +35,8 @@
 - [ ] `CHANGELOG.md` newest-first with the `VERSION.md` string; every deploy records what shipped.
 - [ ] Rebase on origin before pushing (a concurrent sync process shares this checkout).
 - [ ] Console audit stays 63/63 (or the new count) before demos.
+
+## 2026-12-02 cycle (protocol pass N+1)
+- [ ] USER: restore break-glass creds to %TEMP% (prod-admin-email.txt / prod-admin-pw.txt) — temp cleaner wiped them again (2nd loss); audit tooling now degrades gracefully (public-only sweep) instead of aborting.
+- [x] Branch reconciliation: media-workflow feature/jules branches = 0 unique commits (fully merged); FOOM-AI-CRM fast-forwarded to main (was 78 behind, 0 unique).
+- [x] cdp-console-audit timing layer (per-page ms + TIMING summary) verified live: 11/11 public clean, avg 2680ms.

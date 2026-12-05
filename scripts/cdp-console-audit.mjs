@@ -218,7 +218,19 @@ if (DO_PUBLIC) {
 }
 
 if (DO_AUTH) {
-  const cookieStr = await loginAndExtractCookie();
+  // Degrade gracefully: %TEMP% break-glass creds get wiped by temp cleaners
+  // (lost twice this way). Audit the public surface anyway and report the
+  // auth-gated pages as skipped instead of aborting the whole sweep.
+  const emailPath = path.join(os.tmpdir(), 'prod-admin-email.txt');
+  const pwPath = path.join(os.tmpdir(), 'prod-admin-pw.txt');
+  if (!fs.existsSync(emailPath) || !fs.existsSync(pwPath)) {
+    console.log(
+      '\nAUTH SKIPPED: break-glass creds missing from %TEMP% ' +
+        '(prod-admin-email.txt / prod-admin-pw.txt). ' +
+        'Public surface audited; restore creds and re-run for dashboard coverage.',
+    );
+  } else {
+    const cookieStr = await loginAndExtractCookie();
   for (const pair of cookieStr.split('; ')) {
     const eq = pair.indexOf('=');
     if (eq > 0) {
@@ -234,6 +246,7 @@ if (DO_AUTH) {
   for (const p of pages) {
     results.push(await auditPage(cdp, BASE + p));
     process.stdout.write('.');
+  }
   }
 }
 
