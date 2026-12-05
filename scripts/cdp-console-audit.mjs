@@ -67,10 +67,14 @@ const allRoutes = [
   '/site/agent-don-sobieski',
   '/site/agent-harry-kourlos',
 ];
-const publicRoutes = allRoutes;
-const dashboardRoutes = allRoutes.filter((r) => r.startsWith('/dashboard'));
-const authPages = ['/auth/signin'];
-const portalPages = allRoutes.filter((r) => r.startsWith('/portal'));
+// AUDIT_FILTER: substring filter over the derived routes (fast iteration on
+// one surface without hand-editing the manifest).
+const FILTER = process.env.AUDIT_FILTER || '';
+const filteredRoutes = FILTER ? allRoutes.filter((r) => r.includes(FILTER)) : allRoutes;
+const publicRoutes = filteredRoutes;
+const dashboardRoutes = filteredRoutes.filter((r) => r.startsWith('/dashboard'));
+const authPages = ['/auth/signin'].filter((r) => !FILTER || r.includes(FILTER));
+const portalPages = filteredRoutes.filter((r) => r.startsWith('/portal'));
 
 // ---- CDP plumbing ----------------------------------------------------------
 async function json(method, url, body) {
@@ -105,6 +109,13 @@ function connect(tab) {
         on(fn) {
           listeners.push(fn);
         },
+        // Detach support — without it handlers accumulate across the whole
+        // run and every event gets painted onto every already-audited page
+        // (the bug that turned 3 real errors into "64 pages dirty").
+        off(fn) {
+          const i = listeners.indexOf(fn);
+          if (i >= 0) listeners.splice(i, 1);
+        },
         close() {
           ws.close();
         },
@@ -138,11 +149,15 @@ async function auditPage(cdp, url) {
       issues.console.push(`[${msg.params.type}] ${text}`);
     } else if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params.exceptionDetails || {};
+      // Capture the call-frame chain (chunk:line) — the only way to attribute
+      // minified React errors to a component in production builds.
+      const frames = ((d.stackTrace && d.stackTrace.callFrames) || [])
+        .slice(0, 16)
+        .map((f) => `${(f.url || '').split('/').pop()}:${f.lineNumber}:${f.columnNumber}`)
+        .join(' <- ');
       issues.exceptions.push(
-        `${d.text || 'exception'} ${((d.exception && d.exception.description) || '').split('\n')[0]}`.slice(
-          0,
-          300,
-        ),
+        `${d.text || 'exception'} ${((d.exception && d.exception.description) || '').split('\n')[0]}`.slice(0, 300) +
+          (frames ? ` [${frames}]` : ''),
       );
     } else if (
       msg.method === 'Log.entryAdded' &&
@@ -172,6 +187,27 @@ async function auditPage(cdp, url) {
   const t0 = Date.now();
   await cdp.send('Page.navigate', { url });
   await new Promise((r) => setTimeout(r, SETTLE_MS));
+  // Lazy-load trigger (E2E directive Phase 2): many sections hydrate only
+  // when scrolled into view — without this pass the audit misses console
+  // errors and failed fetches from below-the-fold content. Scroll to bottom
+  // in steps (IntersectionObserver needs intermediate positions), then back.
+  // Also capture React's error.componentStack — minified JS stacks only show
+  // React internals for hook errors (the check throws post-unwind), so the
+  // component stack is the ONLY way to name the offending component in prod.
+  await cdp.send('Runtime.evaluate', {
+    expression:
+      'window.__auditErrs = []; window.addEventListener("error", (e) => { if (e.error) window.__auditErrs.push({ m: String(e.error.message || "").slice(0, 80), c: e.error.componentStack || null }); }, true);',
+  });
+  try {
+    await cdp.send('Runtime.evaluate', {
+      expression:
+        '(async () => { const h = document.body.scrollHeight; for (let y = 0; y < h; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); })()',
+      awaitPromise: true,
+    });
+    await new Promise((r) => setTimeout(r, 600));
+  } catch {
+    /* non-fatal: page may reject programmatic scroll */
+  }
   try {
     const doc = await cdp.send('Runtime.evaluate', {
       expression: 'document.title',
@@ -182,6 +218,18 @@ async function auditPage(cdp, url) {
     /* page may not expose title */
   }
 
+  cdp.off(handler); // stop attributing later pages' events to this page
+  // Harvest the injected component-stack capture (if the page produced any).
+  try {
+    const r = await cdp.send('Runtime.evaluate', {
+      expression: 'JSON.stringify(window.__auditErrs || [])',
+      returnByValue: true,
+    });
+    const errs = JSON.parse((r && r.result && r.result.value) || '[]');
+    for (const e of errs) {
+      if (e.c) issues.exceptions.push(`componentStack: ${e.c.split('\n').slice(0, 6).join(' | ').slice(0, 400)}`);
+    }
+  } catch { /* non-fatal */ }
   return { url, title, ms: Date.now() - t0, ...issues };
 }
 

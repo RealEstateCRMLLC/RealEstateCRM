@@ -55,3 +55,21 @@ Sitemap/robots cross-check found the **/site/[slug] family entirely unaudited** 
 After the break-glass credential restoration (owner request; server .env stale-value root cause), the **complete two-phase audit ran: 66/66 pages clean** — 14 public + 52 authenticated dashboard pages, zero console errors/warnings, zero network failures, zero exceptions. Timing baseline: avg 2650ms, slowest 2848ms (/dashboard/agent-studio).
 
 Combined with the post-restore functional legs (tenant-zero dry run 29/29, isolation probe 6/6, smoke-auth ALL PASSED), the local E2E directive's Phases 1–3 are now covered across the whole surface. Remaining: Phase 4 cross-agent sweep (blocked on the muse.ai side-chat discovery — iframe-encapsulated nav) and the loop-test sub-app checks (blocked on subtest-pw.txt).
+
+## Scroll-pass findings + the React #310 investigation (2026-12-02, deep cycle)
+
+Adding lazy-load scroll triggering (Phase 2 spec) to the audit exposed **two tool bugs and one real product finding**:
+
+1. **TOOL BUG (fixed): listener leak** — `cdp.on(handler)` per page with no detach meant every event got recorded on every already-audited page. One run showed "64 pages dirty"; true attribution (after `cdp.off` fix) showed **2-4 pages per run**. Any pre-fix "dirty" readings from this session are suspect; the fixed tool is now the source of truth.
+2. **TOOL IMPROVEMENTS**: `AUDIT_FILTER=<substr>` env for fast surface iteration; call-frame chain capture (chunk:line) on exceptions; `error.componentStack` capture probe; the scroll pass itself.
+3. **REAL FINDING (open, P2-UX): intermittent React #310** ("Rendered more hooks than during the previous render") on dashboard settings pages during scroll/lazy hydration.
+
+### The #310 evidence (what we know for certain)
+- **Intermittent**: the failing page SET changes every run (ai-models/branding/email, then team/voice, then ai-memory/ai-models/integrations/mcp...). Always ~2-4 of the 10 settings pages; always exactly 1 throw per affected page.
+- **Trigger**: requires the scroll pass (authed static loads are 66/66 clean) → the race lives in below-the-fold lazy hydration.
+- **Stack (13 frames)**: pure React machinery (hook dispatcher → renderWithHooks → render root). React's #310 check throws AFTER the component body unwinds — the offending component is NOT in the JS stack. `error.componentStack` is unset in prod builds (React 19).
+- **Ruled out by static analysis**: SettingsTabs' own hooks (all unconditional, ordered), FolderMonitoringPanel (hooks before early return), the 3 named tab clients (AIModelsSettingsClient 9 hooks, EmailSettingsClient 12, BrandingSettings 4 — all top-level, none conditional), both `.map()` lists (properly keyed).
+- **Also seen (one-off)**: `net::ERR_FAILED` on settings/email (not reproducible in later runs; may correlate with the same race).
+
+### The definitive next step (queued in TODO)
+Local `next dev` + one settings page + scripted scroll = unminified error ("The above error occurred in the <X> component"). The race is random, so budget 3-5 passes. Then fix the named component's hook instability (likely a custom hook whose call count depends on async state).
