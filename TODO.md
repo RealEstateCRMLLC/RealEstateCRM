@@ -1,6 +1,6 @@
 # TODO.md — Granular, Immediate (2026-12-02)
 
-*Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work).*
+_Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
 ## P0 — before the next demo / pilot touchpoint
 
@@ -37,8 +37,9 @@
 - [ ] Console audit stays 63/63 (or the new count) before demos.
 
 ## 2026-12-02 cycle (protocol pass N+1)
-- [ ] USER: restore break-glass creds to %TEMP% (prod-admin-email.txt / prod-admin-pw.txt) — temp cleaner wiped them again (2nd loss); audit tooling now degrades gracefully (public-only sweep) instead of aborting.
+
+- [x] Break-glass creds restored (2026-12-02, owner-assisted): server .env held stale AUTH_UNIVERSAL_ADMIN_* values — rewritten + pm2 restarted; %TEMP% files re-provisioned. Full two-phase console audit now runs: 66/66 clean. Remaining secret: subtest-pw.txt (loop-test sub-app checks skip gracefully).
 - [x] Branch reconciliation: media-workflow feature/jules branches = 0 unique commits (fully merged); FOOM-AI-CRM fast-forwarded to main (was 78 behind, 0 unique).
 - [x] cdp-console-audit timing layer (per-page ms + TIMING summary) verified live: 11/11 public clean, avg 2680ms.
-- [ ] Dynamic route instance registry: DB-managed LandingPage slugs (+ (websites)/[domain] domains) are un-enumerable without auth — add a public sites index or sitemap entries so crawlers + the console audit can cover /site/* and [domain] pages (P2, from the Phase 2 drift check).
+- [ ] Dynamic route instance registry: DB-managed LandingPage slugs (+ (websites)/[domain] domains) are un-enumerable without auth — add a public sites index or sitemap entries so crawlers + the console audit can cover /site/\* and [domain] pages (P2, from the Phase 2 drift check).
 - [ ] P2 SEO: robots.txt disallows /workflows (public marketing) — intentional? Owner call.
