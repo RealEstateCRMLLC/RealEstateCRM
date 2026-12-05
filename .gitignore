@@ -71,3 +71,7 @@ _staging/
 .tmp-*.py
 .tmp-*.txt
 .tmp-*.sql
+
+# HyperNexus runtime state (never track)
+.hypernexus/
+**/.hypernexus/
