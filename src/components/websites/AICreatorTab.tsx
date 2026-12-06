@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { 
-  Sparkles, Send, Play, MapPin, Eye, FileText, Share2, Plus, ChevronDown, CheckSquare, Square, RefreshCw, ArrowLeft, ArrowRight, Save, Image, Video, Paperclip, Settings
+  Sparkles, Send, Play, MapPin, Eye, FileText, Share2, Plus, ChevronDown, CheckSquare, Square, RefreshCw, ArrowLeft, ArrowRight, Save, ImageIcon, Video, Paperclip, Settings
 } from 'lucide-react';
 import { createLandingPageAction, updateLandingPageBlocksAction } from '@/lib/actions/website';
 import { useRouter } from 'next/navigation';
@@ -325,7 +325,7 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
                       <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/60">Attach Media Assets</span>
                     </div>
                     <button type="button" onClick={() => selectOption('IMAGE')} className="w-full text-left px-4 py-2 hover:bg-muted text-foreground flex items-center gap-1.5 cursor-pointer">
-                      <Image className="w-4 h-4 text-indigo-500" /> Upload Image Photo
+                      <ImageIcon className="w-4 h-4 text-indigo-500" /> Upload Image Photo
                     </button>
                     <button type="button" onClick={() => selectOption('VIDEO')} className="w-full text-left px-4 py-2 hover:bg-muted text-foreground flex items-center gap-1.5 cursor-pointer">
                       <Video className="w-4 h-4 text-rose-500" /> Attach Video Link

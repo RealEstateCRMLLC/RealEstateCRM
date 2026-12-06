@@ -1,3 +1,21 @@
+## v0.67.86 (2026-12-02)
+
+### ESLint ratchet CLOSED (14 -> 0 warnings) + test harness made deterministic (production-mode server)
+
+- **13 `<img>` warnings were architecture-correct, not debt**: every site renders arbitrary dynamic URLs
+  (MLS/IDX signed CDN URLs, CMS blog imageUrl, builder base64/data blocks, upload blob:/data: previews) —
+  next/image's optimizer cannot serve any of those categories. Documented scoped rule override for exactly
+  the 10 affected files (rule stays ON for new surfaces).
+- **The "missing alt" warning was a false positive**: line 328 is the lucide-react `Image` ICON colliding
+  with next/image's export name. Renamed to `ImageIcon` (the codebase's own convention).
+- **Glob-escape lesson**: the flat-config `files` globs silently missed the blog paths — `(websites)` and
+  `[domain]` are glob metacharacters (group + character class). Escaped: `\(websites\)`, `\[domain\]`.
+  Verified: `npx eslint .` = 0 errors, **0 warnings**.
+- **Test harness determinism (the flake family's final fix)**: live tests now run against a
+  **production-mode server** (`npm run build && npx next start -p 3000`) — no lazy compilation, so the
+  recompile races (empty body/cookie JSON.parse 500s that migrated between routes) cannot occur. Suite:
+  **286/286, 0 fail, 0 skipped**, deterministic. money-paths comment updated to match.
+
 ## v0.67.85 (2026-12-02)
 
 ### Flaky-suite root cause CLOSED: corrupted dev-server manifest; team route hardened (bad cookie -> 401, bad body -> 400)

@@ -1134,3 +1134,18 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - team/route.ts: safeSession() (corrupt cookie -> signed-out -> 401) + body parse -> 400 'Invalid JSON body'.
   Pattern worth copying to other routes if the symptom ever appears elsewhere.
 - Suite after repair: 286/286, 0 fail, 0 skipped.
+
+
+## v0.67.86 — ESLint ratchet closed + DETERMINISTIC test harness (2026-12-02, pi lane)
+
+- TEST HARNESS RULE (durable, supersedes the quiet-window workaround): run the live-server tests against a
+  PRODUCTION-MODE server: `npm run build && npx next start -p 3000`, then `npm test`. A dev server races
+  lazy recompiles and produces migrating framework 500s (empty body/cookie JSON.parse) that look like N
+  different app bugs. Production mode has no lazy compilation => zero races => deterministic 286/286.
+- eslint = 0 warnings: 13 <img> usages are architecture-correct (dynamic MLS/CMS/blob:/data: URLs — the
+  optimizer cannot serve them; scoped override in eslint.config.mjs covers exactly the 10 files, rule stays
+  ON elsewhere). The 14th was a false positive (lucide `Image` icon vs next/image name collision) fixed by
+  renaming to `ImageIcon`.
+- GLOB LESSON: eslint flat-config `files` globs treat `(`/`[` as metacharacters — `src/app/(websites)/[domain]/...`
+  matched NOTHING until escaped as `\(websites\)/\[domain\]`. Always verify an override actually silences
+  what you scoped it for.

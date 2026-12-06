@@ -15,7 +15,8 @@ import assert from 'node:assert';
  *   4. Branding validation (hex colors, slug rules)
  *   5. Deal stage validation (no arbitrary stage strings)
  *
- * Run: npm test  (requires the dev server on localhost:3000)
+ * Run: npm test  (requires a running app on localhost:3000 (use `npm run build && npx next start -p 3000`:
+ * production mode is deterministic; a dev server races lazy recompiles))
  */
 
 const BASE = process.env.TEST_BASE_URL || 'http://localhost:3000';
