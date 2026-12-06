@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 import AddTaskModal from './AddTaskModal';
 import AddLeadModal from './AddLeadModal';
 import { bulkEnrollLeadsInCampaignAction } from '@/lib/actions/campaign';
-import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, bulkUpdateLeadTagsAction, bulkAssignLeadAction } from '@/lib/actions/lead';
+import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, bulkUpdateLeadTagsAction, bulkAssignLeadAction, importLeadsBulkAction } from '@/lib/actions/lead';
 import { addLeadsToSegmentBulkAction } from '@/lib/actions/segment';
 
 type LeadRow = {
@@ -446,7 +446,13 @@ export function LeadTableClient({
       if (saved) {
         setCustomViews(JSON.parse(saved));
       }
-    } catch (e) {}
+    } catch (e) {
+      // Recoverable: a corrupt saved view must not break the leads table.
+      // Warn (observable, not swallowed) and drop the stale key so the next
+      // load starts clean instead of re-parsing broken JSON forever.
+      console.warn('[LeadTableClient] discarding corrupt crm_custom_views:', e);
+      try { localStorage.removeItem('crm_custom_views'); } catch { /* storage unavailable (private mode) — nothing to heal */ }
+    }
   }, []);
 
   // Close three dots menu on click outside

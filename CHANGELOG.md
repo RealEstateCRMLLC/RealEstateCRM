@@ -1,3 +1,20 @@
+## v0.67.81 (2026-12-02)
+
+### Type-debt batch #3: NameError family eliminated (19 -> 13 errors); 6 latent runtime bombs defused
+
+- **LeadTableClient.tsx (2)**: `importLeadsBulkAction` was called at 2 sites but never imported (exists at
+  lead.ts:183) — the bulk-import flow would NameError on click. Import restored.
+- **workflow-screen.tsx (1)**: `SectionList` referenced bare `items`; only the `.length` check was broken
+  (the map already used `section.items`) — "no steps configured" state would crash the render.
+- **_archive/LeadIntelligence.tsx (1)**: `socialProfiles` was never bound; derived from `data`
+  (EnrichmentData carries it).
+- **_archive/LeadContactInfoCard.tsx + LeadQuickActions.tsx (2)**: modals imported at wrong relative depth
+  (`./` vs `../`) — the archived components were unloadable.
+- **LeadTableClient.tsx hardening**: the localStorage custom-views restore had an empty `catch {}`
+  swallowing corruption silently. Now warns and self-heals the stale key (recoverable, observable).
+- Validations: 0 TS2304/TS2307 left; tsc 19 -> 13; suite 286/286 (0 fail, 0 skipped — live-server probes all
+  verified this run).
+
 ## v0.67.80 (2026-12-02)
 
 ### Type-debt batch #2: imports cluster fixed (26 -> 19 errors)
@@ -23,7 +40,7 @@
 - **Suite flakiness root-caused (no test changes needed)**: intermittent file-level failures only occur when
   the suite runs WHILE the source tree is being written (agent python edits + pi-lens auto-reformats): the
   dev server serves mid-recompile 500s and source-text tests can ENOENT on atomic replaces. `websites-
-  nested-button` (pure regex test) failing was the giveaway. Quiet-window runs are deterministic:
+nested-button` (pure regex test) failing was the giveaway. Quiet-window runs are deterministic:
   consecutive greens (284/283+1skip, 286/286). Rule recorded in HANDOFF: never run npm test concurrently
   with source-tree writes; re-run in a quiet window before triaging any "test failed" file-level result.
 - Validators: rate-limit pair 0 tsc errors (file-appropriate validator per pi-lens guidance).
@@ -35,7 +52,7 @@
 - **Migrated the final 5 server-side files** (13 sites, count-asserted): api/cron/mls-scrub (alert prices),
   api/property-data (sqft suffix), lib/actions/showing (showing timestamps), lib/calculators (net-proceeds
   verdict strings), universal/market-oracle (revenue/ad-budget bottleneck strings). Repo-wide scan: zero bare
-  toLocale*() calls remain anywhere in src/ (outside _archive and format-display's own doc comment).
+  toLocale\*() calls remain anywhere in src/ (outside \_archive and format-display's own doc comment).
 - **market-oracle test-safety verified first**: tests/market-report.test.mts pins structure + determinism
   (deepStrictEqual between two live outputs), never exact formatted strings — the migration is
   behavior-preserving.
@@ -55,7 +72,7 @@
 - **Migrated to src/lib/format-display.ts helpers** (6 sites across 5 files): (websites)/[domain]/blog
   (post dates), (websites)/[domain] (property price — null-safe now), MyPlusLeadsSettingsForm (last-sync
   timestamp), idx/IDXSearchWidget (listing price + sqft), websites/AnalyticsTab (visit counts).
-- **Hydration ratchet: allowlist 10 -> 5.** What remains are lib/API files where bare toLocale*() is
+- **Hydration ratchet: allowlist 10 -> 5.** What remains are lib/API files where bare toLocale\*() is
   timezone-fragile output but NOT a hydration surface (server-side only): api/cron/mls-scrub,
   api/property-data, lib/actions/showing, lib/calculators, universal/market-oracle. These ride the same
   shrink-only ratchet; market-oracle migration needs care because its display strings are test-pinned.

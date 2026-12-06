@@ -60,6 +60,9 @@ export function LeadIntelligence({
     }
   };
 
+  // Derived (was a NameError): the social section reads the enrichment payload.
+  const socialProfiles = data?.socialProfiles ?? [];
+
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
