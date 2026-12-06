@@ -36,7 +36,10 @@ export default async function TenantBlogPostPage({ params }: { params: Promise<{
   return (
     <article className="max-w-4xl mx-auto py-16 px-6">
       <div className="mb-8">
-        <Link href="/blog" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+        {/* Domain-scoped target: a bare /blog yanks the reader off their tenant
+            site to the root (404 or another tenant's catch-all). This page runs
+            under (websites)/[domain], so the index lives at /{domain}/blog. */}
+        <Link href={`/${domain}/blog`} className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Blog
         </Link>
       </div>

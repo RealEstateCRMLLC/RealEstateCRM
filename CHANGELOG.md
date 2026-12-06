@@ -1,3 +1,21 @@
+## v0.67.57 (2026-12-02)
+
+### Vision-gap sweep (Section 3) + link-integrity audit + tenant-blog back-link fix
+
+- **Gap sweep verdict:** the codebase is TODO/FIXME/HACK-clean outside `_archive/` — the 323 raw marker
+  hits were `placeholder=` JSX attributes and the legitimate 'Coming Soon' listing-status enum. Recorded
+  in TODO.md so the sweep is not re-chased.
+- **New tooling: `scripts/link-audit.mjs`** — internal link integrity over the App Router tree. Proves every
+  internal href/Link resolves to a real route; handles route groups `(name)` (no URL segment), `/api/*`
+  route-handler targets (export buttons), and classifies `[param]` prefixes as dynamic. Joins the QA
+  toolchain alongside the CDP console audit and cloud-fn smoke.
+- **Real bug found + fixed:** the tenant blog post's "Back to Blog" link was a hardcoded `/blog` — it yanked
+  readers off their tenant site to the root. Now domain-scoped (`/{domain}/blog`) in
+  `src/app/(websites)/[domain]/blog/[slug]/page.tsx`. Audit baseline after the fix: **41/41 hrefs resolve,
+  0 dead, 0 dynamic**.
+- Audit-walker self-fixes along the way: route-group children no longer double-slash (`//portal` false
+  dead), and `/api/*` hrefs validate against route handlers.
+
 ## v0.67.56 (2026-12-02)
 
 ### Deploy chain hardened + gutted node_modules/next repaired (32 missing files)

@@ -44,3 +44,17 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [ ] Dynamic route instance registry: DB-managed LandingPage slugs (+ (websites)/[domain] domains) are un-enumerable without auth — add a public sites index or sitemap entries so crawlers + the console audit can cover /site/\* and [domain] pages (P2, from the Phase 2 drift check).
 - [ ] P2 SEO: robots.txt disallows /workflows (public marketing) — intentional? Owner call.
 - [ ] P2: intermittent React #310 on settings pages during lazy hydration (2-4 pages/run, scroll-triggered, React-internals-only stacks). Definitive route: `npm run dev` + AUDIT-style scroll on /dashboard/settings?tab=\* ×3-5 passes, read the unminified "occurred in the <X> component" line, then fix that component's hook instability. Full evidence in docs/QA_2026-12-02-console-audit.md.
+
+## Gap-sweep results (v0.67.57, 2026-12-02) — Section 3 re-analysis
+
+- [x] **Marker sweep**: codebase is TODO/FIXME/HACK-clean outside `_archive/`. The 323 raw hits are
+      `placeholder=` JSX attrs + the 'Coming Soon' listing-status enum — not unfinished work. Do not re-chase.
+- [x] **Link integrity audit** (`scripts/link-audit.mjs`, NEW): 41/41 internal hrefs resolve after fixing the
+      tenant-blog back-link (was hardcoded `/blog`, now `/{domain}/blog`). Baseline is green — run this after
+      any route or navigation change; candidate for the deploy gate/CI.
+- [ ] **API-without-UI sweep** (next gap lens): enumerate `src/app/api/**` routes and verify each has a UI
+      consumer or is a documented external surface (webhooks/cron/MCP exempt). The cloud-fn smoke already
+      proved leads CRUD + read-marker + crm-records 404 semantics.
+- [ ] **Dynamic route instance registry** (carried P2): `[param]` routes (`/site/[slug]`, `/[domain]`) still
+      need manifest instances for the CDP audit's coverage matrix (route walkers skip param dirs).
+- [ ] **Authed 52-page QA sweep** — unchanged blocker: admin password in muse.ai vault secure card.
