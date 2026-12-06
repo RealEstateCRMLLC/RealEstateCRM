@@ -41,7 +41,13 @@ if [ "${SKIP_GATES:-0}" != "1" ]; then
 	fi
 	ok "version truth ($VER_MD)"
 	npx tsc --noEmit && ok "typecheck"
-	npx eslint . && ok "lint" || echo "WARN: lint failed (CI lint is the gate of record)" >&2
+	# v0.67.84: lint is now a HARD gate (parity with tsc + build). The old soft
+# fallback existed because eslint-plugin-react-hooks crashed locally and the
+# repo-wide run crawled through node_modules.bak* archives. Both fixed:
+# npm ci rebuilt the plugin cleanly, and eslint.config.mjs now ignores the
+# backup trees. Verified: `npx eslint .` = ~1 min, 0 errors (warnings do not
+# fail the gate; they are tracked as the next advisory ratchet).
+npx eslint . && ok "lint"
 	# The build must HARD-FAIL the gate: v0.67.55 shipped a tarball with zero
 	# node_modules because this line silenced a broken build to /dev/null and
 	# kept going. Log to a file (the output is huge) but never swallow the exit.

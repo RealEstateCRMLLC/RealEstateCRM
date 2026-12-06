@@ -9,8 +9,9 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       save always-throws; webhooks segment-link always-throws; mls x2 silent-empty).
 - [x] v0.67.83: `typescript.ignoreBuildErrors` flipped to false — the build gate now enforces zero type
       errors (build proven green under enforcement, exit 0, incl. Next generated route-type checks).
-- [ ] Lint gate parity: eslint remains soft in the deploy chain due to the local eslint-plugin-react-hooks
-      crash (env gap, see DEPLOY.md). Fix the local lint env, then move lint to hard-fail in CI/deploy.
+- [x] Lint gate parity (v0.67.84): both env gaps fixed (plugin crash healed by npm ci; backup trees now
+      ignored in eslint.config.mjs — they were the real timeout cause). Lint is a HARD deploy gate now.
+- [ ] Advisory ratchet: burn down the 14 eslint warnings (e.g. <img> vs next/image in SocialAgentTab).
 
 ## P0 — before the next demo / pilot touchpoint
 

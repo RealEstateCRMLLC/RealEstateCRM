@@ -1112,3 +1112,12 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - v0.67.83: `typescript.ignoreBuildErrors: false` — build gate enforces zero type errors (build proven green
   under enforcement, exit 0). NEXT: lint gate parity (local eslint-plugin-react-hooks crash is the only
   softness left in the chain; see DEPLOY.md).
+
+
+## v0.67.84 — Lint gate HARD (2026-12-02, pi lane)
+
+- deploy chain: tsc + eslint + build are ALL hard gates now. DEPLOY.md updated (docs-truth).
+- ENV LESSON (durable): the "eslint crash" was two gaps: (1) plugin load failure healed by npm ci rebuilds;
+  (2) `npx eslint .` timing out because eslint.config.mjs lacked ignores for the nondestructive backup trees
+  (node_modules.bak* / .next.bak*). Any future .bak/archive dir MUST be added to eslint ignores immediately.
+- 14 advisory warnings remain (next/image style etc.) — next ratchet, does not fail the gate.

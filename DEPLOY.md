@@ -25,7 +25,7 @@ Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewrit
 ## The pipeline (main app)
 
 ```bash
-npm run build                  # gates: also run npx tsc --noEmit && npx eslint .
+npm run build                  # gates: npx tsc --noEmit && npx eslint . && build - ALL HARD (v0.67.84)
 python deploy/package-v3.py    # packs .next/standalone → deploy-v3.tar.gz (~114 MB)
 scp deploy-v3.tar.gz deploy/deploy.sh hetzner:/tmp/
 ssh hetzner "bash /tmp/deploy.sh"   # untar, fix Prisma symlink + DATABASE_URL, pm2 restart, verify /api/auth/session

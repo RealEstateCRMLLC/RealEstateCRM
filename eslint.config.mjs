@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // Nondestructive backup trees (node_modules rebuild + .next cache moves
+    // during v0.67.56 repairs). Without these, `npx eslint .` Babel-parses
+    // thousands of vendored files and never finishes - this was the real
+    // reason the lint gate had to run soft.
+    'node_modules.bak*/**',
+    '.next.bak*/**',
   ]),
   {
     rules: {

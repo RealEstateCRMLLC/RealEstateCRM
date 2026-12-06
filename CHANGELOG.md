@@ -1,3 +1,16 @@
+## v0.67.84 (2026-12-02)
+
+### Lint gate parity: lint is now HARD in the deploy chain (tsc + eslint + build all enforced)
+
+- Root cause of the old soft lint was TWO compounding environment gaps, both now fixed:
+  1. `eslint-plugin-react-hooks` crashed locally — healed by the `npm ci` tree rebuild (clean plugin load).
+  2. `npx eslint .` crawled past 15 minutes — it was Babel-parsing the `node_modules.bak*` / `.next.bak*`
+     nondestructive backup trees from the v0.67.56 repair. `eslint.config.mjs` now ignores them.
+  Verified: `npx eslint .` completes in ~1 min, exit 0, **0 errors** (14 advisory warnings, e.g. `<img>` vs
+  `next/image` — tracked as the next advisory ratchet, they do not fail the gate).
+- deploy-all.sh lint step: soft `|| echo WARN` fallback removed — lint failures now fail the deploy gate
+  exactly like tsc and build. DEPLOY.md gate description updated to match (docs-truth).
+
 ## v0.67.83 (2026-12-02)
 
 ### Build gate enforcement ON: `typescript.ignoreBuildErrors` -> false
