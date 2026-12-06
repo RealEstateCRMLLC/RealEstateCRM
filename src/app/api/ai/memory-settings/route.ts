@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { DEFAULT_WORKSPACE_SLUG } from '@/lib/workspace-context';
 
 // AI memory settings are stored in the Activity model (type=AI_MEMORY)
 // following the established pattern for experimental features — no new
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest) {
     data: {
       type: ACTIVITY_TYPE,
       content: JSON.stringify(body),
+      // Workspace scoping was missing entirely - Activity.workspaceId is a
+      // required FK and this insert threw on every save.
+      workspaceId: session.user.workspaceId ?? DEFAULT_WORKSPACE_SLUG,
       userId: session.user.id,
     },
   });

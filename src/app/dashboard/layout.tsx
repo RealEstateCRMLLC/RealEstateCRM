@@ -70,7 +70,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       getWorkspaceBranding(access.workspaceId).catch(() => DEFAULT_BRANDING),
       getStoredTenantRecord(access.workspaceId),
     ]);
-    workspaces = memberWorkspaces;
+    // WorkspaceSwitcher compares entry.slug with activeSlug (the session
+    // workspace slug = the workspace id in this app's data model).
+    workspaces = memberWorkspaces.map((w) => ({ id: w.id, name: w.name, slug: w.id }));
     resolvedTenant = resolveUniversalTenant(tenantRecord, branding);
   } catch (e) {
     console.error('Workspace access check failed in dashboard layout:', e);

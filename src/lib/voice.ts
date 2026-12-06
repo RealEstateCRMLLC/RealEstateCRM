@@ -92,7 +92,7 @@ export async function transcribeSpeech(workspaceId: string, audioBuffer: Buffer,
   const ext = mimeType.split('/')[1] || 'webm';
 
   // Convert Node Buffer to a File/Blob that fetch can send via FormData
-  const blob = new Blob([audioBuffer], { type: mimeType });
+  const blob = new Blob([new Uint8Array(audioBuffer)], { type: mimeType });
   formData.append('file', blob, `audio.${ext}`);
   formData.append('model', 'whisper-1');
 

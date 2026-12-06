@@ -115,7 +115,7 @@ export default function BrandingSettings() {
               <label className="text-[10px] font-bold text-muted-foreground block uppercase mb-1">Portal Slug</label>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground whitespace-nowrap">/portal/</span>
-                <input type="text" value={branding.portalSlug} disabled={!canManage} placeholder="excel-legacy"
+                <input type="text" value={branding.portalSlug ?? ''} disabled={!canManage} placeholder="excel-legacy"
                   onChange={(e) => setBranding({ ...branding, portalSlug: e.target.value.toLowerCase() })}
                   className="w-full bg-background border border-border/60 rounded-lg px-3 py-2 text-sm disabled:opacity-60" />
               </div>

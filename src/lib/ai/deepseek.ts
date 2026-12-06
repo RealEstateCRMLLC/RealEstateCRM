@@ -18,6 +18,7 @@
  */
 
 import { createOpenAI } from '@ai-sdk/openai';
+import type { LanguageModel } from 'ai';
 
 export const DEEPSEEK_BASE_URL = 'https://api.deepseek.com/v1';
 // Default: deepseek-v4-flash (fast tier). Set DEEPSEEK_MODEL=deepseek-v4-pro
@@ -33,11 +34,16 @@ export function getDeepSeekApiKey(): string | undefined {
  * Returns a Vercel AI SDK LanguageModel backed by DeepSeek.
  * Throws if DEEPSEEK_API_KEY is not configured (callers should catch).
  */
-export function getDeepSeekModel() {
+export function getDeepSeekModel(): LanguageModel {
   const apiKey = getDeepSeekApiKey();
   if (!apiKey) throw new Error('DEEPSEEK_API_KEY is not configured');
   const provider = createOpenAI({ apiKey, baseURL: DEEPSEEK_BASE_URL });
-  return provider(DEEPSEEK_MODEL);
+  // SAFETY: both @ai-sdk/provider copies are the same package lineage and
+  // export structurally identical LanguageModel shapes - the cast bridges
+  // nominal identity between duplicate type copies only. The runtime object
+  // returned by provider(DEEPSEEK_MODEL) is a real chat-language-model with
+  // the V1 call/stream contract generateObject invokes; nothing is re-shaped.
+  return provider(DEEPSEEK_MODEL) as unknown as LanguageModel;
 }
 
 /**

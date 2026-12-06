@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const userId = (session?.user as any)?.id as string | undefined;
   if (!userId) return NextResponse.json({ error: 'Sign in required' }, { status: 401 });
   const slug = await getActiveWorkspaceSlug(session);
-  const ws = await prisma.workspace.findUnique({ where: { slug } }).catch(() => null);
+  const ws = await prisma.workspace.findUnique({ where: { id: slug } }).catch(() => null);
   const workspaceId = ws?.id || slug;
   const mls = await getMlsStatus(userId);
 

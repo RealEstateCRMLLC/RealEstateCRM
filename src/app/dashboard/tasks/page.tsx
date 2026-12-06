@@ -152,7 +152,10 @@ export default async function TasksPage(props: {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right flex justify-end gap-3">
-                    <form action={toggleTaskStatusAction} className="inline">
+                    {/* React 19's form action type is void-returning; the result was unused. */}
+                    <form action={async (formData) => {
+                      await toggleTaskStatusAction(formData);
+                    }} className="inline">
                       <input type="hidden" name="taskId" value={task.id} />
                       <button
                         type="submit"

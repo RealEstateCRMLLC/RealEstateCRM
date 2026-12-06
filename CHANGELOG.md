@@ -1,3 +1,29 @@
+## v0.67.82 (2026-12-02)
+
+### Type-debt campaign COMPLETE: 13 -> 0 errors (42 -> 0 across 4 batches) — tsc is now fully green
+
+- **The drift was marking live runtime bugs, now all fixed:**
+  - chat/voice: destructured `workspaceId` from a helper returning `workspaceSlug` — the voice endpoint
+    returned 400 on EVERY request. Now uses the api/search slug-as-id convention.
+  - memory-settings: `Activity.workspaceId` (required FK) was never set — the AI memory-settings save threw
+    PrismaValidationError on every attempt and could never persist. Now scoped like every sibling
+    `activity.create`.
+  - webhooks: `segments: { connect }` on `updateMany` (relation ops are invalid there) — segment linking
+    always threw. Moved to `update`.
+  - mls/buyer-feed + mls/connect: `findUnique({ where: { slug } })` queried a field that does not exist on
+    Workspace (only LandingPage/BlogPost/AgentSite have slugs); each call threw and the catch silently
+    fell back to the slug string. Now `where: { id: slug }` — in this app the workspace id IS the slug
+    (dev.db id = 'excel-legacy-team'; auth.ts deliberately conflates workspaceId ?? workspaceSlug).
+  - dashboard/layout: WorkspaceSwitcher rows now mapped to {id, name, slug: w.id} matching its
+    activeSlug (session workspace slug) comparison space.
+  - IntegrationCenterClient: `toggleConnection(p.id)` dropped the `name` arg (copy-paste drift vs line 227).
+- **Types-only fixes:** deepseek `getDeepSeekModel` bridge (dual @ai-sdk/provider copies — hoisted 1.x vs
+  ai@3.x nested — same shapes, nominal identity clash; SAFETY-commented cast to ai's LanguageModel);
+  next-auth Session.user.id now required (auth guarantees it; retires `string|undefined` at agentcore/mcp);
+  BrandingSettings null-safe input value; voice.ts Buffer -> Uint8Array for BlobPart; tasks form action
+  adapted to React 19's void-returning action type.
+- Validations: tsc 0 errors; quiet-window suite 283 pass / 0 fail / 1 known skip.
+
 ## v0.67.81 (2026-12-02)
 
 ### Type-debt batch #3: NameError family eliminated (19 -> 13 errors); 6 latent runtime bombs defused

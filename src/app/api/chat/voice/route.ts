@@ -11,7 +11,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { workspaceId } = await getWorkspaceScope(session);
+    // getWorkspaceScope returns { workspaceSlug, actorId } - the slug doubles
+    // as the workspace id here (same pattern as api/search).
+    const { workspaceSlug: workspaceId } = await getWorkspaceScope(session);
     if (!workspaceId) {
       return NextResponse.json({ error: 'No workspace context' }, { status: 400 });
     }

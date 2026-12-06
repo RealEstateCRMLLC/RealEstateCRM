@@ -241,7 +241,7 @@ export default function IntegrationCenterClient({
 
                 <div className="pt-3 border-t border-border/40 flex justify-between items-center text-[10px] font-black uppercase tracking-wider">
                   <button type="button" 
-                    onClick={() => toggleConnection(p.id)}
+                    onClick={() => toggleConnection(p.id, p.name)}
                     className="text-indigo-500 hover:text-indigo-600 transition-colors cursor-pointer"
                   >
                     {p.id === 'myplus' ? 'Configure Integration Settings →' : 'Learn More & Install →'}
