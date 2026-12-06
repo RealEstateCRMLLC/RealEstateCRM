@@ -11,6 +11,8 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       errors (build proven green under enforcement, exit 0, incl. Next generated route-type checks).
 - [x] Lint gate parity (v0.67.84): both env gaps fixed (plugin crash healed by npm ci; backup trees now
       ignored in eslint.config.mjs — they were the real timeout cause). Lint is a HARD deploy gate now.
+- [x] v0.67.85: suite flake root cause CLOSED (corrupted dev-server manifest — migrate-class lesson in
+      HANDOFF). team route hardened: corrupt cookie -> 401, bad body -> 400. Suite 286/286.
 - [ ] Advisory ratchet: burn down the 14 eslint warnings (e.g. <img> vs next/image in SocialAgentTab).
 
 ## P0 — before the next demo / pilot touchpoint

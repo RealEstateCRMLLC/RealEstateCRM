@@ -1,6 +1,22 @@
-## v0.67.84 (2026-12-02)
+## v0.67.85 (2026-12-02)
 
-### Lint gate parity: lint is now HARD in the deploy chain (tsc + eslint + build all enforced)
+### Flaky-suite root cause CLOSED: corrupted dev-server manifest; team route hardened (bad cookie -> 401, bad body -> 400)
+
+- **The migrating test failures were one bug, not many**: `Error: Manifest file is empty` from the Next dev
+  server's build manifest (`.next/dev` state corrupted by churned rebuilds during background file rewrites).
+  Requests hitting an uncompiled route during the empty-manifest window got framework-level 500s — which is
+  why the failure moved between Team RBAC / E-sign / auth across runs with wobbling counts. Repair: killed the
+  stale worker tree (my own processes), rotated `.next/dev` to a timestamped .bak, booted one fresh server.
+  Suite: 286/286, 0 fail, 0 skipped.
+- **team/route.ts hardening (real contract fixes kept)**: `getServerSession` on a corrupt/expired cookie threw
+  next-auth's JSON.parse error uncaught (the `500 !== 403` symptom) — now `safeSession()` treats it as
+  signed-out so `requireWorkspaceAccess` yields the proper 401. Malformed/empty request bodies now return
+  400 'Invalid JSON body' (matching mls/connect + memory-settings) instead of a generic 500. Wired into all
+  4 handlers.
+- Durable lesson (HANDOFF): when live tests show migrating 500s with `next.js:`-dominant timings, suspect the
+  dev server's manifest state BEFORE suspecting routes — rotate `.next/dev`, restart, re-run.
+
+## v0.67.84 (2026-12-02)### Lint gate parity: lint is now HARD in the deploy chain (tsc + eslint + build all enforced)
 
 - Root cause of the old soft lint was TWO compounding environment gaps, both now fixed:
   1. `eslint-plugin-react-hooks` crashed locally — healed by the `npm ci` tree rebuild (clean plugin load).

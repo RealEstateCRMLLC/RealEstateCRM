@@ -1121,3 +1121,16 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   (2) `npx eslint .` timing out because eslint.config.mjs lacked ignores for the nondestructive backup trees
   (node_modules.bak* / .next.bak*). Any future .bak/archive dir MUST be added to eslint ignores immediately.
 - 14 advisory warnings remain (next/image style etc.) — next ratchet, does not fail the gate.
+
+
+## v0.67.85 — Flaky-suite root cause CLOSED (2026-12-02, pi lane)
+
+- DEV-SERVER MANIFEST LESSON (durable): when live-server tests show 500s that MIGRATE between routes/runs
+  with wobbling counts, check the dev log for `Error: Manifest file is empty` — the `.next/dev` manifest state
+  is corrupted by churned rebuilds (background reformats + edits during suite runs). Fix: kill the stale next
+  worker tree (they hold .next/dev locks — parent death is not enough), rotate `.next/dev` to a .bak, boot one
+  fresh server, warm it with one request, THEN run the suite. Symptom signatures: `next.js:` time dominates
+  the request, `⨯ Error: Manifest file is empty`, empty-body JSON.parse 500s in routes.
+- team/route.ts: safeSession() (corrupt cookie -> signed-out -> 401) + body parse -> 400 'Invalid JSON body'.
+  Pattern worth copying to other routes if the symptom ever appears elsewhere.
+- Suite after repair: 286/286, 0 fail, 0 skipped.
