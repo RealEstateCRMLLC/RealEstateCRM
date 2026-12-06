@@ -1,18 +1,16 @@
 {
   "origin": "https://excellegacyrealtygroup.site",
-  "at": "2026-12-06T21:46:23.661Z",
+  "at": "2026-12-06T22:01:11.274Z",
   "pages": [
     {
       "route": "/dashboard/tasks",
-      "stats": "modals:1 tabs:0 search:0 gates:0",
-      "problems": [
-        "runtime console Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error."
-      ]
+      "stats": "modals:2 tabs:0 search:1 gates:0",
+      "problems": []
     }
   ],
   "summary": {
     "total": 1,
-    "dirty": 1,
-    "clean": 0
+    "dirty": 0,
+    "clean": 1
   }
 }

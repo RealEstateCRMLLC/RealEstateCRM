@@ -1147,7 +1147,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   matched NOTHING until escaped as `\(websites\)/\[domain\]`. Always verify an override actually silences
   what you scoped it for.
 
-
 ## v0.67.87 — production-mode TEST GATE formalized in the deploy chain (2026-12-02, pi lane)
 
 - deploy/test-gate.sh: the full live suite now runs against a throwaway PRODUCTION-MODE server on a
@@ -1156,7 +1155,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   deploys could ship with those 4 suites never executing. Closed.
 - Deploy chain now: version-truth -> tsc -> lint -> build -> TEST GATE (live suite, mandatory) -> ship ->
   deploy -> smokes -> isolation probe. Every link hard-fails.
-
 
 ## v0.67.88 — display helpers are TOTAL functions (2026-12-02, pi lane)
 
@@ -1167,11 +1165,10 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - NOTE for successors: an RSC render error on a listing/table page whose rows carry dates or numbers is
   almost always a data-shape edge in a formatting helper — check the helper before suspecting the row.
 
-
 ## v0.67.89 — tasks RSC error root-caused (inline form-action serialization) (2026-12-02, pi lane)
 
 - DIAGNOSTIC ROUTE (durable): a production-redacted "Server Components render" error carries a digest.
-  The full stack lives SERVER-SIDE in the PM2 error logs (`ssh hetzner`, ~/.pm2/logs/*-error.log) — grep
+  The full stack lives SERVER-SIDE in the PM2 error logs (`ssh hetzner`, ~/.pm2/logs/\*-error.log) — grep
   for the digest. That is how digest 1789005304 was identified: "Functions cannot be passed directly to
   Client Components" on props {action, className, children}.
 - RULE: never use inline `action={async (formData) => ...}` arrows on <form> in SERVER components — they
@@ -1182,3 +1179,13 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   imports — a latent boundary break).
 - Interact-audit results now persist to scripts/cdp-interact-audit.results.json (parity with the console
   audit) — query findings across runs instead of trusting stdout.
+
+
+## Full-surface console sweep @ v0.67.89 — CLEAN (2026-12-02, pi lane)
+
+- 72 pages swept (static + dynamic-route instances) via scripts/cdp-console-audit.mjs (results persisted).
+- 69/72 clean; the 3 dirty = React #310 ONLY (dashboard/chat, marketing/text-codes, settings/branding) —
+  the documented framework race, migrating between runs as expected. ZERO console errors, ZERO network
+  failures, ZERO hydration mismatches anywhere.
+- /dashboard/tasks confirmed clean in the full sweep (v0.67.89 fix holds under passive load + the earlier
+  1/1 interact verification).
