@@ -74,7 +74,10 @@ function discoverDynamicRoutePatterns() {
         if (/^\(.+\)$/.test(e.name)) {
           walk(path.join(dir, e.name), urlParts); // route group — no URL segment
         } else if (/^\[.+\]$/.test(e.name)) {
-          patterns.push({ pattern: '/' + [...urlParts, '*'].join('/'), enumerable: urlParts.length > 0 });
+          patterns.push({
+            pattern: '/' + [...urlParts, '*'].join('/'),
+            enumerable: urlParts.length > 0,
+          });
         } else {
           walk(path.join(dir, e.name), [...urlParts, e.name]);
         }
@@ -383,7 +386,8 @@ if (DO_AUTH) {
 }
 
 // ---- dynamic-route instance promotion --------------------------------------
-for (const r of results) for (const l of r.links || []) if (typeof l === 'string') discoveredLinks.add(l);
+for (const r of results)
+  for (const l of r.links || []) if (typeof l === 'string') discoveredLinks.add(l);
 const instanceCoverage = [];
 for (const { pattern, enumerable } of dynamicPatterns) {
   const re = new RegExp('^' + pattern.replace(/\*/g, '[^/]+') + '$');
@@ -442,5 +446,16 @@ for (const c of instanceCoverage) {
         : `${swept}/${c.discovered} instances swept`;
   console.log(`  ${c.pattern.padEnd(28)} ${tag}`);
 }
+// Persist the full results (parity with cdp-interact-audit's log.json) so dirty
+// pages can be analyzed after the run instead of scrolling past truncated tails —
+// the Edge-vs-headless delta (70/72 vs 72/72 on 2026-12-02) was un-analyzable
+// without it. Machine-readable artifact, human summary stays on stdout.
+const resultsPath = path.join(repoRoot, 'scripts', 'cdp-console-audit.results.json');
+fs.writeFileSync(
+  resultsPath,
+  JSON.stringify({ base: BASE, at: new Date().toISOString(), instanceCoverage, results }, null, 2),
+);
+console.log(`\nresults written: ${path.relative(repoRoot, resultsPath)}`);
+
 console.log(`\nAUDIT: ${results.length - dirty}/${results.length} pages clean`);
 if (dirty > 0) process.exit(1);

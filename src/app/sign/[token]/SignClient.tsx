@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts why bare toLocale*() is banned).
+import { fmtDate } from '@/lib/format-display';
 import { FileSignature, CheckCircle2, Clock, PenLine, ShieldCheck, XCircle } from 'lucide-react';
 
 /**
@@ -127,7 +129,7 @@ export default function SignClient({ token }: { token: string }) {
                 <div key={i} className="flex items-center justify-between text-xs p-2 bg-muted/30 rounded-lg">
                   <span className="text-foreground font-medium">{p.name} <span className="text-muted-foreground">({p.role}){p.isYou && ' — you'}</span></span>
                   <span className={p.status === 'SIGNED' ? 'text-emerald-400 flex items-center gap-1' : p.status === 'DECLINED' ? 'text-red-400' : 'text-amber-400 flex items-center gap-1'}>
-                    {p.status === 'SIGNED' ? <><CheckCircle2 className="w-3.5 h-3.5" /> Signed{p.signedAt ? ' ' + new Date(p.signedAt).toLocaleDateString() : ''}</> :
+                    {p.status === 'SIGNED' ? <><CheckCircle2 className="w-3.5 h-3.5" /> Signed{p.signedAt ? ' ' + fmtDate(p.signedAt) : ''}</> :
                       p.status === 'DECLINED' ? 'Declined' : <><Clock className="w-3.5 h-3.5" /> Pending</>}
                   </span>
                 </div>

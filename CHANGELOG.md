@@ -1,3 +1,19 @@
+## v0.67.74 (2026-12-02)
+
+### Edge CDP :9222 function-testing pass + console-audit results persistence + ratchet shrink #1
+
+- **MS Edge CDP :9222 audit (real-user browser) across all 72 routes + instance surfaces: 71/72 clean.**
+  The single dirty page was `/dashboard/settings/team` hitting the known React #310 framework race
+  (intermittent by nature: 0 hits in the headless run, 2 pages in run 1, 1 page in run 2 — different pages
+  each run, exactly the documented P2-UX profile). No new bug class found in the real browser.
+- **Improvement: cdp-console-audit.mjs now persists its full results** to
+  `scripts/cdp-console-audit.results.json` (parity with the interact-audit's log.json). This paid off
+  immediately: the Edge-vs-headless delta (70/72 vs 72/72) was previously un-analyzable because the details
+  scrolled past a truncated tail; now every dirty page + its error is queryable after the run.
+- **Ratchet shrink #1** (hydration-determinism): `src/app/sign/[token]/SignClient.tsx` and
+  `src/app/dashboard/deals/page.tsx` migrated to the deterministic `fmtDate` helper. Allowlist 27 -> 25,
+  ceiling lowered so it cannot regress. Suite: 279 tests, 277 pass, 0 fail.
+
 ## v0.67.73 (2026-12-02)
 
 ### Dynamic-route instance registry shipped — first run caught a real prod bug (React #418 on every lead detail page)

@@ -34,7 +34,6 @@ const ALLOWED = [
   'src/app/dashboard/approvals/page.tsx',
   'src/app/dashboard/audit/page.tsx',
   'src/app/dashboard/contracts/page.tsx',
-  'src/app/dashboard/deals/page.tsx',
   'src/app/dashboard/inbox/page.tsx',
   'src/app/dashboard/listings/page.tsx',
   'src/app/dashboard/marketing-studio/page.tsx',
@@ -43,7 +42,6 @@ const ALLOWED = [
   'src/app/dashboard/sync-queue/page.tsx',
   'src/app/dashboard/tasks/page.tsx',
   'src/app/dashboard/vault/page.tsx',
-  'src/app/sign/[token]/SignClient.tsx',
   'src/components/MyPlusLeadsSettingsForm.tsx',
   'src/components/SearchAlertsWidget.tsx',
   'src/components/WorkflowSessionsPanel.tsx',
@@ -83,23 +81,31 @@ test('no NEW bare toLocale*() calls outside the ratchet allowlist', () => {
       }
     }
   })(path.join(repoRoot, 'src'));
-  assert.deepEqual(offenders, [], `Bare toLocale*() found outside the allowlist — use src/lib/format-display.ts helpers:\n${offenders.join('\n')}`);
+  assert.deepEqual(
+    offenders,
+    [],
+    `Bare toLocale*() found outside the allowlist — use src/lib/format-display.ts helpers:\n${offenders.join('\n')}`,
+  );
 });
 
 test('ratchet allowlist only shrinks and stays current', () => {
   assert.ok(
-    ALLOWED.length <= 27,
-    `Allowlist grew past its ceiling of 27 (was 27 at v0.67.73). Migrate files to fmt* helpers instead of adding entries.`,
+    ALLOWED.length <= 25,
+    `Allowlist grew past its ceiling of 25 (27 at v0.67.73, shrunk to 25 at v0.67.74). Migrate files to fmt* helpers instead of adding entries.`,
   );
   // Every allowlisted entry must still exist and still violate — a stale entry
   // (fixed or deleted file) must be removed so the ratchet reflects reality.
   for (const rel of ALLOWED) {
     const full = path.join(repoRoot, rel);
     if (!fs.existsSync(full)) {
-      assert.fail(`Stale allowlist entry (file missing): ${rel} — remove it from tests/hydration-determinism.test.mts`);
+      assert.fail(
+        `Stale allowlist entry (file missing): ${rel} — remove it from tests/hydration-determinism.test.mts`,
+      );
     }
     if (bareCallsIn(full) === 0) {
-      assert.fail(`Allowlist entry is now clean: ${rel} — remove it from tests/hydration-determinism.test.mts`);
+      assert.fail(
+        `Allowlist entry is now clean: ${rel} — remove it from tests/hydration-determinism.test.mts`,
+      );
     }
   }
 });

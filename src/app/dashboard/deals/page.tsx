@@ -7,6 +7,8 @@ import { dealSchema } from '@/lib/validations/deal';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { DEAL_STAGES } from '@/lib/deal-stages';
 import { syncDealToVectorStore } from '@/lib/rag';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts why bare toLocale*() is banned).
+import { fmtDate } from '@/lib/format-display';
 
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 
@@ -162,7 +164,7 @@ export default async function DealsPage() {
                             : '--'}
                         </span>
                         <span className="text-muted-foreground">
-                          {new Date(deal.createdAt).toLocaleDateString()}
+                          {fmtDate(deal.createdAt)}
                         </span>
                       </div>
                     </div>

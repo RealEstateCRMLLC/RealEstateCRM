@@ -82,7 +82,8 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 - [x] LeadDetailLayoutClient.tsx migrated to src/lib/format-display.ts helpers (12 bare toLocale*() calls
       eliminated; React #418 hydration mismatches on lead detail pages fixed).
-- [ ] Shrink the 27-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
+- [x] Shrink #1 (v0.67.74): SignClient.tsx + dashboard/deals/page.tsx migrated -> allowlist 27 to 25.
+- [ ] Shrink the 25-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
       the other instance-bearing detail surfaces (deals/[id], sign/[token]/SignClient, portal components),
       then dashboard list pages, then API/cron/lib files (timezone-fragile output but not hydration).
       Removing an entry is the only allowed direction — the test self-invalidates stale entries.
