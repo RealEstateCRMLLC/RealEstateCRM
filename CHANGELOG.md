@@ -1,3 +1,24 @@
+## v0.67.73 (2026-12-02)
+
+### Dynamic-route instance registry shipped — first run caught a real prod bug (React #418 on every lead detail page)
+
+- **New registry in scripts/cdp-console-audit.mjs**: static routes come from the filesystem, but dynamic
+  segments ([id]/[slug]/[domain]) are an unbounded instance surface the sweeps never exercised. The registry
+  derives instance patterns from `src/app` (drift-proof — no hardcoded route lists), collects anchor hrefs
+  during every sweep, promotes bounded real instances (<= 3 per pattern) into a follow-up sweep, and reports
+  per-pattern coverage (zero-instance patterns = explicit gaps; API patterns labeled link-unreachable and
+  covered by cloud-fn smoke; root wildcards like (websites)/[domain] labeled unenumerable).
+- **Caught live on first run: React #418 hydration mismatches on 3/3 lead detail pages** — invisible before
+  because sweeps never visited dynamic-route detail views.
+- **Root cause + fix**: 12 render-time bare `toLocale*()` calls in LeadDetailLayoutClient.tsx (no locale arg
+  => server locale/tz text differs from the browser's on every hydration). New `src/lib/format-display.ts`
+  (fmtDate/fmtDateTime/fmtNum/fmtMoney, pinned en-US + America/Detroit) and all 12 sites migrated.
+- **Ratchet regression test** `tests/hydration-determinism.test.mts`: fails on any NEW bare `toLocale*()`
+  outside a 27-file legacy allowlist (which may only shrink — entries self-invalidate once cleaned).
+  73 bare calls repo-wide were inventoried; the proven-broken detail surface is fixed, the long tail is
+  now tracked debt instead of silent risk.
+- Suite: 279 tests, 277 pass, 0 fail.
+
 ## v0.67.60 (2026-12-02)
 
 ### React #310 investigation CLOSED — unminified proof: Next.js Router, framework race (not app code)
