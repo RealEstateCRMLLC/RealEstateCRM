@@ -1,3 +1,27 @@
+## v0.67.56 (2026-12-02)
+
+### Deploy chain hardened + gutted node_modules/next repaired (32 missing files)
+
+- **Incident (found while releasing v0.67.55):** the release tarball shipped ZERO node_modules — the local
+  build had been failing silently because the gate ran `npm run build >/dev/null 2>&1` as a non-fatal step.
+  `deploy/deploy.sh` then unconditionally `rm`'d the server's node_modules, extracted the empty replacement,
+  and its Prisma-symlink step hard-failed under `set -e` BEFORE `pm2 restart` — leaving prod running on
+  in-memory modules with a degraded disk. v0.67.55's code never actually shipped until now.
+- **Root cause of the broken build:** `node_modules/next` (16.2.6) was gutted by the known registry-TLS silent
+  drop — 32 files missing including the app-page runtime bundles, babel bundle, resvg.wasm and
+  `dist/server/capsize-font-metrics.json` (the visible "Module not found" symptom). Repaired by diffing the
+  installed tree against a pristine `registry.npmjs.org/next/-/next-16.2.6.tgz` fetched with curl (node's TLS
+  stack is what the registry block breaks; curl's is not) and restoring every missing file. The repair
+  procedure is recorded in DEPLOY.md.
+- **deploy.sh hardened:** wipe-and-replace only when the tarball actually ships node_modules (otherwise WARN
+  and keep the server's copy); the Prisma symlink fix is best-effort (the app demonstrably runs without it);
+  a missing build artifact must never degrade a healthy server.
+- **deploy-all.sh gate hardened:** build failures now HARD-FAIL the gate (logged to file + tail shown).
+  Lint stays soft-fail locally (eslint-plugin-react-hooks is unresolvable via the blocked registry); CI lint
+  is the gate of record.
+- Carries the v0.67.55 content that never reached prod: POST /api/leads array-tags 500 fix + geocode
+  hardening + tests/leads-create-hardening.test.mts + scripts/cloud-fn-smoke.mjs + scripts/cloud-fn-cleanup.sh.
+
 ## v0.67.55 (2026-12-02)
 
 ### POST /api/leads: array-tags 500 fixed (caught live by new cloud-fn smoke) + geocode hardening

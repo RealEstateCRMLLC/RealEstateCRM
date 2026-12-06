@@ -71,3 +71,28 @@ convention.)
 - Prisma Turbopack symlink must point at `client` — `deploy.sh` fixes it every deploy; don't "clean it up".
 - `next-auth` v4 beta rejects `NEXTAUTH_URL` on Vercel builds but requires it at runtime on the server — `DEPLOY_GUARD: keep NEXTAUTH_URL set` is a code constant for a reason.
 - The console audit's route discovery treats Next.js route groups `(x)` as transparent — don't reintroduce the bug where the audit claimed "11/11 clean" while missing 52 pages.
+
+## Repairing a gutted `node_modules` (registry-TLS silent drop)
+
+Symptom: `next build` fails with `Module not found: Can't resolve 'next/font/google/target.css'` or
+`File not found: .../dist/server/capsize-font-metrics.json` even though `node_modules/next` looks installed.
+Root cause (observed 2026-12-02): npm's node-based TLS stack gets `ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION`
+from the registry and installs silently drop files. `next@16.2.6` was missing 32 files (app-page runtime
+bundles, babel bundle, resvg.wasm, capsize-font-metrics.json).
+
+Repair procedure (curl bypasses the broken node TLS layer):
+
+```bash
+# 1. Fetch the pristine tarball for the EXACT installed version
+curl -o /tmp/next-X.Y.Z.tgz https://registry.npmjs.org/next/-/next-X.Y.Z.tgz
+# 2. Diff pristine file list vs installed tree
+tar tzf /tmp/next-X.Y.Z.tgz | sed 's|^package/||' | grep -v '/$' | sort > /tmp/pristine.txt
+(cd node_modules/next && find . -type f | sed 's|^\./||' | sort) > /tmp/installed.txt
+comm -23 /tmp/pristine.txt /tmp/installed.txt > /tmp/missing.txt
+# 3. Restore every missing file
+mkdir -p /tmp/repair && tar xzf /tmp/next-X.Y.Z.tgz -C /tmp/repair $(sed 's|^|package/|' /tmp/missing.txt | tr '\n' ' ')
+cp -r /tmp/repair/package/. node_modules/next/
+```
+
+The same technique works for any silently gutted package: diff against the pristine registry tarball
+fetched with curl, restore only what's missing (never overwrite a working install wholesale).

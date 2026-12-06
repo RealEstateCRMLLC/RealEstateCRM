@@ -1,6 +1,6 @@
 {
   "name": "real-estate-crm",
-  "version": "0.67.55",
+  "version": "0.67.56",
   "private": true,
   "scripts": {
     "predev": "node scripts/kill-port.js 3000",
@@ -65,6 +65,6 @@
     "prettier": "^3.8.3",
     "prisma": "^6.14.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   }
 }

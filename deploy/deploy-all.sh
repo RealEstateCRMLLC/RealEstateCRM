@@ -41,8 +41,15 @@ if [ "${SKIP_GATES:-0}" != "1" ]; then
 	fi
 	ok "version truth ($VER_MD)"
 	npx tsc --noEmit && ok "typecheck"
-	npx eslint . && ok "lint"
-	npm run build >/dev/null 2>&1 && ok "build"
+	npx eslint . && ok "lint" || echo "WARN: lint failed (CI lint is the gate of record)" >&2
+	# The build must HARD-FAIL the gate: v0.67.55 shipped a tarball with zero
+	# node_modules because this line silenced a broken build to /dev/null and
+	# kept going. Log to a file (the output is huge) but never swallow the exit.
+	if npm run build >"$TMPDIR/build-gate.log" 2>&1; then ok "build"; else
+		echo "ERROR: npm run build failed — tail of log:" >&2
+		tail -20 "$TMPDIR/build-gate.log" >&2
+		exit 1
+	fi
 else
 	echo "==> GATES SKIPPED (SKIP_GATES=1)"
 fi
