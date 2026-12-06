@@ -77,3 +77,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       The race is inside the framework's own hooks — app-side `startTransition` wrapping is therefore LOW
       confidence as a fix. Real fix = Next/React framework upgrade when patched; accept as P2 until then
       (dev overlay only; prod re-renders silently). Dev env was repaired (npm ci after truncated installs).
+
+## Hydration-determinism ratchet (v0.67.73) — tracked debt
+
+- [x] LeadDetailLayoutClient.tsx migrated to src/lib/format-display.ts helpers (12 bare toLocale*() calls
+      eliminated; React #418 hydration mismatches on lead detail pages fixed).
+- [ ] Shrink the 27-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
+      the other instance-bearing detail surfaces (deals/[id], sign/[token]/SignClient, portal components),
+      then dashboard list pages, then API/cron/lib files (timezone-fragile output but not hydration).
+      Removing an entry is the only allowed direction — the test self-invalidates stale entries.
+- [ ] Per-tenant / per-viewer timezone display is an owner decision; until then DISPLAY_TZ is pinned
+      (America/Detroit) so every viewer sees identical, broker-office-local time and hydration always matches.

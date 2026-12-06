@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useTransition, useEffect, useRef } from 'react';
+// Deterministic SSR-safe formatters — bare toLocale*() caused React #418 hydration
+// mismatches on every lead detail page (caught by the instance registry, v0.67.73).
+import { fmtDate, fmtDateTime, fmtNum, fmtMoney } from '@/lib/format-display';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -171,7 +174,7 @@ export default function LeadDetailLayoutClient({
       if (!res.ok) throw new Error(data.error || 'Lookup failed');
       const assessed = data.raw?.assessedValue ?? data.property?.assessedValue;
       toast.success(assessed
-        ? `Assessed value: $${Number(assessed).toLocaleString()} (source: ${data.source})`
+        ? `Assessed value: ${fmtMoney(assessed)} (source: ${data.source})`
         : `Lookup complete (source: ${data.source}) — no assessment returned`);
     } catch (err: any) {
       toast.error(err.message);
@@ -884,7 +887,7 @@ export default function LeadDetailLayoutClient({
               AI Copilot Recommendation for {lead.contact.firstName}
             </h4>
             <p className="text-xs text-muted-foreground mt-1 max-w-3xl leading-relaxed">
-              New {lead.type.toLowerCase()} lead <strong>{lead.contact.firstName} {lead.contact.lastName || ''}</strong> registered on {new Date(lead.createdAt).toLocaleDateString()} for property {lead.contact.address ? `at ${lead.contact.address}` : 'alert preferences'}. Recommended action step: schedule a call to verify purchase criteria and set up an automated alert.
+              New {lead.type.toLowerCase()} lead <strong>{lead.contact.firstName} {lead.contact.lastName || ''}</strong> registered on {fmtDate(lead.createdAt)} for property {lead.contact.address ? `at ${lead.contact.address}` : 'alert preferences'}. Recommended action step: schedule a call to verify purchase criteria and set up an automated alert.
             </p>
           </div>
         </div>
@@ -1204,7 +1207,7 @@ export default function LeadDetailLayoutClient({
                 </div>
                 <div>
                   <span className="text-[10px] text-muted-foreground uppercase font-black block">Reg Date</span>
-                  <span className="font-bold text-foreground">{new Date(lead.createdAt).toLocaleDateString()}</span>
+                  <span className="font-bold text-foreground">{fmtDate(lead.createdAt)}</span>
                 </div>
               </div>
 
@@ -1294,20 +1297,20 @@ export default function LeadDetailLayoutClient({
                       {details.listPrice !== undefined && (
                         <div className="flex justify-between items-center">
                           <span className="text-muted-foreground">List Price:</span>
-                          <span className="text-foreground font-black">${Number(details.listPrice).toLocaleString()}</span>
+                          <span className="text-foreground font-black">${fmtNum(details.listPrice)}</span>
                         </div>
                       )}
                       {details.originalPrice !== undefined && (
                         <div className="flex justify-between items-center">
                           <span className="text-muted-foreground">Original Price:</span>
-                          <span className="text-foreground font-black">${Number(details.originalPrice).toLocaleString()}</span>
+                          <span className="text-foreground font-black">${fmtNum(details.originalPrice)}</span>
                         </div>
                       )}
                       {details.lastPriceChangeDate && (
                         <div className="flex flex-col gap-0.5 pt-1 border-t border-border/30">
                           <span className="text-[10px] text-muted-foreground uppercase font-black">Price Change History</span>
                           <span className="text-[10px] text-foreground font-semibold">
-                            Changed on {new Date(details.lastPriceChangeDate).toLocaleDateString()}
+                            Changed on {fmtDate(details.lastPriceChangeDate)}
                           </span>
                         </div>
                       )}
@@ -1527,7 +1530,7 @@ export default function LeadDetailLayoutClient({
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[10px] text-muted-foreground whitespace-nowrap">{new Date(act.createdAt).toLocaleString()}</span>
+                              <span className="text-[10px] text-muted-foreground whitespace-nowrap">{fmtDateTime(act.createdAt)}</span>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1.5 whitespace-pre-wrap leading-relaxed">
                               {act.formattedContent || act.content}
@@ -1652,7 +1655,7 @@ export default function LeadDetailLayoutClient({
                               )}
                               {task.dueDate && (
                                 <span className="inline-block mt-1.5 text-[8px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1 rounded font-bold">
-                                  📅 {new Date(task.dueDate).toLocaleDateString()}
+                                  📅 {fmtDate(task.dueDate)}
                                   {(() => {
                                     const hrs = new Date(task.dueDate).getHours();
                                     const mins = new Date(task.dueDate).getMinutes();
@@ -1919,9 +1922,9 @@ export default function LeadDetailLayoutClient({
                           </div>
                           <h4 className="font-extrabold text-sm text-foreground truncate">{p.address}</h4>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1 flex-wrap">
-                            <span>EST. <strong className="text-foreground">{p.estValue ? '$' + Number(p.estValue).toLocaleString() : '--'}</strong></span>
+                            <span>EST. <strong className="text-foreground">{p.estValue ? fmtMoney(p.estValue) : '--'}</strong></span>
                             {(p.beds || p.baths || p.squareFeet) ? (
-                              <span>{p.beds ?? '--'} beds | {p.baths ?? '--'} baths | {p.squareFeet ? Number(p.squareFeet).toLocaleString() : '--'} sqft</span>
+                              <span>{p.beds ?? '--'} beds | {p.baths ?? '--'} baths | {p.squareFeet ? fmtNum(p.squareFeet) : '--'} sqft</span>
                             ) : null}
                             <button type="button"
                               onClick={() => handleLookupValue(p.address)}
@@ -2045,7 +2048,7 @@ export default function LeadDetailLayoutClient({
                           <div>
                             <h4 className="font-extrabold text-sm text-foreground">{deal.title}</h4>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              Estimated Value: <strong className="text-foreground">${deal.value?.toLocaleString() || 'N/A'}</strong> &bull; Stage: <strong className="text-foreground">{deal.stage}</strong>
+                              Estimated Value: <strong className="text-foreground">{deal.value != null ? fmtMoney(deal.value) : 'N/A'}</strong> &bull; Stage: <strong className="text-foreground">{deal.stage}</strong>
                             </p>
                           </div>
                         </div>

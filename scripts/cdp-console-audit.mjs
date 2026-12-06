@@ -55,6 +55,35 @@ function routesUnder(dir, prefix) {
   return out;
 }
 
+// DYNAMIC-ROUTE INSTANCE REGISTRY (v0.67.73)
+// Static routes are derived from the filesystem, but dynamic segments ([id], [slug],
+// [domain]...) are an unbounded instance surface the static sweep never exercises —
+// detail views are exactly where rendering bugs hide. Strategy: during every sweep,
+// collect anchor hrefs; match them against patterns DERIVED FROM src/app (no hardcoded
+// route lists — the catalog cannot drift); then run a bounded follow-up sweep on real
+// instances (<= 3 per pattern). Patterns with zero discovered instances are reported
+// as coverage gaps rather than silently skipped. Root-level wildcards (e.g.
+// (websites)/[domain] -> /*) are reported as unenumerable: they need DNS/DB-level
+// discovery, not link scraping.
+function discoverDynamicRoutePatterns() {
+  const src = path.join(repoRoot, 'src', 'app');
+  const patterns = [];
+  (function walk(dir, urlParts) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (/^\(.+\)$/.test(e.name)) {
+          walk(path.join(dir, e.name), urlParts); // route group — no URL segment
+        } else if (/^\[.+\]$/.test(e.name)) {
+          patterns.push({ pattern: '/' + [...urlParts, '*'].join('/'), enumerable: urlParts.length > 0 });
+        } else {
+          walk(path.join(dir, e.name), [...urlParts, e.name]);
+        }
+      }
+    }
+  })(src, []);
+  return patterns;
+}
+
 const allRoutes = [
   ...routesUnder(path.join(repoRoot, 'src/app'), ''),
   // Dynamic-route concrete instances — the walker skips [param] dirs by
@@ -258,7 +287,20 @@ async function auditPage(cdp, url) {
   } catch {
     /* non-fatal */
   }
-  return { url, title, ms: Date.now() - t0, ...issues };
+  // Collect page links for the dynamic-route instance registry (bounded — the
+  // promotion pass only needs same-page hrefs to find detail-view instances).
+  let links = [];
+  try {
+    const lr = await cdp.send('Runtime.evaluate', {
+      expression:
+        "Array.from(document.querySelectorAll('a[href]')).slice(0,300).map(a=>a.getAttribute('href'))",
+      returnByValue: true,
+    });
+    links = (lr && lr.result && lr.result.value) || [];
+  } catch {
+    /* non-fatal */
+  }
+  return { url, title, ms: Date.now() - t0, ...issues, links };
 }
 
 async function loginAndExtractCookie() {
@@ -289,6 +331,9 @@ await cdp.send('Network.enable');
 await cdp.send('Page.enable');
 
 const results = [];
+const dynamicPatterns = discoverDynamicRoutePatterns();
+const MAX_INSTANCES_PER_PATTERN = 3; // bounded: detail pages are expensive to audit
+const discoveredLinks = new Set(); // every href seen during any sweep
 
 if (DO_PUBLIC) {
   const pages = [
@@ -337,6 +382,25 @@ if (DO_AUTH) {
   }
 }
 
+// ---- dynamic-route instance promotion --------------------------------------
+for (const r of results) for (const l of r.links || []) if (typeof l === 'string') discoveredLinks.add(l);
+const instanceCoverage = [];
+for (const { pattern, enumerable } of dynamicPatterns) {
+  const re = new RegExp('^' + pattern.replace(/\*/g, '[^/]+') + '$');
+  const matches = [...discoveredLinks].filter(
+    (l) => l && re.test(l.split('?')[0]) && l.startsWith('/') && !l.startsWith('//'),
+  );
+  instanceCoverage.push({ pattern, enumerable, discovered: matches.length });
+  if (!enumerable) continue; // root-level wildcard — reported as unenumerable, not swept
+  if (pattern.startsWith('/api/')) continue; // API surface — link-unreachable by design (cloud-fn smoke covers it)
+  for (const inst of matches.slice(0, MAX_INSTANCES_PER_PATTERN)) {
+    const rec = await auditPage(cdp, BASE + inst);
+    rec.instanceOf = pattern;
+    results.push(rec);
+    process.stdout.write('.');
+  }
+}
+
 cdp.close();
 // Tab close returns plain text ("Target is closing"), not JSON.
 try {
@@ -365,6 +429,18 @@ const slowest = results.reduce((a, b) => ((b.ms || 0) > (a.ms || 0) ? b : a), re
 if (times.length) {
   const avg = Math.round(times.reduce((s, n) => s + n, 0) / times.length);
   console.log(`TIMING: avg ${avg}ms, slowest ${slowest.ms}ms (${slowest.url})`);
+}
+console.log('\nDYNAMIC-ROUTE INSTANCE COVERAGE:');
+for (const c of instanceCoverage) {
+  const swept = results.filter((r) => r.instanceOf === c.pattern).length;
+  const tag = c.pattern.startsWith('/api/')
+    ? 'API surface — not link-discoverable (cloud-fn smoke covers this)'
+    : !c.enumerable
+      ? 'UNENUMERABLE (root wildcard — needs DB/DNS-level discovery)'
+      : c.discovered === 0
+        ? 'GAP: zero instances discovered on swept pages'
+        : `${swept}/${c.discovered} instances swept`;
+  console.log(`  ${c.pattern.padEnd(28)} ${tag}`);
 }
 console.log(`\nAUDIT: ${results.length - dirty}/${results.length} pages clean`);
 if (dirty > 0) process.exit(1);
