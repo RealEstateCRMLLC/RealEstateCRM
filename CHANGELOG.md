@@ -1,3 +1,17 @@
+## v0.67.88 (2026-12-02)
+
+### Display helpers are now TOTAL functions (class-killing fix for data-dependent RSC render errors)
+
+- **Live finding (interact audit, 63/66 clean)**: `/dashboard/tasks` threw a production-redacted
+  "Server Components render" error. The only throw-capable code in the subtree was the date helpers —
+  `new Date(bad).toLocale*()` raises `RangeError('Invalid time value')`, and in a server component one
+  malformed row (e.g. an out-of-range `dueDate`) takes down the whole page subtree.
+- **Fix**: `fmtDate/fmtDateTime/fmtTime/fmtNum/fmtMoney` now degrade to `'--'` on invalid/non-finite input
+  instead of throwing (shared `validDate()` gate). A bad row can no longer crash a page ANYWHERE the
+  helpers are used — the class is dead, not just the one page.
+- **Regression pin**: `tests/hydration-determinism.test.mts` gains a total-function contract test (287 tests).
+- Remaining interact-audit noise = React #310 (documented framework race, migrates between runs).
+
 ## v0.67.87 (2026-12-02)
 
 ### Formalized production-mode TEST GATE in the deploy chain (live suite is now mandatory pre-ship)

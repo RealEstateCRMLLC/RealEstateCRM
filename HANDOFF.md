@@ -1156,3 +1156,13 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   deploys could ship with those 4 suites never executing. Closed.
 - Deploy chain now: version-truth -> tsc -> lint -> build -> TEST GATE (live suite, mandatory) -> ship ->
   deploy -> smokes -> isolation probe. Every link hard-fails.
+
+
+## v0.67.88 — display helpers are TOTAL functions (2026-12-02, pi lane)
+
+- Interact audit (63/66 clean) caught /dashboard/tasks with a production-redacted RSC render error. Root
+  cause class: `new Date(bad).toLocale*()` throws RangeError and a server component subtree dies with it.
+  Fixed class-wide: fmtDate/fmtDateTime/fmtTime/fmtNum/fmtMoney degrade to '--' on invalid/non-finite input
+  (shared validDate gate). Regression pin in hydration-determinism.test.mts (287 tests).
+- NOTE for successors: an RSC render error on a listing/table page whose rows carry dates or numbers is
+  almost always a data-shape edge in a formatting helper — check the helper before suspecting the row.

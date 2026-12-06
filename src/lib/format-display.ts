@@ -16,35 +16,57 @@
 export const DISPLAY_LOCALE = 'en-US';
 export const DISPLAY_TZ = 'America/Detroit';
 
-/** Date only, pinned locale+tz: '12/2/2026' */
+/**
+ * TOTAL-FUNCTION RULE (v0.67.88): display helpers must never throw. `new Date(bad)`
+ * followed by toLocale*() raises RangeError('Invalid time value') — which in a
+ * server component takes down the WHOLE page subtree (observed live: the interact
+ * audit caught an RSC render error on /dashboard/tasks whose only throw-capable
+ * code was a date helper). A malformed row must render '--', not crash the page.
+ * Returns null for anything without a valid time value.
+ */
+function validDate(value: string | number | Date): Date | null {
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Date only, pinned locale+tz: '12/2/2026'; invalid input renders '--' */
 export function fmtDate(value: string | number | Date): string {
-  return new Date(value).toLocaleDateString(DISPLAY_LOCALE, { timeZone: DISPLAY_TZ });
+  const d = validDate(value);
+  return d ? d.toLocaleDateString(DISPLAY_LOCALE, { timeZone: DISPLAY_TZ }) : '--';
 }
 
-/** Date + time, pinned locale+tz: '12/2/2026, 3:04 PM' */
+/** Date + time, pinned locale+tz: '12/2/2026, 3:04 PM'; invalid input renders '--' */
 export function fmtDateTime(value: string | number | Date): string {
-  return new Date(value).toLocaleString(DISPLAY_LOCALE, {
-    timeZone: DISPLAY_TZ,
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const d = validDate(value);
+  return d
+    ? d.toLocaleString(DISPLAY_LOCALE, {
+        timeZone: DISPLAY_TZ,
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : '--';
 }
 
-/** Time only, pinned locale+tz, 24h-style 2-digit pairs: '3:04 PM' */
+/** Time only, pinned locale+tz: '3:04 PM'; invalid input renders '--' */
 export function fmtTime(value: string | number | Date): string {
-  return new Date(value).toLocaleTimeString(DISPLAY_LOCALE, {
-    timeZone: DISPLAY_TZ,
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const d = validDate(value);
+  return d
+    ? d.toLocaleTimeString(DISPLAY_LOCALE, {
+        timeZone: DISPLAY_TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '--';
 }
 
-/** Plain number grouping: '1,234,567' */
+/** Plain number grouping: '1,234,567'; non-finite input renders '--' */
 export function fmtNum(value: number): string {
-  return Number(value).toLocaleString(DISPLAY_LOCALE);
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toLocaleString(DISPLAY_LOCALE) : '--';
 }
 
-/** USD currency: '$1,234' (no cents — matches the CRM's historical display) */
+/** USD currency: '$1,234' (no cents); non-finite input renders '--' */
 export function fmtMoney(value: number): string {
-  return '$' + Math.round(Number(value)).toLocaleString(DISPLAY_LOCALE);
+  const n = Number(value);
+  return Number.isFinite(n) ? '$' + Math.round(n).toLocaleString(DISPLAY_LOCALE) : '--';
 }

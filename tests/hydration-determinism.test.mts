@@ -18,6 +18,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// Total-function contract tests import the helpers live (v0.67.88). Relative +
+// .ts extension per the node --test module-resolution constraint (see v0.67.78).
+import { fmtDate, fmtDateTime, fmtTime, fmtNum, fmtMoney } from '../src/lib/format-display.ts';
 
 const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -37,6 +40,20 @@ function bareCallsIn(file: string): number {
   const src = stripComments(fs.readFileSync(file, 'utf8'));
   return (src.match(BARE) || []).length;
 }
+
+test('format-display helpers are TOTAL (never throw on bad input)', () => {
+  // Regression pin for the /dashboard/tasks RSC render error (HANDOFF v0.67.88):
+  // new Date(bad).toLocale*() throws RangeError and takes down a server-rendered
+  // subtree. A malformed value must render '--', never crash the page.
+  assert.equal(fmtDate('not-a-date'), '--');
+  assert.equal(fmtDate(Number.NaN), '--');
+  assert.equal(fmtDateTime('2026-13-45T99:99'), '--');
+  assert.equal(fmtTime(new Date('nope')), '--');
+  assert.equal(fmtNum(Number.NaN), '--');
+  assert.equal(fmtMoney(Number.POSITIVE_INFINITY), '--');
+  // ...and valid input still formats deterministically (pinned en-US / Detroit).
+  assert.equal(fmtDate(new Date('2026-12-02T17:04:00Z')), '12/2/2026');
+});
 
 test('no NEW bare toLocale*() calls outside the ratchet allowlist', () => {
   const offenders = [];
