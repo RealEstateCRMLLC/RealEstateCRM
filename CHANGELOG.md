@@ -1,3 +1,16 @@
+## v0.67.87 (2026-12-02)
+
+### Formalized production-mode TEST GATE in the deploy chain (live suite is now mandatory pre-ship)
+
+- **The silent-skip gap closed**: the deploy chain's `npm test` step ran the live-server tests against
+  whatever was on :3000 — and those tests SKIP when no app is running. A green deploy could therefore ship
+  without the 4 live suites ever executing.
+- **New `deploy/test-gate.sh`** (wired into `deploy-all.sh` after the build gate, fail-closed): spins up a
+  throwaway PRODUCTION-MODE server on a dedicated port (`TEST_GATE_PORT`, default 3105), waits for
+  readiness, runs the FULL suite against it via `TEST_BASE_URL`, and tears the server down (trap on EXIT —
+  nothing durable on that port). Production mode = no lazy compilation = the v0.67.86 flake family
+  cannot occur. Validated: **286/286, 0 fail, 0 skipped, gate PASSED**.
+
 ## v0.67.86 (2026-12-02)
 
 ### ESLint ratchet CLOSED (14 -> 0 warnings) + test harness made deterministic (production-mode server)

@@ -56,6 +56,13 @@ npx eslint . && ok "lint"
 		tail -20 "${TMPDIR:-/tmp}/build-gate.log" >&2
 		exit 1
 	fi
+	# v0.67.87: formalized TEST GATE — the full live suite against a deterministic
+	# production-mode server (see deploy/test-gate.sh). Previously `npm test` silently
+	# SKIPPED the live tests when no app was running; now they are mandatory pre-ship.
+	if bash deploy/test-gate.sh; then ok "test-gate (live suite)"; else
+		echo "ERROR: test gate failed — live suite not green against production-mode server" >&2
+		exit 1
+	fi
 else
 	echo "==> GATES SKIPPED (SKIP_GATES=1)"
 fi

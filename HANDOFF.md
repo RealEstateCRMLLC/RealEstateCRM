@@ -1083,9 +1083,9 @@ The tracked `tests/*.test.mts` suite (43 files) is intact and green. Rebuilds go
 - eslint verified clean on the tooling (two lint "blockers" this cycle were stale mid-edit snapshots — `npx eslint <file>` settled both; precedent: verify lints against the live file before acting).
 
 ### Cycle addendum 2 (coordination status + portfolio baseline)
-- **Phase 4 dispatch BLOCKED on thread discovery (honest status):** both "Chat — Bobbi" tabs in Edge carry the *outreach/parents-tonight* conversation, not the CRM thread. The muse.ai chat/side-chat navigation is iframe-encapsulated (document-level DOM queries and TreeWalker both miss it; the --read heads show it only as rendered text). NEW TOOL SHIPPED: `muse-cdp.js --eval "<js>"` (raw JS over CDP) — verified live. UNBLOCK STEP: open the RealEstateCRM side chat in one of the Bobbi tabs (human click), then `--type` dispatches work normally.
-- **Portfolio baseline (Tier-3 slice):** AngelAgent = active (34c7af0 connector test overhaul; 1 uncommitted `frontend/app.js` = other lane's work, untouched). Its history independently hit the SAME untracked-file-wipe class ("untracked files lost in a clean") — cross-project corroboration of the root cause in MEMORY. ADSFileSystem / ArrowVortex / CLIProxyAPIPlus = plain tool folders, not repos.
 
+- **Phase 4 dispatch BLOCKED on thread discovery (honest status):** both "Chat — Bobbi" tabs in Edge carry the _outreach/parents-tonight_ conversation, not the CRM thread. The muse.ai chat/side-chat navigation is iframe-encapsulated (document-level DOM queries and TreeWalker both miss it; the --read heads show it only as rendered text). NEW TOOL SHIPPED: `muse-cdp.js --eval "<js>"` (raw JS over CDP) — verified live. UNBLOCK STEP: open the RealEstateCRM side chat in one of the Bobbi tabs (human click), then `--type` dispatches work normally.
+- **Portfolio baseline (Tier-3 slice):** AngelAgent = active (34c7af0 connector test overhaul; 1 uncommitted `frontend/app.js` = other lane's work, untouched). Its history independently hit the SAME untracked-file-wipe class ("untracked files lost in a clean") — cross-project corroboration of the root cause in MEMORY. ADSFileSystem / ArrowVortex / CLIProxyAPIPlus = plain tool folders, not repos.
 
 ## v0.67.78-83 — Type-debt campaign COMPLETE + hydration debt retired + build gate ON (2026-12-02, pi lane)
 
@@ -1093,7 +1093,7 @@ NOTE: entries v0.67.75-82 were lost to silent `str.replace` anchor drift (anchor
 existed; CHANGELOG kept the full record). This consolidates the gap — CHANGELOG v0.67.78-83 is the source of
 record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every doc edit, or append anchorless.
 
-- v0.67.78: hydration-determinism debt RETIRED — bare toLocale*() allowlist 5 -> 0; zero-tolerance ratchet.
+- v0.67.78: hydration-determinism debt RETIRED — bare toLocale\*() allowlist 5 -> 0; zero-tolerance ratchet.
   Two lessons: imports must sit BEFORE export anchors (else they land inside declaration bodies and break
   parsing); test-facing modules need relative `.ts`-extension imports (node --test resolves neither `@/`
   aliases nor extensionless specifiers).
@@ -1113,7 +1113,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   under enforcement, exit 0). NEXT: lint gate parity (local eslint-plugin-react-hooks crash is the only
   softness left in the chain; see DEPLOY.md).
 
-
 ## v0.67.84 — Lint gate HARD (2026-12-02, pi lane)
 
 - deploy chain: tsc + eslint + build are ALL hard gates now. DEPLOY.md updated (docs-truth).
@@ -1121,7 +1120,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   (2) `npx eslint .` timing out because eslint.config.mjs lacked ignores for the nondestructive backup trees
   (node_modules.bak* / .next.bak*). Any future .bak/archive dir MUST be added to eslint ignores immediately.
 - 14 advisory warnings remain (next/image style etc.) — next ratchet, does not fail the gate.
-
 
 ## v0.67.85 — Flaky-suite root cause CLOSED (2026-12-02, pi lane)
 
@@ -1134,7 +1132,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - team/route.ts: safeSession() (corrupt cookie -> signed-out -> 401) + body parse -> 400 'Invalid JSON body'.
   Pattern worth copying to other routes if the symptom ever appears elsewhere.
 - Suite after repair: 286/286, 0 fail, 0 skipped.
-
 
 ## v0.67.86 — ESLint ratchet closed + DETERMINISTIC test harness (2026-12-02, pi lane)
 
@@ -1149,3 +1146,13 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - GLOB LESSON: eslint flat-config `files` globs treat `(`/`[` as metacharacters — `src/app/(websites)/[domain]/...`
   matched NOTHING until escaped as `\(websites\)/\[domain\]`. Always verify an override actually silences
   what you scoped it for.
+
+
+## v0.67.87 — production-mode TEST GATE formalized in the deploy chain (2026-12-02, pi lane)
+
+- deploy/test-gate.sh: the full live suite now runs against a throwaway PRODUCTION-MODE server on a
+  dedicated port (TEST_GATE_PORT=3105) as a fail-closed gate in deploy-all.sh. The old `npm test` step in
+  the chain silently SKIPPED the live tests when no app ran on :3000 (their offline behavior) — green
+  deploys could ship with those 4 suites never executing. Closed.
+- Deploy chain now: version-truth -> tsc -> lint -> build -> TEST GATE (live suite, mandatory) -> ship ->
+  deploy -> smokes -> isolation probe. Every link hard-fails.
