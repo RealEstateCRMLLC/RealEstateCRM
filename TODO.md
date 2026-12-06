@@ -92,7 +92,9 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       migrated (6 sites) -> allowlist 10 to 5. Remaining 5 are server-side only (lib/API — no hydration
       surface): api/cron/mls-scrub, api/property-data, lib/actions/showing, lib/calculators, market-oracle.
       market-oracle needs care: its display strings are pinned by tests.
-- [ ] Shrink the 5-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
+- [x] Shrink #5 (v0.67.78): mls-scrub, property-data, showing, calculators, market-oracle migrated
+      (13 sites) -> allowlist 5 to 0. DEBT RETIRED; the ratchet is now zero-tolerance.
+- [ ] (retired entry) Shrink the 5-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
       the other instance-bearing detail surfaces (deals/[id], sign/[token]/SignClient, portal components),
       then dashboard list pages, then API/cron/lib files (timezone-fragile output but not hydration).
       Removing an entry is the only allowed direction — the test self-invalidates stale entries.

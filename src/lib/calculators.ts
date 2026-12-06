@@ -2,6 +2,9 @@
 // Why: dashboard + agent tenant sites need one shared engine so numbers match
 // everywhere (CRM view, printed handout, embedded site block). No dependencies.
 
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtNum } from './format-display.ts';
+
 export interface BuyerInputs {
   price: number;
   downPct: number;
@@ -146,8 +149,8 @@ export function analyzeSeller(i: SellerInputs): SellerResult {
   let verdictLabel = '';
   let verdictReason = '';
   if (netProceeds < 0) { verdict = 'risky'; verdictLabel = 'Underwater - hold or review'; verdictReason = 'Sale does not clear the mortgage plus costs. Get agent review before listing.'; }
-  else if (costPct <= 10 && netProceeds >= equityGross * 0.88) { verdict = 'strong'; verdictLabel = 'Great time to sell'; verdictReason = 'You keep about ' + Math.round(netProceeds).toLocaleString() + ' with lean ' + costPct.toFixed(1) + '% selling costs.'; }
-  else if (costPct <= 14) { verdict = 'good'; verdictLabel = 'Worth selling'; verdictReason = 'Net about ' + Math.round(netProceeds).toLocaleString() + ' after ' + costPct.toFixed(1) + '% costs. Solid take-home.'; }
+  else if (costPct <= 10 && netProceeds >= equityGross * 0.88) { verdict = 'strong'; verdictLabel = 'Great time to sell'; verdictReason = 'You keep about ' + fmtNum(Math.round(netProceeds)) + ' with lean ' + costPct.toFixed(1) + '% selling costs.'; }
+  else if (costPct <= 14) { verdict = 'good'; verdictLabel = 'Worth selling'; verdictReason = 'Net about ' + fmtNum(Math.round(netProceeds)) + ' after ' + costPct.toFixed(1) + '% costs. Solid take-home.'; }
   else { verdict = 'fair'; verdictLabel = 'Sellable - trim costs'; verdictReason = 'Costs eat ' + costPct.toFixed(1) + '% of price. Negotiate commission, repairs, or concessions.'; }
   return { equityGross, commission, closingCosts, totalSellingCosts, netProceeds, costPct, gain, roiPct, annualizedPct, verdict, verdictLabel, verdictReason };
 }

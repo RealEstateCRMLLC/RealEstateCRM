@@ -7,17 +7,17 @@ import InvestmentCalculators from '@/components/calculators/InvestmentCalculator
 // Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
 import { fmtNum } from '@/lib/format-display';
 
-export default async function TenantWebsitePage({ params }: { params: Promise<{ domain: string }> }) {
+export default async function TenantWebsitePage({
+  params,
+}: {
+  params: Promise<{ domain: string }>;
+}) {
   const { domain } = await params;
 
   const tenantSite = await prisma.landingPage.findFirst({
     where: {
-      OR: [
-        { customDomain: domain },
-        { subdomain: domain },
-        { slug: domain }
-      ]
-    }
+      OR: [{ customDomain: domain }, { subdomain: domain }, { slug: domain }],
+    },
   });
 
   if (!tenantSite) {
@@ -37,8 +37,12 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
         if (block.type === 'HEADER') {
           return (
             <header key={idx} className="bg-primary text-primary-foreground py-24 text-center">
-              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">{block.title}</h1>
-              <p className="text-lg md:text-xl font-medium opacity-90 max-w-2xl mx-auto">{block.subtitle}</p>
+              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">
+                {block.title}
+              </h1>
+              <p className="text-lg md:text-xl font-medium opacity-90 max-w-2xl mx-auto">
+                {block.subtitle}
+              </p>
             </header>
           );
         }
@@ -52,7 +56,9 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
                     Just Listed
                   </div>
                   <h2 className="text-3xl font-black">{block.address}</h2>
-                  <div className="text-2xl font-bold text-primary">${block.price != null ? fmtNum(block.price) : ''}</div>
+                  <div className="text-2xl font-bold text-primary">
+                    ${block.price != null ? fmtNum(block.price) : ''}
+                  </div>
                   <div className="flex gap-4 text-sm font-semibold text-muted-foreground">
                     <span>{block.beds} Beds</span>
                     <span>{block.baths} Baths</span>
@@ -60,7 +66,16 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
                   <p className="text-muted-foreground leading-relaxed pt-2">{block.remarks}</p>
                 </div>
                 <div className="flex-1">
-                  <PhotoGalleryWithIntent images={block.images || ['/placeholder.jpg', '/placeholder-2.jpg', '/placeholder-3.jpg', '/placeholder-4.jpg']} />
+                  <PhotoGalleryWithIntent
+                    images={
+                      block.images || [
+                        '/placeholder.jpg',
+                        '/placeholder-2.jpg',
+                        '/placeholder-3.jpg',
+                        '/placeholder-4.jpg',
+                      ]
+                    }
+                  />
                 </div>
               </div>
             </section>
@@ -68,16 +83,12 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
         }
 
         if (block.type === 'VIDEO') {
-           return (
+          return (
             <section key={idx} className="max-w-4xl mx-auto py-16 px-6 text-center">
               <h3 className="text-2xl font-bold mb-8">{block.title}</h3>
               <div className="aspect-video bg-muted rounded-2xl overflow-hidden border border-border">
                 {block.videoUrl ? (
-                  <iframe
-                    src={block.videoUrl}
-                    className="w-full h-full"
-                    allowFullScreen
-                  />
+                  <iframe src={block.videoUrl} className="w-full h-full" allowFullScreen />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground font-medium">
                     Video Placeholder
@@ -85,7 +96,7 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
                 )}
               </div>
             </section>
-           )
+          );
         }
 
         if (block.type === 'LEAD_CAPTURE') {
@@ -93,32 +104,57 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
             <section key={idx} className="bg-muted py-24">
               <div className="max-w-xl mx-auto px-6 text-center space-y-8">
                 <h3 className="text-3xl font-extrabold">Ready to make a move?</h3>
-                <p className="text-muted-foreground">Contact us today to schedule a private showing or request a free home valuation.</p>
+                <p className="text-muted-foreground">
+                  Contact us today to schedule a private showing or request a free home valuation.
+                </p>
                 <form className="bg-background border border-border p-6 rounded-2xl shadow-xl space-y-4 text-left">
                   <div className="space-y-1.5">
-                     <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Full Name</label>
-                     <input type="text" className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2" placeholder="John Doe" />
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2"
+                      placeholder="John Doe"
+                    />
                   </div>
                   <div className="space-y-1.5">
-                     <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Email</label>
-                     <input type="email" className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2" placeholder="john@example.com" />
+                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2"
+                      placeholder="john@example.com"
+                    />
                   </div>
-                  <button type="button" className="w-full bg-primary text-primary-foreground font-bold py-3 rounded-lg hover:bg-primary/90 transition-colors mt-4">
-                    {block.ctaText || "Submit Inquiry"}
+                  <button
+                    type="button"
+                    className="w-full bg-primary text-primary-foreground font-bold py-3 rounded-lg hover:bg-primary/90 transition-colors mt-4"
+                  >
+                    {block.ctaText || 'Submit Inquiry'}
                   </button>
                 </form>
               </div>
             </section>
-          )
+          );
         }
 
         if (block.type === 'CALCULATOR') {
           return (
             <section key={idx} className="max-w-4xl mx-auto py-16 px-6">
-              <h3 className="text-3xl font-extrabold text-center">{block.title || 'Is this a good investment?'}</h3>
-              {block.subtitle ? <p className="text-muted-foreground text-center mt-2 mb-6">{block.subtitle}</p> : <div className="mb-6" />}
+              <h3 className="text-3xl font-extrabold text-center">
+                {block.title || 'Is this a good investment?'}
+              </h3>
+              {block.subtitle ? (
+                <p className="text-muted-foreground text-center mt-2 mb-6">{block.subtitle}</p>
+              ) : (
+                <div className="mb-6" />
+              )}
               <InvestmentCalculators />
-              <p className="mt-4 text-center text-[11px] text-muted-foreground">Estimate only, not financial advice. Provided via the RealEstateCRM platform site.</p>
+              <p className="mt-4 text-center text-[11px] text-muted-foreground">
+                Estimate only, not financial advice. Provided via the RealEstateCRM platform site.
+              </p>
             </section>
           );
         }

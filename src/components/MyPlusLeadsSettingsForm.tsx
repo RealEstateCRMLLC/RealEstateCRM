@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { saveMyPlusLeadsCredentialsAction, manualSyncMyPlusLeadsAction } from '@/lib/actions/integrations';
+import {
+  saveMyPlusLeadsCredentialsAction,
+  manualSyncMyPlusLeadsAction,
+} from '@/lib/actions/integrations';
 import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
 // Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
@@ -31,7 +34,12 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
     }
     setIsSaving(true);
     try {
-      await saveMyPlusLeadsCredentialsAction({ email, passwordRaw: password, isActive, workspaceId });
+      await saveMyPlusLeadsCredentialsAction({
+        email,
+        passwordRaw: password,
+        isActive,
+        workspaceId,
+      });
       toast.success('MyPlusLeads credentials saved!');
     } catch (err: any) {
       toast.error(err.message || 'Failed to save credentials.');
@@ -68,15 +76,18 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
       </div>
 
       <p className="text-xs text-muted-foreground leading-relaxed">
-        Enter your MyPlusLeads login credentials. Your account territories and zip codes will be automatically respected.
-        New Expired, Canceled, and FSBO leads will be imported every morning and auto-tagged.
+        Enter your MyPlusLeads login credentials. Your account territories and zip codes will be
+        automatically respected. New Expired, Canceled, and FSBO leads will be imported every
+        morning and auto-tagged.
       </p>
 
       {/* Active Toggle */}
       <label className="flex items-center justify-between cursor-pointer select-none">
         <div>
           <p className="text-sm font-semibold text-foreground">Enable Daily Auto-Sync</p>
-          <p className="text-xs text-muted-foreground">Pull new listings automatically between 4–7 AM.</p>
+          <p className="text-xs text-muted-foreground">
+            Pull new listings automatically between 4–7 AM.
+          </p>
         </div>
         <button
           type="button"
@@ -95,11 +106,13 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
 
       {/* Email */}
       <div className="space-y-1">
-        <label className="font-bold text-muted-foreground uppercase text-[10px]">MyPlusLeads Email</label>
+        <label className="font-bold text-muted-foreground uppercase text-[10px]">
+          MyPlusLeads Email
+        </label>
         <input
           type="email"
           value={email}
-          onChange={e => setEmail(e.target.value)}
+          onChange={(e) => setEmail(e.target.value)}
           placeholder="you@email.com"
           className="w-full bg-muted/20 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
         />
@@ -107,16 +120,19 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
 
       {/* Password */}
       <div className="space-y-1">
-        <label className="font-bold text-muted-foreground uppercase text-[10px]">MyPlusLeads Password</label>
+        <label className="font-bold text-muted-foreground uppercase text-[10px]">
+          MyPlusLeads Password
+        </label>
         <input
           type="password"
           value={password}
-          onChange={e => setPassword(e.target.value)}
+          onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
           className="w-full bg-muted/20 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
         />
         <p className="text-[10px] text-muted-foreground">
-          Password is encrypted with SHA-1 as required by the MyPlusLeads API — never stored in plain text after sending.
+          Password is encrypted with SHA-1 as required by the MyPlusLeads API — never stored in
+          plain text after sending.
         </p>
       </div>
 

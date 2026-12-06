@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { sendSmsAction } from '@/lib/actions/sms';
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtNum } from '../../../../lib/format-display.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,7 +91,7 @@ export async function GET(request: Request) {
         await prisma.activity.create({
           data: {
             type: 'STATUS_CHANGE',
-            content: `⚠️ Campaign auto-suppressed: Property detected as ACTIVE on MLS (${mlsNum}) listed at $${price.toLocaleString()}. Expired outreach stopped.`,
+            content: `⚠️ Campaign auto-suppressed: Property detected as ACTIVE on MLS (${mlsNum}) listed at $${fmtNum(price)}. Expired outreach stopped.`,
             isPinned: true,
             workspaceId: lead.workspaceId,
             leadId: lead.id
@@ -100,7 +102,7 @@ export async function GET(request: Request) {
         await prisma.systemNotification.create({
           data: {
             title: '🚨 MLS Campaign Suppressed',
-            description: `Address ${lead.contact.address} relisted on MLS for $${price.toLocaleString()}. Drips paused.`,
+            description: `Address ${lead.contact.address} relisted on MLS for $${fmtNum(price)}. Drips paused.`,
             type: 'MLS_ALERT',
             workspaceId: lead.workspaceId,
             userId: lead.userId || null

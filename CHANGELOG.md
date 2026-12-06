@@ -1,3 +1,23 @@
+## v0.67.78 (2026-12-02)
+
+### Hydration-determinism debt FULLY RETIRED — allowlist 5 -> 0; the ratchet is now a pure zero-tolerance gate
+
+- **Migrated the final 5 server-side files** (13 sites, count-asserted): api/cron/mls-scrub (alert prices),
+  api/property-data (sqft suffix), lib/actions/showing (showing timestamps), lib/calculators (net-proceeds
+  verdict strings), universal/market-oracle (revenue/ad-budget bottleneck strings). Repo-wide scan: zero bare
+  toLocale*() calls remain anywhere in src/ (outside _archive and format-display's own doc comment).
+- **market-oracle test-safety verified first**: tests/market-report.test.mts pins structure + determinism
+  (deepStrictEqual between two live outputs), never exact formatted strings — the migration is
+  behavior-preserving.
+- **Two hard-won lessons (both caused red suites this cycle, both fixed):**
+  1. Import inserted after an `export interface`/`export type` anchor lands INSIDE the declaration body and
+     breaks parsing — export anchors need the import placed BEFORE them (calculators, market-oracle both
+     broke this way and were repaired in-place).
+  2. Test-facing modules run under plain Node ESM (`node --test`) which resolves NEITHER tsconfig `@/` aliases
+     NOR extensionless relative specifiers — imports there must be relative WITH the `.ts` extension
+     (allowImportingTsExtensions). All 5 migrated modules now comply.
+- Also: showing.ts dropped an unused `activity` binding (linter catch). Suite: 286 tests, 286 pass, 0 fail.
+
 ## v0.67.77 (2026-12-02)
 
 ### Ratchet shrink #4 — user-visible tail done; hydration-debt allowlist down to the 5 non-hydration lib/API files

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtNum } from '../../../lib/format-display.ts';
 
 /**
  * BS&A / Realcomp Property Data Integration
@@ -204,7 +206,7 @@ function normalizePropertyType(type: string) {
 function generateListingDescription(data: any): string {
   const beds = data.bedrooms ? `${data.bedrooms} bedroom` : '';
   const baths = data.bathrooms ? ` ${data.bathrooms} bath` : '';
-  const sqft = data.squareFeet ? ` ${data.squareFeet.toLocaleString()} sq ft` : '';
+  const sqft = data.squareFeet ? ` ${fmtNum(data.squareFeet)} sq ft` : '';
   const year = data.yearBuilt ? ` built in ${data.yearBuilt}` : '';
   return `Beautiful ${data.propertyType?.toLowerCase().replace('_', ' ') || 'property'} with${beds}${baths}${sqft}${year}. Located in ${data.city}, ${data.state}.`;
 }

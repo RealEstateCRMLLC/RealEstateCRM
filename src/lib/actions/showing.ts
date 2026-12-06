@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtDate, fmtDateTime } from '../format-display.ts';
 
 export async function scheduleShowingAction(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -25,11 +27,11 @@ export async function scheduleShowingAction(formData: FormData) {
 
   // --- MLS INTEGRATION MOCK ---
   // In a real environment, you would hit the ShowingTime or MLS API here.
-  // console.log(`[MLS API] Scheduling showing at ${propertyAddress} on ${showingDate.toLocaleString()}`);
+  // console.log(`[MLS API] Scheduling showing at ${propertyAddress} on ${fmtDateTime(showingDate)}`);
 
-  const content = `Scheduled showing for ${propertyAddress} on ${showingDate.toLocaleString()}`;
+  const content = `Scheduled showing for ${propertyAddress} on ${fmtDateTime(showingDate)}`;
 
-  const activity = await prisma.activity.create({
+  await prisma.activity.create({
     data: {
       type: 'SHOWING',
       content: content,
@@ -44,7 +46,7 @@ export async function scheduleShowingAction(formData: FormData) {
   await prisma.task.create({
     data: {
       title: `Prepare for showing: ${propertyAddress}`,
-      description: `Pull MLS sheet and comps for showing scheduled on ${showingDate.toLocaleDateString()}.`,
+      description: `Pull MLS sheet and comps for showing scheduled on ${fmtDate(showingDate)}.`,
       dueDate: showingDate,
       status: 'TODO',
       workspaceId: access.workspaceId,
