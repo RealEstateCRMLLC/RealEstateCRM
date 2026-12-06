@@ -94,13 +94,22 @@ export default async function DealsPage() {
     orderBy: { firstName: 'asc' },
   });
 
-  const stages = DEAL_STAGES.map(s => ({ id: s.id, label: s.label, open: s.open }));
+  const stages = DEAL_STAGES.map((s) => ({ id: s.id, label: s.label, open: s.open }));
 
   return (
     <div className="space-y-6 h-[calc(100vh-6rem)] flex flex-col">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-shrink-0">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Deals Pipeline <span title="Track deals through your pipeline stages from initial offer to closing. Manage deal requirements, stakeholders, and timelines." aria-label="About this section: Track deals through your pipeline stages from initial offer to closing. Manage deal requirements, stakeholders, and timelines." className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle">?</span></h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Deals Pipeline{' '}
+            <span
+              title="Track deals through your pipeline stages from initial offer to closing. Manage deal requirements, stakeholders, and timelines."
+              aria-label="About this section: Track deals through your pipeline stages from initial offer to closing. Manage deal requirements, stakeholders, and timelines."
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle"
+            >
+              ?
+            </span>
+          </h1>
           <p className="text-muted-foreground">Track and manage your active transactions.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -163,9 +172,7 @@ export default async function DealsPage() {
                               }).format(deal.value)
                             : '--'}
                         </span>
-                        <span className="text-muted-foreground">
-                          {fmtDate(deal.createdAt)}
-                        </span>
+                        <span className="text-muted-foreground">{fmtDate(deal.createdAt)}</span>
                       </div>
                     </div>
                   ))}

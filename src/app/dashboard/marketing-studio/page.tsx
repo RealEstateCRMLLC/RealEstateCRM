@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { contentPlannerApiUrl } from '@/lib/contentplanner-api';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate, fmtDateTime, fmtNum } from '@/lib/format-display';
 import Link from 'next/link';
 
 const TOOLS = [
@@ -111,7 +113,7 @@ function MarketingStats() {
           { label: 'Total Posts', value: loading ? '...' : String(stats.posts), icon: '📝' },
           { label: 'Scheduled', value: loading ? '...' : String(stats.scheduled), icon: '📅' },
           { label: 'Active Campaigns', value: loading ? '...' : String(stats.campaigns), icon: '🚀' },
-          { label: 'Total Views', value: loading ? '...' : stats.views.toLocaleString(), icon: '👁️' },
+          { label: 'Total Views', value: loading ? '...' : fmtNum(stats.views), icon: '👁️' },
         ].map(stat => (
           <div key={stat.label} className="bg-background border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-1">
@@ -184,7 +186,7 @@ function ContentPlannerNotifications() {
             <span className="text-sm mt-0.5">{n.read ? '📭' : '📬'}</span>
             <div className="flex-1 min-w-0">
               <p className="text-sm text-foreground">{n.message}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{new Date(n.createdAt).toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{fmtDateTime(n.createdAt)}</p>
             </div>
           </div>
         ))}
@@ -227,7 +229,7 @@ function ContentPipeline() {
               {videos.slice(0, 3).map(v => (
                 <div key={v.id} className="flex items-center justify-between bg-muted/30 rounded-lg px-3 py-2">
                   <span className="text-sm text-foreground truncate">{v.title}</span>
-                  <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">{new Date(v.createdAt).toLocaleDateString()}</span>
+                  <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">{fmtDate(v.createdAt)}</span>
                 </div>
               ))}
             </div>
@@ -243,7 +245,7 @@ function ContentPipeline() {
               {podcasts.slice(0, 3).map(p => (
                 <div key={p.id} className="flex items-center justify-between bg-muted/30 rounded-lg px-3 py-2">
                   <span className="text-sm text-foreground truncate">{p.title}</span>
-                  <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">{new Date(p.createdAt).toLocaleDateString()}</span>
+                  <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">{fmtDate(p.createdAt)}</span>
                 </div>
               ))}
             </div>

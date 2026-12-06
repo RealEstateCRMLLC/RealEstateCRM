@@ -1,5 +1,11 @@
 'use client';
 
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+// fmtMoneyShared is the aliased shared helper: this file's MarketTrendsSection keeps a
+// LOCAL fmtMoney (null -> '--' semantics) that delegates to it — importing the shared
+// helper under the same name shadowed it into infinite self-recursion (pi-lens catch).
+import { fmtDate, fmtNum, fmtMoney, fmtMoney as fmtMoneyShared } from '@/lib/format-display';
+
 /**
  * Consolidated reporting surface.
  *
@@ -9,7 +15,7 @@
  * one surface. The /dashboard/reporting/analytics route redirects here.
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';
 import {
   Tooltip,
@@ -77,9 +83,9 @@ function MarketTrendsSection() {
 
   // Privacy-suppressed counts arrive as strings — show '—' for those.
   const fmtMoney = (v: number | null) =>
-    typeof v === 'number' ? '$' + v.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '--';
+    typeof v === 'number' ? fmtMoneyShared(v) : '--';
   const fmtCount = (v: number | 'suppressed' | 'insufficient_data') =>
-    typeof v === 'number' ? v.toLocaleString() : '--';
+    typeof v === 'number' ? fmtNum(v) : '--';
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -206,7 +212,17 @@ export default function ReportingPage() {
                     body: JSON.stringify({
                       type: 'reporting',
                       format: 'csv',
-                      data: data.summary ? [data.summary] : [],
+                      // ReportData never had a `summary` field (the old `data.summary ?
+                      // [data.summary] : []` always exported an empty CSV). Build the row
+                      // from the totals the interface actually carries.
+                      data: [{
+                        leads: data.leads.total,
+                        deals: data.deals.total,
+                        dealValue: data.deals.totalValue,
+                        contacts: data.contacts.total,
+                        listings: data.listings.total,
+                        partners: data.partners.total,
+                      }],
                       filename: 'reporting-export',
                     }),
                   });
@@ -235,7 +251,7 @@ export default function ReportingPage() {
               {[
                 { label: 'Total Leads', value: data.leads.total, color: 'bg-blue-500', tip: 'All leads across all statuses.' },
                 { label: 'Total Deals', value: data.deals.total, color: 'bg-green-500', tip: 'Active and closed deals.' },
-                { label: 'Deal Value', value: '$' + data.deals.totalValue.toLocaleString(), color: 'bg-purple-500', tip: 'Combined value across all deal stages.' },
+                { label: 'Deal Value', value: fmtMoney(data.deals.totalValue), color: 'bg-purple-500', tip: 'Combined value across all deal stages.' },
                 { label: 'Listings', value: data.listings.total, color: 'bg-yellow-500', tip: 'MLS listings tracked.' },
                 { label: 'Partners', value: data.partners.total, color: 'bg-red-500', tip: 'Mortgage/title/insurance partners.' },
               ].map(card => (
@@ -304,7 +320,7 @@ export default function ReportingPage() {
                         <div className="text-sm text-muted-foreground">{a.content}</div>
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {a.user?.name || 'System'} &middot; {new Date(a.createdAt).toLocaleDateString()}
+                        {a.user?.name || 'System'} &middot; {fmtDate(a.createdAt)}
                       </div>
                     </div>
                   ))}
@@ -320,7 +336,7 @@ export default function ReportingPage() {
               {[
                 { label: 'Total Leads', value: data.leads.total, color: 'bg-blue-500' },
                 { label: 'Total Deals', value: data.deals.total, color: 'bg-green-500' },
-                { label: 'Deal Value', value: '$' + data.deals.totalValue.toLocaleString(), color: 'bg-purple-500' },
+                { label: 'Deal Value', value: fmtMoney(data.deals.totalValue), color: 'bg-purple-500' },
                 { label: 'Contacts', value: data.contacts.total, color: 'bg-yellow-500' },
                 { label: 'Listings', value: data.listings.total, color: 'bg-indigo-500' },
                 { label: 'Partners', value: data.partners.total, color: 'bg-pink-500' },
@@ -349,7 +365,7 @@ export default function ReportingPage() {
                   <div key={s.stage} className="flex items-center justify-between py-1.5 border-b last:border-0">
                     <span className="text-sm text-muted-foreground">{s.stage}</span>
                     <span className="text-sm font-medium">
-                      {s._count} &middot; ${s._sum.value?.toLocaleString() || 0}
+                      {s._count} &middot; ${s._sum.value != null ? fmtNum(s._sum.value) : 0}
                     </span>
                   </div>
                 ))}
@@ -364,7 +380,7 @@ export default function ReportingPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-foreground truncate">{a.content}</p>
                       <p className="text-xs text-muted-foreground">
-                        {a.user?.name || 'System'} &middot; {new Date(a.createdAt).toLocaleDateString()}
+                        {a.user?.name || 'System'} &middot; {fmtDate(a.createdAt)}
                       </p>
                     </div>
                   </div>

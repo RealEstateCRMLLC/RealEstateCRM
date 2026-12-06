@@ -4,6 +4,8 @@
 
 import { useState, useEffect } from 'react';
 import { Lock, Plus, FileText, Download, Trash2, Search, Loader2 } from 'lucide-react';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate } from '@/lib/format-display';
 
 interface VaultDoc {
   id: string;
@@ -85,7 +87,7 @@ export default function VaultPage() {
             <FileText className="w-5 h-5 text-primary shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="font-medium truncate">{d.title}</p>
-              <p className="text-xs text-muted-foreground">Created {new Date(d.createdAt).toLocaleDateString()}</p>
+              <p className="text-xs text-muted-foreground">Created {fmtDate(d.createdAt)}</p>
             </div>
             <button type="button" className="p-1.5 hover:bg-muted rounded" title="Download"><Download className="w-4 h-4" /></button>
             <button type="button" className="p-1.5 hover:bg-destructive/10 rounded text-destructive" title="Delete"><Trash2 className="w-4 h-4" /></button>

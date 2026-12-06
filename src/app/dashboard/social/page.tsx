@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { contentPlannerApiUrl } from '@/lib/contentplanner-api';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate, fmtNum } from '@/lib/format-display';
 
 interface SocialAccount {
   id: string;
@@ -131,7 +133,7 @@ export default function SocialConnectionsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] text-muted-foreground">
-                      {account.lastSyncAt ? `Synced ${new Date(account.lastSyncAt).toLocaleDateString()}` : 'Never synced'}
+                      {account.lastSyncAt ? `Synced ${fmtDate(account.lastSyncAt)}` : 'Never synced'}
                     </span>
                     <button type="button" onClick={() => disconnect(account.id)}
                       className="text-xs text-red-500 hover:underline">
@@ -216,9 +218,9 @@ function SocialAnalyticsSummary() {
       </div>
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: 'Total Views', value: analytics.totalViews.toLocaleString(), icon: '👁️' },
-          { label: 'Total Likes', value: analytics.totalLikes.toLocaleString(), icon: '❤️' },
-          { label: 'Total Shares', value: analytics.totalShares.toLocaleString(), icon: '🔄' },
+          { label: 'Total Views', value: fmtNum(analytics.totalViews), icon: '👁️' },
+          { label: 'Total Likes', value: fmtNum(analytics.totalLikes), icon: '❤️' },
+          { label: 'Total Shares', value: fmtNum(analytics.totalShares), icon: '🔄' },
         ].map(s => (
           <div key={s.label} className="bg-background border border-border rounded-xl p-4 text-center">
             <div className="text-2xl mb-1">{s.icon}</div>
@@ -290,7 +292,7 @@ function RecentPostsSection() {
                   : 'bg-muted/15 text-muted-foreground'
                 }`}>{post.status}</span>
                 <span className="text-[10px] text-muted-foreground">
-                  {new Date(post.createdAt).toLocaleDateString()}
+                  {fmtDate(post.createdAt)}
                 </span>
               </div>
               <p className="text-xs text-foreground line-clamp-2">{post.content}</p>

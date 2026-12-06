@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate, fmtDateTime } from '@/lib/format-display';
 import { FileSignature, Plus, Send, Trash2, XCircle, Copy, CheckCircle2, Clock, PenLine } from 'lucide-react';
 
 /**
@@ -228,7 +230,7 @@ export default function ContractsPage() {
                   <h3 className="font-bold text-sm text-foreground truncate mt-1.5">{c.title}</h3>
                   <p className="text-xs text-muted-foreground">
                     {c.signatures.filter(s => s.status === 'SIGNED').length}/{c.signatures.length} signed
-                    {c.completedAt && <> · completed {new Date(c.completedAt).toLocaleDateString()}</>}
+                    {c.completedAt && <> · completed {fmtDate(c.completedAt)}</>}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -267,7 +269,7 @@ export default function ContractsPage() {
                             <p className="text-[10px] text-muted-foreground truncate">{s.partyEmail}</p>
                             {s.status === 'SIGNED' && (
                               <p className="text-[10px] text-emerald-400 mt-0.5 flex items-center gap-1">
-                                <CheckCircle2 className="w-3 h-3" /> Signed {s.signedAt ? new Date(s.signedAt).toLocaleString() : ''}
+                                <CheckCircle2 className="w-3 h-3" /> Signed {s.signedAt ? fmtDateTime(s.signedAt) : ''}
                                 {s.ipAddress && s.ipAddress !== 'unknown' && <> · IP {s.ipAddress}</>}
                               </p>
                             )}

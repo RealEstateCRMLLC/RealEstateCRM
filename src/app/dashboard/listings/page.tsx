@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getClientWorkspaceSlug, withWorkspace } from '@/lib/workspace-client';
 import { commissionForListing, COMMISSION_NEGOTIABILITY_NOTICE } from '@/lib/commission';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate, fmtNum, fmtMoney } from '@/lib/format-display';
 
 interface Listing {
   id: string;
@@ -71,11 +73,11 @@ function CompsAnalysis({ address, city, zip }: { address: string; city: string |
             <div key={c.id} className="flex items-center justify-between text-sm border-b pb-2">
               <div>
                 <div className="font-medium">{c.address}</div>
-                <div className="text-xs text-muted-foreground">{c.bedrooms || '—'} bd / {c.bathrooms || '—'} ba / {c.squareFeet?.toLocaleString() || '—'} sqft</div>
+                <div className="text-xs text-muted-foreground">{c.bedrooms || '—'} bd / {c.bathrooms || '—'} ba / {c.squareFeet != null ? fmtNum(c.squareFeet) : '—'} sqft</div>
               </div>
               <div className="text-right">
-                <div className="font-semibold">{c.soldPrice ? '$' + c.soldPrice.toLocaleString() : '—'}</div>
-                <div className="text-xs text-muted-foreground">{c.soldDate ? new Date(c.soldDate).toLocaleDateString() : ''}</div>
+                <div className="font-semibold">{c.soldPrice ? fmtMoney(c.soldPrice) : '—'}</div>
+                <div className="text-xs text-muted-foreground">{c.soldDate ? fmtDate(c.soldDate) : ''}</div>
               </div>
             </div>
           ))}
@@ -193,19 +195,19 @@ export default function ListingsPage() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
           <div className="bg-card rounded-lg border p-4">
             <div className="text-xs text-muted-foreground">Active inventory</div>
-            <div className="text-xl font-bold text-foreground">${listings.filter(l => l.status === 'ACTIVE').reduce((a, l) => a + (l.listPrice || 0), 0).toLocaleString()}</div>
+            <div className="text-xl font-bold text-foreground">${fmtNum(listings.filter(l => l.status === 'ACTIVE').reduce((a, l) => a + (l.listPrice || 0), 0))}</div>
           </div>
           <div className="bg-card rounded-lg border p-4">
             <div className="text-xs text-muted-foreground">Pending</div>
-            <div className="text-xl font-bold text-foreground">${listings.filter(l => l.status === 'PENDING').reduce((a, l) => a + (l.listPrice || 0), 0).toLocaleString()}</div>
+            <div className="text-xl font-bold text-foreground">${fmtNum(listings.filter(l => l.status === 'PENDING').reduce((a, l) => a + (l.listPrice || 0), 0))}</div>
           </div>
           <div className="bg-card rounded-lg border p-4">
             <div className="text-xs text-muted-foreground">Closed volume</div>
-            <div className="text-xl font-bold text-foreground">${listings.filter(l => l.status === 'SOLD').reduce((a, l) => a + ((l.soldPrice || l.listPrice) || 0), 0).toLocaleString()}</div>
+            <div className="text-xl font-bold text-foreground">${fmtNum(listings.filter(l => l.status === 'SOLD').reduce((a, l) => a + ((l.soldPrice || l.listPrice) || 0), 0))}</div>
           </div>
           <div className="bg-card rounded-lg border p-4">
             <div className="text-xs text-muted-foreground">Est. commission (default 3%, per-listing)</div>
-            <div className="text-xl font-bold text-green-600">${listings.reduce((a, l) => a + commissionForListing(l), 0).toLocaleString()}</div>
+            <div className="text-xl font-bold text-green-600">${fmtNum(listings.reduce((a, l) => a + commissionForListing(l), 0))}</div>
           </div>
           <div className="bg-card rounded-lg border p-4">
             <div className="text-xs text-muted-foreground">Open offers</div>
@@ -255,13 +257,13 @@ export default function ListingsPage() {
                   <span className={'px-2 py-1 rounded-full text-xs font-medium ' + (STATUS_COLORS[l.status] || 'bg-muted')}>{l.status}</span>
                   {l.mlsNumber && <span className="text-xs text-muted-foreground">MLS #{l.mlsNumber}</span>}
                 </div>
-                <div className="text-lg font-semibold text-foreground">{l.listPrice ? '$' + l.listPrice.toLocaleString() : 'Price TBD'}</div>
+                <div className="text-lg font-semibold text-foreground">{l.listPrice ? fmtMoney(l.listPrice) : 'Price TBD'}</div>
                 <div className="text-sm text-muted-foreground">{l.address}</div>
                 <div className="text-sm text-muted-foreground">{l.city}, {l.state} {l.zip}</div>
                 <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
                   {l.bedrooms && <span>{l.bedrooms} bd</span>}
                   {l.bathrooms && <span>{l.bathrooms} ba</span>}
-                  {l.squareFeet && <span>{l.squareFeet.toLocaleString()} sqft</span>}
+                  {l.squareFeet && <span>{fmtNum(l.squareFeet)} sqft</span>}
                 </div>
                 {l.offers.length > 0 && (
                   <div className="mt-2 text-xs text-blue-600">{l.offers.length} offer{l.offers.length > 1 ? 's' : ''}</div>
@@ -281,10 +283,10 @@ export default function ListingsPage() {
               <button type="button" onClick={() => setSelected(null)} className="text-muted-foreground hover:text-muted-foreground">✕</button>
             </div>
             <div className="grid grid-cols-2 gap-4 mb-4">
-              <div><span className="text-sm text-muted-foreground">Price</span><div className="text-lg font-semibold">{selected.listPrice ? '$' + selected.listPrice.toLocaleString() : 'TBD'}</div></div>
+              <div><span className="text-sm text-muted-foreground">Price</span><div className="text-lg font-semibold">{selected.listPrice ? fmtMoney(selected.listPrice) : 'TBD'}</div></div>
               <div><span className="text-sm text-muted-foreground">Status</span><div><span className={'px-2 py-1 rounded-full text-xs ' + (STATUS_COLORS[selected.status] || '')}>{selected.status}</span></div></div>
               <div><span className="text-sm text-muted-foreground">Beds / Baths</span><div>{selected.bedrooms || '—'} / {selected.bathrooms || '—'}</div></div>
-              <div><span className="text-sm text-muted-foreground">Square Feet</span><div>{selected.squareFeet?.toLocaleString() || '—'}</div></div>
+              <div><span className="text-sm text-muted-foreground">Square Feet</span><div>{selected.squareFeet != null ? fmtNum(selected.squareFeet) : '—'}</div></div>
               <div><span className="text-sm text-muted-foreground">Year Built</span><div>{selected.yearBuilt || '—'}</div></div>
               <div><span className="text-sm text-muted-foreground">Property Type</span><div>{selected.propertyType?.replace('_', ' ') || '—'}</div></div>
             </div>
@@ -305,7 +307,7 @@ export default function ListingsPage() {
                   await fetch('/api/listings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: selected.id, commissionBps: Math.round(cp * 100), buyerConcessionBps: Math.round(bp * 100) }) });
                   setSelected(null); fetchListings();
                 }}>Save rate</button>
-                <span className="text-muted-foreground">Est. ${commissionForListing(selected).toLocaleString()}</span>
+                <span className="text-muted-foreground">Est. ${fmtNum(commissionForListing(selected))}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-2">{COMMISSION_NEGOTIABILITY_NOTICE}</p>
             </div>
@@ -319,7 +321,7 @@ export default function ListingsPage() {
                 <h3 className="font-semibold mb-2">Offers</h3>
                 {selected.offers.map(o => (
                   <div key={o.id} className="flex items-center justify-between border rounded p-2 mb-1">
-                    <span>{'$' + o.amount.toLocaleString()}</span>
+                    <span>{fmtMoney(o.amount)}</span>
                     <span className={'px-2 py-1 rounded text-xs ' + (o.status === 'ACCEPTED' ? 'bg-green-100 text-green-800' : o.status === 'REJECTED' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800')}>{o.status}</span>
                   </div>
                 ))}

@@ -140,8 +140,9 @@ export default function WorkflowSessionsPanel() {
               </TooltipTrigger>
               <TooltipContent>
                 <p className="max-w-xs">
-                  Search saved Foreclosure Intake notices, Offer Drafts, and Listing Entries by owner,
-                  address, county, or parcel ID, or export all workspace foreclosure records as CSV.
+                  Search saved Foreclosure Intake notices, Offer Drafts, and Listing Entries by
+                  owner, address, county, or parcel ID, or export all workspace foreclosure records
+                  as CSV.
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -168,7 +169,8 @@ export default function WorkflowSessionsPanel() {
                   : 'border-border bg-background text-muted-foreground hover:text-foreground'
               }`}
             >
-              Foreclosures ({sessions.filter((s) => baseWorkflowType(s.type) === 'foreclosure-intake').length})
+              Foreclosures (
+              {sessions.filter((s) => baseWorkflowType(s.type) === 'foreclosure-intake').length})
             </button>
             <a
               href="/api/export?entity=foreclosures"
@@ -208,7 +210,11 @@ export default function WorkflowSessionsPanel() {
                   : '') ||
                 draft.mortgagorName ||
                 '';
-              const addressSummary = [draft.propertyAddress, draft.city, draft.county ? `${draft.county} Co.` : '']
+              const addressSummary = [
+                draft.propertyAddress,
+                draft.city,
+                draft.county ? `${draft.county} Co.` : '',
+              ]
                 .filter(Boolean)
                 .join(', ');
 
@@ -244,7 +250,10 @@ export default function WorkflowSessionsPanel() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Link href={resumeHref(s)} className="text-xs text-primary hover:underline font-medium">
+                    <Link
+                      href={resumeHref(s)}
+                      className="text-xs text-primary hover:underline font-medium"
+                    >
                       Open
                     </Link>
                     <button

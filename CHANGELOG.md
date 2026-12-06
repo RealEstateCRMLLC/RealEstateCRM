@@ -1,3 +1,27 @@
+## v0.67.76 (2026-12-02)
+
+### Ratchet shrink #3 — all 9 dashboard list pages on deterministic formatting; two real bugs fixed along the way
+
+- **Migrated to src/lib/format-display.ts helpers** (31 bare locale-dependent calls eliminated across
+  approvals, audit, contracts, listings, marketing-studio, reporting, social, sync-queue, vault).
+  The ratchet test proved its worth mid-cycle: my own survey truncated at 5 sites/file and the test
+  caught 9 stragglers the survey missed — suite red until they were all clean.
+- **Bug fix 1 (pi-lens catch):** reporting/page.tsx MarketTrendsSection's local `fmtMoney` helper
+  shadowed the imported one, creating infinite self-recursion. The shared helper is now imported as
+  `fmtMoneyShared` for the local delegate (null -> '--' semantics preserved).
+- **Bug fix 2 (latent silent failure):** the reporting CSV export read `data.summary`, a field that has
+  never existed on `ReportData` — the export has been silently shipping EMPTY payloads all along. Now
+  builds the summary row from the totals the interface actually carries (leads/deals/dealValue/contacts/
+  listings/partners).
+- **Hydration ratchet: allowlist 19 -> 10**, ceiling lowered. Remaining: (websites)/[domain] pages,
+  MyPlusLeadsSettingsForm, IDXSearchWidget, AnalyticsTab, lib/actions/showing, lib/calculators,
+  market-oracle, api/cron/mls-scrub, api/property-data.
+- **Type-debt honesty correction:** `npx tsc --noEmit` reports **42 errors across 8 files** (image-workflow
+  x16, imports/route x5, actions/imports x2, LeadTableClient x2, plus singles) — my earlier "2 errors"
+  note came from a truncated `head -5` of the output. next.config `ignoreBuildErrors: true` means none of
+  this gates builds. Full distribution recorded in TODO.
+- Suite: 286 tests, 286 pass, 0 fail.
+
 ## v0.67.75 (2026-12-02)
 
 ### Ratchet shrink #2 — 6 user-visible surfaces on deterministic formatting + one silent-swallow fix

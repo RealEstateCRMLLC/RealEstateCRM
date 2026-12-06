@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { withWorkspace } from '@/lib/workspace-client';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDateTime } from '@/lib/format-display';
 
 interface AuditEntry {
   id: string;
@@ -83,7 +85,7 @@ export default function AuditPage() {
             <tbody className="divide-y">
               {entries.map(e => (
                 <tr key={e.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3 text-sm text-muted-foreground">{new Date(e.timestamp).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-muted-foreground">{fmtDateTime(e.timestamp)}</td>
                   <td className="px-4 py-3">
                     <span className={'px-2 py-1 rounded-full text-xs font-medium ' + (ACTION_COLORS[e.action] || 'bg-muted')}>{e.action}</span>
                   </td>

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDateTime } from '@/lib/format-display';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -624,7 +626,7 @@ export default function SyncQueuePage() {
                     )}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {item.syncedAt ? new Date(item.syncedAt).toLocaleString() : '—'}
+                    {item.syncedAt ? fmtDateTime(item.syncedAt) : '—'}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex gap-2 justify-end">

@@ -65,7 +65,16 @@ export default async function TasksPage(props: {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tasks <span title="Create, assign, and track tasks across your team. Set due dates, priorities, and link tasks to leads, deals, or contacts." aria-label="About this section: Create, assign, and track tasks across your team. Set due dates, priorities, and link tasks to leads, deals, or contacts." className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle">?</span></h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Tasks{' '}
+            <span
+              title="Create, assign, and track tasks across your team. Set due dates, priorities, and link tasks to leads, deals, or contacts."
+              aria-label="About this section: Create, assign, and track tasks across your team. Set due dates, priorities, and link tasks to leads, deals, or contacts."
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle"
+            >
+              ?
+            </span>
+          </h1>
           <p className="text-muted-foreground">Manage your daily to-dos and action items.</p>
         </div>
         <div className="flex gap-2">
@@ -93,7 +102,8 @@ export default async function TasksPage(props: {
             <option value="DONE">Done</option>
           </select>
           <input type="hidden" name="page" value={currentPage} />
-          <button type="submit"
+          <button
+            type="submit"
             className="px-4 py-2 bg-secondary text-secondary-foreground text-sm font-medium rounded-md hover:bg-secondary/90 transition-colors"
           >
             Search
@@ -144,8 +154,11 @@ export default async function TasksPage(props: {
                   <td className="px-6 py-4 text-right flex justify-end gap-3">
                     <form action={toggleTaskStatusAction} className="inline">
                       <input type="hidden" name="taskId" value={task.id} />
-                      <button type="submit" className="text-muted-foreground hover:text-foreground transition-colors">
-                      {task.status === 'DONE' ? 'Reopen' : 'Complete'}
+                      <button
+                        type="submit"
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {task.status === 'DONE' ? 'Reopen' : 'Complete'}
                       </button>
                     </form>
                   </td>

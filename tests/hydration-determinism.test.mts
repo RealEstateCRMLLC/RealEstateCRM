@@ -31,15 +31,6 @@ const ALLOWED = [
   'src/app/(websites)/[domain]/page.tsx',
   'src/app/api/cron/mls-scrub/route.ts',
   'src/app/api/property-data/route.ts',
-  'src/app/dashboard/approvals/page.tsx',
-  'src/app/dashboard/audit/page.tsx',
-  'src/app/dashboard/contracts/page.tsx',
-  'src/app/dashboard/listings/page.tsx',
-  'src/app/dashboard/marketing-studio/page.tsx',
-  'src/app/dashboard/reporting/page.tsx',
-  'src/app/dashboard/social/page.tsx',
-  'src/app/dashboard/sync-queue/page.tsx',
-  'src/app/dashboard/vault/page.tsx',
   'src/components/MyPlusLeadsSettingsForm.tsx',
   'src/components/idx/IDXSearchWidget.tsx',
   'src/components/websites/AnalyticsTab.tsx',
@@ -84,8 +75,8 @@ test('no NEW bare toLocale*() calls outside the ratchet allowlist', () => {
 
 test('ratchet allowlist only shrinks and stays current', () => {
   assert.ok(
-    ALLOWED.length <= 19,
-    `Allowlist grew past its ceiling of 19 (27 at v0.67.73, 25 at v0.67.74, 19 at v0.67.75). Migrate files to fmt* helpers instead of adding entries.`,
+    ALLOWED.length <= 10,
+    `Allowlist grew past its ceiling of 10 (27 at v0.67.73, 25 at v0.67.74, 19 at v0.67.75, 10 at v0.67.76). Migrate files to fmt* helpers instead of adding entries.`,
   );
   // Every allowlisted entry must still exist and still violate — a stale entry
   // (fixed or deleted file) must be removed so the ratchet reflects reality.

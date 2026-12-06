@@ -85,7 +85,10 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] Shrink #1 (v0.67.74): SignClient.tsx + dashboard/deals/page.tsx migrated -> allowlist 27 to 25.
 - [x] Shrink #2 (v0.67.75): PortalListings, SearchAlertsWidget, WorkflowSessionsPanel, InvestmentCalculators,
       dashboard/tasks, dashboard/inbox migrated (+new fmtTime helper) -> allowlist 25 to 19.
-- [ ] Shrink the 19-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
+- [x] Shrink #3 (v0.67.76): all 9 dashboard list pages migrated (31 sites; the ratchet test caught 9 the
+      survey truncated away) -> allowlist 19 to 10. Also fixed reporting's fmtMoney self-recursion and the
+      silently-empty CSV export (data.summary never existed).
+- [ ] Shrink the 10-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
       the other instance-bearing detail surfaces (deals/[id], sign/[token]/SignClient, portal components),
       then dashboard list pages, then API/cron/lib files (timezone-fragile output but not hydration).
       Removing an entry is the only allowed direction — the test self-invalidates stale entries.
@@ -95,9 +98,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 ## Type-check debt (found v0.67.75, pre-existing)
 
 - [ ] next.config sets `typescript.ignoreBuildErrors: true`, so `next build` never fails on type errors —
-      `npx tsc --noEmit` is the only real gate and it currently reports 2 pre-existing errors in
-      `src/app/api/agentcore/route.ts:39` (string | undefined assigned to string) and
-      `src/app/api/ai/memory-settings/route.ts:53` (Activity create input shape). Both predate this cycle's
-      work (untouched by its diff). Fix both, then consider flipping ignoreBuildErrors off (owner decision —
-      it may expose more debt at once).
+      `npx tsc --noEmit` is the only real gate and it reports **42 errors across 8 files** (CORRECTED
+      v0.67.76 — the earlier "2 errors" note was a truncated-output artifact). Distribution:
+      media-pipeline/image-workflow.tsx (16), api/imports/route.ts (5), lib/actions/imports.ts (2),
+      LeadTableClient.tsx (2), lib/voice.ts (1), workflows/workflow-screen.tsx (1),
+      settings/BrandingSettings.tsx (1), _archive/LeadQuickActions.tsx (1), + api/agentcore:39 and
+      api/ai/memory-settings:53 seen earlier. Work them top-down; then consider flipping
+      ignoreBuildErrors off (owner decision).
 - [x] tsconfig now excludes `node_modules.bak*` (nondestructive backup trees were being typechecked).

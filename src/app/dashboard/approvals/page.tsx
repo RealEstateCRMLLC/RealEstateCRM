@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate } from '@/lib/format-display';
 
 interface Approval {
   id: string;
@@ -139,7 +141,7 @@ export default function ApprovalsPage() {
                       </p>
                     )}
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      Created {new Date(item.createdAt).toLocaleDateString()}
+                      Created {fmtDate(item.createdAt)}
                     </p>
                   </div>
 
