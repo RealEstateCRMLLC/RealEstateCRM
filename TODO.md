@@ -52,9 +52,12 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] **Link integrity audit** (`scripts/link-audit.mjs`, NEW): 41/41 internal hrefs resolve after fixing the
       tenant-blog back-link (was hardcoded `/blog`, now `/{domain}/blog`). Baseline is green — run this after
       any route or navigation change; candidate for the deploy gate/CI.
-- [ ] **API-without-UI sweep** (next gap lens): enumerate `src/app/api/**` routes and verify each has a UI
-      consumer or is a documented external surface (webhooks/cron/MCP exempt). The cloud-fn smoke already
-      proved leads CRUD + read-marker + crm-records 404 semantics.
+- [x] **API-without-UI sweep** (DONE v0.67.58): all 90 routes classified — UI-consumed (fetch or Server
+      Action), external service surface (Bearer/SECRET auth), scheduled job, or documented disarm
+      (/billing/checkout, v0.66.1). Zero orphaned backends, zero missing UI. Method: static-route literal
+      grep for UI consumers + auth-shape classification (session vs Bearer/SECRET) for zero-hit routes;
+      dynamic routes verified live by the cloud-fn smoke + isolation probes. NOTE: /api/voice-settings and
+      /api/search-alerts are intentionally kept REST alternates — their widgets use Server Actions.
 - [ ] **Dynamic route instance registry** (carried P2): `[param]` routes (`/site/[slug]`, `/[domain]`) still
       need manifest instances for the CDP audit's coverage matrix (route walkers skip param dirs).
 - [ ] **Authed 52-page QA sweep** — unchanged blocker: admin password in muse.ai vault secure card.

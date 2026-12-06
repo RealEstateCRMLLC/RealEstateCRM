@@ -1,3 +1,19 @@
+## v0.67.58 (2026-12-02)
+
+### API-without-UI sweep complete: all 90 routes classified, zero gaps
+
+- **Section 3 deliverable (second gap lens) done.** Every `src/app/api/**` route (90 total) now classifies as:
+  (a) UI-consumed via fetch or Server Action, (b) external service surface with Bearer/SECRET token auth
+  (`/agents/handshake`, `/integrations/leads|content|foreclosure|media`, `/integrations/trigger/*`,
+  `/lead-gen/social`, `/webhooks/voice`, `/billing/webhook`, `/esign/sign/[token]`, `/contentplanner/[...path]`),
+  (c) scheduled job (`/cron/mls-scrub`, `/cron/myplusleads`), or (d) intentionally disarmed
+  (`/billing/checkout` — documented "Disarmed in v0.66.1"). **No orphaned backend, no missing UI.**
+- Two REST routes are deliberately superseded by Server Actions (`/api/voice-settings`, `/api/search-alerts` —
+  the widgets call `saveVoiceSettingsAction` / `createSearchAlertAction`): kept as the external/alternate
+  surface per the retention doctrine, noted so they aren't mistaken for dead code.
+- Auth-shape classification method recorded in TODO.md: session-auth = user surface; Bearer/SECRET = service
+  surface. Verified live for the leads dynamic routes by the cloud-fn smoke + isolation probes.
+
 ## v0.67.57 (2026-12-02)
 
 ### Vision-gap sweep (Section 3) + link-integrity audit + tenant-blog back-link fix
