@@ -6,7 +6,7 @@ import prisma from '@/lib/prisma';
 import { fmtDate } from '@/lib/format-display';
 import type { Prisma } from '@prisma/client';
 import AddTaskModal from '@/components/AddTaskModal';
-import { addTaskAction, toggleTaskStatusAction } from '@/lib/actions/task';
+import { addTaskAction, toggleTaskStatusFormAction } from '@/lib/actions/task';
 import Link from 'next/link';
 import {} from '@/lib/permissions';
 
@@ -152,10 +152,11 @@ export default async function TasksPage(props: {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right flex justify-end gap-3">
-                    {/* React 19's form action type is void-returning; the result was unused. */}
-                    <form action={async (formData) => {
-                      await toggleTaskStatusAction(formData);
-                    }} className="inline">
+                    {/* v0.67.89: the form action must be the MODULE-LEVEL 'use server' wrapper.
+                        An inline async arrow here is not serialized as a server action and dies at
+                        the client boundary ("Functions cannot be passed directly to Client
+                        Components") — the prod RSC render error this page was throwing on every render. */}
+                    <form action={toggleTaskStatusFormAction} className="inline">
                       <input type="hidden" name="taskId" value={task.id} />
                       <button
                         type="submit"

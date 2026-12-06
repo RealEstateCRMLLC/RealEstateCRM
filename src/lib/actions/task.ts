@@ -203,6 +203,22 @@ export async function deleteTaskAction(formData: FormData) {
   }
 }
 
+/**
+ * Form-action adapter (v0.67.89) — WHY THIS EXISTS: React 19's <form action> prop is
+ * void-returning, so the tasks page previously wrapped this action in an inline async
+ * arrow. INLINE ARROWS ARE NOT COMPILED INTO SERVER-ACTION REFERENCES in this Next 16
+ * setup: the RSC serializer hits the raw closure and dies at the client boundary with
+ * "Functions cannot be passed directly to Client Components" (digest 1789005304 — the
+ * production RSC render error behind the /dashboard/tasks audit finding, fired on every
+ * render). A MODULE-LEVEL function in a 'use server' module serializes as a proper
+ * server-action reference and works from both <form action> and client onClick handlers.
+ * The result is intentionally discarded on the form path (matches the old inline
+ * wrapper's behavior; the page revalidates and shows the toggled state).
+ */
+export async function toggleTaskStatusFormAction(formData: FormData): Promise<void> {
+  await toggleTaskStatusAction(formData);
+}
+
 export async function toggleTaskStatusAction(formData: FormData) {
   const session = await getServerSession(authOptions);
   const access = await requireWorkspaceAccess(session);

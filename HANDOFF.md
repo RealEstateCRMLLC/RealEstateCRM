@@ -1166,3 +1166,19 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   (shared validDate gate). Regression pin in hydration-determinism.test.mts (287 tests).
 - NOTE for successors: an RSC render error on a listing/table page whose rows carry dates or numbers is
   almost always a data-shape edge in a formatting helper — check the helper before suspecting the row.
+
+
+## v0.67.89 — tasks RSC error root-caused (inline form-action serialization) (2026-12-02, pi lane)
+
+- DIAGNOSTIC ROUTE (durable): a production-redacted "Server Components render" error carries a digest.
+  The full stack lives SERVER-SIDE in the PM2 error logs (`ssh hetzner`, ~/.pm2/logs/*-error.log) — grep
+  for the digest. That is how digest 1789005304 was identified: "Functions cannot be passed directly to
+  Client Components" on props {action, className, children}.
+- RULE: never use inline `action={async (formData) => ...}` arrows on <form> in SERVER components — they
+  are not compiled into server-action references and the RSC serializer throws. Use a module-level
+  function in a 'use server' file (void-returning wrapper is fine). Enforced by the new guard test in
+  tests/hydration-determinism.test.mts (client components exempt).
+- EmailForm.tsx now carries an explicit 'use client' (it had hooks and relied on transitive client
+  imports — a latent boundary break).
+- Interact-audit results now persist to scripts/cdp-interact-audit.results.json (parity with the console
+  audit) — query findings across runs instead of trusting stdout.

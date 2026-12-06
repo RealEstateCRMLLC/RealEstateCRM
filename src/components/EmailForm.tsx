@@ -1,3 +1,10 @@
+// Client component: uses useState/useRef and closes over toast. The directive was
+// implicit (worked only because every importer happened to be client-side) — v0.67.89
+// makes it explicit so a future server-component import cannot silently break the
+// boundary. Its inline form `action` arrow is SAFE here: client-component props never
+// cross the RSC serialization boundary (see the guard in hydration-determinism.test.mts).
+'use client';
+
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { sendEmailAction } from '@/lib/actions/email';

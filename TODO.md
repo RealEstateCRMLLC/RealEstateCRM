@@ -15,6 +15,9 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       HANDOFF). team route hardened: corrupt cookie -> 401, bad body -> 400. Suite 286/286.
 - [x] Advisory ratchet CLOSED (v0.67.86): eslint 0 warnings (13 <img> = documented architecture override;
       1 = lucide Image icon false positive, renamed ImageIcon; glob-escape lesson recorded).
+- [x] /dashboard/tasks RSC render error root-caused & fixed (v0.67.89): inline form-action arrows are not
+      server-action references (digest 1789005304) — module-level 'use server' wrapper; guard test added.
+- [x] Interact-audit results persistence (v0.67.89): parity with the console audit; findings queryable.
 - [x] Display helpers made TOTAL (v0.67.88): bad data renders '--' instead of RangeError-crashing an RSC
       subtree (live /dashboard/tasks finding). Class-killing fix + regression pin.
 - [x] Test gate formalized in deploy chain (v0.67.87): deploy/test-gate.sh — mandatory full live suite

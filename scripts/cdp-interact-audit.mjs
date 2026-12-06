@@ -322,6 +322,34 @@ for (const route of allRoutes) {
 cdp.send('Page.close').catch(() => {});
 cdp.close();
 
+// v0.67.89: persist results — parity with scripts/cdp-console-audit.results.json.
+// WHY: without this, interact findings are stdout-only and unqueryable across runs
+// (cost real triage time this session when 10 problem pages couldn't be diffed
+// between runs). Single-run snapshot shape {origin, at, pages, summary} mirrors
+// the console audit's convention. Persistence must never fail the audit itself.
+try {
+  fs.writeFileSync(
+    new URL('./cdp-interact-audit.results.json', import.meta.url),
+    JSON.stringify(
+      {
+        origin: ORIGIN,
+        at: new Date().toISOString(),
+        pages: results,
+        summary: {
+          total: results.length,
+          dirty: results.filter((r) => r.problems.length).length,
+          clean: results.filter((r) => !r.problems.length).length,
+        },
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log('(results persisted: scripts/cdp-interact-audit.results.json)');
+} catch (e) {
+  console.log(`(results persist skipped: ${e.message})`);
+}
+
 const dirty = results.filter((r) => r.problems.length);
 console.log(`\nINTERACT AUDIT: ${results.length - dirty.length}/${results.length} pages clean`);
 process.exit(dirty.length === 0 ? 0 : 1);

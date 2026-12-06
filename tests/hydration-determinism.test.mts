@@ -55,6 +55,32 @@ test('format-display helpers are TOTAL (never throw on bad input)', () => {
   assert.equal(fmtDate(new Date('2026-12-02T17:04:00Z')), '12/2/2026');
 });
 
+test('no inline async arrows as <form action> in server components (RSC serialization guard)', () => {
+  // Regression pin for digest 1789005304 (HANDOFF v0.67.89): an inline `action={async (formData) => ...}`
+  // in a SERVER component is not compiled into a server-action reference — the RSC serializer dies at
+  // the client boundary ("Functions cannot be passed directly to Client Components") and the page
+  // throws a production-redacted RSC render error on EVERY render. Pass a module-level 'use server'
+  // function instead. Client components are exempt: their props never cross the RSC boundary.
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.name.endsWith('.tsx')) {
+        const src = fs.readFileSync(full, 'utf8');
+        // Real directive semantics: 'use client' may follow leading comments/blank
+        // lines — strip them before matching (a byte-0 regex false-positived EmailForm).
+        const head = src.replace(/^\s*(\/\/[^\n]*|\/\*[\s\S]*?\*\/|\s*)/gm, '');
+        if (/^['"]use client['"]/.test(head)) continue; // client components may close over state
+        const m = src.match(/action=\{async/g);
+        if (m) offenders.push(`${full} (${m.length})`);
+      }
+    }
+  };
+  walk(path.join(repoRoot, 'src'));
+  assert.deepEqual(offenders, [], `inline form-action arrows in server components: ${offenders.join(', ')}`);
+});
+
 test('no NEW bare toLocale*() calls outside the ratchet allowlist', () => {
   const offenders = [];
   const allowed = new Set(ALLOWED.map((p) => path.join(repoRoot, p)));

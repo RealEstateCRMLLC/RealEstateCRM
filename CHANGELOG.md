@@ -1,3 +1,23 @@
+## v0.67.89 (2026-12-02)
+
+### /dashboard/tasks RSC render error ROOT-CAUSED & fixed (inline form-action serialization) + guard rail
+
+- **Server-side diagnosis via PM2 logs** (client redaction hid it): `digest 1789005304` —
+  "Functions cannot be passed directly to Client Components" with props `{action: function action,
+  className, children}`, fired on EVERY render. Root cause: batch #4's "void-returning" fix wrapped the
+  imported server action in an **inline async arrow** (`action={async (formData) => ...}`) to satisfy
+  React 19's `void | Promise<void>` form-action type — but inline arrows are NOT compiled into
+  server-action references here; the RSC serializer dies at the client boundary with the raw closure.
+- **Fix**: module-level `toggleTaskStatusFormAction` (void wrapper) in the `'use server'` actions file —
+  serializes as a proper action reference; the page passes it directly. The client consumer of
+  `toggleTaskStatusAction` is untouched.
+- **Regression guard**: `hydration-determinism.test.mts` scans all of `src/` and fails on inline
+  `action={async` arrows in server components (client components exempt — their props never cross the
+  boundary). First run caught a second latent hazard: `EmailForm.tsx` used hooks with NO `'use client'`
+  directive (worked only via transitive client imports) — directive now explicit. 288 tests.
+- **Also in this build**: interact-audit results persistence (parity with the console audit) — findings
+  are now queryable across runs (`scripts/cdp-interact-audit.results.json`).
+
 ## v0.67.88 (2026-12-02)
 
 ### Display helpers are now TOTAL functions (class-killing fix for data-dependent RSC render errors)
