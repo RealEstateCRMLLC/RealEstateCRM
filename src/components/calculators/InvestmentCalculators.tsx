@@ -9,6 +9,8 @@ import { useMemo, useState } from 'react';
 import { analyzeBuyer, analyzeSeller, fmtUSD, fmtPct, buyerPriceForDSCR, buyerPriceForCashOnCash, buyerPriceForAffordability, buyerPriceForPayment, sellerPriceForNet, priceGame, estimatedAnnualTax, taxRatePctFromRecord, integrityPrice, fiveYearPath } from '@/lib/calculators';
 import { useEffect, useRef } from 'react';
 import { Home, Calculator as CalcIcon, Landmark, KeyRound, Target, ImagePlus, Search, Check, Loader2 } from 'lucide-react';
+// Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtNum } from '@/lib/format-display';
 
 type Mode = 'buyer' | 'seller';
 
@@ -293,7 +295,7 @@ export default function InvestmentCalculators(props: { defaultMode?: Mode; compa
                 <Stat label="Market value" value={rec.marketValue ? fmtUSD(rec.marketValue) : '--'} sub={'Assessed ' + (rec.assessedValue ? fmtUSD(rec.assessedValue) : '--')} />
                 <Stat label="Taxable value" value={rec.taxableValue ? fmtUSD(rec.taxableValue) : '--'} sub={'Est. tax ' + fmtUSD(estimatedAnnualTax(rec.taxableValue || 0)) + '/yr'} />
                 <Stat label="Last sale" value={rec.lastSalePrice ? fmtUSD(rec.lastSalePrice) : '--'} sub={rec.lastSaleDate || ''} />
-                <Stat label="Beds / Baths" value={(rec.bedrooms ?? '--') + ' / ' + (rec.bathrooms ?? '--')} sub={(rec.squareFeet ? Number(rec.squareFeet).toLocaleString() + ' sq ft' : '')} />
+                <Stat label="Beds / Baths" value={(rec.bedrooms ?? '--') + ' / ' + (rec.bathrooms ?? '--')} sub={(rec.squareFeet ? fmtNum(Number(rec.squareFeet)) + ' sq ft' : '')} />
                 <Stat label="Year built" value={rec.yearBuilt || '--'} sub={rec.propertyType || ''} />
                 <Stat label="Lot size" value={rec.lotSize ?? '--'} sub={rec.homestead !== undefined ? 'Homestead: ' + String(rec.homestead) : ''} />
                 <Stat label="Owner of record" value={rec.owner || '--'} sub={'Tax year ' + (rec.taxYear || '--')} />
@@ -350,7 +352,7 @@ export default function InvestmentCalculators(props: { defaultMode?: Mode; compa
               <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-extrabold">{l.address}{l.city ? ', ' + l.city : ''}</span><span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-bold">{l.status} - MLS# {l.mlsNumber || '--'}</span></div>
               <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Stat label="List price" value={l.listPrice ? fmtUSD(l.listPrice) : '--'} sub={(l.daysOnMarket ?? '--') + ' days on market'} />
-                <Stat label="Beds / Baths" value={(l.bedrooms ?? '--') + ' / ' + (l.bathrooms ?? '--')} sub={(l.squareFeet ? Number(l.squareFeet).toLocaleString() + ' sq ft' : '')} />
+                <Stat label="Beds / Baths" value={(l.bedrooms ?? '--') + ' / ' + (l.bathrooms ?? '--')} sub={(l.squareFeet ? fmtNum(Number(l.squareFeet)) + ' sq ft' : '')} />
                 <Stat label="Year / Type" value={l.yearBuilt || '--'} sub={l.propertyType || ''} />
                 <Stat label="Sold price" value={l.soldPrice ? fmtUSD(l.soldPrice) : '--'} sub={l.soldDate ? String(l.soldDate).slice(0, 10) : ''} />
               </div>

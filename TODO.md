@@ -83,9 +83,21 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] LeadDetailLayoutClient.tsx migrated to src/lib/format-display.ts helpers (12 bare toLocale*() calls
       eliminated; React #418 hydration mismatches on lead detail pages fixed).
 - [x] Shrink #1 (v0.67.74): SignClient.tsx + dashboard/deals/page.tsx migrated -> allowlist 27 to 25.
-- [ ] Shrink the 25-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
+- [x] Shrink #2 (v0.67.75): PortalListings, SearchAlertsWidget, WorkflowSessionsPanel, InvestmentCalculators,
+      dashboard/tasks, dashboard/inbox migrated (+new fmtTime helper) -> allowlist 25 to 19.
+- [ ] Shrink the 19-file allowlist in tests/hydration-determinism.test.mts toward zero. Priority order:
       the other instance-bearing detail surfaces (deals/[id], sign/[token]/SignClient, portal components),
       then dashboard list pages, then API/cron/lib files (timezone-fragile output but not hydration).
       Removing an entry is the only allowed direction — the test self-invalidates stale entries.
 - [ ] Per-tenant / per-viewer timezone display is an owner decision; until then DISPLAY_TZ is pinned
       (America/Detroit) so every viewer sees identical, broker-office-local time and hydration always matches.
+
+## Type-check debt (found v0.67.75, pre-existing)
+
+- [ ] next.config sets `typescript.ignoreBuildErrors: true`, so `next build` never fails on type errors —
+      `npx tsc --noEmit` is the only real gate and it currently reports 2 pre-existing errors in
+      `src/app/api/agentcore/route.ts:39` (string | undefined assigned to string) and
+      `src/app/api/ai/memory-settings/route.ts:53` (Activity create input shape). Both predate this cycle's
+      work (untouched by its diff). Fix both, then consider flipping ignoreBuildErrors off (owner decision —
+      it may expose more debt at once).
+- [x] tsconfig now excludes `node_modules.bak*` (nondestructive backup trees were being typechecked).

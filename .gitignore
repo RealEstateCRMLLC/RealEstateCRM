@@ -78,3 +78,6 @@ _staging/
 
 # Dev/build caches (regenerable; never commit)
 .next*
+
+# Nondestructive node_modules backups (moved aside during repair installs)
+node_modules.bak*/

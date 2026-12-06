@@ -1,3 +1,19 @@
+## v0.67.75 (2026-12-02)
+
+### Ratchet shrink #2 — 6 user-visible surfaces on deterministic formatting + one silent-swallow fix
+
+- **Migrated to src/lib/format-display.ts helpers** (8 bare locale-dependent calls eliminated):
+  portal/PortalListings.tsx (prices, sqft), SearchAlertsWidget.tsx (price-range summary),
+  WorkflowSessionsPanel.tsx (session dates), calculators/InvestmentCalculators.tsx (sqft, x2),
+  dashboard/tasks/page.tsx (due dates), dashboard/inbox/page.tsx (timestamps).
+- **New `fmtTime` helper** (pinned locale+tz) — inbox renders date and time as separate expressions;
+  its `toLocaleTimeString([], {hour,minute})` was locale-default + implicit timezone, same mismatch class.
+- **Hydration ratchet: allowlist 25 -> 19**, ceiling lowered (cannot regress). 4 shrinks remain of the
+  original 27-file debt list (portal + widgets + calculators + list pages batch done this cycle).
+- **Bug fix (pi-lens stop-level):** SearchAlertsWidget.tsx silently swallowed malformed alert-criteria
+  JSON in an empty catch — kept the graceful default-render fallback but it now logs a warning trace.
+- Suite: 279 tests, 277 pass, 0 fail.
+
 ## v0.67.74 (2026-12-02)
 
 ### Edge CDP :9222 function-testing pass + console-audit results persistence + ratchet shrink #1

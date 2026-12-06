@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSearchAlertAction, deleteSearchAlertAction } from '@/lib/actions/alert';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtNum } from '@/lib/format-display';
 
 declare global {
   interface Window {
@@ -251,7 +253,15 @@ export default function SearchAlertsWidget({
             } = {};
             try {
               parsedCriteria = JSON.parse(alert.criteria);
-            } catch (e) {}
+            } catch (parseErr) {
+              // Malformed criteria JSON is a data-quality problem, not a crash: keep
+              // the graceful fallback (empty criteria -> "Any"/default rendering),
+              // but leave a trace instead of silently swallowing the parse error.
+              console.warn(
+                'SearchAlertsWidget: alert criteria is not valid JSON — rendering defaults',
+                String(parseErr),
+              );
+            }
 
             const activeChannels = [];
             if (parsedCriteria.channels?.email) activeChannels.push('Email');
@@ -279,7 +289,7 @@ export default function SearchAlertsWidget({
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {parsedCriteria.minPrice || parsedCriteria.maxPrice ? (
-                      `Price: $${parsedCriteria.minPrice?.toLocaleString() || '0'} - $${parsedCriteria.maxPrice?.toLocaleString() || 'Any'} • `
+                      `Price: $${parsedCriteria.minPrice != null ? fmtNum(parsedCriteria.minPrice) : '0'} - $${parsedCriteria.maxPrice != null ? fmtNum(parsedCriteria.maxPrice) : 'Any'} • `
                     ) : null}
                     Beds: {parsedCriteria.beds || 'Any'} • Baths: {parsedCriteria.baths || 'Any'}
                   </p>

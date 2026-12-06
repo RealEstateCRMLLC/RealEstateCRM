@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate } from '@/lib/format-display';
 
 interface WorkflowSession {
   id: string;
@@ -238,7 +240,7 @@ export default function WorkflowSessionsPanel() {
                       {addressSummary ? ` · ${addressSummary}` : ''}
                       {draft.saleDate ? ` · Sale: ${draft.saleDate}` : ''}
                       {' · Updated '}
-                      {new Date(s.updatedAt).toLocaleDateString()}
+                      {fmtDate(s.updatedAt)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">

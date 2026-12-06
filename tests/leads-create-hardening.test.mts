@@ -26,7 +26,11 @@ const post = route.slice(route.indexOf('export async function POST'));
 test('array tags are coerced to the comma-separated column, never passed raw', () => {
   // The coercion must handle the natural client shape (array of strings).
   assert.match(post, /Array\.isArray\(tags\)/, 'array shape must be accepted');
-  assert.match(post, /tags\.map\(\(t\) => String\(t\)\)\.join\(','\)/, 'array must join into the String column');
+  assert.match(
+    post,
+    /tags\.map\(\(t\) => String\(t\)\)\.join\(','\)/,
+    'array must join into the String column',
+  );
   // The old bug: a raw `tags` variable flowed into prisma.lead.create data.
   assert.doesNotMatch(post, /tags: tags \|\| null/, 'raw tags passthrough must stay gone');
   // Non-string, non-array tags must be a clear 400, not a Prisma 500.
@@ -36,7 +40,11 @@ test('array tags are coerced to the comma-separated column, never passed raw', (
 test('geocode enrichment cannot fail lead creation', () => {
   // geocodeAddress must be wrapped in its own try/catch with a null fallback.
   assert.match(post, /catch \{\s*coords = null;/, 'geocode failures must fall back to null coords');
-  assert.doesNotMatch(post, /const coords = address \? await geocodeAddress\(address\) : null/, 'uncaught geocode await must stay gone');
+  assert.doesNotMatch(
+    post,
+    /const coords = address \? await geocodeAddress\(address\) : null/,
+    'uncaught geocode await must stay gone',
+  );
 });
 
 test('non-string free-text fields reject with 400 before Prisma', () => {

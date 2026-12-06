@@ -255,14 +255,20 @@ for (const route of allRoutes) {
   const issues = [];
   const handler = (msg) => {
     if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
-      const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300);
+      const text = (msg.params.args || [])
+        .map((a) => a.value ?? a.description ?? '')
+        .join(' ')
+        .slice(0, 300);
       issues.push(`console ${text}`);
     } else if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params.exceptionDetails || {};
       // Keep the Error's stack head (first lines carry the message + real
       // component frames) — `text` alone is just "Uncaught" and useless for
       // triage (same capture lesson as the #310 hunt in cdp-console-audit).
-      const desc = ((d.exception && d.exception.description) || d.text || '').split('\n').slice(0, 22).join(' ⏎ ');
+      const desc = ((d.exception && d.exception.description) || d.text || '')
+        .split('\n')
+        .slice(0, 22)
+        .join(' ⏎ ');
       // React 19 keeps the component name OUT of the JS stack for hook-count
       // mismatches (the stack is pure ReactDOM frames) but attaches an owner /
       // component stack to the error object — surface it from CDP's exception
@@ -272,14 +278,20 @@ for (const route of allRoutes) {
           (p) => p.name === 'componentStack' || p.name === 'ownerStack',
         ) || {}
       ).value;
-      issues.push(`except ${desc}${owner ? ` ⟶ OWNER:${String(owner).slice(0, 500)}` : ''}`.slice(0, 1800));
+      issues.push(
+        `except ${desc}${owner ? ` ⟶ OWNER:${String(owner).slice(0, 500)}` : ''}`.slice(0, 1800),
+      );
     }
   };
   cdp.on(handler);
   await cdp.send('Page.navigate', { url });
   await sleep(3500);
   const run = async (expression) => {
-    const r = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    const r = await cdp.send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
     try {
       return JSON.parse(r?.result?.value || '{}');
     } catch {
@@ -302,7 +314,9 @@ for (const route of allRoutes) {
   ];
   const stats = `modals:${modals.opened} tabs:${tabsR.tabs} search:${search.probed} gates:${gates.gates}`;
   results.push({ route, stats, problems });
-  console.log(`${problems.length ? '✗' : '✓'} ${route}  ${stats}${problems.length ? `  PROBLEMS ${problems.length}` : ''}`);
+  console.log(
+    `${problems.length ? '✗' : '✓'} ${route}  ${stats}${problems.length ? `  PROBLEMS ${problems.length}` : ''}`,
+  );
   for (const p of problems.slice(0, 4)) console.log(`    ${p}`);
 }
 cdp.send('Page.close').catch(() => {});

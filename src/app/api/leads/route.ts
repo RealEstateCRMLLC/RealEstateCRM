@@ -104,11 +104,23 @@ export async function POST(request: NextRequest) {
     } else if (typeof tags === 'string') {
       tagString = tags;
     } else if (tags != null) {
-      return NextResponse.json({ error: 'tags must be a string or array of strings' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'tags must be a string or array of strings' },
+        { status: 400 },
+      );
     }
     // Remaining free-text fields: reject non-strings explicitly so a bad
     // payload gets a 400 with a message instead of a Prisma cast 500.
-    for (const [k, v] of Object.entries({ lastName, email, phone, address, type, source, status, notes })) {
+    for (const [k, v] of Object.entries({
+      lastName,
+      email,
+      phone,
+      address,
+      type,
+      source,
+      status,
+      notes,
+    })) {
       if (v != null && typeof v !== 'string') {
         return NextResponse.json({ error: `${k} must be a string` }, { status: 400 });
       }
@@ -165,7 +177,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ lead: { ...lead, latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null } }, { status: 201 });
+    return NextResponse.json(
+      {
+        lead: { ...lead, latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null },
+      },
+      { status: 201 },
+    );
   } catch (error: any) {
     console.error('POST /api/leads error:', error);
     return NextResponse.json({ error: 'Failed to create lead' }, { status: 500 });

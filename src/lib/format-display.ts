@@ -23,7 +23,20 @@ export function fmtDate(value: string | number | Date): string {
 
 /** Date + time, pinned locale+tz: '12/2/2026, 3:04 PM' */
 export function fmtDateTime(value: string | number | Date): string {
-  return new Date(value).toLocaleString(DISPLAY_LOCALE, { timeZone: DISPLAY_TZ, dateStyle: 'medium', timeStyle: 'short' });
+  return new Date(value).toLocaleString(DISPLAY_LOCALE, {
+    timeZone: DISPLAY_TZ,
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}
+
+/** Time only, pinned locale+tz, 24h-style 2-digit pairs: '3:04 PM' */
+export function fmtTime(value: string | number | Date): string {
+  return new Date(value).toLocaleTimeString(DISPLAY_LOCALE, {
+    timeZone: DISPLAY_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 /** Plain number grouping: '1,234,567' */

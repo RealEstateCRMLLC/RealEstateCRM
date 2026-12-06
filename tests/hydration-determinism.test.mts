@@ -34,20 +34,14 @@ const ALLOWED = [
   'src/app/dashboard/approvals/page.tsx',
   'src/app/dashboard/audit/page.tsx',
   'src/app/dashboard/contracts/page.tsx',
-  'src/app/dashboard/inbox/page.tsx',
   'src/app/dashboard/listings/page.tsx',
   'src/app/dashboard/marketing-studio/page.tsx',
   'src/app/dashboard/reporting/page.tsx',
   'src/app/dashboard/social/page.tsx',
   'src/app/dashboard/sync-queue/page.tsx',
-  'src/app/dashboard/tasks/page.tsx',
   'src/app/dashboard/vault/page.tsx',
   'src/components/MyPlusLeadsSettingsForm.tsx',
-  'src/components/SearchAlertsWidget.tsx',
-  'src/components/WorkflowSessionsPanel.tsx',
-  'src/components/calculators/InvestmentCalculators.tsx',
   'src/components/idx/IDXSearchWidget.tsx',
-  'src/components/portal/PortalListings.tsx',
   'src/components/websites/AnalyticsTab.tsx',
   'src/lib/actions/showing.ts',
   'src/lib/calculators.ts',
@@ -90,8 +84,8 @@ test('no NEW bare toLocale*() calls outside the ratchet allowlist', () => {
 
 test('ratchet allowlist only shrinks and stays current', () => {
   assert.ok(
-    ALLOWED.length <= 25,
-    `Allowlist grew past its ceiling of 25 (27 at v0.67.73, shrunk to 25 at v0.67.74). Migrate files to fmt* helpers instead of adding entries.`,
+    ALLOWED.length <= 19,
+    `Allowlist grew past its ceiling of 19 (27 at v0.67.73, 25 at v0.67.74, 19 at v0.67.75). Migrate files to fmt* helpers instead of adding entries.`,
   );
   // Every allowlisted entry must still exist and still violate — a stale entry
   // (fixed or deleted file) must be removed so the ratchet reflects reality.
@@ -114,7 +108,7 @@ test('format-display helpers exist and pin locale + timezone', () => {
   const src = fs.readFileSync(path.join(repoRoot, 'src/lib/format-display.ts'), 'utf8');
   assert.ok(src.includes(`DISPLAY_LOCALE = 'en-US'`), 'DISPLAY_LOCALE pinned to en-US');
   assert.ok(src.includes(`DISPLAY_TZ = 'America/Detroit'`), 'DISPLAY_TZ pinned');
-  for (const fn of ['fmtDate', 'fmtDateTime', 'fmtNum', 'fmtMoney']) {
+  for (const fn of ['fmtDate', 'fmtDateTime', 'fmtTime', 'fmtNum', 'fmtMoney']) {
     assert.ok(src.includes(`function ${fn}(`), `${fn} exported`);
   }
 });

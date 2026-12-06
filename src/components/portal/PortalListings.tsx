@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtMoney, fmtNum } from '@/lib/format-display';
 
 interface Listing {
   id: string;
@@ -46,14 +48,14 @@ export default function PortalListingsClient() {
           </div>
           <div className="p-4">
             <div className="font-semibold text-lg">
-              {l.listPrice ? '$' + l.listPrice.toLocaleString() : 'Price TBD'}
+              {l.listPrice ? fmtMoney(l.listPrice) : 'Price TBD'}
             </div>
             <div className="text-sm text-muted-foreground">{l.address}</div>
             <div className="text-sm text-muted-foreground">{l.city}, {l.state}</div>
             <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
               {l.bedrooms && <span>{l.bedrooms} bd</span>}
               {l.bathrooms && <span>{l.bathrooms} ba</span>}
-              {l.squareFeet && <span>{l.squareFeet.toLocaleString()} sqft</span>}
+              {l.squareFeet && <span>{fmtNum(l.squareFeet)} sqft</span>}
             </div>
           </div>
         </div>

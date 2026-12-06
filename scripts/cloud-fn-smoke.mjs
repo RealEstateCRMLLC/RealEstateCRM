@@ -75,7 +75,12 @@ async function login() {
   jar.store(r);
   if (!r.ok) return null;
   const { csrfToken } = await r.json();
-  const body = new URLSearchParams({ csrfToken, password: adminPw, json: 'true', email: adminEmail });
+  const body = new URLSearchParams({
+    csrfToken,
+    password: adminPw,
+    json: 'true',
+    email: adminEmail,
+  });
   r = await fetch(`${ORIGIN}/api/auth/callback/credentials`, {
     method: 'POST',
     redirect: 'manual',
@@ -110,10 +115,18 @@ const payload = {
 
 try {
   // 1. CREATE
-  let r = await fetch(`${ORIGIN}/api/leads`, { method: 'POST', headers: H, body: JSON.stringify(payload) });
+  let r = await fetch(`${ORIGIN}/api/leads`, {
+    method: 'POST',
+    headers: H,
+    body: JSON.stringify(payload),
+  });
   const created = await r.json().catch(() => null);
   createdId = created?.id || created?.lead?.id || null;
-  check('POST /api/leads creates', r.ok && !!createdId, `status ${r.status} id ${createdId || 'none'}`);
+  check(
+    'POST /api/leads creates',
+    r.ok && !!createdId,
+    `status ${r.status} id ${createdId || 'none'}`,
+  );
 
   if (createdId) {
     // 2. LIST — the fresh record must be findable by its marker email
@@ -143,7 +156,9 @@ try {
   //    verb, so the sweep is the ssh maintenance script scripts/cloud-fn-cleanup.sh.
   //    Record the id so a leak is always attributable and sweepable.
   if (createdId) {
-    console.log(`CLEANUP: lead ${createdId} carries ${MARK} — swept by scripts/cloud-fn-cleanup.sh`);
+    console.log(
+      `CLEANUP: lead ${createdId} carries ${MARK} — swept by scripts/cloud-fn-cleanup.sh`,
+    );
   }
 }
 

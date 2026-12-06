@@ -3,17 +3,17 @@ import prisma from '@/lib/prisma';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
-export default async function TenantBlogPostPage({ params }: { params: Promise<{ domain: string, slug: string }> }) {
+export default async function TenantBlogPostPage({
+  params,
+}: {
+  params: Promise<{ domain: string; slug: string }>;
+}) {
   const { domain, slug } = await params;
 
   const tenantSite = await prisma.landingPage.findFirst({
     where: {
-      OR: [
-        { customDomain: domain },
-        { subdomain: domain },
-        { slug: domain }
-      ]
-    }
+      OR: [{ customDomain: domain }, { subdomain: domain }, { slug: domain }],
+    },
   });
 
   if (!tenantSite) {
@@ -24,9 +24,9 @@ export default async function TenantBlogPostPage({ params }: { params: Promise<{
     where: {
       slug: slug,
       workspaceId: tenantSite.workspaceId,
-      isPublished: true
+      isPublished: true,
     },
-    include: { author: { select: { name: true, image: true } } }
+    include: { author: { select: { name: true, image: true } } },
   });
 
   if (!post) {
@@ -39,7 +39,10 @@ export default async function TenantBlogPostPage({ params }: { params: Promise<{
         {/* Domain-scoped target: a bare /blog yanks the reader off their tenant
             site to the root (404 or another tenant's catch-all). This page runs
             under (websites)/[domain], so the index lives at /{domain}/blog. */}
-        <Link href={`/${domain}/blog`} className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+        <Link
+          href={`/${domain}/blog`}
+          className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+        >
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Blog
         </Link>
       </div>
@@ -51,16 +54,26 @@ export default async function TenantBlogPostPage({ params }: { params: Promise<{
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden">
               {post.author?.image ? (
-                <img src={post.author.image} alt={post.author.name || 'Author'} className="w-full h-full object-cover" />
+                <img
+                  src={post.author.image}
+                  alt={post.author.name || 'Author'}
+                  className="w-full h-full object-cover"
+                />
               ) : (
-                <span className="text-primary text-[10px] font-bold">{post.author?.name?.charAt(0) || 'A'}</span>
+                <span className="text-primary text-[10px] font-bold">
+                  {post.author?.name?.charAt(0) || 'A'}
+                </span>
               )}
             </div>
             <span className="font-semibold text-foreground">{post.author?.name || 'Agent'}</span>
           </div>
           <span>•</span>
           <time dateTime={post.createdAt.toISOString()}>
-            {new Date(post.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+            {new Date(post.createdAt).toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            })}
           </time>
         </div>
       </header>

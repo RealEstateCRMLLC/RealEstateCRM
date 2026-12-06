@@ -80,7 +80,11 @@ function walkSrc(dir) {
       const lines = text.split('\n');
       lines.forEach((line, i) => {
         for (const m of line.matchAll(/(?:href|to)=["'`](\/[^"'`?#]*)/g)) {
-          targets.push({ file: p.replace(ROOT + '\\', '').replace(ROOT + '/', ''), line: i + 1, href: m[1] });
+          targets.push({
+            file: p.replace(ROOT + '\\', '').replace(ROOT + '/', ''),
+            line: i + 1,
+            href: m[1],
+          });
         }
       });
     }
@@ -114,7 +118,9 @@ for (const t of targets) {
   dead.push(t);
 }
 
-console.log(`LINK AUDIT: ${targets.length} internal hrefs — ${ok} resolve, ${dynamic.length} dynamic, ${dead.length} DEAD`);
+console.log(
+  `LINK AUDIT: ${targets.length} internal hrefs — ${ok} resolve, ${dynamic.length} dynamic, ${dead.length} DEAD`,
+);
 for (const d of dead) console.log(`  DEAD ${d.file}:${d.line} -> ${d.href}`);
 if (process.env.LINK_AUDIT_VERBOSE) {
   for (const d of dynamic) console.log(`  DYN  ${d.file}:${d.line} -> ${d.href}`);

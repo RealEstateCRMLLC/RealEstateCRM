@@ -2,6 +2,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate } from '@/lib/format-display';
 import type { Prisma } from '@prisma/client';
 import AddTaskModal from '@/components/AddTaskModal';
 import { addTaskAction, toggleTaskStatusAction } from '@/lib/actions/task';
@@ -124,7 +126,7 @@ export default async function TasksPage(props: {
                     {task.assignedTo ? task.assignedTo.name || task.assignedTo.email : '--'}
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">
-                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '--'}
+                    {task.dueDate ? fmtDate(task.dueDate) : '--'}
                   </td>
                   <td className="px-6 py-4">
                     <span

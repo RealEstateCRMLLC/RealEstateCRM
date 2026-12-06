@@ -31,5 +31,6 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "apps", "archive", "scripts/archive"]
+  "exclude": [
+    "node_modules.bak*","node_modules", "apps", "archive", "scripts/archive"]
 }

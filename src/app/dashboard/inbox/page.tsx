@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import TeamChat from "@/components/TeamChat";
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate, fmtTime } from '@/lib/format-display';
 
 interface Message {
   id: string;
@@ -173,7 +175,7 @@ export default function UnifiedInboxPage() {
                 </div>
                 <div className="text-right flex-shrink-0">
                   <span className="text-[10px] text-muted-foreground">
-                    {new Date(msg.createdAt).toLocaleDateString()} {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {fmtDate(msg.createdAt)} {fmtTime(msg.createdAt)}
                   </span>
                   <div className="mt-1">
                     <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${

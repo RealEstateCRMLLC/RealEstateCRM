@@ -20,7 +20,13 @@ const read = (name) => fs.readFileSync(`${TEMP}\\${name}`, 'utf8').trim();
 // The loop-test sub-account password lives in the same %TEMP% spot the temp
 // cleaner keeps wiping. Missing it must not kill the whole smoke — skip those
 // checks with a visible note instead (same policy as cdp-console-audit).
-const readOptional = (name) => { try { return read(name); } catch { return null; } };
+const readOptional = (name) => {
+  try {
+    return read(name);
+  } catch {
+    return null;
+  }
+};
 const adminEmail = read('prod-admin-email.txt');
 const adminPw = read('prod-admin-pw.txt');
 const subPw = readOptional('subtest-pw.txt');
@@ -37,9 +43,15 @@ function jarOf() {
   return {
     store(res) {
       const sc = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
-      for (const c of sc) { const [kv] = c.split(';'); const i = kv.indexOf('='); jar.set(kv.slice(0, i).trim(), kv.slice(i + 1)); }
+      for (const c of sc) {
+        const [kv] = c.split(';');
+        const i = kv.indexOf('=');
+        jar.set(kv.slice(0, i).trim(), kv.slice(i + 1));
+      }
     },
-    header() { return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; '); },
+    header() {
+      return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+    },
   };
 }
 
@@ -52,7 +64,8 @@ async function nextAuthLogin(base, field, identifier, password) {
   const body = new URLSearchParams({ csrfToken, password, json: 'true' });
   body.set(field, identifier);
   r = await fetch(`${base}/api/auth/callback/credentials`, {
-    method: 'POST', redirect: 'manual',
+    method: 'POST',
+    redirect: 'manual',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: jar.header() },
     body,
   });
@@ -71,12 +84,18 @@ const unauthWrites = [
   ['foreclosure leads', '/foreclosure/api/leads', { ownerName: 'Smoke' }],
 ];
 for (const [label, path, payload] of unauthWrites) {
-  const r = await fetch(ORIGIN + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const r = await fetch(ORIGIN + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
   check(`unauth ${label}`, r.status === 401, `got ${r.status}`);
 }
 // LeadCaller MCP is SSE: a bare GET without auth must 401.
 {
-  const r = await fetch(ORIGIN + '/leadcaller/api/mcp', { headers: { Accept: 'text/event-stream' } });
+  const r = await fetch(ORIGIN + '/leadcaller/api/mcp', {
+    headers: { Accept: 'text/event-stream' },
+  });
   if (r.body) r.body.cancel().catch(() => {});
   check('unauth leadcaller mcp (SSE)', r.status === 401, `got ${r.status}`);
 }
@@ -86,9 +105,22 @@ for (const [label, path, payload] of unauthWrites) {
 // keys, audit trails). Public-by-design exceptions are asserted
 // separately below.
 const unauthGets = [
-  'scoring', 'gamification', 'reporting', 'data-quality', 'folder-detection',
-  'audit', 'voice-settings', 'objections', 'offers', 'partners', 'referrals',
-  'search-alerts', 'partner-permissions', 'websites', 'client-portal', 'uploads',
+  'scoring',
+  'gamification',
+  'reporting',
+  'data-quality',
+  'folder-detection',
+  'audit',
+  'voice-settings',
+  'objections',
+  'offers',
+  'partners',
+  'referrals',
+  'search-alerts',
+  'partner-permissions',
+  'websites',
+  'client-portal',
+  'uploads',
 ];
 for (const name of unauthGets) {
   const r = await fetch(`${ORIGIN}/api/${name}`);
@@ -120,7 +152,11 @@ for (const [label, path] of [
 // server; if it is ever set, anonymous callers must get 401 instead.
 {
   const r = await fetch(`${ORIGIN}/api/cron/mls-scrub?simulate=true`);
-  check('unauth GET mls-scrub (503 disabled or 401)', r.status === 503 || r.status === 401, `got ${r.status}`);
+  check(
+    'unauth GET mls-scrub (503 disabled or 401)',
+    r.status === 503 || r.status === 401,
+    `got ${r.status}`,
+  );
 }
 
 // Public by design: listing feeds + anonymized syndication + the
@@ -141,35 +177,48 @@ for (const [label, path, expect] of [
   check('main break-glass session', main.ok, main.stage);
 }
 if (!subPw) {
-  console.log('SKIP loop-test sub-app sessions — %TEMP%\\subtest-pw.txt missing (restore it to enable)');
+  console.log(
+    'SKIP loop-test sub-app sessions — %TEMP%\\subtest-pw.txt missing (restore it to enable)',
+  );
 } else {
-for (const [label, base, field] of [
-  ['aicrm', '/aicrm', 'email'],
-  ['leadcaller', '/leadcaller', 'email'],
-  ['leadg', '/leadg', 'email'],
-  ['foreclosure', '/foreclosure', 'username'],
-]) {
-  // aicrm uses its own login endpoint shape; handle it separately below.
-  if (label === 'aicrm') continue;
-  const res = await nextAuthLogin(ORIGIN + base, field, SUB_USER, subPw);
-  check(`${label} loop-test session`, res.ok, res.stage);
-}
-{
-  const jar = jarOf();
-  const r = await fetch(ORIGIN + '/aicrm/api/auth/login', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: SUB_USER, password: subPw }),
-  });
-  jar.store(r);
-  const me = await fetch(ORIGIN + '/aicrm/api/auth/me', { headers: { Cookie: jar.header() } }).catch(() => null);
-  check('aicrm loop-test session', r.status === 200, `login ${r.status}${me ? ', me ' + me.status : ''}`);
-}
-}// ContentPlanner has no working login by design (owner decision pending);
+  for (const [label, base, field] of [
+    ['aicrm', '/aicrm', 'email'],
+    ['leadcaller', '/leadcaller', 'email'],
+    ['leadg', '/leadg', 'email'],
+    ['foreclosure', '/foreclosure', 'username'],
+  ]) {
+    // aicrm uses its own login endpoint shape; handle it separately below.
+    if (label === 'aicrm') continue;
+    const res = await nextAuthLogin(ORIGIN + base, field, SUB_USER, subPw);
+    check(`${label} loop-test session`, res.ok, res.stage);
+  }
+  {
+    const jar = jarOf();
+    const r = await fetch(ORIGIN + '/aicrm/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: SUB_USER, password: subPw }),
+    });
+    jar.store(r);
+    const me = await fetch(ORIGIN + '/aicrm/api/auth/me', {
+      headers: { Cookie: jar.header() },
+    }).catch(() => null);
+    check(
+      'aicrm loop-test session',
+      r.status === 200,
+      `login ${r.status}${me ? ', me ' + me.status : ''}`,
+    );
+  }
+} // ContentPlanner has no working login by design (owner decision pending);
 // its providers endpoint must answer and must NOT offer a dead GitHub flow.
 {
   const r = await fetch(ORIGIN + '/contentplanner/api/auth/providers');
   const providers = await r.json().catch(() => ({}));
-  check('contentplanner providers honest', r.status === 200 && !('github' in providers), `status ${r.status}, providers: ${Object.keys(providers).join(',') || 'none'}`);
+  check(
+    'contentplanner providers honest',
+    r.status === 200 && !('github' in providers),
+    `status ${r.status}, providers: ${Object.keys(providers).join(',') || 'none'}`,
+  );
 }
 
 console.log(failures === 0 ? 'SMOKE AUTH: ALL PASSED' : `SMOKE AUTH: ${failures} FAILURE(S)`);

@@ -23,11 +23,22 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return {
       title,
       description: `Connect directly with ${seat.name} (${seat.role}) for custom property marketing, listings sync, and virtual walkthroughs.`,
-      openGraph: { title, description: `Connect directly with ${seat.name} (${seat.role}).`, type: 'website' },
-      twitter: { card: 'summary_large_image', title, description: `Connect directly with ${seat.name} (${seat.role}).` },
+      openGraph: {
+        title,
+        description: `Connect directly with ${seat.name} (${seat.role}).`,
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description: `Connect directly with ${seat.name} (${seat.role}).`,
+      },
     };
   }
-  const landingPage = await prisma.landingPage.findUnique({ where: { slug }, select: { title: true, blocks: true } });
+  const landingPage = await prisma.landingPage.findUnique({
+    where: { slug },
+    select: { title: true, blocks: true },
+  });
   if (!landingPage) return { title: 'Page Not Found' };
   return {
     title: landingPage.title,
@@ -161,7 +172,7 @@ export default async function PublicLandingPage(props: PageProps) {
               'https://connect.facebook.net/en_US/fbevents.js');
               fbq('init', '${landingPage.fbPixelId}');
               fbq('track', 'PageView');
-            `
+            `,
           }}
         />
       )}

@@ -101,6 +101,7 @@ The "definitive next step" above was executed in full:
 refactors of healthy components). Monitored going forward.
 
 **Capture hardening shipped in the same release** (`scripts/cdp-console-audit.mjs`):
+
 - console.error slice 300 → 1400 chars for errors (the cut ate React's component-name args);
 - exception capture keeps the Error's stack head (`at X (...tsx:...)` dev frames — the old `split('\n')[0]` kept only the message);
 - React 19 owner-stack extraction from the CDP exception preview (`componentStack`/`ownerStack`) — future fires
