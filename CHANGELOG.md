@@ -1,3 +1,16 @@
+## v0.67.80 (2026-12-02)
+
+### Type-debt batch #2: imports cluster fixed (26 -> 19 errors)
+
+- **api/imports/route.ts (5 errors)**: `ImportResult | { error: string }` union narrowed before field
+  access — behavior-preserving: the error variant has always logged a zeroed history entry with status
+  'empty' (the `|| 0` defaults did the masking); now the narrowing does it explicitly. Response passthrough
+  unchanged.
+- **lib/actions/imports.ts (2 errors)**: `CsvRow` gained the optional transient `name` field the parser
+  already handles (combined "First Last" CSV column, split into first/last, never persisted).
+- Validations: tsc imports cluster 0 errors (total 26 -> 19); quiet-window suite green (283 pass, 0 fail,
+  1 known live-server identity skip).
+
 ## v0.67.79 (2026-12-02)
 
 ### Type-debt batch #1: image-workflow 16 errors fixed (42 -> 26); suite-flakiness root-caused

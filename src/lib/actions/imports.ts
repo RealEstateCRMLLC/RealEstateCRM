@@ -16,6 +16,9 @@ export type ImportResult = {
 };
 
 type CsvRow = {
+  // Transient CSV column: some feeds ship one combined "First Last" name column.
+  // The parser splits it into first/last below and never persists this field.
+  name?: string;
   firstName: string;
   lastName: string;
   email: string;
