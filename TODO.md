@@ -69,10 +69,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] **Attribution**: framework race (React 19 + Next 16 Router useMemo during router.push transitions).
       All 20 app useMemo sites + shared shells are hook-order clean; the prod frame is the react-interop shim
       shared with framework code; the dev frame pointed at app-router.js:115. NOT app code.
-- [ ] **Mitigations** (pick when touching these surfaces anyway — feature freeze):
-      (a) wrap SettingsTabs/workflow tab `router.push` calls in `startTransition` (React's intended API for
-      transitions — shrinks the race window); (b) framework upgrade when React/Next patch the transition race;
-      (c) accept P2-UX as-is (dev overlay only; prod re-renders silently — 1 transient hit / 63 authed pages).
-- [ ] **Unminified confirmation** (queued): restore local dev module resolution (clear node_modules/.cache —
-      the legacy-peer-deps repair install broke `@/` resolution in dev only), rerun the exerciser on
-      settings/email against localhost, capture "occurred in the <X> component" for the record.
+- [ ] **Mitigations — revised after the unminified proof:** (a) `startTransition` wrapping is LOW confidence
+      (the hook-count change is inside Next's own Router); (b) **framework upgrade when Next/React patch the
+      transition race (the actual fix)**; (c) accept P2-UX as-is (dev overlay only; prod silent re-renders).
+      Current stance: (c) under the feature freeze, revisit (b) at the next dependency pass.
+- [x] **Unminified confirmation DONE (v0.67.60):** component = **Next.js `Router`** (app-router.js:116 useMemo).
+      The race is inside the framework's own hooks — app-side `startTransition` wrapping is therefore LOW
+      confidence as a fix. Real fix = Next/React framework upgrade when patched; accept as P2 until then
+      (dev overlay only; prod re-renders silently). Dev env was repaired (npm ci after truncated installs).

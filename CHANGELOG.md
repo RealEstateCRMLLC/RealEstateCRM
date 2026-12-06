@@ -1,3 +1,22 @@
+## v0.67.60 (2026-12-02)
+
+### React #310 investigation CLOSED — unminified proof: Next.js Router, framework race (not app code)
+
+- **Dev environment repaired** (the interrupted registry-recovery installs had truncated `node_modules`):
+  `react-dom` was missing its development CJS entries (dev-only "Module not found @/components/Providers";
+  prod builds used the production entry and were unaffected). Fix: move the tree aside nondestructively,
+  `npm ci --legacy-peer-deps`, `npx prisma generate` (after killing orphaned node children that EPERM-locked
+  the engine DLL). Dev is healthy again.
+- **Unminified attribution captured** with scripts/cdp-interact-audit.mjs against localhost:
+  `Rendered more hooks than during the previous render` at
+  **`Router (next/dist/client/components/app-router.js:116)`** — the `useMemo` INSIDE Next.js's own app-router
+  component. Combined with the clean static sweep of all 20 app `useMemo` sites and every shared shell, the
+  conclusion is final: **React 19 + Next 16 transition race in the framework**, triggered by client-navigation
+  churn (tab-click `router.push` passes, modal state churn). P2-UX: dev overlay only; prod re-renders silently.
+- **Resolution direction changed accordingly:** app-side `startTransition` wrapping (previously offered) is
+  now low-confidence — the race is inside the Router's own hooks. The real fix is a framework upgrade when
+  Next.js/React patch it (TODO updated). Under the feature freeze this stays documented-and-accepted.
+
 ## v0.67.59 (2026-12-02)
 
 ### Phase 3 interactive-tool exerciser shipped + React #310 trigger identified
