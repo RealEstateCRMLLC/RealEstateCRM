@@ -2,6 +2,16 @@
 
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
+## Shipped — type-debt campaign (v0.67.79–82) + build gate (v0.67.83)
+
+- [x] Type-debt campaign COMPLETE: 42 -> 0 tsc errors over 4 batches. Surfaced and fixed 7 latent runtime
+      bugs (6 NameErrors incl. live LeadTableClient bulk-import; chat/voice always-400; memory-settings
+      save always-throws; webhooks segment-link always-throws; mls x2 silent-empty).
+- [x] v0.67.83: `typescript.ignoreBuildErrors` flipped to false — the build gate now enforces zero type
+      errors (build proven green under enforcement, exit 0, incl. Next generated route-type checks).
+- [ ] Lint gate parity: eslint remains soft in the deploy chain due to the local eslint-plugin-react-hooks
+      crash (env gap, see DEPLOY.md). Fix the local lint env, then move lint to hard-fail in CI/deploy.
+
 ## P0 — before the next demo / pilot touchpoint
 
 - [ ] **Authenticated QA sweep** (52 dashboard pages + functional smokes) — parked on the correct admin password landing in the muse.ai vault secure card (saved entry was rejected). Then cross-check Bobbi's findings and fix.
@@ -80,7 +90,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## Hydration-determinism ratchet (v0.67.73) — tracked debt
 
-- [x] LeadDetailLayoutClient.tsx migrated to src/lib/format-display.ts helpers (12 bare toLocale*() calls
+- [x] LeadDetailLayoutClient.tsx migrated to src/lib/format-display.ts helpers (12 bare toLocale\*() calls
       eliminated; React #418 hydration mismatches on lead detail pages fixed).
 - [x] Shrink #1 (v0.67.74): SignClient.tsx + dashboard/deals/page.tsx migrated -> allowlist 27 to 25.
 - [x] Shrink #2 (v0.67.75): PortalListings, SearchAlertsWidget, WorkflowSessionsPanel, InvestmentCalculators,
@@ -108,7 +118,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       v0.67.76 — the earlier "2 errors" note was a truncated-output artifact). Distribution:
       media-pipeline/image-workflow.tsx (16), api/imports/route.ts (5), lib/actions/imports.ts (2),
       LeadTableClient.tsx (2), lib/voice.ts (1), workflows/workflow-screen.tsx (1),
-      settings/BrandingSettings.tsx (1), _archive/LeadQuickActions.tsx (1), + api/agentcore:39 and
+      settings/BrandingSettings.tsx (1), \_archive/LeadQuickActions.tsx (1), + api/agentcore:39 and
       api/ai/memory-settings:53 seen earlier. Work them top-down; then consider flipping
       ignoreBuildErrors off (owner decision).
 - [x] tsconfig now excludes `node_modules.bak*` (nondestructive backup trees were being typechecked).

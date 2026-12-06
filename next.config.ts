@@ -5,7 +5,11 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   typescript: {
-    ignoreBuildErrors: true,
+    // v0.67.83: enforcement ON. The 42-error type debt is fully retired
+    // (campaign v0.67.79-82, tsc now 0), so the build gate can and should
+    // fail on any new type error instead of shipping past it. Flip back to
+    // true only as a temporary, documented unblock.
+    ignoreBuildErrors: false,
   },
   // Pin the workspace root explicitly. Next 16 Turbopack otherwise walks up
   // and picks up unrelated lockfiles in parent directories (pnpm-workspace.yaml

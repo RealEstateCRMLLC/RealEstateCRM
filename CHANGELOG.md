@@ -1,3 +1,14 @@
+## v0.67.83 (2026-12-02)
+
+### Build gate enforcement ON: `typescript.ignoreBuildErrors` -> false
+
+- With the type-debt campaign closed at 0 errors (v0.67.79-82), the build now FAILS on any new type error
+  instead of shipping past it. Verified: full `next build` passes under enforcement (exit 0, including
+  Next's generated route-type validation). Flip back to true only as a temporary, documented unblock.
+- Docs-integrity repair: recent TODO.md entries had silently never landed (str.replace anchors drifted
+  after a supersession edit and no-op'd). Entries re-added with asserted anchors; lesson recorded in
+  HANDOFF: assert doc anchors, never blind-replace.
+
 ## v0.67.82 (2026-12-02)
 
 ### Type-debt campaign COMPLETE: 13 -> 0 errors (42 -> 0 across 4 batches) — tsc is now fully green

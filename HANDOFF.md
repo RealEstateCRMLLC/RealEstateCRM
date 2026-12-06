@@ -1085,3 +1085,30 @@ The tracked `tests/*.test.mts` suite (43 files) is intact and green. Rebuilds go
 ### Cycle addendum 2 (coordination status + portfolio baseline)
 - **Phase 4 dispatch BLOCKED on thread discovery (honest status):** both "Chat — Bobbi" tabs in Edge carry the *outreach/parents-tonight* conversation, not the CRM thread. The muse.ai chat/side-chat navigation is iframe-encapsulated (document-level DOM queries and TreeWalker both miss it; the --read heads show it only as rendered text). NEW TOOL SHIPPED: `muse-cdp.js --eval "<js>"` (raw JS over CDP) — verified live. UNBLOCK STEP: open the RealEstateCRM side chat in one of the Bobbi tabs (human click), then `--type` dispatches work normally.
 - **Portfolio baseline (Tier-3 slice):** AngelAgent = active (34c7af0 connector test overhaul; 1 uncommitted `frontend/app.js` = other lane's work, untouched). Its history independently hit the SAME untracked-file-wipe class ("untracked files lost in a clean") — cross-project corroboration of the root cause in MEMORY. ADSFileSystem / ArrowVortex / CLIProxyAPIPlus = plain tool folders, not repos.
+
+
+## v0.67.78-83 — Type-debt campaign COMPLETE + hydration debt retired + build gate ON (2026-12-02, pi lane)
+
+NOTE: entries v0.67.75-82 were lost to silent `str.replace` anchor drift (anchors targeted headings that never
+existed; CHANGELOG kept the full record). This consolidates the gap — CHANGELOG v0.67.78-83 is the source of
+record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every doc edit, or append anchorless.
+
+- v0.67.78: hydration-determinism debt RETIRED — bare toLocale*() allowlist 5 -> 0; zero-tolerance ratchet.
+  Two lessons: imports must sit BEFORE export anchors (else they land inside declaration bodies and break
+  parsing); test-facing modules need relative `.ts`-extension imports (node --test resolves neither `@/`
+  aliases nor extensionless specifiers).
+- v0.67.79: type-debt batch #1 — image-workflow 16 errors were a NAME COLLISION (ImageVariant union vs
+  variant records; real type = GeneratedVariant). 42 -> 26. Suite-flake root cause: runs during source-tree
+  writes race the dev server / atomic replaces — ALWAYS run npm test in a quiet window.
+- v0.67.80: batch #2 — imports cluster (union narrowing behavior-preserving + CsvRow transient name). 26 -> 19.
+- v0.67.81: batch #3 — NameError family eliminated (6 latent bombs incl. live LeadTableClient bulk-import +
+  workflow-screen render). LeadTableClient localStorage catch hardened (warn + self-heal). 19 -> 13.
+- v0.67.82: batch #4 — final 13 closed; FOUR were live runtime bugs the drift marked: chat/voice always-400
+  (destructured workspaceId from a workspaceSlug-returning helper), AI memory-settings save always-throws
+  (missing required Activity.workspaceId FK), webhook segment-link always-throws (relation connect on
+  updateMany — use update), mls x2 silent-empty (Workspace has NO slug column; look up by id).
+  KEY FACT: Workspace.id IS the slug string ('excel-legacy-team' = DEFAULT_WORKSPACE_SLUG); auth.ts
+  conflates workspaceId ?? workspaceSlug deliberately; portalSlug is a DIFFERENT namespace (/portal/ URLs).
+- v0.67.83: `typescript.ignoreBuildErrors: false` — build gate enforces zero type errors (build proven green
+  under enforcement, exit 0). NEXT: lint gate parity (local eslint-plugin-react-hooks crash is the only
+  softness left in the chain; see DEPLOY.md).
