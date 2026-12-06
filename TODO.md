@@ -61,3 +61,18 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [ ] **Dynamic route instance registry** (carried P2): `[param]` routes (`/site/[slug]`, `/[domain]`) still
       need manifest instances for the CDP audit's coverage matrix (route walkers skip param dirs).
 - [ ] **Authed 52-page QA sweep** — unchanged blocker: admin password in muse.ai vault secure card.
+
+## React #310 — trigger identified (v0.67.59), mitigation options
+
+- [x] **Reproducibility**: scripts/cdp-interact-audit.mjs fires it reliably on interaction (tab-click passes) —
+      7 of 52 dashboard pages in the first sweep. No longer a heisenbug.
+- [x] **Attribution**: framework race (React 19 + Next 16 Router useMemo during router.push transitions).
+      All 20 app useMemo sites + shared shells are hook-order clean; the prod frame is the react-interop shim
+      shared with framework code; the dev frame pointed at app-router.js:115. NOT app code.
+- [ ] **Mitigations** (pick when touching these surfaces anyway — feature freeze):
+      (a) wrap SettingsTabs/workflow tab `router.push` calls in `startTransition` (React's intended API for
+      transitions — shrinks the race window); (b) framework upgrade when React/Next patch the transition race;
+      (c) accept P2-UX as-is (dev overlay only; prod re-renders silently — 1 transient hit / 63 authed pages).
+- [ ] **Unminified confirmation** (queued): restore local dev module resolution (clear node_modules/.cache —
+      the legacy-peer-deps repair install broke `@/` resolution in dev only), rerun the exerciser on
+      settings/email against localhost, capture "occurred in the <X> component" for the record.

@@ -1,3 +1,29 @@
+## v0.67.59 (2026-12-02)
+
+### Phase 3 interactive-tool exerciser shipped + React #310 trigger identified
+
+- **New tooling: `scripts/cdp-interact-audit.mjs`** — the E2E directive's Phase 3 exerciser. Per page it drives
+  modal openers (safe-opener text heuristic, never touching form submits), tab strips, search inputs, and
+  disabled-submit validation gates, while capturing interaction-triggered console errors/exceptions.
+  Non-destructive by construction: record CRUD stays in cloud-fn-smoke with its labels + sweep. Detection is
+  DOM-delta based (this app's Radix-style modals carry no role=dialog — probe showed 91 buttons / 0 ARIA hooks;
+  Add Lead grows inputs 12->20).
+- **First full dashboard sweep: 45/52 pages clean.** All 7 dirty pages throw one error: React #310 during
+  interaction — the intermittent race from the earlier investigation, now **reliably reproducible** (it fires
+  on tab-click passes on chat, settings tabs, websites/builder, workflow wizards).
+- **Attribution closed (framework race, trigger known):** the prod stack is pure ReactDOM frames + the react
+  interop shim's `useMemo` wrapper (chunk 12nge3j-x9tc1.js:9968 — shared by framework code); the earlier dev
+  stack pointed into Next's own `app-router.js:115` (`useMemo` inside Next's Router); the trigger is tab-click
+  `router.push` transitions; and a static sweep of all 20 `useMemo` call sites + every shared-shell component
+  found zero hook-order violations. Conclusion stands: React 19 + Next 16 transition race, P2-UX (dev overlay
+  only; prod silently re-renders). Mitigations queued in TODO (startTransition wrapping, framework upgrade).
+- **Exerciser self-hardening captured in the tool:** deep exception stacks (the 6-line slice hid app frames),
+  1800-char entries, React 19 owner-stack extraction (prod-strips it, kept for dev runs).
+- **Local dev environment state recorded (HANDOFF):** the npm legacy-peer-deps repair install left dev-mode
+  module resolution broken (`@/components/Providers` unresolvable in dev; prod build unaffected) and prisma
+  generate EPERMs while orphaned node children hold the engine DLL (kill the project's node processes first).
+  Unminified #310 confirmation is queued once dev resolution is restored (node_modules/.cache clear next).
+
 ## v0.67.58 (2026-12-02)
 
 ### API-without-UI sweep complete: all 90 routes classified, zero gaps
