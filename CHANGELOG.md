@@ -1,3 +1,20 @@
+## v0.67.90 (2026-12-02)
+
+### PartnerPermission UI made honest + silent-failure class closed on the partners page
+
+- **Deeper finding than the TODO stated**: the audit showed the ENTIRE `PartnerPermission` model is
+  decorative — `canViewLeads/Deals/Contacts` are as unenforced as the referral pair; nothing outside the
+  API + page reads any of the five flags. The panel now says so plainly ("saved but **not enforced yet**")
+  so no demo can mislead a viewer; toggles keep persisting real policy rows for the post-pilot enforcement
+  flow (freeze-compatible: no new feature, no destructive removal).
+- **Silent-failure class closed** (pi-lens STOP + advisory family): the toggle's `catch {}` swallowed save
+  failures AND the `fetch` never checked `res.ok` (a 4xx/5xx read as local success). Both fixed: errors
+  log + render inline (`permError`), non-OK responses throw honestly.
+- **Guard heuristic fixed**: the RSC-serialization test's regex comment-strip left leading newlines (its
+  `'use client'` match never hit position 0) — false-positived EmailForm twice. Deterministic leading-
+  trivia strip now; the guard is trusted again. Unused `React` default import removed (auto JSX runtime).
+- Lesson banked: hand-rolled regex comment-stripping is a trap; walk leading trivia instead.
+
 ## v0.67.89 (2026-12-02)
 
 ### /dashboard/tasks RSC render error ROOT-CAUSED & fixed (inline form-action serialization) + guard rail

@@ -1189,3 +1189,16 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   failures, ZERO hydration mismatches anywhere.
 - /dashboard/tasks confirmed clean in the full sweep (v0.67.89 fix holds under passive load + the earlier
   1/1 interact verification).
+
+
+## v0.67.90 — PartnerPermission honesty + silent-failure class closed (2026-12-02, pi lane)
+
+- PartnerPermission is decorative AS A MODEL (all five flags, not just the referral pair). The UI now
+  labels itself as saved-but-unenforced pre-configuration; the toggles keep writing real policy rows for
+  the post-pilot partner-portal flow. TODO P2 tracks building enforcement at the chokepoints.
+- partners page: empty `catch {}` + unchecked `fetch` res.ok were a silent-failure class (pi-lens STOP +
+  advisory family) — failures now log + render inline. Apply the same treatment wherever a settings
+  toggle does an un-awaited-check fetch.
+- Guard-test lesson: regex comment-stripping left leading newlines and broke the 'use client' heuristic
+  (EmailForm false-positived twice). Deterministic trivia-strip replaced it. Do not reintroduce regexes
+  for leading-comment parsing.

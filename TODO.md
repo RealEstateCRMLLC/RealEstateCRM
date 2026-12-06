@@ -48,7 +48,10 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [ ] Disk: Hetzner at ~84% — owner pruning policy for `~/.old-excellegacyrealtygroup-20261128` + `~/realestatecrm-backup`.
 - [ ] `.gitmodules` historical duplicates: warnings during rebase come from old commits' file; live file is clean. Cosmetic — never rewrite history for it.
 - [ ] main-vs-aicrm MCP surface reconciliation (drift noted in MEMORY.md).
-- [ ] PartnerPermission.canCreateReferral/canEditReferral are decorative (stored + UI, enforced nowhere) — the partner-facing referral flow that honors them does not exist yet. Build the flow WITH enforcement or drop the flags from the UI.
+- [ ] PartnerPermission is decorative AS A MODEL (v0.67.90 audit found canViewLeads/Deals/Contacts equally
+      unenforced — nothing outside the API + page reads ANY of the five flags). UI now says so plainly
+      (honest pre-configuration labeling; toggles persist real policy rows). Post-pilot: build the
+      partner-facing portal flow with enforcement at the chokepoints, then remove the notice.
 - [ ] IDX GET `domain` filter is half-wired (param accepted, never applied — feed is MLS-wide for every agent site): product decision, then wire or drop (idx/search/route.ts).
 - [ ] README/docs numbers discipline: every count in prose (pages, packs, tests) greps against data before commit (the 8→17 lesson).
 

@@ -50,7 +50,17 @@ export async function addTaskAction(formData: FormData) {
     return { error: validatedData.error.issues[0].message };
   }
 
-  const { title, description, status, dueDate, dueTime, assignedToId, triggerEmail, triggerSMS, triggerCall } = validatedData.data;
+  const {
+    title,
+    description,
+    status,
+    dueDate,
+    dueTime,
+    assignedToId,
+    triggerEmail,
+    triggerSMS,
+    triggerCall,
+  } = validatedData.data;
 
   try {
     if (assignedToId) {
@@ -65,7 +75,9 @@ export async function addTaskAction(formData: FormData) {
     // Combine date + time into a single datetime
     let dueDateTime: Date | null = null;
     if (dueDate) {
-      dueDateTime = dueTime ? new Date(`${dueDate}T${dueTime}:00`) : new Date(`${dueDate}T00:00:00`);
+      dueDateTime = dueTime
+        ? new Date(`${dueDate}T${dueTime}:00`)
+        : new Date(`${dueDate}T00:00:00`);
     }
 
     const task = await prisma.task.create({
@@ -89,7 +101,9 @@ export async function addTaskAction(formData: FormData) {
         triggerEmail ? 'Email' : null,
         triggerSMS ? 'Text/SMS' : null,
         triggerCall ? 'Call Task Phone Alert' : null,
-      ].filter(Boolean).join(', ');
+      ]
+        .filter(Boolean)
+        .join(', ');
 
       await prisma.activity.create({
         data: {
@@ -144,7 +158,9 @@ export async function updateTaskAction(formData: FormData) {
     // Combine date + time into a single datetime
     let dueDateTime: Date | null = null;
     if (dueDate) {
-      dueDateTime = dueTime ? new Date(`${dueDate}T${dueTime}:00`) : new Date(`${dueDate}T00:00:00`);
+      dueDateTime = dueTime
+        ? new Date(`${dueDate}T${dueTime}:00`)
+        : new Date(`${dueDate}T00:00:00`);
     }
 
     await prisma.task.updateMany({

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getClientWorkspaceSlug, withWorkspace } from '@/lib/workspace-client';
 
 interface Partner {
@@ -37,6 +37,10 @@ export default function PartnersPage() {
   const [filterType, setFilterType] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [showReferralForm, setShowReferralForm] = useState(false);
+  // Permission-toggle save failures surface HERE (v0.67.90): an empty catch used to
+  // swallow them silently — pi-lens flagged it, and honest UI means the admin sees the
+  // failure instead of a switch that quietly did nothing.
+  const [permError, setPermError] = useState<string | null>(null);
   const [selectedPartner, setSelectedPartner] = useState<Partner | null>(null);
 
   const [partnerForm, setPartnerForm] = useState({
@@ -151,6 +155,16 @@ export default function PartnersPage() {
             {/* Permissions */}
             <div className="mb-6">
               <h3 className="font-semibold mb-2">Partner Permissions</h3>
+              {/* HONESTY NOTICE (v0.67.90): the whole PartnerPermission model is currently PRE-CONFIGURATION
+                  only — no enforcement point reads these flags yet (the partner-facing portal flow ships
+                  post-pilot). Toggles persist real policy rows, but until that flow exists they change
+                  nothing. The panel says so plainly so no demo can mislead a viewer into thinking the
+                  switches gate anything. TODO P2 tracks building the enforcing flow. */}
+              <p className="text-xs text-muted-foreground mb-2 max-w-md">
+                Pre-configuration for the upcoming partner portal — these settings are saved but
+                <strong> not enforced yet</strong>. They will gate partner access once the partner-facing
+                flow ships.
+              </p>
               <div className="flex flex-wrap gap-2">
                 {(['canViewLeads', 'canViewDeals', 'canViewContacts', 'canCreateReferral', 'canEditReferral'] as const).map(k => {
                   const val = selectedPartner.permissions[0]?.[k] || false;
@@ -161,26 +175,34 @@ export default function PartnersPage() {
                         const body: any = { partnerId: selectedPartner.id };
                         body[k] = !val;
                         try {
-                          await fetch('/api/partner-permissions', {
+                          const res = await fetch('/api/partner-permissions', {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(body),
                           });
+                          // res.ok check (v0.67.90): without it a 4xx/5xx from the PUT read as
+                          // SUCCESS locally — the same dishonesty as the old empty catch.
+                          if (!res.ok) throw new Error(`permission save failed (${res.status})`);
+                          setPermError(null);
                           // Update local state
                           setSelectedPartner({
                             ...selectedPartner,
                             permissions: [{ ...selectedPartner.permissions[0], [k]: !val }],
                           });
-                        } catch {}
+                        } catch (e) {
+                          console.error('[partners] permission save failed', e);
+                          setPermError('Could not save that permission — the switch was not changed. Please try again.');
+                        }
                       }}
                       className={'px-2 py-1 rounded text-xs cursor-pointer transition-colors ' + (val ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-muted text-muted-foreground hover:bg-muted')}
-                      title={'Click to toggle ' + k.replace('can', '').replace(/([A-Z])/g, ' $1').trim()}
+                      title={'Pre-configure ' + k.replace('can', '').replace(/([A-Z])/g, ' $1').trim() + ' — saved, but NOT enforced yet'}
                     >
                       {k.replace('can', '').replace(/([A-Z])/g, ' $1').trim()} {val ? 'Yes' : 'No'}
                     </button>
                   );
                 })}
               </div>
+              {permError && <p className="text-xs text-red-600 mt-2">{permError}</p>}
             </div>
 
             {/* Referrals */}

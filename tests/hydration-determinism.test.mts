@@ -69,8 +69,17 @@ test('no inline async arrows as <form action> in server components (RSC serializ
       else if (e.name.endsWith('.tsx')) {
         const src = fs.readFileSync(full, 'utf8');
         // Real directive semantics: 'use client' may follow leading comments/blank
-        // lines — strip them before matching (a byte-0 regex false-positived EmailForm).
-        const head = src.replace(/^\s*(\/\/[^\n]*|\/\*[\s\S]*?\*\/|\s*)/gm, '');
+        // lines. Strip them DETERMINISTICALLY (the regex version left leading newlines,
+        // so the directive never matched at position 0 and EmailForm false-positived
+        // twice — lesson: hand-rolled regex comment-stripping is a trap).
+        let head = src;
+        for (;;) {
+          const t = head.replace(/^\s+/, '');
+          if (t.startsWith('//')) { head = t.slice(t.indexOf('\n') + 1); continue; }
+          if (t.startsWith('/*')) { const end = t.indexOf('*/'); head = end === -1 ? '' : t.slice(end + 2); continue; }
+          head = t;
+          break;
+        }
         if (/^['"]use client['"]/.test(head)) continue; // client components may close over state
         const m = src.match(/action=\{async/g);
         if (m) offenders.push(`${full} (${m.length})`);
