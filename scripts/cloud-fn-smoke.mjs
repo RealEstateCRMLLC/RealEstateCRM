@@ -126,11 +126,12 @@ try {
       `status ${r.status} rows ${Array.isArray(rows) ? rows.length : '?'}`,
     );
 
-    // 3. READ single via the crm-records detail surface (there is no
-    //    /api/leads/[id] GET — lead update/delete are Server Actions, not REST;
-    //    an earlier draft of this smoke probed phantom PATCH/DELETE verbs).
-    r = await fetch(`${ORIGIN}/api/crm-records/${createdId}`, { headers: H });
-    check('GET /api/crm-records/[recordId] reads it', r.ok, `status ${r.status}`);
+    // 3. Detail reads are server-rendered in this app (no REST GET for a single
+    //    lead by id — crm-records/[recordId] is a DIFFERENT id space and
+    //    correctly 404s on lead ids). Verify that negative explicitly instead:
+    //    an unknown id must 404, never leak.
+    r = await fetch(`${ORIGIN}/api/crm-records/nonexistent-qa-probe`, { headers: H });
+    check('GET /api/crm-records/[unknown] 404s (no leak)', r.status === 404, `status ${r.status}`);
 
     // 4. READ-MARKER — the one real lead write outside create (leads/[id]/read
     //    flips an isRead/status flag via updateMany; exercises the write path).
