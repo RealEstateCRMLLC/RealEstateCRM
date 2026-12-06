@@ -4,6 +4,8 @@ import { AgentSiteChatWidget } from '@/components/websites/AgentSiteChatWidget';
 import { LeadCaptureModal } from '@/components/websites/LeadCaptureModal';
 import { PhotoGalleryWithIntent } from '@/components/websites/PhotoGalleryWithIntent';
 import InvestmentCalculators from '@/components/calculators/InvestmentCalculators';
+// Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtNum } from '@/lib/format-display';
 
 export default async function TenantWebsitePage({ params }: { params: Promise<{ domain: string }> }) {
   const { domain } = await params;
@@ -50,7 +52,7 @@ export default async function TenantWebsitePage({ params }: { params: Promise<{ 
                     Just Listed
                   </div>
                   <h2 className="text-3xl font-black">{block.address}</h2>
-                  <div className="text-2xl font-bold text-primary">${block.price?.toLocaleString()}</div>
+                  <div className="text-2xl font-bold text-primary">${block.price != null ? fmtNum(block.price) : ''}</div>
                   <div className="flex gap-4 text-sm font-semibold text-muted-foreground">
                     <span>{block.beds} Beds</span>
                     <span>{block.baths} Baths</span>

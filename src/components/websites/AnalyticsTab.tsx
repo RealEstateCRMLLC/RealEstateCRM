@@ -1,6 +1,8 @@
 'use client';
 
 import { Eye, UserCheck, Percent, MapPin, TrendingUp, Award } from 'lucide-react';
+// Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtNum } from '@/lib/format-display';
 
 const COUNTY_DATA = [
   { name: 'Macomb County', visits: 1240, leads: 118, rate: '9.5%' },
@@ -81,7 +83,7 @@ export default function AnalyticsTab() {
                       <MapPin className="w-3.5 h-3.5 text-indigo-500" />
                       {row.name}
                     </td>
-                    <td className="px-4 py-3">{row.visits.toLocaleString()}</td>
+                    <td className="px-4 py-3">{fmtNum(row.visits)}</td>
                     <td className="px-4 py-3">{row.leads}</td>
                     <td className="px-4 py-3 text-right text-indigo-500 font-extrabold">{row.rate}</td>
                   </tr>

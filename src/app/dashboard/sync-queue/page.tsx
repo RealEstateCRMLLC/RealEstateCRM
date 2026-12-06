@@ -6,13 +6,7 @@ import { fmtDateTime } from '@/lib/format-display';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type SyncStatus =
-  | 'QUEUED'
-  | 'FINDING'
-  | 'SYNCING'
-  | 'SYNCED'
-  | 'FAILED'
-  | 'SKIPPED';
+type SyncStatus = 'QUEUED' | 'FINDING' | 'SYNCING' | 'SYNCED' | 'FAILED' | 'SKIPPED';
 
 type SyncQueueItem = {
   id: string;
@@ -282,8 +276,7 @@ export default function SyncQueuePage() {
 
   // ─── Filtered items ──────────────────────────────────────────────────────
 
-  const filteredItems =
-    filter === 'ALL' ? items : items.filter((i) => i.status === filter);
+  const filteredItems = filter === 'ALL' ? items : items.filter((i) => i.status === filter);
 
   // ─── Render ──────────────────────────────────────────────────────────────
 
@@ -304,20 +297,31 @@ export default function SyncQueuePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">MyPlus → Lofty Sync Queue <span title="Monitor MyPlus to Lofty sync operations. View sync status, retry failed syncs, and manage field mappings." aria-label="About this section: Monitor MyPlus to Lofty sync operations. View sync status, retry failed syncs, and manage field mappings." className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle">?</span></h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            MyPlus → Lofty Sync Queue{' '}
+            <span
+              title="Monitor MyPlus to Lofty sync operations. View sync status, retry failed syncs, and manage field mappings."
+              aria-label="About this section: Monitor MyPlus to Lofty sync operations. View sync status, retry failed syncs, and manage field mappings."
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle"
+            >
+              ?
+            </span>
+          </h1>
           <p className="text-muted-foreground">
             One-at-a-time lead sync from MyPlus portal into Lofty CRM.
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button"
+          <button
+            type="button"
             onClick={handleEnqueueAll}
             disabled={actionLoading === 'enqueue'}
             className="px-4 py-2 bg-muted text-foreground font-medium rounded-md hover:bg-muted/80 transition-colors disabled:opacity-50"
           >
             {actionLoading === 'enqueue' ? 'Adding...' : 'Enqueue All Preforeclosure'}
           </button>
-          <button type="button"
+          <button
+            type="button"
             onClick={handleGetNext}
             disabled={actionLoading === 'next' || stats?.queued === 0}
             className="px-4 py-2 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50"
@@ -334,7 +338,8 @@ export default function SyncQueuePage() {
             <div>
               <h2 className="text-lg font-bold">Integration readiness</h2>
               <p className="text-sm text-muted-foreground">
-                Verify the fresh Lofty key and confirm the native MyPlus Chime/Lofty integration before testing the 21-lead queue.
+                Verify the fresh Lofty key and confirm the native MyPlus Chime/Lofty integration
+                before testing the 21-lead queue.
               </p>
             </div>
             <span
@@ -379,7 +384,8 @@ export default function SyncQueuePage() {
                 className="w-full px-3 py-2 bg-background border border-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </label>
-            <button type="button"
+            <button
+              type="button"
               onClick={handleVerifyLoftyKey}
               disabled={actionLoading === 'verify-lofty'}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium disabled:opacity-50"
@@ -396,7 +402,8 @@ export default function SyncQueuePage() {
               className="mt-1"
             />
             <span>
-              I confirmed MyPlus Settings → Data Integrations has Chime/Lofty active with the current Lofty key.
+              I confirmed MyPlus Settings → Data Integrations has Chime/Lofty active with the
+              current Lofty key.
             </span>
           </label>
 
@@ -410,7 +417,7 @@ export default function SyncQueuePage() {
             >
               {loftyVerification.ok
                 ? `Lofty key verified. Search returned ${loftyVerification.resultCount ?? 0} lead(s).`
-                : loftyVerification.error ?? 'Lofty verification failed.'}
+                : (loftyVerification.error ?? 'Lofty verification failed.')}
             </div>
           )}
 
@@ -421,18 +428,17 @@ export default function SyncQueuePage() {
       {/* Stats Bar */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
-          {([
-            ['Total', stats.total, 'bg-muted'],
-            ['Queued', stats.queued, 'bg-secondary/20'],
-            ['Syncing', stats.syncing, 'bg-amber-500/20'],
-            ['Synced', stats.synced, 'bg-emerald-500/20'],
-            ['Failed', stats.failed, 'bg-red-500/20'],
-            ['Skipped', stats.skipped, 'bg-muted/50'],
-          ] as const).map(([label, count, bg]) => (
-            <div
-              key={label}
-              className={`${bg} rounded-lg p-3 text-center border border-border`}
-            >
+          {(
+            [
+              ['Total', stats.total, 'bg-muted'],
+              ['Queued', stats.queued, 'bg-secondary/20'],
+              ['Syncing', stats.syncing, 'bg-amber-500/20'],
+              ['Synced', stats.synced, 'bg-emerald-500/20'],
+              ['Failed', stats.failed, 'bg-red-500/20'],
+              ['Skipped', stats.skipped, 'bg-muted/50'],
+            ] as const
+          ).map(([label, count, bg]) => (
+            <div key={label} className={`${bg} rounded-lg p-3 text-center border border-border`}>
               <div className="text-2xl font-bold">{count}</div>
               <div className="text-xs text-muted-foreground">{label}</div>
             </div>
@@ -447,7 +453,8 @@ export default function SyncQueuePage() {
             <h2 className="text-lg font-bold text-primary">
               🔵 Active Sync: {activeItem.firstName} {activeItem.lastName}
             </h2>
-            <button type="button"
+            <button
+              type="button"
               onClick={() => {
                 setActiveItem(null);
                 setSyncPlan(null);
@@ -488,20 +495,19 @@ export default function SyncQueuePage() {
           {/* Lead Details */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
             <div>
-              <span className="text-muted-foreground">Email:</span>{' '}
-              {activeItem.email ?? '—'}
+              <span className="text-muted-foreground">Email:</span> {activeItem.email ?? '—'}
             </div>
             <div>
-              <span className="text-muted-foreground">Phone:</span>{' '}
-              {activeItem.phone ?? '—'}
+              <span className="text-muted-foreground">Phone:</span> {activeItem.phone ?? '—'}
             </div>
             <div>
-              <span className="text-muted-foreground">Source:</span>{' '}
-              {activeItem.source ?? '—'}
+              <span className="text-muted-foreground">Source:</span> {activeItem.source ?? '—'}
             </div>
             <div>
               <span className="text-muted-foreground">Status:</span>{' '}
-              <span className={`px-2 py-0.5 text-xs rounded-full font-medium border ${statusStyles[activeItem.status]}`}>
+              <span
+                className={`px-2 py-0.5 text-xs rounded-full font-medium border ${statusStyles[activeItem.status]}`}
+              >
                 {activeItem.status}
               </span>
             </div>
@@ -519,12 +525,15 @@ export default function SyncQueuePage() {
               Open in MyPlus →
             </a>
 
-            <button type="button"
+            <button
+              type="button"
               onClick={() => handleVerifyActiveLead(activeItem.id)}
               disabled={actionLoading === `verify-${activeItem.id}`}
               className="px-4 py-2 bg-blue-500/20 text-blue-700 border border-blue-500/30 rounded-md hover:bg-blue-500/30 transition-colors text-sm font-medium disabled:opacity-50"
             >
-              {actionLoading === `verify-${activeItem.id}` ? 'Checking Lofty...' : 'Verify in Lofty'}
+              {actionLoading === `verify-${activeItem.id}`
+                ? 'Checking Lofty...'
+                : 'Verify in Lofty'}
             </button>
 
             <div className="flex items-center gap-2">
@@ -535,7 +544,8 @@ export default function SyncQueuePage() {
                 placeholder="Lofty Contact ID (optional)"
                 className="px-3 py-2 bg-background border border-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => handleCompleteSync(activeItem.id)}
                 disabled={actionLoading === `complete-${activeItem.id}`}
                 className="px-4 py-2 bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 rounded-md hover:bg-emerald-500/30 transition-colors text-sm font-medium disabled:opacity-50"
@@ -544,9 +554,13 @@ export default function SyncQueuePage() {
               </button>
             </div>
 
-            <button type="button"
+            <button
+              type="button"
               onClick={() =>
-                handleFailSync(activeItem.id, 'Manual fail — lead not found in MyPlus or sync error')
+                handleFailSync(
+                  activeItem.id,
+                  'Manual fail — lead not found in MyPlus or sync error',
+                )
               }
               disabled={actionLoading === `fail-${activeItem.id}`}
               className="px-4 py-2 bg-red-500/20 text-red-700 border border-red-500/30 rounded-md hover:bg-red-500/30 transition-colors text-sm font-medium disabled:opacity-50"
@@ -554,7 +568,8 @@ export default function SyncQueuePage() {
               ✕ Mark Failed
             </button>
 
-            <button type="button"
+            <button
+              type="button"
               onClick={() => handleSkip(activeItem.id)}
               disabled={actionLoading === `skip-${activeItem.id}`}
               className="px-4 py-2 bg-muted text-muted-foreground border border-border rounded-md hover:bg-muted/80 transition-colors text-sm font-medium disabled:opacity-50"
@@ -568,7 +583,8 @@ export default function SyncQueuePage() {
       {/* Filter Tabs */}
       <div className="flex gap-2 flex-wrap">
         {(['ALL', 'QUEUED', 'FINDING', 'SYNCED', 'FAILED', 'SKIPPED'] as const).map((s) => (
-          <button type="button"
+          <button
+            type="button"
             key={s}
             onClick={() => setFilter(s)}
             className={`px-3 py-1 text-xs rounded-full font-medium border transition-colors ${
@@ -622,7 +638,9 @@ export default function SyncQueuePage() {
                       {item.status}
                     </span>
                     {item.error && (
-                      <div className="text-xs text-red-500 mt-1 max-w-[200px] truncate">{item.error}</div>
+                      <div className="text-xs text-red-500 mt-1 max-w-[200px] truncate">
+                        {item.error}
+                      </div>
                     )}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
@@ -632,20 +650,24 @@ export default function SyncQueuePage() {
                     <div className="flex gap-2 justify-end">
                       {item.status === 'QUEUED' && (
                         <>
-                          <button type="button"
+                          <button
+                            type="button"
                             onClick={() => {
                               setActiveItem(item);
                               setSyncPlan({
                                 step1_search: `Open https://portal.myplusleads.com/leads?search=${encodeURIComponent(`${item.firstName} ${item.lastName}`)} and find "${item.firstName} ${item.lastName}"`,
-                                step2_action: 'Open the lead, save the contact note/disposition, then use Data Integration Logs / provider surface and choose Lofty (not Zapier). Confirm the sync modal if prompted.',
-                                step3_verify: 'Verify the MyPlus history shows "Lofty - Synchronized", then confirm the lead appears in Lofty CRM under the correct agent.',
+                                step2_action:
+                                  'Open the lead, save the contact note/disposition, then use Data Integration Logs / provider surface and choose Lofty (not Zapier). Confirm the sync modal if prompted.',
+                                step3_verify:
+                                  'Verify the MyPlus history shows "Lofty - Synchronized", then confirm the lead appears in Lofty CRM under the correct agent.',
                               });
                             }}
                             className="text-primary hover:underline text-xs font-medium"
                           >
                             Sync
                           </button>
-                          <button type="button"
+                          <button
+                            type="button"
                             onClick={() => handleSkip(item.id)}
                             className="text-muted-foreground hover:text-foreground text-xs"
                           >

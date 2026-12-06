@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import prisma from '@/lib/prisma';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate } from '@/lib/format-display';
 import Link from 'next/link';
 
 export default async function TenantBlogIndexPage({ params }: { params: Promise<{ domain: string }> }) {
@@ -63,7 +65,7 @@ export default async function TenantBlogIndexPage({ params }: { params: Promise<
                   </div>
                   <div className="text-xs">
                     <div className="font-semibold">{post.author?.name || 'Agent'}</div>
-                    <div className="text-muted-foreground">{new Date(post.createdAt).toLocaleDateString()}</div>
+                    <div className="text-muted-foreground">{fmtDate(post.createdAt)}</div>
                   </div>
                 </div>
               </div>

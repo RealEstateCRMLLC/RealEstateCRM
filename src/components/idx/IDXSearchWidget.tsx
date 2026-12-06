@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtMoney, fmtNum } from '@/lib/format-display';
 
 interface Listing {
   id: string;
@@ -83,13 +85,13 @@ export default function IDXSearchWidget({ domain = '' }: { domain?: string }) {
                 {l.photos ? <img src={JSON.parse(l.photos)[0]} alt="" className="h-full w-full object-cover" /> : 'No Photo'}
               </div>
               <div className="p-5">
-                <div className="text-2xl font-bold text-foreground">{l.listPrice ? '$' + l.listPrice.toLocaleString() : 'Call for Price'}</div>
+                <div className="text-2xl font-bold text-foreground">{l.listPrice ? fmtMoney(l.listPrice) : 'Call for Price'}</div>
                 <div className="text-muted-foreground mt-1">{l.address}</div>
                 <div className="text-muted-foreground text-sm">{l.city}, {l.state}</div>
                 <div className="flex gap-4 mt-3 text-sm text-muted-foreground">
                   <span>{l.bedrooms || '—'} beds</span>
                   <span>{l.bathrooms || '—'} baths</span>
-                  <span>{l.squareFeet?.toLocaleString() || '—'} sqft</span>
+                  <span>{l.squareFeet != null ? fmtNum(l.squareFeet) : '—'} sqft</span>
                 </div>
               </div>
             </div>

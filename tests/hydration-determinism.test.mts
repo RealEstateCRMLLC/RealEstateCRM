@@ -27,13 +27,8 @@ const BARE = /toLocale(String|DateString|TimeString)\(\s*\)/g;
 // ABSENT — it is clean). API/cron/lib entries are not hydration surfaces but are
 // still timezone-fragile output; they ride the same ratchet.
 const ALLOWED = [
-  'src/app/(websites)/[domain]/blog/page.tsx',
-  'src/app/(websites)/[domain]/page.tsx',
   'src/app/api/cron/mls-scrub/route.ts',
   'src/app/api/property-data/route.ts',
-  'src/components/MyPlusLeadsSettingsForm.tsx',
-  'src/components/idx/IDXSearchWidget.tsx',
-  'src/components/websites/AnalyticsTab.tsx',
   'src/lib/actions/showing.ts',
   'src/lib/calculators.ts',
   'src/lib/universal/market-oracle.ts',
@@ -75,8 +70,8 @@ test('no NEW bare toLocale*() calls outside the ratchet allowlist', () => {
 
 test('ratchet allowlist only shrinks and stays current', () => {
   assert.ok(
-    ALLOWED.length <= 10,
-    `Allowlist grew past its ceiling of 10 (27 at v0.67.73, 25 at v0.67.74, 19 at v0.67.75, 10 at v0.67.76). Migrate files to fmt* helpers instead of adding entries.`,
+    ALLOWED.length <= 5,
+    `Allowlist grew past its ceiling of 5 (27 at v0.67.73, 25 at v0.67.74, 19 at v0.67.75, 10 at v0.67.76, 5 at v0.67.77). Migrate files to fmt* helpers instead of adding entries.`,
   );
   // Every allowlisted entry must still exist and still violate — a stale entry
   // (fixed or deleted file) must be removed so the ratchet reflects reality.

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { saveMyPlusLeadsCredentialsAction, manualSyncMyPlusLeadsAction } from '@/lib/actions/integrations';
 import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDateTime } from '@/lib/format-display';
 
 interface Props {
   initialData: {
@@ -121,7 +123,7 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
       {/* Last sync */}
       {initialData?.lastSyncAt && (
         <p className="text-xs text-muted-foreground">
-          ✅ Last successful sync: <strong>{new Date(initialData.lastSyncAt).toLocaleString()}</strong>
+          ✅ Last successful sync: <strong>{fmtDateTime(initialData.lastSyncAt)}</strong>
         </p>
       )}
 

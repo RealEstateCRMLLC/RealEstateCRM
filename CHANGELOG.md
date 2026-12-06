@@ -1,3 +1,17 @@
+## v0.67.77 (2026-12-02)
+
+### Ratchet shrink #4 — user-visible tail done; hydration-debt allowlist down to the 5 non-hydration lib/API files
+
+- **Migrated to src/lib/format-display.ts helpers** (6 sites across 5 files): (websites)/[domain]/blog
+  (post dates), (websites)/[domain] (property price — null-safe now), MyPlusLeadsSettingsForm (last-sync
+  timestamp), idx/IDXSearchWidget (listing price + sqft), websites/AnalyticsTab (visit counts).
+- **Hydration ratchet: allowlist 10 -> 5.** What remains are lib/API files where bare toLocale*() is
+  timezone-fragile output but NOT a hydration surface (server-side only): api/cron/mls-scrub,
+  api/property-data, lib/actions/showing, lib/calculators, universal/market-oracle. These ride the same
+  shrink-only ratchet; market-oracle migration needs care because its display strings are test-pinned.
+- Full-count survey discipline held (every file verified at 0 bare calls before the ratchet update).
+- Suite: 284 tests, 283 pass, 0 fail.
+
 ## v0.67.76 (2026-12-02)
 
 ### Ratchet shrink #3 — all 9 dashboard list pages on deterministic formatting; two real bugs fixed along the way
