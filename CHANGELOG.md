@@ -1,3 +1,20 @@
+## v0.67.79 (2026-12-02)
+
+### Type-debt batch #1: image-workflow 16 errors fixed (42 -> 26); suite-flakiness root-caused
+
+- **Root cause was a name collision, not a stale shape**: `ImageVariant` in media-pipeline-state.ts is a
+  string UNION naming asset stages, but image-workflow.tsx used it to type variant RECORDS. Added the real
+  type (`GeneratedVariant` + `GeneratedVariantStatus`, additive-only) and re-pointed the component. All 16
+  errors gone; tsc total 42 -> 26. (The file's earlier 13 Prisma-drift blockers also self-resolved via the
+  dev-env `prisma generate` client rebuild.)
+- **Suite flakiness root-caused (no test changes needed)**: intermittent file-level failures only occur when
+  the suite runs WHILE the source tree is being written (agent python edits + pi-lens auto-reformats): the
+  dev server serves mid-recompile 500s and source-text tests can ENOENT on atomic replaces. `websites-
+  nested-button` (pure regex test) failing was the giveaway. Quiet-window runs are deterministic:
+  consecutive greens (284/283+1skip, 286/286). Rule recorded in HANDOFF: never run npm test concurrently
+  with source-tree writes; re-run in a quiet window before triaging any "test failed" file-level result.
+- Validators: rate-limit pair 0 tsc errors (file-appropriate validator per pi-lens guidance).
+
 ## v0.67.78 (2026-12-02)
 
 ### Hydration-determinism debt FULLY RETIRED — allowlist 5 -> 0; the ratchet is now a pure zero-tolerance gate

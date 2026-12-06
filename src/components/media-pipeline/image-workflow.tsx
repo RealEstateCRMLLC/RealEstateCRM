@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ImageVariant } from '@/lib/media-pipeline-state';
+import { GeneratedVariant } from '@/lib/media-pipeline-state';
 import { Check, X, Image as ImageIcon, Wand2, MonitorPlay } from 'lucide-react';
 
 interface ImageWorkflowProps {
@@ -10,7 +10,7 @@ interface ImageWorkflowProps {
 
 export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
   const [dataLoading, setDataLoading] = useState(true);
-  const [variants, setVariants] = useState<ImageVariant[]>([]);
+  const [variants, setVariants] = useState<GeneratedVariant[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [sourcePath, setSourcePath] = useState('');
   const [address, setAddress] = useState('');
