@@ -45,9 +45,9 @@ if [ "${SKIP_GATES:-0}" != "1" ]; then
 	# The build must HARD-FAIL the gate: v0.67.55 shipped a tarball with zero
 	# node_modules because this line silenced a broken build to /dev/null and
 	# kept going. Log to a file (the output is huge) but never swallow the exit.
-	if npm run build >"$TMPDIR/build-gate.log" 2>&1; then ok "build"; else
+	if npm run build >"${TMPDIR:-/tmp}/build-gate.log" 2>&1; then ok "build"; else
 		echo "ERROR: npm run build failed — tail of log:" >&2
-		tail -20 "$TMPDIR/build-gate.log" >&2
+		tail -20 "${TMPDIR:-/tmp}/build-gate.log" >&2
 		exit 1
 	fi
 else
