@@ -132,7 +132,9 @@ function connect(tab) {
       try {
         msg = JSON.parse(ev.data);
       } catch (e) {
-        console.error(`[interact] corrupt CDP frame dropped (${String(e).slice(0, 80)}); flushing ${pending.size} pending call(s) as UNVERIFIED`);
+        console.error(
+          `[interact] corrupt CDP frame dropped (${String(e).slice(0, 80)}); flushing ${pending.size} pending call(s) as UNVERIFIED`,
+        );
         for (const [, resolve] of pending) resolve({ __corrupt: true });
         pending.clear();
         return;
@@ -325,7 +327,9 @@ for (const route of allRoutes) {
   const corrupt = [modals, tabsR, search, gates].some((x) => x && x.__corrupt);
   const problems = [
     ...(corrupt
-      ? ['audit tooling: interactions UNVERIFIED (evaluator payload corrupt — modal/tab/search/gate results NOT read)']
+      ? [
+          'audit tooling: interactions UNVERIFIED (evaluator payload corrupt — modal/tab/search/gate results NOT read)',
+        ]
       : []),
     ...(modals.broken || []).map((b) => `modal ${b}`),
     ...(tabsR.dead || []).map((d) => `tab ${d}`),

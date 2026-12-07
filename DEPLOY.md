@@ -26,12 +26,27 @@ Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewrit
 
 ```bash
 npm run build                  # gates: npx tsc --noEmit && npx eslint . && build - ALL HARD (v0.67.84)
+                               # (deploy-all.sh runs these plus the version-truth gate and the TEST GATE
+                               #  below, in order: version-truth -> tsc -> lint -> build -> test-gate)
 python deploy/package-v3.py    # packs .next/standalone → deploy-v3.tar.gz (~114 MB)
 scp deploy-v3.tar.gz deploy/deploy.sh hetzner:/tmp/
 ssh hetzner "bash /tmp/deploy.sh"   # untar, fix Prisma symlink + DATABASE_URL, pm2 restart, verify /api/auth/session
 ```
 
 Or the orchestrator: `bash deploy/deploy-all.sh main | all | <app>` (gates → package → ship → smokes; `SKIP_GATES=1` for emergencies). Per-app: `deploy/package-<app>.py` + `deploy/deploy-<app>.sh` (same `/tmp/deploy-<app>.tar.gz` convention).
+
+### Test gate & the deterministic test harness (v0.67.86–87)
+
+The live-server tests (money-paths, e2e-api) SKIP silently when no app is reachable, and a **dev server
+races lazy recompiles** into migrating framework 500s — so `npm test` against anything ad-hoc is not
+evidence. Two rules:
+
+1. **Local runs**: `npm run build && npx next start -p 3000`, then `TEST_BASE_URL=http://localhost:3000 npm test`
+   (production mode = no lazy compilation = deterministic; dev mode is not).
+2. **Deploy chain**: `deploy/test-gate.sh` (runs automatically inside `deploy-all.sh` after the build gate,
+   fail-closed) spins up a throwaway production-mode server on `TEST_GATE_PORT` (default 3105), waits for
+   readiness, runs the FULL suite against it, and tears it down. A green deploy therefore proves 288 tests,
+   not just compilation.
 
 ## Post-deploy verification (never skip)
 
@@ -43,7 +58,8 @@ node deploy/isolation-probe.mjs        # cross-tenant negative probes — must b
 node scripts/cdp-console-audit.mjs     # full-site console sweep (needs Edge CDP :9222)
 ```
 
-All four probes run automatically via `deploy/deploy-all.sh`'s smoke step.
+The first four probes run automatically via `deploy/deploy-all.sh`'s smoke step; the console sweep is
+run on demand (needs a live Edge on :9222) and its results persist to `scripts/cdp-console-audit.results.json`.
 First four are tracked in `docs/smoke-results/` after each proof run
 (commit them — untracked files here have been lost to a sync process twice).
 

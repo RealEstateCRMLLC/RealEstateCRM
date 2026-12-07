@@ -1,3 +1,14 @@
+## v0.67.93 (2026-12-02)
+
+### DEPLOY.md brought current with the live chain (documentation-truth fix)
+
+- The deployment authority doc still described the v0.67.84 gate era: no mention of the TEST GATE
+  (v0.67.87), the deterministic production-mode harness rule (v0.67.86), or the true chain order
+  (version-truth → tsc → lint → build → test-gate → ship → deploy → smokes).
+- Added a "Test gate & the deterministic test harness" section (the two rules: local = build + `next start`
+  + `TEST_BASE_URL`; deploy = `deploy/test-gate.sh` fail-closed on a throwaway :3105 server) and fixed a
+  count drift ("All four probes" listed five commands).
+
 ## v0.67.92 (2026-12-02)
 
 ### Audit-tooling precision pass — false-green and hang classes closed at the CDP layer
