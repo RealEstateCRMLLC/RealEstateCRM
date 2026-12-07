@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { SECTOR_PACKS, getSectorPack, validateSectorPack } from "../src/lib/universal/sectors.ts";
 import {
@@ -247,4 +248,25 @@ test("Market Oracle & Business Truth calculates unvarnished reality and flags bo
   assert.equal(viableResult.isViableWithCurrentCapacity, true);
   assert.equal(viableResult.requiredMonthlyDeals, 8);
   assert.ok(viableResult.unvarnishedTruthSummary.includes("mathematically reachable"));
+});
+
+test("add-on counts present as an explicit relationship, never as contradictory totals (v0.67.99)", () => {
+  // Source pin, same pattern as the seat honesty assertions: the configurator's
+  // sector-filtered count and the catalog section must state their relationship
+  // (N of M compatible / full catalog) so two true numbers can never read as a bug.
+  const provisioner = readFileSync(
+    path.join(import.meta.dirname, "../src/components/universal/UniversalProvisioner.tsx"),
+    "utf8",
+  );
+  assert.ok(
+    provisioner.includes("{availableAddOns.length} of {ADD_ONS.length} compatible"),
+    "step 3 must render the compatible/total relationship, not a bare count",
+  );
+  assert.ok(!provisioner.includes("({availableAddOns.length} Compatible)"), "bare count form must stay gone");
+
+  const page = readFileSync(path.join(import.meta.dirname, "../src/app/universal/page.tsx"), "utf8");
+  assert.ok(
+    page.includes("full catalog"),
+    "the lower add-ons section must be labelled the full catalog so its count can't contradict the filtered one",
+  );
 });
