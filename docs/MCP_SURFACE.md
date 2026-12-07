@@ -8,37 +8,37 @@
 
 ## Shared tools (7) — identical names, both surfaces
 
-| Tool | Purpose |
-| ---- | ------- |
-| `create_contact` | Create a contact record |
-| `create_task` | Create a task |
-| `get_contact` | Fetch one contact |
-| `list_contacts` | List contacts |
-| `list_tasks` | List tasks |
-| `log_activity` | Write a timeline activity |
-| `search_contacts` | Search contacts |
+| Tool              | Purpose                   |
+| ----------------- | ------------------------- |
+| `create_contact`  | Create a contact record   |
+| `create_task`     | Create a task             |
+| `get_contact`     | Fetch one contact         |
+| `list_contacts`   | List contacts             |
+| `list_tasks`      | List tasks                |
+| `log_activity`    | Write a timeline activity |
+| `search_contacts` | Search contacts           |
 
 ## Semantic pairs (2) — same capability, different names
 
-| main (`agentcore-crm`) | apps/aicrm | Note |
-| ---------------------- | ---------- | ---- |
-| `summarize_workspace` | `summarize_brokerage` | Same rollup; aicrm uses real-estate branding |
-| `update_lead_status` | `update_lead_stage` | Same mutation; "status" vs "stage" vocabulary |
+| main (`agentcore-crm`) | apps/aicrm            | Note                                          |
+| ---------------------- | --------------------- | --------------------------------------------- |
+| `summarize_workspace`  | `summarize_brokerage` | Same rollup; aicrm uses real-estate branding  |
+| `update_lead_status`   | `update_lead_stage`   | Same mutation; "status" vs "stage" vocabulary |
 
 ## main-only (2)
 
-| Tool | Note |
-| ---- | ---- |
-| `find_tools` | Generic tool discovery |
-| `list_all_tools` | Full tool enumeration |
+| Tool             | Note                   |
+| ---------------- | ---------------------- |
+| `find_tools`     | Generic tool discovery |
+| `list_all_tools` | Full tool enumeration  |
 
 ## apps/aicrm-only (3)
 
-| Tool | Note |
-| ---- | ---- |
+| Tool                      | Note                                                   |
+| ------------------------- | ------------------------------------------------------ |
 | `hypernexus_search_tools` | HyperNexus catalog search (the INTEGRATION.md surface) |
-| `hypernexus_swarm` | Swarm orchestration via the HyperNexus kernel |
-| `list_properties` | Real-estate listings — genuinely aicrm domain |
+| `hypernexus_swarm`        | Swarm orchestration via the HyperNexus kernel          |
+| `list_properties`         | Real-estate listings — genuinely aicrm domain          |
 
 ## Reconciliation plan (post-pilot, owner-gated)
 

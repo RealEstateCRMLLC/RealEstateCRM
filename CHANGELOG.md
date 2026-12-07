@@ -1,3 +1,15 @@
+## v0.67.96 (2026-12-02)
+
+### docs/TOOLING.md — the script suite finally has an inventory (Section 3 consolidation)
+
+- 13 tracked tools cataloged: 6 deploy-chain gates (all fail-closed), 4 CDP audit tools, 4 functional/data
+  utilities — each with purpose, run-when, and outputs. Includes the tooling doctrine (degradation-first
+  but never false-green; read-only vs labeled-write boundaries; break-glass cred handling) and the
+  proof-pack commit rule.
+- Committed pending churn this session: the `docs/MCP_SURFACE.md` post-commit reformat and the
+  `prisma/dev.db` test-run delta (standing rule: commit everything the session it appears — untracked
+  files have been lost to the sync process three times).
+
 ## v0.67.95 (2026-12-02)
 
 ### main-vs-aicrm MCP surface drift SPECIFIED (docs/MCP_SURFACE.md)
