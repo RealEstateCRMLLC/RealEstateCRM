@@ -125,7 +125,18 @@ function connect(tab) {
       });
     ws.onerror = reject;
     ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
+      // Corrupt-frame guard (v0.67.92, same as cdp-console-audit): an unparseable frame
+      // used to throw here and the pending call hung forever. Flush as __corrupt so the
+      // caller reports UNVERIFIED instead of stalling or silently returning clean.
+      let msg;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch (e) {
+        console.error(`[interact] corrupt CDP frame dropped (${String(e).slice(0, 80)}); flushing ${pending.size} pending call(s) as UNVERIFIED`);
+        for (const [, resolve] of pending) resolve({ __corrupt: true });
+        pending.clear();
+        return;
+      }
       if (msg.id && pending.has(msg.id)) {
         pending.get(msg.id)(msg.result);
         pending.delete(msg.id);
@@ -293,9 +304,13 @@ for (const route of allRoutes) {
       returnByValue: true,
     });
     try {
-      return JSON.parse(r?.result?.value || '{}');
+      const parsed = JSON.parse(r?.result?.value || '{}');
+      // A corrupt evaluator payload must NOT read as an empty result — that reported
+      // 'modals:0 broken:0' for a page whose evaluator died (false-green). Mark it so
+      // the problems assembler flags the page UNVERIFIED.
+      return r && r.__corrupt ? { __corrupt: true } : parsed;
     } catch {
-      return {};
+      return { __corrupt: true };
     }
   };
   const modals = await run(MODAL_JS);
@@ -305,14 +320,20 @@ for (const route of allRoutes) {
   await sleep(1200); // post-interaction settle: interaction-triggered errors land here
   cdp.off(handler);
 
+  // __corrupt (v0.67.92): an evaluator payload that failed to parse must flag the page
+  // UNVERIFIED — and its missing arrays must not crash the spread below.
+  const corrupt = [modals, tabsR, search, gates].some((x) => x && x.__corrupt);
   const problems = [
-    ...modals.broken.map((b) => `modal ${b}`),
-    ...tabsR.dead.map((d) => `tab ${d}`),
-    ...search.failed.map((f) => `search ${f}`),
-    ...gates.leaky.map((g) => `gate ${g}`),
+    ...(corrupt
+      ? ['audit tooling: interactions UNVERIFIED (evaluator payload corrupt — modal/tab/search/gate results NOT read)']
+      : []),
+    ...(modals.broken || []).map((b) => `modal ${b}`),
+    ...(tabsR.dead || []).map((d) => `tab ${d}`),
+    ...(search.failed || []).map((f) => `search ${f}`),
+    ...(gates.leaky || []).map((g) => `gate ${g}`),
     ...issues.map((i) => `runtime ${i}`),
   ];
-  const stats = `modals:${modals.opened} tabs:${tabsR.tabs} search:${search.probed} gates:${gates.gates}`;
+  const stats = `modals:${modals.opened || 0} tabs:${tabsR.tabs || 0} search:${search.probed || 0} gates:${gates.gates || 0}`;
   results.push({ route, stats, problems });
   console.log(
     `${problems.length ? '✗' : '✓'} ${route}  ${stats}${problems.length ? `  PROBLEMS ${problems.length}` : ''}`,

@@ -158,7 +158,21 @@ function connect(tab) {
       });
     ws.onerror = () => reject(new Error('CDP ws error'));
     ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
+      // Corrupt-frame guard (v0.67.92 precision pass): an unparseable CDP frame used to
+      // THROW here, dropping the response — the pending call then hung FOREVER (the audit
+      // stall that once ate a 420s tool timeout). Now it logs loudly and flushes pending
+      // callers with a __corrupt marker so evaluators can report 'UNVERIFIED' instead of
+      // silently reporting clean (the manifest-corruption lesson: silent empty payloads
+      // hide whole failure classes).
+      let msg;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch (e) {
+        console.error(`[audit] corrupt CDP frame dropped (${String(e).slice(0, 80)}); flushing ${pending.size} pending call(s) as UNVERIFIED`);
+        for (const [, resolve] of pending) resolve({ __corrupt: true });
+        pending.clear();
+        return;
+      }
       if (msg.id && pending.has(msg.id)) {
         pending.get(msg.id)(msg.result || msg.error);
         pending.delete(msg.id);
@@ -285,6 +299,7 @@ async function auditPage(cdp, url) {
       returnByValue: true,
     });
     const errs = JSON.parse((r && r.result && r.result.value) || '[]');
+    if (r && r.__corrupt) throw new Error('CDP frame corrupt'); // surfaces via the marker below
     for (const e of errs) {
       if (e.c)
         issues.exceptions.push(
@@ -292,7 +307,10 @@ async function auditPage(cdp, url) {
         );
     }
   } catch {
-    /* non-fatal */
+    // NOT non-fatal: this is the page's ERROR COLLECTION. Silently ignoring a failure
+    // here let a page whose evaluator died report CLEAN (false-green) — the exact class
+    // this campaign exists to kill. Mark the page so it can never look verified.
+    issues.exceptions.push('audit tooling: error collector UNVERIFIED (evaluator failed — page errors were NOT read)');
   }
   // Collect page links for the dynamic-route instance registry (bounded — the
   // promotion pass only needs same-page hrefs to find detail-view instances).
@@ -303,9 +321,12 @@ async function auditPage(cdp, url) {
         "Array.from(document.querySelectorAll('a[href]')).slice(0,300).map(a=>a.getAttribute('href'))",
       returnByValue: true,
     });
+    if (lr && lr.__corrupt) throw new Error('CDP frame corrupt'); // -> loud note below
     links = (lr && lr.result && lr.result.value) || [];
   } catch {
-    /* non-fatal */
+    // Link collection failure silently undercounts dynamic-route instance coverage
+    // (feeds the GAP family). Loud note so the coverage numbers are never trusted blind.
+    console.error(`[audit] link collector failed for ${url} — instance coverage for this page is UNVERIFIED`);
   }
   return { url, title, ms: Date.now() - t0, ...issues, links };
 }

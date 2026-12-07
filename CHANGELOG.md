@@ -1,3 +1,21 @@
+## v0.67.92 (2026-12-02)
+
+### Audit-tooling precision pass — false-green and hang classes closed at the CDP layer
+
+- **Corrupt CDP frames no longer hang or lie** (both audit tools): an unparseable ws frame used to THROW
+  in the `onmessage` handler, silently dropping the response — the pending call hung forever (the stall
+  that ate a 420s tool timeout). Now: loud log + pending calls flushed with a `__corrupt` marker.
+- **A dead evaluator can no longer report a clean page**: the console tool's error-collection catch was
+  "non-fatal" — a page whose error reader died reported CLEAN. It now marks the page
+  `UNVERIFIED (evaluator failed)`; the interact tool's `catch → {}` likewise now yields an
+  `interactions UNVERIFIED` problem instead of `modals:0 broken:0`. Link-collector failures log loudly
+  (they silently undercounted instance coverage — the GAP family).
+- **Lesson (validation race)**: my first "fix" restored a dropped `return` and the verification ran in
+  PARALLEL with the restore — it validated the pre-fix file and "reproduced" the crash. Dependent
+  verify-after-write must be sequential. The regression itself (an edit whose newText omitted a trailing
+  return) is the reminder that `oldText` boundaries are also the boundary of what survives.
+- Full sweep after the pass: **70/72 clean** (2 = known React #310 family), results persisted.
+
 ## v0.67.91 (2026-12-02)
 
 ### Audit registry labels tell the truth (GAP means GAP) + IDX `domain` decision surfaced

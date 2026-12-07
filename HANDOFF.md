@@ -1211,3 +1211,14 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - IDX `domain` filter: BLOCKED on the owner product decision by nature (wire = build a per-domain listing
   partition that does not exist; drop = remove the forward-compatible metadata param). No consumer sends
   it; POST stores it in saved-search JSON harmlessly. Queued in docs/OWNER_DECISIONS.md.
+
+
+## v0.67.92 — audit-tooling precision pass (2026-12-02, pi lane)
+
+- CDP layer hardened in both audit tools: corrupt ws frames flush pending calls as __corrupt (were: silent
+  hang), dead evaluators mark pages UNVERIFIED (were: false-green "clean"/"0 broken"), link-collector
+  failures log loudly (were: silent instance-coverage undercount). Legit optional catches (scroll, title,
+  tab-close) left as-is with their comments.
+- PROCESS LESSON: never run a verify in parallel with the write it verifies — the check raced my own
+  restore and reproduced a bug I had already fixed. And when an edit's oldText spans a statement, the
+  newText must RE-EMIT it: the dropped `return` was the regression.
