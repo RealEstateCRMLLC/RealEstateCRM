@@ -17,7 +17,8 @@
   301/307 — demanding 200 at hop 1 false-failed 4 healthy mounts in its first run; the failures were the
   probe's, and that distinction is exactly why the breakage list names the hop).
 - **Ratchet extended**: `tests/subapp-mounts.test.mts` +1 pin — both nginx scripts must keep the bare-prefix
-  CP location (trailing-slash form = redirect loop). Suite **305/305** (300 + 5 mount pins).
+  CP location (trailing-slash form = redirect loop). Suite **301/301** (300 + the 1 new pin; an earlier
+  draft of this entry said 305 — arithmetic drift, corrected against `npm test` the same session).
 
 ## v0.67.95 (2026-12-06)
 
