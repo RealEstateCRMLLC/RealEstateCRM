@@ -105,12 +105,9 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
             title: 'Partner with the Excel Legacy Realty Team',
             subtitle: 'Real estate operations built on integrity, local expertise, and cutting-edge CRM marketing tech.'
           },
-          {
-            id: 'v1',
-            type: 'VIDEO',
-            title: 'Why Real Estate Agents Partner With Excel Legacy',
-            videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
-          },
+          // v0.67.97: VIDEO block removed — its URL was the dQw4w9WgXcQ placeholder
+          // (rickroll) and would have baked a joke embed into every generated page.
+          // Users can add a real video block in the builder when one exists.
           {
             id: 'lc1',
             type: 'LEAD_CAPTURE',

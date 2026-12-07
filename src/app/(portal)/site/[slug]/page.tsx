@@ -76,12 +76,11 @@ export default async function PublicLandingPage(props: PageProps) {
         title: `${agent.name} - Excel Legacy Realty Group`,
         subtitle: `Connect directly with ${agent.name} (${agent.role}) for custom property marketing, listings sync, and virtual walkthroughs.`,
       },
-      {
-        id: 'video',
-        type: 'VIDEO',
-        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-        title: 'Excel Legacy Client Testimonial Tour',
-      },
+      // v0.67.97: the old default blocks shipped a "Client Testimonial Tour" VIDEO
+      // block whose URL was the dQw4w9WgXcQ placeholder (a rickroll) — live on
+      // production seat pages where prospects click "testimonial tour". A fabricated
+      // testimonial is worse than none (same honesty rule as the address-fabrication
+      // pin): the block is gone until a REAL testimonial video exists.
       {
         id: 'property',
         type: 'PROPERTY',

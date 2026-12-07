@@ -1,3 +1,29 @@
+## v0.67.97 (2026-12-06)
+
+### Bobbi cross-audit finds: rickroll placeholder live on prod seat pages, phantom Sign-Out on public pages
+
+- **The agent-seat "Client Testimonial Tour" video was the dQw4w9WgXcQ placeholder — a Rick Astley
+  rickroll, live on production seat pages** where prospects click "testimonial tour" (Harry Kourlos /
+  Don Sobieski pages rendered the rickroll thumbnail; Hank's iframe rendered black). Found by Bobbi's
+  independent browser pass. A fabricated testimonial is worse than none (the address-fabrication honesty
+  rule): the VIDEO block is removed from the seat defaults until a REAL testimonial video exists. Same
+  placeholder removed from the AICreatorTab "partner with the team" page template (it would have baked
+  the joke embed into every generated page).
+- **"Sign Out" rendered for anonymous visitors on /site/* public marketing pages** — the (portal) route
+  group's shared header rendered PortalSignOut unconditionally. Now server-side session-gated (the layout
+  already resolved the session for branding — reused, no extra round trip, no hydration flash). Signed-out
+  visitors see no auth control; signed-in portal users see Sign Out exactly as before.
+- **Bobbi verdicts on the v0.67.94-96 fixes (independent, both passes)**: /legacyleads FIXED ("all 11
+  assets 200 with real sizes — the 34-day unstyled shell is gone"), /contentplanner FIXED ("bare root
+  lands 200 in one hop"), sitemap 12 URLs live-generated (per-request lastmod confirmed — "the frozen-build
+  symptom gone"), /test/blog empty state correct.
+- **Kept honest — one of her findings was a probe artifact, not a bug**: the blog subtitle "…news from
+  test." missing-space report — raw SSR HTML shows `news from <!-- -->test` (space present; the comment
+  separator is React's text-node boundary). Text extraction ate the space; no code change.
+- Suite **301/301**, tsc 0, eslint 0. NOTE: this release carries only these UI fixes + docs; deploy and
+  then VERIFY A SIGNATURE OF YOUR OWN CHANGE on prod (see the v0.67.94-96 HANDOFF hazard — a concurrent
+  lane overwrote a fresh deploy within 10 minutes earlier tonight).
+
 ## v0.67.96 (2026-12-06)
 
 ### P1: /contentplanner bare-root infinite redirect loop (nginx 301 × Next 308) killed

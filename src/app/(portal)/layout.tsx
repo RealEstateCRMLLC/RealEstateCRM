@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
+import type { Session } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import PortalSignOut from '@/components/portal/PortalSignOut';
 import { getWorkspaceBranding, DEFAULT_BRANDING } from '@/lib/branding';
@@ -12,10 +13,9 @@ import { resolveWorkspaceAccess } from '@/lib/workspace-access';
  * branding is configured.
  */
 
-async function loadBranding() {
+async function loadBranding(session: Session | null) {
   try {
     // Multi-tenant: the signed-in user's workspace carries the brand.
-    const session = await getServerSession(authOptions);
     const access = await resolveWorkspaceAccess(session);
     if (access) return getWorkspaceBranding(access.workspaceId);
   } catch { /* fall through to defaults */ }
@@ -23,7 +23,16 @@ async function loadBranding() {
 }
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  const branding = await loadBranding();
+  // Session resolved ONCE at the layout level (loadBranding already needed it):
+  // the Sign-Out must not render for anonymous visitors — /site/* public marketing
+  // pages share this route group's chrome and were showing "Sign Out" to prospects
+  // (Bobbi cross-audit find, 2026-12-06). Server-side gate: no client hydration
+  // flash, and a signed-out visitor simply sees no auth control.
+  let session = null;
+  try {
+    session = await getServerSession(authOptions);
+  } catch { /* anonymous is a valid state here */ }
+  const branding = await loadBranding(session);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -53,7 +62,7 @@ export default async function PortalLayout({ children }: { children: React.React
           ) : (
             <span className="text-sm font-medium text-muted-foreground">Support</span>
           )}
-          <PortalSignOut />
+          {session ? <PortalSignOut /> : null}
         </nav>
       </header>
 
