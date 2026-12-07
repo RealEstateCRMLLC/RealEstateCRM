@@ -1,0 +1,53 @@
+{
+  "nextId": 5,
+  "tasks": [
+    {
+      "id": "1",
+      "subject": "Repo & submodule sync + branch reconciliation",
+      "description": "Section 2 protocol: fetch all, init/update submodules recursively, inspect feature branches in all submodules + root (github.com/robertpelloni remotes), forward-merge unique work into main, reverse-merge main into active feature branches, verify clean trees.",
+      "status": "completed",
+      "activeForm": "Syncing repo and reconciling branches",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796611851359,
+      "updatedAt": 1796612140637
+    },
+    {
+      "id": "2",
+      "subject": "Authenticated QA sweep (52 dashboard pages + functional smokes)",
+      "description": "P0: run the authenticated dashboard QA sweep against production using break-glass creds (%TEMP%\\prod-admin-pw.txt / prod-admin-email.txt). Verify all 52 dashboard pages render clean, cross-check console audit counts, record findings in docs/QA record. If creds rejected, document blocker precisely.",
+      "status": "pending",
+      "activeForm": "Running authenticated QA sweep",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796611851374,
+      "updatedAt": 1796611851374
+    },
+    {
+      "id": "3",
+      "subject": "Dynamic route instance registry for CDP audit coverage",
+      "description": "P2 carried: [param] routes (/site/[slug], /[domain]) need manifest instances so the CDP console audit coverage matrix covers them. Also add public sites index / sitemap entries so crawlers + console audit can cover /site/* and [domain] pages.",
+      "status": "pending",
+      "activeForm": "Building dynamic route instance registry",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796611851405,
+      "updatedAt": 1796611851405
+    },
+    {
+      "id": "4",
+      "subject": "Docs accuracy pass + version bump + push",
+      "description": "Section 4: verify counts in README/TODO/CHANGELOG against data (numbers discipline), update CHANGELOG.md newest-first with VERSION.md string, bump VERSION.md + package.json version, commit with version in message, push all submodules.",
+      "status": "pending",
+      "activeForm": "Updating docs and version",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796611851443,
+      "updatedAt": 1796611851443
+    }
+  ]
+}

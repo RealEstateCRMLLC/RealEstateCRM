@@ -67,8 +67,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] Break-glass creds restored (2026-12-02, owner-assisted): server .env held stale AUTH*UNIVERSAL_ADMIN*\* values — rewritten + pm2 restarted; %TEMP% files re-provisioned. Full two-phase console audit now runs: 66/66 clean. Remaining secret: subtest-pw.txt (loop-test sub-app checks skip gracefully).
 - [x] Branch reconciliation: media-workflow feature/jules branches = 0 unique commits (fully merged); FOOM-AI-CRM fast-forwarded to main (was 78 behind, 0 unique).
 - [x] cdp-console-audit timing layer (per-page ms + TIMING summary) verified live: 11/11 public clean, avg 2680ms.
-- [x] Dynamic route instance registry (v0.67.91): GAP now means "link-discoverable but not found" — DB/secret-managed
-      families (/site/*, /sign/*) label as UNENUMERABLE by design. DB-managed LandingPage slugs (+ (websites)/[domain] — add a public sites index or sitemap entries so crawlers + the console audit can cover /site/\* and [domain] pages (P2, from the Phase 2 drift check).
+- [x] Dynamic route instance registry (v0.67.94): sitemap is now the public sites index — enumerates
+      /site/* (seats + LandingPage rows) and /<tenant> roots + blogs via `src/lib/public-site-index.ts`;
+      the console audit consumes production /sitemap.xml as its instance registry (pattern-less URLs sweep
+      as `(sitemap extra)`; unreachable sitemap = UNVERIFIED, never false-green). Sitemap unreachable =
+      UNVERIFIED label. P1 BONUS: tenant blog cards linked bare /blog/<slug> (404 for every card — index→post
+      direction the 2026-12-02 back-link fix missed) → fixed to /{domain}/blog/{post.slug}; link-audit
+      hardened (template-literal hrefs were invisible; root-wildcard neutered DEAD detection — the two
+      holes that let the 404 ship). Suite 296/296.
 - [ ] P2 SEO: robots.txt disallows /workflows (public marketing) — intentional? Owner call.
 - [ ] P2: intermittent React #310 on settings pages during lazy hydration (2-4 pages/run, scroll-triggered, React-internals-only stacks). Definitive route: `npm run dev` + AUDIT-style scroll on /dashboard/settings?tab=\* ×3-5 passes, read the unminified "occurred in the <X> component" line, then fix that component's hook instability. Full evidence in docs/QA_2026-12-02-console-audit.md.
 

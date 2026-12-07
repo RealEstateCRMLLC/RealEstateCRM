@@ -79,11 +79,21 @@ function walkSrc(dir) {
       const text = readFileSync(p, 'utf8');
       const lines = text.split('\n');
       lines.forEach((line, i) => {
-        for (const m of line.matchAll(/(?:href|to)=["'`](\/[^"'`?#]*)/g)) {
+        // v0.67.94: the old regex required a quote IMMEDIATELY after href=, so every
+        // JSX expression-container template literal (href={`/${domain}/blog`} — the
+        // dominant form in this codebase) was INVISIBLE to the audit. That blind spot
+        // is exactly how the tenant-blog /blog/<slug> 404 shipped past a green audit.
+        // `\{?` admits the JSX brace; template literals are captured TO THEIR CLOSING
+        // BACKTICK (interpolations may contain quotes/ternary '?'), then normalized.
+        for (const m of line.matchAll(
+          /(?:href|to)=\{?(?:"(\/[^"?#]*)"|'(\/[^'?#]*)'|`(\/[^`]*)`)/g,
+        )) {
+          const raw = m[1] ?? m[2] ?? (m[3] !== undefined ? normalizeTemplateHref(m[3]) : '');
+          if (!raw) continue;
           targets.push({
             file: p.replace(ROOT + '\\', '').replace(ROOT + '/', ''),
             line: i + 1,
-            href: m[1],
+            href: raw,
           });
         }
       });
@@ -92,18 +102,72 @@ function walkSrc(dir) {
 }
 walkSrc(join(ROOT, 'src'));
 
-const isDynamic = (href) => {
-  for (const prefix of dynamicPrefixes) {
-    if (prefix === '/' ? href !== '/' : href.startsWith(prefix + '/')) {
-      // Only counts when the remaining segments are concrete (single-level dynamic).
-      return href.split('/').length >= 2;
-    }
-  }
-  return false;
-};
+/**
+ * Cut query/hash from a template-literal href WITHOUT mangling interpolations.
+ *
+ * The ternary form (href={`/workflows/${wf.type === 'X' ? 'a' : 'b'}?sessionId=${id}`})
+ * contains a '?' INSIDE the interpolation, so a naive split('?') cuts mid-expression.
+ * Mask the ${...} blocks, cut, restore. Limitation (documented, accepted): a nested
+ * '}' inside an interpolation breaks the naive brace scan — no such href exists in
+ * this codebase.
+ */
+function normalizeTemplateHref(raw) {
+  const parts = [];
+  const masked = raw.replace(/\$\{[^}]*\}/g, (m) => {
+    parts.push(m);
+    return `\u0000${parts.length - 1}\u0000`;
+  });
+  const noQuery = masked.split('?')[0].split('#')[0];
+  return noQuery.replace(/\u0000(\d+)\u0000/g, (_, i) => parts[Number(i)]);
+}
+
+// An href segment that is a template interpolation (`${post.slug}`) or a JSX
+// expression (`{domain}`) can evaluate to anything — treat it as a wildcard.
+const isWildSegment = (seg) => seg.includes('${') || /^\{[^}]*\}$/.test(seg);
+
+/**
+ * Can this href ever land on this route?
+ *
+ * Replaces the old prefix test, which had two failure modes: (1) a root-level
+ * [param] family (`(websites)/[domain]` -> prefix '/') made EVERY unmatched href
+ * look "dynamic" (informational) — the DEAD detector was effectively neutered;
+ * (2) shape-blind prefix matching let `/blog/${post.slug}` look like `/{domain}/blog`.
+ *
+ * Segment rules (conservative-but-honest):
+ *  - lengths must match (template interpolation never spans '/' in practice here);
+ *  - a route [param] slot accepts any non-empty href segment;
+ *  - a route literal slot requires an EQUAL literal — or a wild segment whose
+ *    interpolation TEXT MENTIONS that literal (the ternary-of-route-names form,
+ *    e.g. `${wf.type === 'X' ? 'offer-draft' : 'listing-entry'}` under
+ *    /workflows/offer-draft). An interpolation that never mentions the literal
+ *    (${post.slug} under a /blog literal slot) is judged a MISMATCH — the rule
+ *    that catches the tenant-blog /blog/<slug> bug while keeping the portal's
+ *    ternary href classified as live.
+ */
+function matchesRouteShape(href, route) {
+  const hs = href.split('/');
+  const rs = route.split('/');
+  if (hs.length !== rs.length) return false;
+  return hs.every((h, i) => {
+    const r = rs[i];
+    if (r.startsWith('[')) return h !== '';
+    if (!isWildSegment(h)) return h === r;
+    return h.includes(r); // ternary-of-literals: the interpolation must mention the literal
+  });
+}
+
+// Root-level [param] families (the '(websites)/[domain]' wildcard resolves any
+// single segment) mean a CONCRETE href like '/blog' cannot be proven dead
+// statically... but it also cannot be proven live — it only resolves if a DB row
+// claims that name. Those shapes get a REVIEW line (printed by default) instead
+// of hiding in the verbose bucket.
+const rootWildcardRoutes = [...routes].filter(
+  (r) => r.split('/').length === 2 && r.split('/')[1].startsWith('['),
+);
 
 const dead = [];
 const dynamic = [];
+const review = [];
 let ok = 0;
 for (const t of targets) {
   const base = t.href.replace(/\/$/, '') || '/';
@@ -111,16 +175,26 @@ for (const t of targets) {
     ok++;
     continue;
   }
-  if (isDynamic(t.href)) {
-    dynamic.push(t);
+  const matches = [...routes].some((r) => matchesRouteShape(t.href, r));
+  if (matches) {
+    // Concrete hrefs that match ONLY through a root wildcard are DB-dependent:
+    // report for review instead of trusting them silently.
+    const onlyRootWildcard =
+      !isWildSegment(t.href.split('/').filter(Boolean)[0] || '') &&
+      rootWildcardRoutes.some((r) => matchesRouteShape(t.href, r));
+    if (onlyRootWildcard) review.push(t);
+    else dynamic.push(t);
     continue;
   }
   dead.push(t);
 }
 
 console.log(
-  `LINK AUDIT: ${targets.length} internal hrefs — ${ok} resolve, ${dynamic.length} dynamic, ${dead.length} DEAD`,
+  `LINK AUDIT: ${targets.length} internal hrefs — ${ok} resolve, ${dynamic.length} dynamic, ` +
+    `${review.length} review (root-wildcard-only), ${dead.length} DEAD`,
 );
+for (const d of review)
+  console.log(`  REVIEW ${d.file}:${d.line} -> ${d.href}  (resolves only if a DB row claims the name)`);
 for (const d of dead) console.log(`  DEAD ${d.file}:${d.line} -> ${d.href}`);
 if (process.env.LINK_AUDIT_VERBOSE) {
   for (const d of dynamic) console.log(`  DYN  ${d.file}:${d.line} -> ${d.href}`);

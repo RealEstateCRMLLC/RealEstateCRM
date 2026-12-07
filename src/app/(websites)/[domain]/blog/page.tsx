@@ -46,7 +46,10 @@ export default async function TenantBlogIndexPage({
           {posts.map((post) => (
             <Link
               key={post.id}
-              href={`/blog/${post.slug}`}
+              // Tenant-scoped: a bare /blog/<slug> has NO root route — it 404'd every
+              // blog card (the 2026-12-02 back-link fix covered post->index but missed
+              // index->post; caught by the v0.67.94 link-audit template-literal sweep).
+              href={`/${domain}/blog/${post.slug}`}
               className="group flex flex-col bg-card border border-border shadow-sm hover:shadow-lg transition-all rounded-2xl overflow-hidden"
             >
               <div className="aspect-[16/9] bg-muted relative overflow-hidden">

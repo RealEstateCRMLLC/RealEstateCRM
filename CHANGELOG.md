@@ -1,3 +1,34 @@
+## v0.67.94 (2026-12-06)
+
+### Public sites index + audit instance registry (the TODO "dynamic route instance registry") + P1 tenant-blog 404 fix
+
+- **Sitemap is now the public sites index**: `src/app/sitemap.ts` enumerates the DB/code-managed dynamic
+  families via a new pure builder `src/lib/public-site-index.ts` — `/site/<slug>` (3 agent seats + every
+  LandingPage row), `/<tenant>` root + `/<tenant>/blog` + published posts (canonical tenant segment =
+  subdomain ?? slug; reserved first segments skip to avoid shadowing real routes; customDomain values
+  deliberately NOT path-published — no nginx tenant-host mapping exists and no link uses that form).
+  `force-dynamic` (a build-time snapshot would freeze the row set); a DB failure degrades to the static
+  routes with a loud log instead of 500ing the sitemap.
+- **Console audit consumes the sitemap as its instance registry** (`scripts/cdp-console-audit.mjs`):
+  concrete `/site/*` and root-wildcard `[domain]` instances are now discovered and swept (bounded 3/pattern)
+  from production `/sitemap.xml` — the same index crawlers get, so coverage and SEO cannot drift apart.
+  Pattern-less sitemap URLs (the tenant-blog family, exactly where the bug below lived) sweep as
+  `(sitemap extra)` (bounded 8). Sitemap unreachable = `UNVERIFIED` label, never a false-green run.
+  The hardcoded seat fallback list stays (pinned in sync with `agent-seats.ts` by test).
+- **P1 FIX — every tenant blog card 404'd**: the blog index linked bare `/blog/<slug>` — a root route that
+  does not exist (the 2026-12-02 back-link fix covered post→index but missed index→post). Now
+  `/${domain}/blog/${post.slug}`. Surfaced by the link-audit hardening below, not by sampling.
+- **link-audit.mjs hardened (the tool whose blind spots let the above ship)**: (1) the href regex required
+  a quote IMMEDIATELY after `href=`, so every JSX template-literal link (`href={`...`}` — the dominant form
+  in this codebase) was INVISIBLE (41→48 hrefs seen); (2) the root-level `[domain]` wildcard made every
+  unmatched href classify "dynamic" — the DEAD detector was neutered. Now: template capture to the closing
+  backtick with interpolation-safe query-stripping (the portal's ternary href contains a `?` INSIDE
+  `${...}`), segment-shape matching with a documented ternary-of-literals rule, and a REVIEW bucket for
+  concrete hrefs only resolvable through a root wildcard. 0 DEAD on the fixed tree.
+- Tests: `tests/public-site-index.test.mts` (8 pins: builder semantics, seat/landing collision dedupe,
+  workspace-scoped posts, the blog-link shape, link-audit self-run green, audit wiring) — suite **296/296**.
+  Gates: tsc 0 errors, eslint 0 warnings, build green (`/sitemap.xml` = ƒ dynamic as designed).
+
 ## v0.67.93 (2026-12-02)
 
 ### DEPLOY.md brought current with the live chain (documentation-truth fix)

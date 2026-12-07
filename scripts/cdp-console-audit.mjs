@@ -97,8 +97,10 @@ const allRoutes = [
   // design (can't self-instantiate), which silently excluded the whole
   // /site/[slug] family (public landing pages, robots.txt explicitly Allows
   // /site/). The agent seats are enumerable from the page source; DB-managed
-  // LandingPage slugs have no public listing API — registry gap tracked in
-  // TODO ("dynamic route instance registry").
+  // LandingPage slugs come from the production sitemap (v0.67.94 — see
+  // fetchSitemapPaths below; the sitemap is the public sites index, so this
+  // list is only the no-sitemap fallback and must stay in sync with
+  // src/lib/agent-seats.ts).
   '/site/agent-hank-mendez',
   '/site/agent-don-sobieski',
   '/site/agent-harry-kourlos',
@@ -351,6 +353,38 @@ async function loginAndExtractCookie() {
 }
 
 // ---- main ------------------------------------------------------------------
+// SITEMAP-DERIVED INSTANCE DISCOVERY (v0.67.94): production serves
+// /sitemap.xml from src/app/sitemap.ts (built by src/lib/public-site-index.ts),
+// which enumerates the DB/code-managed dynamic families — /site/<slug> seats
+// and LandingPage rows, /<tenant> roots and their blogs. Scraped links alone
+// can never see those (nothing on swept pages links to them), which is why the
+// registry previously had to hardcode the three seats and still couldn't cover
+// LandingPages or the (websites)/[domain] family. The audit now consumes the
+// SAME index crawlers get — coverage and SEO can no longer drift apart.
+async function fetchSitemapPaths() {
+  try {
+    const res = await fetch(`${BASE}/sitemap.xml`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const xml = await res.text();
+    const paths = [];
+    for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      try {
+        paths.push(new URL(m[1]).pathname);
+      } catch {
+        console.error(`[audit] sitemap <loc> not a URL — skipped: ${m[1].slice(0, 120)}`);
+      }
+    }
+    return paths;
+  } catch (e) {
+    // NOT silent: without the sitemap the DB-managed families are undiscoverable
+    // again and the run would quietly shrink back to hardcoded-seat coverage.
+    console.error(
+      `[audit] sitemap.xml unreachable (${e.message}) — dynamic-route instance coverage is UNVERIFIED this run`,
+    );
+    return null;
+  }
+}
+
 const tab = await newTab();
 const cdp = await connect(tab);
 await cdp.send('Runtime.enable');
@@ -361,7 +395,9 @@ await cdp.send('Page.enable');
 const results = [];
 const dynamicPatterns = discoverDynamicRoutePatterns();
 const MAX_INSTANCES_PER_PATTERN = 3; // bounded: detail pages are expensive to audit
+const MAX_SITEMAP_EXTRAS = 8; // bounded: blog/tenant URLs matching no [param] pattern
 const discoveredLinks = new Set(); // every href seen during any sweep
+const sitemapPaths = await fetchSitemapPaths(); // null = unreachable (loud note above)
 
 if (DO_PUBLIC) {
   const pages = [
@@ -413,21 +449,46 @@ if (DO_AUTH) {
 // ---- dynamic-route instance promotion --------------------------------------
 for (const r of results)
   for (const l of r.links || []) if (typeof l === 'string') discoveredLinks.add(l);
+// Sitemap paths join the discovery pool alongside scraped links.
+const discoveryPool = [...discoveredLinks];
+if (sitemapPaths) for (const p of sitemapPaths) discoveryPool.push(p);
+// Never re-audit a URL the static sweep already covered (e.g. the hardcoded
+// agent seats listed in the sitemap too, or /portal matching the root wildcard).
+const sweptPaths = new Set(results.map((r) => new URL(r.url).pathname));
 const instanceCoverage = [];
 for (const { pattern, enumerable } of dynamicPatterns) {
   const re = new RegExp('^' + pattern.replace(/\*/g, '[^/]+') + '$');
-  const matches = [...discoveredLinks].filter(
+  const matches = [...new Set(discoveryPool)].filter(
     (l) => l && re.test(l.split('?')[0]) && l.startsWith('/') && !l.startsWith('//'),
   );
   instanceCoverage.push({ pattern, enumerable, discovered: matches.length });
-  if (!enumerable) continue; // root-level wildcard — reported as unenumerable, not swept
   if (pattern.startsWith('/api/')) continue; // API surface — link-unreachable by design (cloud-fn smoke covers it)
-  for (const inst of matches.slice(0, MAX_INSTANCES_PER_PATTERN)) {
+  if (!enumerable && matches.length === 0) continue; // root wildcard with nothing found — reported below
+  for (const inst of matches.filter((m) => !sweptPaths.has(m)).slice(0, MAX_INSTANCES_PER_PATTERN)) {
+    sweptPaths.add(inst);
     const rec = await auditPage(cdp, BASE + inst);
     rec.instanceOf = pattern;
     results.push(rec);
     process.stdout.write('.');
   }
+}
+// Sitemap extras: concrete public URLs (tenant blogs and any future family) that
+// match NO dynamic pattern yet are exactly where rendering bugs hide — the
+// tenant-blog 404 class lived here. Sweep a bounded slice instead of ignoring
+// everything the pattern table doesn't model.
+if (sitemapPaths) {
+  let extras = 0;
+  for (const p of [...new Set(sitemapPaths)]) {
+    if (extras >= MAX_SITEMAP_EXTRAS) break;
+    if (sweptPaths.has(p) || !p.startsWith('/') || p === '/') continue;
+    sweptPaths.add(p);
+    const rec = await auditPage(cdp, BASE + p);
+    rec.instanceOf = '(sitemap extra)';
+    results.push(rec);
+    extras++;
+    process.stdout.write('.');
+  }
+  console.log(`\n[audit] sitemap extras swept: ${extras}`);
 }
 
 cdp.close();
@@ -464,16 +525,18 @@ for (const c of instanceCoverage) {
   const swept = results.filter((r) => r.instanceOf === c.pattern).length;
   const tag = c.pattern.startsWith('/api/')
     ? 'API surface — not link-discoverable (cloud-fn smoke covers this)'
-    : !c.enumerable
-      ? 'UNENUMERABLE (root wildcard — needs DB/DNS-level discovery)'
-      : c.discovered === 0
-        ? // v0.67.91: distinguish 'secret-managed, zero discovery expected' from a true
-          // coverage gap. Without this, /site/* and /sign/* printed GAP every run and
-          // trained readers to ignore GAP entirely (the label-lied-to-me failure mode).
-          (['/site/', '/sign/'].some((f) => c.pattern.startsWith(f))
-            ? 'UNENUMERABLE (by design: instances are DB/secret-managed — not link-scrapeable)'
-            : 'GAP: zero instances discovered on swept pages')
-        : `${swept}/${c.discovered} instances swept`;
+    : c.discovered > 0
+      ? `${swept}/${c.discovered} instances swept`
+      : // v0.67.91+ label honesty: 'GAP' only when discovery actually had a chance.
+        // With the sitemap registry (v0.67.94) /site/* IS enumerable — zero there is
+        // a real gap again; a down sitemap or the /sign/* email-token family is not.
+        c.pattern.startsWith('/sign/')
+        ? 'UNENUMERABLE (by design: instances are secret-managed — not link-scrapeable)'
+        : sitemapPaths === null
+          ? 'UNVERIFIED (sitemap unreachable — DB-managed instances undiscoverable this run)'
+          : !c.enumerable
+            ? 'UNENUMERABLE (root wildcard — sitemap listed no instances either)'
+            : 'GAP: sitemap and links both discover zero instances';
   console.log(`  ${c.pattern.padEnd(28)} ${tag}`);
 }
 // Persist the full results (parity with cdp-interact-audit's log.json) so dirty
