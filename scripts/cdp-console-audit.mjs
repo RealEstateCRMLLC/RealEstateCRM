@@ -170,7 +170,9 @@ function connect(tab) {
       try {
         msg = JSON.parse(ev.data);
       } catch (e) {
-        console.error(`[audit] corrupt CDP frame dropped (${String(e).slice(0, 80)}); flushing ${pending.size} pending call(s) as UNVERIFIED`);
+        console.error(
+          `[audit] corrupt CDP frame dropped (${String(e).slice(0, 80)}); flushing ${pending.size} pending call(s) as UNVERIFIED`,
+        );
         for (const [, resolve] of pending) resolve({ __corrupt: true });
         pending.clear();
         return;
@@ -312,7 +314,9 @@ async function auditPage(cdp, url) {
     // NOT non-fatal: this is the page's ERROR COLLECTION. Silently ignoring a failure
     // here let a page whose evaluator died report CLEAN (false-green) — the exact class
     // this campaign exists to kill. Mark the page so it can never look verified.
-    issues.exceptions.push('audit tooling: error collector UNVERIFIED (evaluator failed — page errors were NOT read)');
+    issues.exceptions.push(
+      'audit tooling: error collector UNVERIFIED (evaluator failed — page errors were NOT read)',
+    );
   }
   // Collect page links for the dynamic-route instance registry (bounded — the
   // promotion pass only needs same-page hrefs to find detail-view instances).
@@ -328,7 +332,9 @@ async function auditPage(cdp, url) {
   } catch {
     // Link collection failure silently undercounts dynamic-route instance coverage
     // (feeds the GAP family). Loud note so the coverage numbers are never trusted blind.
-    console.error(`[audit] link collector failed for ${url} — instance coverage for this page is UNVERIFIED`);
+    console.error(
+      `[audit] link collector failed for ${url} — instance coverage for this page is UNVERIFIED`,
+    );
   }
   return { url, title, ms: Date.now() - t0, ...issues, links };
 }
@@ -464,7 +470,9 @@ for (const { pattern, enumerable } of dynamicPatterns) {
   instanceCoverage.push({ pattern, enumerable, discovered: matches.length });
   if (pattern.startsWith('/api/')) continue; // API surface — link-unreachable by design (cloud-fn smoke covers it)
   if (!enumerable && matches.length === 0) continue; // root wildcard with nothing found — reported below
-  for (const inst of matches.filter((m) => !sweptPaths.has(m)).slice(0, MAX_INSTANCES_PER_PATTERN)) {
+  for (const inst of matches
+    .filter((m) => !sweptPaths.has(m))
+    .slice(0, MAX_INSTANCES_PER_PATTERN)) {
     sweptPaths.add(inst);
     const rec = await auditPage(cdp, BASE + inst);
     rec.instanceOf = pattern;

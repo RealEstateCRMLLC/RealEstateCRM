@@ -28,7 +28,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 ## P0 — before the next demo / pilot touchpoint
 
 - [ ] **Authenticated QA sweep** (52 dashboard pages + functional smokes) — parked on the correct admin password landing in the muse.ai vault secure card (saved entry was rejected). Then cross-check Bobbi's findings and fix.
-- [x] Bobbi cross-check DONE for the public surface (2026-12-06): her browser pass verified v0.67.94-96 fixes independently (legacyleads mount, contentplanner loop, sitemap registry) and her finds are FIXED in v0.67.97 (rickroll testimonial placeholder on prod seat pages; phantom Sign-Out for anon on /site/*). The AUTHENTICATED half of her sweep is the vault-card item above.
+- [x] Bobbi cross-check DONE for the public surface (2026-12-06): her browser pass verified v0.67.94-96 fixes independently (legacyleads mount, contentplanner loop, sitemap registry) and her finds are FIXED in v0.67.97 (rickroll testimonial placeholder on prod seat pages; phantom Sign-Out for anon on /site/\*). The AUTHENTICATED half of her sweep is the vault-card item above.
 - [x] Deploy chain enforces it: deploy-all.sh smokes = smoke-auth + tenant-zero dry run (29/29) + isolation probe (6/6 HOLD) — proven end-to-end 2026-12-02.
 - [ ] Demo seed decision: run `deploy/seed-demo.mjs --apply` when a demo workspace/context is chosen (labeled `DEMO_KIT_SEED`, never the pilot's live rows).
 
@@ -69,7 +69,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] Branch reconciliation: media-workflow feature/jules branches = 0 unique commits (fully merged); FOOM-AI-CRM fast-forwarded to main (was 78 behind, 0 unique).
 - [x] cdp-console-audit timing layer (per-page ms + TIMING summary) verified live: 11/11 public clean, avg 2680ms.
 - [x] Dynamic route instance registry (v0.67.94): sitemap is now the public sites index — enumerates
-      /site/* (seats + LandingPage rows) and /<tenant> roots + blogs via `src/lib/public-site-index.ts`;
+      /site/\* (seats + LandingPage rows) and /<tenant> roots + blogs via `src/lib/public-site-index.ts`;
       the console audit consumes production /sitemap.xml as its instance registry (pattern-less URLs sweep
       as `(sitemap extra)`; unreachable sitemap = UNVERIFIED, never false-green). Sitemap unreachable =
       UNVERIFIED label. P1 BONUS: tenant blog cards linked bare /blog/<slug> (404 for every card — index→post

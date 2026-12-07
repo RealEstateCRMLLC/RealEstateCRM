@@ -9,7 +9,7 @@
   rule): the VIDEO block is removed from the seat defaults until a REAL testimonial video exists. Same
   placeholder removed from the AICreatorTab "partner with the team" page template (it would have baked
   the joke embed into every generated page).
-- **"Sign Out" rendered for anonymous visitors on /site/* public marketing pages** — the (portal) route
+- **"Sign Out" rendered for anonymous visitors on /site/\* public marketing pages** — the (portal) route
   group's shared header rendered PortalSignOut unconditionally. Now server-side session-gated (the layout
   already resolved the session for branding — reused, no extra round trip, no hydration flash). Signed-out
   visitors see no auth control; signed-in portal users see Sign Out exactly as before.
@@ -58,8 +58,8 @@
   `/legacyleads` (every other Next sub-app is basePath'd to its mount — the fleet's proven CP v0.67.30
   pattern), and the nginx block was the old STRIP form (`location /legacyleads/ { proxy_pass .../;}`)
   which removed the prefix before forwarding. Fixed: `basePath: '/legacyleads'` (frontend commit ca90ab6)
-  + nginx full-path pass-through (mirror of the working `/leadg` + `/aicrm` blocks) in live
-  sites-available + sites-enabled (enabled is a COPY — both edited; `nginx -t` clean, reloaded).
+  - nginx full-path pass-through (mirror of the working `/leadg` + `/aicrm` blocks) in live
+    sites-available + sites-enabled (enabled is a COPY — both edited; `nginx -t` clean, reloaded).
 - **Rebuilt on Hetzner** (LeadG pattern: staged source → `npm ci` → build with
   `NEXT_PUBLIC_API_URL=https://excellegacyrealtygroup.site/legacyleads-api` → package-legacyleads.py →
   deploy-legacyleads.sh; backup `/tmp/legacyleads-backup-20261207-035726`). Verified live: page 200,
@@ -114,8 +114,8 @@
   (v0.67.87), the deterministic production-mode harness rule (v0.67.86), or the true chain order
   (version-truth → tsc → lint → build → test-gate → ship → deploy → smokes).
 - Added a "Test gate & the deterministic test harness" section (the two rules: local = build + `next start`
-  + `TEST_BASE_URL`; deploy = `deploy/test-gate.sh` fail-closed on a throwaway :3105 server) and fixed a
-  count drift ("All four probes" listed five commands).
+  - `TEST_BASE_URL`; deploy = `deploy/test-gate.sh` fail-closed on a throwaway :3105 server) and fixed a
+    count drift ("All four probes" listed five commands).
 
 ## v0.67.92 (2026-12-02)
 

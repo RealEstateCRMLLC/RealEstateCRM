@@ -197,7 +197,14 @@ for (const p of [
 // non-hydrated shell). A status-only mount check CANNOT see that class, so probe one
 // real asset ref from each base-pathed mount's HTML. Applies wherever a sub-app emits
 // /<mount>/_next refs (basePath'd apps); skipped silently for mounts that don't.
-for (const mount of ['/legacyleads', '/contentplanner', '/leadg', '/foreclosure', '/leadcaller', '/aicrm']) {
+for (const mount of [
+  '/legacyleads',
+  '/contentplanner',
+  '/leadg',
+  '/foreclosure',
+  '/leadcaller',
+  '/aicrm',
+]) {
   await check(`Mount assets ${mount}`, async () => {
     // Follow redirects: bare mount roots legitimately 301 (slash normalization) or
     // 307 (app login redirects) — the first hop's status is not the page's truth.
@@ -209,7 +216,9 @@ for (const mount of ['/legacyleads', '/contentplanner', '/leadg', '/foreclosure'
     if (!ref) return 'no _next refs (mount emits none — nothing to probe)';
     const asset = await fetch(`${BASE}${ref[1]}`);
     if (asset.status !== 200) {
-      throw new Error(`asset ${ref[1].slice(0, 80)} -> HTTP ${asset.status} (basePath/nginx drift)`);
+      throw new Error(
+        `asset ${ref[1].slice(0, 80)} -> HTTP ${asset.status} (basePath/nginx drift)`,
+      );
     }
     return `asset 200 (${ref[1].slice(0, 60)}...)`;
   });

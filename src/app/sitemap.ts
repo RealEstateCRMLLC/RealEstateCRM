@@ -27,11 +27,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
-    { url: baseUrl + '/portal', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: baseUrl + '/universal', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: baseUrl + '/trust-services', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: baseUrl + '/trust-course', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: baseUrl + '/auth/signin', lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
+    {
+      url: baseUrl + '/portal',
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: baseUrl + '/universal',
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: baseUrl + '/trust-services',
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: baseUrl + '/trust-course',
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: baseUrl + '/auth/signin',
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    },
   ];
 
   // Public property sites are generated per-domain at request time.

@@ -194,7 +194,9 @@ console.log(
     `${review.length} review (root-wildcard-only), ${dead.length} DEAD`,
 );
 for (const d of review)
-  console.log(`  REVIEW ${d.file}:${d.line} -> ${d.href}  (resolves only if a DB row claims the name)`);
+  console.log(
+    `  REVIEW ${d.file}:${d.line} -> ${d.href}  (resolves only if a DB row claims the name)`,
+  );
 for (const d of dead) console.log(`  DEAD ${d.file}:${d.line} -> ${d.href}`);
 if (process.env.LINK_AUDIT_VERBOSE) {
   for (const d of dynamic) console.log(`  DYN  ${d.file}:${d.line} -> ${d.href}`);

@@ -18,7 +18,9 @@ async function loadBranding(session: Session | null) {
     // Multi-tenant: the signed-in user's workspace carries the brand.
     const access = await resolveWorkspaceAccess(session);
     if (access) return getWorkspaceBranding(access.workspaceId);
-  } catch { /* fall through to defaults */ }
+  } catch {
+    /* fall through to defaults */
+  }
   return DEFAULT_BRANDING;
 }
 
@@ -31,7 +33,9 @@ export default async function PortalLayout({ children }: { children: React.React
   let session = null;
   try {
     session = await getServerSession(authOptions);
-  } catch { /* anonymous is a valid state here */ }
+  } catch {
+    /* anonymous is a valid state here */
+  }
   const branding = await loadBranding(session);
 
   return (
@@ -40,7 +44,11 @@ export default async function PortalLayout({ children }: { children: React.React
         <Link href="/portal" className="flex items-center gap-2.5">
           {branding.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={branding.logoUrl} alt={branding.name} className="w-8 h-8 rounded-md object-contain bg-white/90 border border-border/40" />
+            <img
+              src={branding.logoUrl}
+              alt={branding.name}
+              className="w-8 h-8 rounded-md object-contain bg-white/90 border border-border/40"
+            />
           ) : (
             <div
               className="w-8 h-8 rounded-md flex items-center justify-center text-sm font-black text-white"
@@ -56,7 +64,10 @@ export default async function PortalLayout({ children }: { children: React.React
         </Link>
         <nav className="flex items-center gap-4">
           {branding.brokeragePhone ? (
-            <a href={'tel:' + branding.brokeragePhone} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <a
+              href={'tel:' + branding.brokeragePhone}
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
               Support: {branding.brokeragePhone}
             </a>
           ) : (
@@ -71,7 +82,9 @@ export default async function PortalLayout({ children }: { children: React.React
       {(branding.brokerageAddress || branding.emailFooter) && (
         <footer className="border-t border-border/40 px-4 md:px-8 py-4 text-[11px] text-muted-foreground">
           {branding.brokerageAddress}
-          {branding.emailFooter && <span className="block mt-1 whitespace-pre-line">{branding.emailFooter}</span>}
+          {branding.emailFooter && (
+            <span className="block mt-1 whitespace-pre-line">{branding.emailFooter}</span>
+          )}
         </footer>
       )}
     </div>

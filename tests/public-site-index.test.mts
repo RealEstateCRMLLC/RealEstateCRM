@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPublicSiteIndex, type LandingPageRow, type BlogPostRow } from '../src/lib/public-site-index.ts';
+import {
+  buildPublicSiteIndex,
+  type LandingPageRow,
+  type BlogPostRow,
+} from '../src/lib/public-site-index.ts';
 import { listAgentSeatSlugs } from '../src/lib/agent-seats.ts';
 
 // Pins for the v0.67.94 public sites index: the sitemap-driven dynamic-route
@@ -31,7 +35,8 @@ const post = (over: Partial<BlogPostRow> = {}): BlogPostRow => ({
 test('index enumerates seats and LandingPage slugs under /site/*', () => {
   const entries = buildPublicSiteIndex({ landingPages: [lp()], blogPosts: [] });
   const paths = entries.map((e) => e.path);
-  for (const slug of listAgentSeatSlugs()) assert.ok(paths.includes(`/site/${slug}`), `seat ${slug}`);
+  for (const slug of listAgentSeatSlugs())
+    assert.ok(paths.includes(`/site/${slug}`), `seat ${slug}`);
   assert.ok(paths.includes('/site/demo-site'), 'LandingPage slug published');
 });
 
@@ -44,18 +49,26 @@ test('tenant-path family is emitted with subdomain preferred over slug', () => {
   assert.ok(paths.includes('/homes'), 'tenant root');
   assert.ok(paths.includes('/homes/blog'), 'blog index');
   assert.ok(paths.includes('/homes/blog/market-update'), 'blog post');
-  assert.ok(!paths.includes('/demo-site'), 'slug not duplicated when subdomain claims the tenant path');
+  assert.ok(
+    !paths.includes('/demo-site'),
+    'slug not duplicated when subdomain claims the tenant path',
+  );
 });
 
 test('subdomain-less pages fall back to slug as the tenant segment', () => {
-  const paths = buildPublicSiteIndex({ landingPages: [lp()], blogPosts: [post()] }).map((e) => e.path);
+  const paths = buildPublicSiteIndex({ landingPages: [lp()], blogPosts: [post()] }).map(
+    (e) => e.path,
+  );
   assert.ok(paths.includes('/demo-site'));
   assert.ok(paths.includes('/demo-site/blog/market-update'));
 });
 
 test('blog posts stay inside their workspace and reserved names are skipped', () => {
   const entries = buildPublicSiteIndex({
-    landingPages: [lp({ slug: 'portal', subdomain: 'dashboard' }), lp({ slug: 'other', workspaceId: 'ws2' })],
+    landingPages: [
+      lp({ slug: 'portal', subdomain: 'dashboard' }),
+      lp({ slug: 'other', workspaceId: 'ws2' }),
+    ],
     blogPosts: [post()],
   });
   const paths = entries.map((e) => e.path);

@@ -4,21 +4,21 @@ _Single source of truth for shipping this product. The old untracked `deploy-all
 
 ## Topology
 
-| Piece                                  | Where                                     | Port   | Process                      |
-| -------------------------------------- | ----------------------------------------- | ------ | ---------------------------- |
-| Main app (excellegacyrealtygroup.site) | Hetzner `/var/www/excellegacyrealtygroup` | 3210   | PM2 `excellegacyrealtygroup` |
-| leadg                                  | `/var/www/leadg`                          | 3211   | PM2 `leadg`                  |
-| foreclosure                            | `/var/www/foreclosure`                    | 3212   | PM2 `foreclosure`            |
-| contentplanner                         | `/var/www/contentplanner`                 | 3213   | PM2 `contentplanner`         |
-| media-workflow                         | `/var/www/media-workflow`                 | 3214   | PM2 `media-workflow`         |
-| legacyleads (frontend, basePath `/legacyleads` v0.67.95) | `/var/www/legacyleads`       | 3215   | PM2 `legacyleads`            |
-| contentplanner-api                     | `/var/www/contentplanner-api`             | 3216   | PM2 `contentplanner-api`     |
-| legacyleads-api                        | `/var/www/legacyleads-api`                | 3217   | PM2 `legacyleads-api`        |
-| aicrm                                  | `/var/www/aicrm`                          | 3218   | PM2 `aicrm`                  |
-| leadcaller                             | `/var/www/leadcaller`                     | 3219   | PM2 `leadcaller`             |
-| prototype                              | `/var/www/prototype`                      | 3221   | PM2 `prototype`              |
-| prototype-api                          | —                                         | 3012   | PM2 `prototype-api`          |
-| nginx                                  | —                                         | 80/443 | TLS via Let's Encrypt        |
+| Piece                                                    | Where                                     | Port   | Process                      |
+| -------------------------------------------------------- | ----------------------------------------- | ------ | ---------------------------- |
+| Main app (excellegacyrealtygroup.site)                   | Hetzner `/var/www/excellegacyrealtygroup` | 3210   | PM2 `excellegacyrealtygroup` |
+| leadg                                                    | `/var/www/leadg`                          | 3211   | PM2 `leadg`                  |
+| foreclosure                                              | `/var/www/foreclosure`                    | 3212   | PM2 `foreclosure`            |
+| contentplanner                                           | `/var/www/contentplanner`                 | 3213   | PM2 `contentplanner`         |
+| media-workflow                                           | `/var/www/media-workflow`                 | 3214   | PM2 `media-workflow`         |
+| legacyleads (frontend, basePath `/legacyleads` v0.67.95) | `/var/www/legacyleads`                    | 3215   | PM2 `legacyleads`            |
+| contentplanner-api                                       | `/var/www/contentplanner-api`             | 3216   | PM2 `contentplanner-api`     |
+| legacyleads-api                                          | `/var/www/legacyleads-api`                | 3217   | PM2 `legacyleads-api`        |
+| aicrm                                                    | `/var/www/aicrm`                          | 3218   | PM2 `aicrm`                  |
+| leadcaller                                               | `/var/www/leadcaller`                     | 3219   | PM2 `leadcaller`             |
+| prototype                                                | `/var/www/prototype`                      | 3221   | PM2 `prototype`              |
+| prototype-api                                            | —                                         | 3012   | PM2 `prototype-api`          |
+| nginx                                                    | —                                         | 80/443 | TLS via Let's Encrypt        |
 
 _Port map corrected 2026-12-06 (v0.67.95) against live `pm2 ls` + `ss` truth: the previous table drifted
 from reality across 8 rows (only main/leadg/foreclosure were right). The nginx mount ↔ port pairs were
