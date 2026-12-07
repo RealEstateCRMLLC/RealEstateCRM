@@ -1,3 +1,19 @@
+## v0.67.98 (2026-12-07)
+
+### Parallel-lane version collision resolved (merge of the docs lane into the code lane's line)
+
+- Two lanes independently bumped 0.67.94-96 on 2026-12-02/06: the CODE lane (this line: sitemap instance
+  registry, /legacyleads + /contentplanner mount fixes, Bobbi cross-audit fixes — entries v0.67.94-97
+  below) and the DOCS lane in the shared realestatecrm checkout (MEMORY.md truth-fix, docs/MCP_SURFACE.md
+  drift contract, docs/TOOLING.md inventory — entries preserved verbatim, headings marked
+  [parallel docs lane]). Neither line saw the other's bumps (fork remotes), so the numbers collided.
+- Resolution: both histories merged with NOTHING dropped; colliding headings disambiguated above; the
+  single global version advances to 0.67.98 to end the ambiguity. VERSION.md + package.json agree.
+- Also in this merge: the docs lane's prisma/dev.db test-run deltas (tracked-file churn).
+- Prettier reformat of 12 files committed just before the merge (line wrapping only; suite 301/301).
+- LESSON for all lanes: push to the shared parent fork (or at least read it) BEFORE bumping VERSION.md —
+  the fork-only push hid a same-day collision for an entire session.
+
 ## v0.67.97 (2026-12-06)
 
 ### Bobbi cross-audit finds: rickroll placeholder live on prod seat pages, phantom Sign-Out on public pages
@@ -105,7 +121,46 @@
 - Tests: `tests/public-site-index.test.mts` (8 pins: builder semantics, seat/landing collision dedupe,
   workspace-scoped posts, the blog-link shape, link-audit self-run green, audit wiring) — suite **296/296**.
   Gates: tsc 0 errors, eslint 0 warnings, build green (`/sitemap.xml` = ƒ dynamic as designed).
+## v0.67.96 (2026-12-02) [parallel docs lane]
 
+### docs/TOOLING.md — the script suite finally has an inventory (Section 3 consolidation)
+
+- 13 tracked tools cataloged: 6 deploy-chain gates (all fail-closed), 4 CDP audit tools, 4 functional/data
+  utilities — each with purpose, run-when, and outputs. Includes the tooling doctrine (degradation-first
+  but never false-green; read-only vs labeled-write boundaries; break-glass cred handling) and the
+  proof-pack commit rule.
+- Committed pending churn this session: the `docs/MCP_SURFACE.md` post-commit reformat and the
+  `prisma/dev.db` test-run delta (standing rule: commit everything the session it appears — untracked
+  files have been lost to the sync process three times).
+
+## v0.67.95 (2026-12-02) [parallel docs lane]
+
+### main-vs-aicrm MCP surface drift SPECIFIED (docs/MCP_SURFACE.md)
+
+- The drift noted in MEMORY.md ("a drifted duplicate surface — reconciliation is a known open item") was
+  never characterized. Extracted both registries (`src/lib/mcp/server.ts` 11 tools vs
+  `apps/aicrm/src/lib/mcp/server.ts` 12 tools) and wrote the full contract: **7 shared tools, 2 semantic
+  rename pairs** (`summarize_workspace`↔`summarize_brokerage`, `update_lead_status`↔`update_lead_stage`),
+  **2 main-only** (`find_tools`, `list_all_tools`), **3 aicrm-only** (`hypernexus_search_tools`,
+  `hypernexus_swarm`, `list_properties`).
+- **No code changed**: tool names are client contracts and the freeze forbids breaking renames. The doc
+  carries the post-pilot unification plan (shared registry → aliases for one release → collapse →
+  cross-surface contract test). The drift is now deliberate and specified, not an unknown.
+- MEMORY.md/TODO.md updated to reference the contract (the anchor assertion caught my own wrap-guess
+  drift — the banked docs-anchor rule working as designed).
+
+## v0.67.94 (2026-12-02) [parallel docs lane]
+
+### MEMORY.md truth-fixed + campaign lessons banked; IDEAS.md fresh tranche (Section 4 governance)
+
+- **MEMORY.md stale facts corrected** (verified against live data first): test count 205 → 288, and the
+  deploy-gate chain line now carries the real order including the TEST GATE.
+- **Ten durable campaign lessons appended** (dated): RSC form-action serialization rule, total-function
+  display helpers, the digest→PM2 diagnosis route, the production-mode test determinism rule, slug-as-id,
+  docs-anchor assertion, validation-race, glob-escape trap, audit tooling doctrine (never false-green),
+  honest-UI doctrine.
+- **IDEAS.md**: 4 new aggressive ideas from the campaign's vantage (proof-of-honesty sales wedge,
+  QA-fleet-as-a-product, deterministic-demo mode, memory-fleet "crew" product).
 ## v0.67.93 (2026-12-02)
 
 ### DEPLOY.md brought current with the live chain (documentation-truth fix)
@@ -249,7 +304,9 @@ className, children}`, fired on EVERY render. Root cause: batch #4's "void-retur
 - Durable lesson (HANDOFF): when live tests show migrating 500s with `next.js:`-dominant timings, suspect the
   dev server's manifest state BEFORE suspecting routes — rotate `.next/dev`, restart, re-run.
 
-## v0.67.84 (2026-12-02)### Lint gate parity: lint is now HARD in the deploy chain (tsc + eslint + build all enforced)
+## v0.67.84 (2026-12-02)
+
+### Lint gate parity: lint is now HARD in the deploy chain (tsc + eslint + build all enforced)
 
 - Root cause of the old soft lint was TWO compounding environment gaps, both now fixed:
   1. `eslint-plugin-react-hooks` crashed locally — healed by the `npm ci` tree rebuild (clean plugin load).

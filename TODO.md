@@ -48,7 +48,9 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 - [ ] Disk: Hetzner at ~84% — owner pruning policy for `~/.old-excellegacyrealtygroup-20261128` + `~/realestatecrm-backup`.
 - [ ] `.gitmodules` historical duplicates: warnings during rebase come from old commits' file; live file is clean. Cosmetic — never rewrite history for it.
-- [ ] main-vs-aicrm MCP surface reconciliation (drift noted in MEMORY.md).
+- [x] main-vs-aicrm MCP surface drift SPECIFIED (v0.67.95): docs/MCP_SURFACE.md — 7 shared, 2 semantic
+      renames (summarize_workspace<->summarize_brokerage, update_lead_status<->update_lead_stage), 2
+      main-only, 3 aicrm-only. Post-pilot: unified registry + aliases + contract test (client contracts).
 - [ ] PartnerPermission is decorative AS A MODEL (v0.67.90 audit found canViewLeads/Deals/Contacts equally
       unenforced — nothing outside the API + page reads ANY of the five flags). UI now says so plainly
       (honest pre-configuration labeling; toggles persist real policy rows). Post-pilot: build the
