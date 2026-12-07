@@ -1,3 +1,19 @@
+## v0.67.95 (2026-12-02)
+
+### main-vs-aicrm MCP surface drift SPECIFIED (docs/MCP_SURFACE.md)
+
+- The drift noted in MEMORY.md ("a drifted duplicate surface — reconciliation is a known open item") was
+  never characterized. Extracted both registries (`src/lib/mcp/server.ts` 11 tools vs
+  `apps/aicrm/src/lib/mcp/server.ts` 12 tools) and wrote the full contract: **7 shared tools, 2 semantic
+  rename pairs** (`summarize_workspace`↔`summarize_brokerage`, `update_lead_status`↔`update_lead_stage`),
+  **2 main-only** (`find_tools`, `list_all_tools`), **3 aicrm-only** (`hypernexus_search_tools`,
+  `hypernexus_swarm`, `list_properties`).
+- **No code changed**: tool names are client contracts and the freeze forbids breaking renames. The doc
+  carries the post-pilot unification plan (shared registry → aliases for one release → collapse →
+  cross-surface contract test). The drift is now deliberate and specified, not an unknown.
+- MEMORY.md/TODO.md updated to reference the contract (the anchor assertion caught my own wrap-guess
+  drift — the banked docs-anchor rule working as designed).
+
 ## v0.67.94 (2026-12-02)
 
 ### MEMORY.md truth-fixed + campaign lessons banked; IDEAS.md fresh tranche (Section 4 governance)

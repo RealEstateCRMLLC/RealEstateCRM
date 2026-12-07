@@ -8,7 +8,8 @@
 - **Server actions + API routes coexist.** UI mutations mostly flow through `src/lib/actions/*` (server actions); `src/app/api/*` serves webhooks, MCP, exports, and external integrations. If you add a surface, follow whichever pattern its neighbors use.
 - **Workspace tenancy chokepoint:** `requireWorkspaceAccess(session)` from `src/lib/workspace-access.ts`. Every DB-touching action module and export route must bind through it. The `tenancy-guard` + `realestatecrm-security` tests sweep for violations — they found two live IDORs on 2026-12-02 (`/api/leads/[id]/*`), so the sweeps are load-bearing, not ceremony.
 - **Universal CRM is data-driven:** `src/lib/universal/sectors.ts` (17 sector packs — stages/templates/compliance/metrics per pack), `platform.ts` (16 languages incl. RTL). Adding a sector = adding a pack, not code. NOTE: public copy previously said "8 packs" in 5 places — keep copy counts sourced from the data, and if you write a number in prose, grep for drift.
-- **MCP surface** (`/api/mcp`, server `agentcore-crm`): 11 tools, JSON-RPC 2024-11-05, all inputSchemas validated 2026-12-02. `apps/aicrm` sub-app has a drifted duplicate surface — reconciliation is a known open item.
+- **MCP surface** (`/api/mcp`, server `agentcore-crm`): 11 tools, JSON-RPC 2024-11-05, all inputSchemas validated 2026-12-02. `apps/aicrm` sub-app has a drifted duplicate surface — the drift is now SPECIFIED in `docs/MCP_SURFACE.md`
+  (7 shared, 2 semantic renames, 2 main-only, 3 aicrm-only); unification is post-pilot owner-gated work.
 - **Billing is deliberately disarmed** (`lead_only` mode). Enabling checkout is an owner decision (pricing ruling pending), never an engineering default.
 
 ## Verification & testing
