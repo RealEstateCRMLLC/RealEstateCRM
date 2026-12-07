@@ -1,6 +1,6 @@
 {
   "base": "https://excellegacyrealtygroup.site",
-  "at": "2026-12-06T22:48:20.741Z",
+  "at": "2026-12-07T00:52:23.551Z",
   "instanceCoverage": [
     {
       "pattern": "/site/*",
@@ -72,7 +72,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/portal",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3362,
+      "ms": 3364,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -84,7 +84,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/auth/signin",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3360,
+      "ms": 3354,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -95,7 +95,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3415,
+      "ms": 3452,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -117,7 +117,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/trust-course",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3447,
+      "ms": 3450,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -129,7 +129,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/trust-services",
       "title": "Personal Property Trust Services, Documents & Complete Course | Excel Legacy Realty Group | Excel Legacy CRM",
-      "ms": 3812,
+      "ms": 3799,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -143,7 +143,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/universal",
       "title": "Universal CRM for Every Business | United Beats LLC on HyperNexus | Excel Legacy CRM",
-      "ms": 3885,
+      "ms": 3966,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -158,7 +158,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/workflows/foreclosure-intake",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3429,
+      "ms": 3485,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -237,7 +237,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/workflows/listing-entry",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3404,
+      "ms": 3476,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -316,7 +316,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/workflows/marketing-media",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3436,
+      "ms": 3455,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -395,7 +395,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/workflows/offer-draft",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3401,
+      "ms": 3415,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -474,7 +474,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/workflows",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3427,
+      "ms": 3460,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -562,7 +562,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/site/agent-hank-mendez",
       "title": "Hank Mendez - Excel Legacy Realty Group | Excel Legacy CRM",
-      "ms": 3499,
+      "ms": 3450,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -574,7 +574,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/site/agent-don-sobieski",
       "title": "Don Sobieski - Excel Legacy Realty Group | Excel Legacy CRM",
-      "ms": 3496,
+      "ms": 3513,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -586,7 +586,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/site/agent-harry-kourlos",
       "title": "Harry Kourlos - Excel Legacy Realty Group | Excel Legacy CRM",
-      "ms": 3506,
+      "ms": 3505,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -598,7 +598,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3415,
+      "ms": 3388,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -760,7 +760,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/agent-studio",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3391,
+      "ms": 3365,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -838,7 +838,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/agent-websites",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3364,
+      "ms": 3378,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -916,7 +916,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/agentcore",
       "title": "AgentCore - AI Command Center | Excel Legacy CRM",
-      "ms": 3368,
+      "ms": 3357,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -996,7 +996,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/approvals",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3367,
+      "ms": 3357,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1074,7 +1074,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/audit",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3372,
+      "ms": 3345,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1152,7 +1152,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/avatar",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3341,
+      "ms": 3321,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1230,7 +1230,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/calculators",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3367,
+      "ms": 3362,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1308,7 +1308,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/calendar",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3347,
+      "ms": 3449,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1386,7 +1386,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/campaigns",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3351,
+      "ms": 3333,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1464,7 +1464,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/canva",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3351,
+      "ms": 3344,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1542,11 +1542,9 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/chat",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3370,
+      "ms": 3420,
       "console": [],
-      "exceptions": [
-        "Uncaught Error: Minified React error #310; visit https://react.dev/errors/310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings. ⏎     at aN (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:64200) ⏎     at Object.ol [as useMemo] (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:71667) ⏎     at r.useMemo (https://excellegacyrealtygroup.site/_next/static/chunks/13wu~kj4951f6.js:1:9968) ⏎     at L (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:216234) ⏎     at ay (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:62915) ⏎     at oJ (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:83172) ⏎     at iu (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:94774) ⏎     at sd (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:138014) ⏎     at https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:137859 [0a51akrtbqwlp.js:0:64199 <- 0a51akrtbqwlp.js:0:71666 <- 13wu~kj4951f6.js:0:9967 <- 0a51akrtbqwlp.js:0:216233 <- 0a51akrtbqwlp.js:0:62914 <- 0a51akrtbqwlp.js:0:83171 <- 0a51akrtbqwlp.js:0:94773 <- 0a51akrtbqwlp.js:0:138013 <- 0a51akrtbqwlp.js:0:137858 <- 0a51akrtbqwlp.js:0:137866 <- 0a51akrtbqwlp.js:0:133787 <- 0a51akrtbqwlp.js:0:159564 <- 0a51akrtbqwlp.js:0:7722]"
-      ],
+      "exceptions": [],
       "network": [],
       "links": [
         "#main-content",
@@ -1596,13 +1594,33 @@
         "/dashboard/sync-queue",
         "/dashboard/vault",
         "/dashboard/help-center",
-        "/dashboard/settings?tab=sector-pack"
+        "/dashboard/settings?tab=sector-pack",
+        "/dashboard/leads/ld_663f098fd07e6e12b493aede",
+        "/dashboard/leads/ld_7f739f81cc0ebea856dd43cc",
+        "/dashboard/leads/ld_702c001bd4127f9637badbaa",
+        "/dashboard/leads/ld_e73dc8d30b4bbb7bc0be0d61",
+        "/dashboard/leads/ld_7d8a0eebb03ac0192f823b73",
+        "/dashboard/leads/ld_ea60a895fcf09dec4b70288f",
+        "/dashboard/leads/ld_b2cf33035d6d92ca3b41a80e",
+        "/dashboard/leads/ld_5d0e5debf1d8e1ff401f904c",
+        "/dashboard/leads/ld_b8528353b874c4575015fb49",
+        "/dashboard/leads/ld_74d3ef1e55330e27d59c5a59",
+        "/dashboard/leads/ld_d18651602e98508fe5f89a54",
+        "/dashboard/leads/ld_11b7b78c1c00d1e14ddf560f",
+        "/dashboard/leads/ld_454efbe95c4e3ce33e581ecc",
+        "/dashboard/leads/ld_9e86ef68b892488731e00b0c",
+        "/dashboard/leads/ld_15a64dff63fd386a8c939a75",
+        "/dashboard/leads/ld_1ec3fcb479b8e341a605535c",
+        "/dashboard/leads/ld_5d9c97dcb151b4a1220262b8",
+        "/dashboard/leads/ld_bc565bc42cdc765ef828b71d",
+        "/dashboard/leads/ld_ee6879acba0d81fafeca4d74",
+        "/dashboard/leads/ld_908baafe2f396018ef61923a"
       ]
     },
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/client-portal",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3363,
+      "ms": 3358,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1680,7 +1698,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/contracts",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3351,
+      "ms": 3360,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1758,7 +1776,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/data-quality",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3333,
+      "ms": 3368,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1836,7 +1854,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/deals",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3390,
+      "ms": 3378,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1921,7 +1939,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/help-center",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3399,
+      "ms": 3378,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -1999,7 +2017,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/imports",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3400,
+      "ms": 3356,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2077,7 +2095,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/inbox",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3367,
+      "ms": 3350,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2155,7 +2173,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/leaderboard",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3359,
+      "ms": 3335,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2233,7 +2251,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/leads",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3345,
+      "ms": 3333,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2321,7 +2339,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/listings",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3379,
+      "ms": 3336,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2399,7 +2417,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/map",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3369,
+      "ms": 3341,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2477,7 +2495,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/marketing",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3359,
+      "ms": 3365,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2575,11 +2593,9 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/marketing/text-codes",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3392,
+      "ms": 3399,
       "console": [],
-      "exceptions": [
-        "Uncaught Error: Minified React error #310; visit https://react.dev/errors/310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings. ⏎     at aN (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:64200) ⏎     at Object.ol [as useMemo] (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:71667) ⏎     at r.useMemo (https://excellegacyrealtygroup.site/_next/static/chunks/13wu~kj4951f6.js:1:9968) ⏎     at L (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:216234) ⏎     at ay (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:62915) ⏎     at oJ (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:83172) ⏎     at iu (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:94774) ⏎     at sd (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:138014) ⏎     at https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:137859 [0a51akrtbqwlp.js:0:64199 <- 0a51akrtbqwlp.js:0:71666 <- 13wu~kj4951f6.js:0:9967 <- 0a51akrtbqwlp.js:0:216233 <- 0a51akrtbqwlp.js:0:62914 <- 0a51akrtbqwlp.js:0:83171 <- 0a51akrtbqwlp.js:0:94773 <- 0a51akrtbqwlp.js:0:138013 <- 0a51akrtbqwlp.js:0:137858 <- 0a51akrtbqwlp.js:0:137866 <- 0a51akrtbqwlp.js:0:133787 <- 0a51akrtbqwlp.js:0:159564 <- 0a51akrtbqwlp.js:0:7722]"
-      ],
+      "exceptions": [],
       "network": [],
       "links": [
         "#main-content",
@@ -2629,13 +2645,33 @@
         "/dashboard/sync-queue",
         "/dashboard/vault",
         "/dashboard/help-center",
-        "/dashboard/settings?tab=sector-pack"
+        "/dashboard/settings?tab=sector-pack",
+        "/dashboard/leads/ld_663f098fd07e6e12b493aede",
+        "/dashboard/leads/ld_7f739f81cc0ebea856dd43cc",
+        "/dashboard/leads/ld_702c001bd4127f9637badbaa",
+        "/dashboard/leads/ld_e73dc8d30b4bbb7bc0be0d61",
+        "/dashboard/leads/ld_7d8a0eebb03ac0192f823b73",
+        "/dashboard/leads/ld_ea60a895fcf09dec4b70288f",
+        "/dashboard/leads/ld_b2cf33035d6d92ca3b41a80e",
+        "/dashboard/leads/ld_5d0e5debf1d8e1ff401f904c",
+        "/dashboard/leads/ld_b8528353b874c4575015fb49",
+        "/dashboard/leads/ld_74d3ef1e55330e27d59c5a59",
+        "/dashboard/leads/ld_d18651602e98508fe5f89a54",
+        "/dashboard/leads/ld_11b7b78c1c00d1e14ddf560f",
+        "/dashboard/leads/ld_454efbe95c4e3ce33e581ecc",
+        "/dashboard/leads/ld_9e86ef68b892488731e00b0c",
+        "/dashboard/leads/ld_15a64dff63fd386a8c939a75",
+        "/dashboard/leads/ld_1ec3fcb479b8e341a605535c",
+        "/dashboard/leads/ld_5d9c97dcb151b4a1220262b8",
+        "/dashboard/leads/ld_bc565bc42cdc765ef828b71d",
+        "/dashboard/leads/ld_ee6879acba0d81fafeca4d74",
+        "/dashboard/leads/ld_908baafe2f396018ef61923a"
       ]
     },
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/marketing-studio",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3350,
+      "ms": 3347,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2733,7 +2769,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/objections",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3359,
+      "ms": 3374,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2811,7 +2847,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/partners",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3383,
+      "ms": 3356,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2889,7 +2925,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/property-data",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3372,
+      "ms": 3353,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -2967,7 +3003,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/reporting/analytics",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3467,
+      "ms": 3386,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3123,7 +3159,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/segments",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3382,
+      "ms": 3374,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3201,7 +3237,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/ai-memory",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3349,
+      "ms": 3397,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3280,7 +3316,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/ai-models",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3367,
+      "ms": 3382,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3364,7 +3400,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/branding",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3363,
+      "ms": 3375,
       "console": [],
       "exceptions": [
         "Uncaught Error: Minified React error #310; visit https://react.dev/errors/310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings. ⏎     at aN (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:64200) ⏎     at Object.ol [as useMemo] (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:71667) ⏎     at r.useMemo (https://excellegacyrealtygroup.site/_next/static/chunks/13wu~kj4951f6.js:1:9968) ⏎     at L (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:216234) ⏎     at ay (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:62915) ⏎     at oJ (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:83172) ⏎     at iu (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:94774) ⏎     at sd (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:138014) ⏎     at https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:137859 [0a51akrtbqwlp.js:0:64199 <- 0a51akrtbqwlp.js:0:71666 <- 13wu~kj4951f6.js:0:9967 <- 0a51akrtbqwlp.js:0:216233 <- 0a51akrtbqwlp.js:0:62914 <- 0a51akrtbqwlp.js:0:83171 <- 0a51akrtbqwlp.js:0:94773 <- 0a51akrtbqwlp.js:0:138013 <- 0a51akrtbqwlp.js:0:137858 <- 0a51akrtbqwlp.js:0:137866 <- 0a51akrtbqwlp.js:0:133787 <- 0a51akrtbqwlp.js:0:159564 <- 0a51akrtbqwlp.js:0:7722]"
@@ -3425,9 +3461,11 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/email",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3442,
+      "ms": 3337,
       "console": [],
-      "exceptions": [],
+      "exceptions": [
+        "Uncaught Error: Minified React error #310; visit https://react.dev/errors/310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings. ⏎     at aN (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:64200) ⏎     at Object.ol [as useMemo] (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:71667) ⏎     at r.useMemo (https://excellegacyrealtygroup.site/_next/static/chunks/13wu~kj4951f6.js:1:9968) ⏎     at L (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:216234) ⏎     at ay (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:62915) ⏎     at oJ (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:83172) ⏎     at iu (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:94774) ⏎     at sd (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:138014) ⏎     at https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:137859 [0a51akrtbqwlp.js:0:64199 <- 0a51akrtbqwlp.js:0:71666 <- 13wu~kj4951f6.js:0:9967 <- 0a51akrtbqwlp.js:0:216233 <- 0a51akrtbqwlp.js:0:62914 <- 0a51akrtbqwlp.js:0:83171 <- 0a51akrtbqwlp.js:0:94773 <- 0a51akrtbqwlp.js:0:138013 <- 0a51akrtbqwlp.js:0:137858 <- 0a51akrtbqwlp.js:0:137866 <- 0a51akrtbqwlp.js:0:133787 <- 0a51akrtbqwlp.js:0:159564 <- 0a51akrtbqwlp.js:0:7722]"
+      ],
       "network": [],
       "links": [
         "#main-content",
@@ -3478,33 +3516,13 @@
         "/dashboard/vault",
         "/dashboard/help-center",
         "/dashboard/settings?tab=sector-pack",
-        "/dashboard/settings/email",
-        "/dashboard/leads/ld_663f098fd07e6e12b493aede",
-        "/dashboard/leads/ld_7f739f81cc0ebea856dd43cc",
-        "/dashboard/leads/ld_702c001bd4127f9637badbaa",
-        "/dashboard/leads/ld_e73dc8d30b4bbb7bc0be0d61",
-        "/dashboard/leads/ld_7d8a0eebb03ac0192f823b73",
-        "/dashboard/leads/ld_ea60a895fcf09dec4b70288f",
-        "/dashboard/leads/ld_b2cf33035d6d92ca3b41a80e",
-        "/dashboard/leads/ld_5d0e5debf1d8e1ff401f904c",
-        "/dashboard/leads/ld_b8528353b874c4575015fb49",
-        "/dashboard/leads/ld_74d3ef1e55330e27d59c5a59",
-        "/dashboard/leads/ld_d18651602e98508fe5f89a54",
-        "/dashboard/leads/ld_11b7b78c1c00d1e14ddf560f",
-        "/dashboard/leads/ld_454efbe95c4e3ce33e581ecc",
-        "/dashboard/leads/ld_9e86ef68b892488731e00b0c",
-        "/dashboard/leads/ld_15a64dff63fd386a8c939a75",
-        "/dashboard/leads/ld_1ec3fcb479b8e341a605535c",
-        "/dashboard/leads/ld_5d9c97dcb151b4a1220262b8",
-        "/dashboard/leads/ld_bc565bc42cdc765ef828b71d",
-        "/dashboard/leads/ld_ee6879acba0d81fafeca4d74",
-        "/dashboard/leads/ld_908baafe2f396018ef61923a"
+        "/dashboard/settings/email"
       ]
     },
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/integrations",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3441,
+      "ms": 3333,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3662,7 +3680,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3370,
+      "ms": 3359,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3741,7 +3759,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/team",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3465,
+      "ms": 3385,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3820,7 +3838,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/settings/voice",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3374,
+      "ms": 3405,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3899,7 +3917,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/social",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3378,
+      "ms": 3347,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -3978,7 +3996,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/sync-queue",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3372,
+      "ms": 3361,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4056,7 +4074,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/tasks",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3381,
+      "ms": 3361,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4136,7 +4154,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/vault",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3356,
+      "ms": 3354,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4214,7 +4232,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/websites/builder",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3412,
+      "ms": 3422,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4292,7 +4310,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/websites",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3358,
+      "ms": 3352,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4370,7 +4388,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/workflows/foreclosure-intake",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3389,
+      "ms": 3398,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4449,7 +4467,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/workflows/listing-entry",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3397,
+      "ms": 3408,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4528,7 +4546,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/workflows/marketing-media",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3383,
+      "ms": 3398,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4607,7 +4625,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/workflows/offer-draft",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3412,
+      "ms": 3401,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4686,7 +4704,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/workflows",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3349,
+      "ms": 3361,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4774,7 +4792,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/deals/cmwkoiptu0003es69gces0kz1",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3390,
+      "ms": 3353,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4855,7 +4873,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/deals/cmwk8eemq0001eswtkqzx4ri8",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3400,
+      "ms": 3382,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -4936,7 +4954,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/deals/cmuolq1oy000ijers6ehj2z4t",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3366,
+      "ms": 3408,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -5017,7 +5035,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/leads/ld_663f098fd07e6e12b493aede",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3375,
+      "ms": 3374,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -5099,7 +5117,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/leads/ld_7f739f81cc0ebea856dd43cc",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3390,
+      "ms": 3484,
       "console": [],
       "exceptions": [],
       "network": [],
@@ -5181,7 +5199,7 @@
     {
       "url": "https://excellegacyrealtygroup.site/dashboard/leads/ld_702c001bd4127f9637badbaa",
       "title": "RealEstateCRM | Excel Legacy Realty Group",
-      "ms": 3349,
+      "ms": 3363,
       "console": [],
       "exceptions": [],
       "network": [],

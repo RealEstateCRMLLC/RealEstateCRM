@@ -1,3 +1,17 @@
+## v0.67.91 (2026-12-02)
+
+### Audit registry labels tell the truth (GAP means GAP) + IDX `domain` decision surfaced
+
+- **Label honesty (cdp-console-audit.mjs)**: `GAP: zero instances discovered` printed every run for
+  `/site/*` and `/sign/*` — families whose instances are DB/secret-managed (LandingPage slugs, e-sign
+  tokens) and therefore never link-scrapeable. A permanently-firing GAP trains readers to ignore GAP.
+  Now three-way: **UNENUMERABLE (by design)** for secret/DB-managed families, **GAP** only for
+  link-discoverable-but-not-found patterns, plus the existing API/root-wildcard labels. Validated live.
+- **IDX `domain` filter**: confirmed genuinely product-decision-blocked (the wire-vs-drop choice IS the
+  decision — it needs a per-domain listing partition that doesn't exist in the data model). No UI lies
+  exist (no consumer sends the param; POST stores it as saved-search metadata only). Already queued in
+  `docs/OWNER_DECISIONS.md`; nothing shipped on it — correctly blocked, now confirmed and documented.
+
 ## v0.67.90 (2026-12-02)
 
 ### PartnerPermission UI made honest + silent-failure class closed on the partners page
@@ -21,7 +35,7 @@
 
 - **Server-side diagnosis via PM2 logs** (client redaction hid it): `digest 1789005304` —
   "Functions cannot be passed directly to Client Components" with props `{action: function action,
-  className, children}`, fired on EVERY render. Root cause: batch #4's "void-returning" fix wrapped the
+className, children}`, fired on EVERY render. Root cause: batch #4's "void-returning" fix wrapped the
   imported server action in an **inline async arrow** (`action={async (formData) => ...}`) to satisfy
   React 19's `void | Promise<void>` form-action type — but inline arrows are NOT compiled into
   server-action references here; the RSC serializer dies at the client boundary with the raw closure.
@@ -104,8 +118,8 @@
   1. `eslint-plugin-react-hooks` crashed locally — healed by the `npm ci` tree rebuild (clean plugin load).
   2. `npx eslint .` crawled past 15 minutes — it was Babel-parsing the `node_modules.bak*` / `.next.bak*`
      nondestructive backup trees from the v0.67.56 repair. `eslint.config.mjs` now ignores them.
-  Verified: `npx eslint .` completes in ~1 min, exit 0, **0 errors** (14 advisory warnings, e.g. `<img>` vs
-  `next/image` — tracked as the next advisory ratchet, they do not fail the gate).
+     Verified: `npx eslint .` completes in ~1 min, exit 0, **0 errors** (14 advisory warnings, e.g. `<img>` vs
+     `next/image` — tracked as the next advisory ratchet, they do not fail the gate).
 - deploy-all.sh lint step: soft `|| echo WARN` fallback removed — lint failures now fail the deploy gate
   exactly like tsc and build. DEPLOY.md gate description updated to match (docs-truth).
 
@@ -154,9 +168,9 @@
   lead.ts:183) — the bulk-import flow would NameError on click. Import restored.
 - **workflow-screen.tsx (1)**: `SectionList` referenced bare `items`; only the `.length` check was broken
   (the map already used `section.items`) — "no steps configured" state would crash the render.
-- **_archive/LeadIntelligence.tsx (1)**: `socialProfiles` was never bound; derived from `data`
+- **\_archive/LeadIntelligence.tsx (1)**: `socialProfiles` was never bound; derived from `data`
   (EnrichmentData carries it).
-- **_archive/LeadContactInfoCard.tsx + LeadQuickActions.tsx (2)**: modals imported at wrong relative depth
+- **\_archive/LeadContactInfoCard.tsx + LeadQuickActions.tsx (2)**: modals imported at wrong relative depth
   (`./` vs `../`) — the archived components were unloadable.
 - **LeadTableClient.tsx hardening**: the localStorage custom-views restore had an empty `catch {}`
   swallowing corruption silently. Now warns and self-heals the stale key (recoverable, observable).

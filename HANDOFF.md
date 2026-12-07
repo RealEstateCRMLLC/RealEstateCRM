@@ -1180,7 +1180,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - Interact-audit results now persist to scripts/cdp-interact-audit.results.json (parity with the console
   audit) — query findings across runs instead of trusting stdout.
 
-
 ## Full-surface console sweep @ v0.67.89 — CLEAN (2026-12-02, pi lane)
 
 - 72 pages swept (static + dynamic-route instances) via scripts/cdp-console-audit.mjs (results persisted).
@@ -1189,7 +1188,6 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   failures, ZERO hydration mismatches anywhere.
 - /dashboard/tasks confirmed clean in the full sweep (v0.67.89 fix holds under passive load + the earlier
   1/1 interact verification).
-
 
 ## v0.67.90 — PartnerPermission honesty + silent-failure class closed (2026-12-02, pi lane)
 
@@ -1202,3 +1200,14 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - Guard-test lesson: regex comment-stripping left leading newlines and broke the 'use client' heuristic
   (EmailForm false-positived twice). Deterministic trivia-strip replaced it. Do not reintroduce regexes
   for leading-comment parsing.
+
+
+## v0.67.91 — audit registry labels honest (2026-12-02, pi lane)
+
+- cdp-console-audit.mjs coverage labels are three-way now: UNENUMERABLE (by design) for secret/DB-managed
+  families (/site/* LandingPage slugs, /sign/* e-sign tokens), GAP only for link-discoverable-but-not-found,
+  API surface / root-wildcard unchanged. Rule for successors: a label that fires on every run is a lie —
+  either fix the label or fix the thing.
+- IDX `domain` filter: BLOCKED on the owner product decision by nature (wire = build a per-domain listing
+  partition that does not exist; drop = remove the forward-compatible metadata param). No consumer sends
+  it; POST stores it in saved-search JSON harmlessly. Queued in docs/OWNER_DECISIONS.md.

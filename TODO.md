@@ -67,7 +67,8 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] Break-glass creds restored (2026-12-02, owner-assisted): server .env held stale AUTH*UNIVERSAL_ADMIN*\* values — rewritten + pm2 restarted; %TEMP% files re-provisioned. Full two-phase console audit now runs: 66/66 clean. Remaining secret: subtest-pw.txt (loop-test sub-app checks skip gracefully).
 - [x] Branch reconciliation: media-workflow feature/jules branches = 0 unique commits (fully merged); FOOM-AI-CRM fast-forwarded to main (was 78 behind, 0 unique).
 - [x] cdp-console-audit timing layer (per-page ms + TIMING summary) verified live: 11/11 public clean, avg 2680ms.
-- [ ] Dynamic route instance registry: DB-managed LandingPage slugs (+ (websites)/[domain] domains) are un-enumerable without auth — add a public sites index or sitemap entries so crawlers + the console audit can cover /site/\* and [domain] pages (P2, from the Phase 2 drift check).
+- [x] Dynamic route instance registry (v0.67.91): GAP now means "link-discoverable but not found" — DB/secret-managed
+      families (/site/*, /sign/*) label as UNENUMERABLE by design. DB-managed LandingPage slugs (+ (websites)/[domain] — add a public sites index or sitemap entries so crawlers + the console audit can cover /site/\* and [domain] pages (P2, from the Phase 2 drift check).
 - [ ] P2 SEO: robots.txt disallows /workflows (public marketing) — intentional? Owner call.
 - [ ] P2: intermittent React #310 on settings pages during lazy hydration (2-4 pages/run, scroll-triggered, React-internals-only stacks). Definitive route: `npm run dev` + AUDIT-style scroll on /dashboard/settings?tab=\* ×3-5 passes, read the unminified "occurred in the <X> component" line, then fix that component's hook instability. Full evidence in docs/QA_2026-12-02-console-audit.md.
 

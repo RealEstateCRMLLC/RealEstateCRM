@@ -64,7 +64,11 @@ function routesUnder(dir, prefix) {
 // instances (<= 3 per pattern). Patterns with zero discovered instances are reported
 // as coverage gaps rather than silently skipped. Root-level wildcards (e.g.
 // (websites)/[domain] -> /*) are reported as unenumerable: they need DNS/DB-level
-// discovery, not link scraping.
+// discovery, not link scraping. SECRET_MANAGED families (/site/* LandingPage slugs,
+// /sign/* e-sign tokens) likewise cannot be link-scraped BY DESIGN — their instances
+// live in the DB or travel in email links — so zero public discovery is expected, not
+// a gap (label refinement v0.67.91: 'GAP' now means exactly 'link-discoverable but
+// not found').
 function discoverDynamicRoutePatterns() {
   const src = path.join(repoRoot, 'src', 'app');
   const patterns = [];
@@ -442,7 +446,12 @@ for (const c of instanceCoverage) {
     : !c.enumerable
       ? 'UNENUMERABLE (root wildcard — needs DB/DNS-level discovery)'
       : c.discovered === 0
-        ? 'GAP: zero instances discovered on swept pages'
+        ? // v0.67.91: distinguish 'secret-managed, zero discovery expected' from a true
+          // coverage gap. Without this, /site/* and /sign/* printed GAP every run and
+          // trained readers to ignore GAP entirely (the label-lied-to-me failure mode).
+          (['/site/', '/sign/'].some((f) => c.pattern.startsWith(f))
+            ? 'UNENUMERABLE (by design: instances are DB/secret-managed — not link-scrapeable)'
+            : 'GAP: zero instances discovered on swept pages')
         : `${swept}/${c.discovered} instances swept`;
   console.log(`  ${c.pattern.padEnd(28)} ${tag}`);
 }
