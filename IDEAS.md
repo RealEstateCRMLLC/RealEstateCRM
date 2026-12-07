@@ -26,3 +26,20 @@
 2. **Concierge migration service.** "We import your chaos" — spreadsheets, MLS exports, old CRM CSVs, done-for-you at setup. The `imports` page exists; make the humans part of the product.
 3. **Public status + trust page.** Uptime, security posture, data-handling promises on a public page. Brokerages hand over their client list — show them the care. (SECURITY.md content, productized.)
 4. **Weekly "deal desk" digest email.** The smart-mailer engine drafts a Monday morning brief per agent: stale leads, hot deals, missing paperwork. Habit-forming; retention-shaped.
+
+
+## [2026-12-02] Fresh tranche (from the v0.67.84–93 honesty/tooling campaign)
+
+1. **"Proof-of-honesty" as the sales wedge.** The whole campaign's doctrine (no false greens, honest UI,
+   labeled unenforced features, deterministic gates) is itself the pitch: ship a public "how we verify"
+   page — live test counts, the deploy chain, the isolation probe results — as the trust artifact that
+   beats every competitor's feature list. Real-estate brokerages buy liability protection.
+2. **QA-fleet-as-a-product.** The CDP audit suite (console sweep + interact exerciser + persisted results +
+   cross-run diffing) is a shippable QA bot for any SaaS demo: "we watch your demo the way a buyer's
+   skeptic would." The dual-agent Muse.ai pattern makes it multi-model by design.
+3. **Deterministic-demo mode.** A `DEMO_KIT_SEED` + recorded-mutation layer so every demo replays the SAME
+   29-flow walkthrough with realistic timing (the tenant-zero dry run already IS the script) — demo
+   reliability becomes a build artifact, not a performance.
+4. **The memory fleet as a sellable "crew."** HyperNexus L2 memory + cross-harness sessions already give
+   the lanes shared long-term memory. Package the pattern: small brokerages get a "team of agents" that
+   remember every client interaction across channels — the actual product behind the voice/CRM ideas above.

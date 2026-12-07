@@ -13,9 +13,9 @@
 
 ## Verification & testing
 
-- **Two test systems:** `tests/*.test.mts` (tracked, `node --test`, 205 tests) — source-scan + invariant style; and a lost untracked vitest suite (32 files) — see HANDOFF "TEST SUITE LOSS INCIDENT". Rule born from that loss: **every test is committed the session it is created.** Rebuild inventory lives in HANDOFF.
+- **Two test systems:** `tests/*.test.mts` (tracked, `node --test`, 288 tests as of v0.67.93) — source-scan + invariant style; and a lost untracked vitest suite (32 files) — see HANDOFF "TEST SUITE LOSS INCIDENT". Rule born from that loss: **every test is committed the session it is created.** Rebuild inventory lives in HANDOFF.
 - **Never a false green.** A test that asserts a count must read the count from data (see the compliance-packs 8→17 lesson: I wrote a test from a stale brief, reality was 17).
-- **Deploy gates** are real gates: typecheck → lint → build → package → ship → smoke (auth + tenant-zero dry run). `deploy-all.sh` is the orchestrator over tracked pieces only.
+- **Deploy gates** are real gates: version-truth → typecheck → lint → build → TEST GATE (full live suite vs a throwaway production-mode server) → package → ship → smoke (auth + tenant-zero dry run) + isolation probe. See DEPLOY.md. `deploy-all.sh` is the orchestrator over tracked pieces only.
 
 ## Design preferences (established by consensus 2026-12-01/02)
 
@@ -33,3 +33,32 @@
 
 ## [2026-12-02] Third untracked-file loss + the "stray copy" trap (docs path confusion)
 docs/smoke-results/ proof packs vanished again (3rd sync-process cleanup of untracked files). NEW root-cause twist: session edits to "docs/DEPLOY.md" succeeded all along against a STRAY UNTRACKED COPY while the tracked governance file is root DEPLOY.md — the notes silently died with the stray. HARDENED RULE: before editing any doc, verify it is TRACKED (`git ls-files <path>`) — editing an untracked copy feels identical but the work evaporates on the next cleanup. Proof packs regenerated and committed same-turn (isolation 6/6 HOLD, dry run 29/29).
+
+
+## [2026-12-02] v0.67.84–93 campaign lessons (type-debt → gates → honesty passes)
+
+- **RSC form-action serialization rule:** never `action={async (formData) => ...}` inline arrows on <form>
+  in SERVER components — they are not compiled into server-action references and the RSC serializer dies
+  at the client boundary ("Functions cannot be passed directly to Client Components", digest 1789005304).
+  Use a module-level `'use server'` wrapper. Enforced by a guard test in hydration-determinism.test.mts.
+- **Display helpers are TOTAL functions** (`src/lib/format-display.ts`): invalid input renders `'--'`,
+  never throws — a RangeError in a server component takes down a whole page subtree. Class-killing rule,
+  regression-pinned.
+- **Redacted RSC error → diagnosis route:** production hides the message but includes a digest; the full
+  stack lives in the server's PM2 error logs (`ssh hetzner`, ~/.pm2/logs/*-error.log). Grep the digest.
+- **Test determinism rule:** live tests must run against PRODUCTION-MODE (`next start`) servers — dev
+  servers race lazy recompiles into migrating framework 500s. `deploy/test-gate.sh` enforces it fail-closed.
+- **slug-as-id convention:** the workspace id IS the slug (`auth.ts` conflates `workspaceId ?? workspaceSlug`);
+  Prisma queries must use `where: { id: slug }` — `Workspace.slug` does not exist (two 500s proved it).
+- **Docs-anchor assertion rule:** every str.replace/re.sub into docs asserts `s.count(old) == 1` first —
+  silent no-op edits left HANDOFF 50 versions stale once.
+- **Validation-race rule:** never verify a change in parallel with the write it verifies (a check raced a
+  restore and "reproduced" an already-fixed bug). Sequential, always.
+- **Glob-escape trap:** eslint flat-config `files` globs treat `(`/`[` as metacharacters — escape
+  `\(websites\)`, `\[domain\]` or the override silently matches nothing.
+- **Audit tooling doctrine:** degradation-first but never false-green — dead evaluators mark pages
+  UNVERIFIED, corrupt CDP frames flush pending calls instead of hanging, results persist to JSON for
+  cross-run diffing. A label that fires on every run is a lie (the GAP→UNENUMERABLE fix).
+- **Honest-UI doctrine:** decorative state (PartnerPermission flags) gets "saved but not enforced yet"
+  labels rather than working-looking switches. Silent failures (`catch {}`, unchecked `res.ok`) are a bug
+  class of their own.

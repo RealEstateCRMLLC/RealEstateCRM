@@ -1201,21 +1201,19 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
   (EmailForm false-positived twice). Deterministic trivia-strip replaced it. Do not reintroduce regexes
   for leading-comment parsing.
 
-
 ## v0.67.91 — audit registry labels honest (2026-12-02, pi lane)
 
 - cdp-console-audit.mjs coverage labels are three-way now: UNENUMERABLE (by design) for secret/DB-managed
-  families (/site/* LandingPage slugs, /sign/* e-sign tokens), GAP only for link-discoverable-but-not-found,
+  families (/site/_ LandingPage slugs, /sign/_ e-sign tokens), GAP only for link-discoverable-but-not-found,
   API surface / root-wildcard unchanged. Rule for successors: a label that fires on every run is a lie —
   either fix the label or fix the thing.
 - IDX `domain` filter: BLOCKED on the owner product decision by nature (wire = build a per-domain listing
   partition that does not exist; drop = remove the forward-compatible metadata param). No consumer sends
   it; POST stores it in saved-search JSON harmlessly. Queued in docs/OWNER_DECISIONS.md.
 
-
 ## v0.67.92 — audit-tooling precision pass (2026-12-02, pi lane)
 
-- CDP layer hardened in both audit tools: corrupt ws frames flush pending calls as __corrupt (were: silent
+- CDP layer hardened in both audit tools: corrupt ws frames flush pending calls as \_\_corrupt (were: silent
   hang), dead evaluators mark pages UNVERIFIED (were: false-green "clean"/"0 broken"), link-collector
   failures log loudly (were: silent instance-coverage undercount). Legit optional catches (scroll, title,
   tab-close) left as-is with their comments.

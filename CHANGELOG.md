@@ -1,3 +1,16 @@
+## v0.67.94 (2026-12-02)
+
+### MEMORY.md truth-fixed + campaign lessons banked; IDEAS.md fresh tranche (Section 4 governance)
+
+- **MEMORY.md stale facts corrected** (verified against live data first): test count 205 → 288, and the
+  deploy-gate chain line now carries the real order including the TEST GATE.
+- **Ten durable campaign lessons appended** (dated): RSC form-action serialization rule, total-function
+  display helpers, the digest→PM2 diagnosis route, the production-mode test determinism rule, slug-as-id,
+  docs-anchor assertion, validation-race, glob-escape trap, audit tooling doctrine (never false-green),
+  honest-UI doctrine.
+- **IDEAS.md**: 4 new aggressive ideas from the campaign's vantage (proof-of-honesty sales wedge,
+  QA-fleet-as-a-product, deterministic-demo mode, memory-fleet "crew" product).
+
 ## v0.67.93 (2026-12-02)
 
 ### DEPLOY.md brought current with the live chain (documentation-truth fix)
