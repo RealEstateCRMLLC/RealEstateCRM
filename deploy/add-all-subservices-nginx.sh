@@ -53,8 +53,14 @@ else
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 86400;
     }
-    location /legacyleads/ {
-        proxy_pass http://127.0.0.1:3215/;
+    # v0.67.95: full-path pass-through (NO trailing slash on location or proxy_pass).
+    # The old strip form (`location /legacyleads/ { proxy_pass .../;}`) removed the
+    # /legacyleads prefix before forwarding, so the basePath'd app's own URLs
+    # (/legacyleads/_next/...) never reached it and the MAIN app 404'd every asset
+    # — an unstyled shell for 34 days. Mirror the /leadg + /aicrm block style.
+    # (/legacyleads-api/ below keeps its strip form — it is a bare API, no asset URLs.)
+    location /legacyleads {
+        proxy_pass http://127.0.0.1:3215;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";

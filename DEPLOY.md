@@ -9,16 +9,22 @@ _Single source of truth for shipping this product. The old untracked `deploy-all
 | Main app (excellegacyrealtygroup.site) | Hetzner `/var/www/excellegacyrealtygroup` | 3210   | PM2 `excellegacyrealtygroup` |
 | leadg                                  | `/var/www/leadg`                          | 3211   | PM2 `leadg`                  |
 | foreclosure                            | `/var/www/foreclosure`                    | 3212   | PM2 `foreclosure`            |
-| aicrm                                  | `/var/www/aicrm`                          | 3213   | PM2 `aicrm`                  |
-| contentplanner                         | `/var/www/contentplanner`                 | 3214   | PM2 `contentplanner`         |
-| contentplanner-api                     | `/var/www/contentplanner-api`             | 3215   | PM2 `contentplanner-api`     |
-| legacyleads                            | `/var/www/legacyleads`                    | 3217   | PM2 `legacyleads`            |
-| legacyleads-api                        | `/var/www/legacyleads-api`                | 3222   | PM2 `legacyleads-api`        |
-| media-workflow                         | `/var/www/media-workflow`                 | 3216   | PM2 `media-workflow`         |
-| leadcaller                             | `/var/www/leadcaller`                     | 3218   | PM2 `leadcaller`             |
-| prototype                              | `/var/www/prototype`                      | 3219   | PM2 `prototype`              |
-| prototype-api                          | —                                         | —      | PM2 `prototype-api`          |
+| contentplanner                         | `/var/www/contentplanner`                 | 3213   | PM2 `contentplanner`         |
+| media-workflow                         | `/var/www/media-workflow`                 | 3214   | PM2 `media-workflow`         |
+| legacyleads (frontend, basePath `/legacyleads` v0.67.95) | `/var/www/legacyleads`       | 3215   | PM2 `legacyleads`            |
+| contentplanner-api                     | `/var/www/contentplanner-api`             | 3216   | PM2 `contentplanner-api`     |
+| legacyleads-api                        | `/var/www/legacyleads-api`                | 3217   | PM2 `legacyleads-api`        |
+| aicrm                                  | `/var/www/aicrm`                          | 3218   | PM2 `aicrm`                  |
+| leadcaller                             | `/var/www/leadcaller`                     | 3219   | PM2 `leadcaller`             |
+| prototype                              | `/var/www/prototype`                      | 3221   | PM2 `prototype`              |
+| prototype-api                          | —                                         | 3012   | PM2 `prototype-api`          |
 | nginx                                  | —                                         | 80/443 | TLS via Let's Encrypt        |
+
+_Port map corrected 2026-12-06 (v0.67.95) against live `pm2 ls` + `ss` truth: the previous table drifted
+from reality across 8 rows (only main/leadg/foreclosure were right). The nginx mount ↔ port pairs were
+always correct live; the doc was the stale artifact. Each Next sub-app is basePath'd to its nginx mount
+(`/leadg`, `/foreclosure`, `/contentplanner`, `/legacyleads`, `/aicrm`, `/leadcaller`) — `tests/subapp-mounts.test.mts`
+pins that pairing._
 
 Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewritten by `deploy.sh`). Redis is optional — media-workflow/legacyleads brokers degrade gracefully without it.
 

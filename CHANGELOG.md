@@ -1,3 +1,32 @@
+## v0.67.95 (2026-12-06)
+
+### P1: /legacyleads mount fixed (34-day-old broken surface, found by the new instance sweep) + mount-integrity smokes
+
+- **The find**: the first post-v0.67.94 audit run swept `/legacyleads` (link-discovered, root-wildcard
+  instance) and caught it shipping an unstyled, non-hydrated shell: every `/_next/static` asset URL was
+  root-absolute, so the MAIN app 404'd all of them. The mount returned 200 the whole time — no status-only
+  smoke could ever see this. 34 days live (PM2 uptime), zero notices.
+- **Root cause (two halves, both fixed)**: the legacyleads frontend had NO `basePath` while mounted at
+  `/legacyleads` (every other Next sub-app is basePath'd to its mount — the fleet's proven CP v0.67.30
+  pattern), and the nginx block was the old STRIP form (`location /legacyleads/ { proxy_pass .../;}`)
+  which removed the prefix before forwarding. Fixed: `basePath: '/legacyleads'` (frontend commit ca90ab6)
+  + nginx full-path pass-through (mirror of the working `/leadg` + `/aicrm` blocks) in live
+  sites-available + sites-enabled (enabled is a COPY — both edited; `nginx -t` clean, reloaded).
+- **Rebuilt on Hetzner** (LeadG pattern: staged source → `npm ci` → build with
+  `NEXT_PUBLIC_API_URL=https://excellegacyrealtygroup.site/legacyleads-api` → package-legacyleads.py →
+  deploy-legacyleads.sh; backup `/tmp/legacyleads-backup-20261207-035726`). Verified live: page 200,
+  chunks/CSS/fonts 200, nav routes (`/legacyleads/contacts`, `/neighborhoods`, `/help`) 200,
+  `/legacyleads-api/health` still 200 (its strip block untouched — bare API, no asset URLs).
+- **The lesson mechanized**: `deploy/tenant-zero-dry-run.mjs` gained a **Mount assets** check per mounted
+  app (extract one real `_next` ref from each mount's HTML and probe it — catches basePath/nginx drift
+  that status checks cannot) and `/legacyleads` joined the mount list. `tests/subapp-mounts.test.mts` (4
+  pins): every mounted Next app must declare its nginx mount path as basePath, the nginx script must stay
+  full-path for /legacyleads, the dry run must keep the asset probe, NEXTAUTH_URL must match the mount.
+- **DEPLOY.md topology corrected against live truth** (`pm2 ls` + `ss` pid→port mapping): 8 of 12 rows had
+  drifted (only main/leadg/foreclosure were right; e.g. aicrm is 3218, not 3213). The nginx mount↔port
+  pairs were always correct live — the doc was the stale artifact. prototype-api port documented (3012).
+- Suite **300/300** (296 + 4 mount pins). Submodule: apps/legacyleads @ ca90ab6 (pushed to LegacyLeads/main).
+
 ## v0.67.94 (2026-12-06)
 
 ### Public sites index + audit instance registry (the TODO "dynamic route instance registry") + P1 tenant-blog 404 fix
