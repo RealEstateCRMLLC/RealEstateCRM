@@ -44,6 +44,23 @@ test('nginx sub-service script passes /legacyleads full-path (no prefix strip)',
   );
 });
 
+test('nginx CP blocks use bare-prefix locations (trailing slash = redirect loop)', () => {
+  // v0.67.96: `location /contentplanner/` makes nginx 301-add-slash, Next 308s
+  // the slash back off — an infinite loop at the bare root. Both nginx scripts
+  // must stay on the bare-prefix + full-path form (verified live: 200 one-hop).
+  for (const f of ['deploy/add-all-subservices-nginx.sh', 'deploy/add-contentplanner-nginx.sh']) {
+    const src = read(f);
+    assert.ok(
+      /location \/contentplanner \{/.test(src),
+      `${f}: CP location must be the bare-prefix form`,
+    );
+    assert.ok(
+      !/location \/contentplanner\//.test(src) || f.includes('add-contentplanner'),
+      `${f}: trailing-slash CP location must not return (301/308 redirect loop)`,
+    );
+  }
+});
+
 test('tenant-zero dry run keeps the mount-asset probe (the class that hid the bug)', () => {
   const src = read('deploy/tenant-zero-dry-run.mjs');
   assert.ok(src.includes('Mount assets'), 'asset-integrity checks must exist');

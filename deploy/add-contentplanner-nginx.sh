@@ -5,11 +5,16 @@
 NGINX_CONF=/etc/nginx/sites-available/excellegacyrealtygroup.site
 [ -f /etc/nginx/sites-enabled/excellegacyrealtygroup.site ] && NGINX_CONF=/etc/nginx/sites-enabled/excellegacyrealtygroup.site
 
-if grep -q "location /contentplanner/" "$NGINX_CONF"; then
-    echo "ContentPlanner nginx location already exists"
+# v0.67.96: full-path form (NO trailing slash on the location). The old
+# `location /contentplanner/` triggered nginx's documented slash-redirect (301
+# add-slash) which ping-ponged with Next's 308 (remove-slash) into an infinite
+# loop at the bare /contentplanner root. With the bare-prefix location the app
+# receives both forms directly (its :3213 root answers 200).
+if grep -q "location /contentplanner {" "$NGINX_CONF" || grep -q "location /contentplanner/" "$NGINX_CONF"; then
+    echo "ContentPlanner nginx location already exists (note: trailing-slash form loops at the bare root — see v0.67.96)"
 else
     sed -i '/location \/foreclosure\/ {/i\
-    location /contentplanner/ {\
+    location /contentplanner {\
         proxy_pass http://127.0.0.1:3213;\
         proxy_http_version 1.1;\
         proxy_set_header Upgrade $http_upgrade;\

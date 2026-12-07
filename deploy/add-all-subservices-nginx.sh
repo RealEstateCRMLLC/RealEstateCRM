@@ -31,7 +31,10 @@ else
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 86400;
     }
-    location /contentplanner/ {
+    # v0.67.96: bare-prefix location (no trailing slash) + full-path proxy_pass.
+    # The trailing-slash form made nginx 301-add-slash, which ping-ponged with
+    # Next's 308 remove-slash into an infinite loop at the bare /contentplanner root.
+    location /contentplanner {
         proxy_pass http://127.0.0.1:3213;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;

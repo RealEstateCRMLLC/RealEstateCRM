@@ -1,3 +1,24 @@
+## v0.67.96 (2026-12-06)
+
+### P1: /contentplanner bare-root infinite redirect loop (nginx 301 × Next 308) killed
+
+- **Found by the new Mount-assets probe** (its first run false-failed on redirecting mounts, and the
+  redirect-follow fix then exposed the one genuinely broken chain): `GET /contentplanner` 301'd to
+  `/contentplanner/` (nginx's documented slash-add redirect for trailing-slash `location` + `proxy_pass`),
+  and the basePath'd Next app 308'd the slash straight back off — an infinite loop at the bare root
+  (`curl -L` hit its redirect cap). Same loop class as the FC 308-self-loop (v0.67.42), different engine.
+  The v0.67.30 CP mount fix verified `/contentplanner/` → 308 and moved on; nobody followed the chain.
+- **Fix**: bare-prefix `location /contentplanner` + full-path `proxy_pass` (the `/leadg` + `/legacyleads`
+  form) in live sites-available + sites-enabled (both copies; `nginx -t` clean, reloaded) and BOTH repo
+  scripts (`add-all-subservices-nginx.sh`, `add-contentplanner-nginx.sh` — its “already exists” guard now
+  recognizes both forms and flags the legacy one). Verified live: `/contentplanner` → 200 one-hop,
+  `/contentplanner/` terminates at it, `/login` + `/dashboard` 200.
+- **Probe self-fix recorded**: the Mount-assets check now follows redirects (bare mount roots legitimately
+  301/307 — demanding 200 at hop 1 false-failed 4 healthy mounts in its first run; the failures were the
+  probe's, and that distinction is exactly why the breakage list names the hop).
+- **Ratchet extended**: `tests/subapp-mounts.test.mts` +1 pin — both nginx scripts must keep the bare-prefix
+  CP location (trailing-slash form = redirect loop). Suite **305/305** (300 + 5 mount pins).
+
 ## v0.67.95 (2026-12-06)
 
 ### P1: /legacyleads mount fixed (34-day-old broken surface, found by the new instance sweep) + mount-integrity smokes
