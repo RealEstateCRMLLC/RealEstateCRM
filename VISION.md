@@ -8,6 +8,16 @@
 
 That is the entire product to the buyer. Everything else (17 sector packs, 16 languages, trust funnels, AI) is capability behind that promise, not the pitch. Demos follow `docs/DEMO_KIT.md`: one hook, one path, no tours.
 
+## The buyer's problem (why leads die)
+
+Leads arrive from five places (Zillow/Realtor.com feeds, walk-ins, signs, referrals, past clients) and
+fall through three cracks: **nobody owns the follow-up** (the lead sits in someone's inbox), **the
+handoff loses context** (the showing happened, the notes didn't), and **the paperwork trail goes
+cold** (the contract stage nobody watched). Each crack is a specific, nameable failure the dashboard
+makes visible the morning it happens — "what's hot, what's late, what's on me today" is not a feature
+list, it is the three cracks closed. Every roadmap item is judged against this: if it does not close a
+crack or widen the promise, it waits.
+
 ## Who it serves
 
 - **Primary:** small brokerages and teams (10–100 people) whose leads arrive from five places and die in three. The pilot model: $500 setup + $500/mo, white-glove onboarding ("live in days, not quarters").
@@ -20,6 +30,16 @@ That is the entire product to the buyer. Everything else (17 sector packs, 16 la
 2. **Honest by default.** No fake data pretending to be real; simulation modes say they are simulating; billing stays disarmed until the owner arms it; docs never carry claims the product can't prove. (We have been burned three times by fleet fact-drift — Mercury/$5k/Hank, "8 sectors" — and each time the fix was truth discipline, not code.)
 3. **The daily driver is the dashboard.** 52 pages of depth exist, but the morning view leads: what's hot, what's late, what's on me today. Workflows are consolidated; new surfaces must justify their sidebar entry or live behind an existing one.
 4. **Sub-apps are satellites.** leadg, foreclosure, leadcaller, aicrm, contentplanner, media-workflow, legacyleads each solve one job and share auth/tenancy conventions. They are deliberately not fused into the main app — independent deploy units, shared spine.
+5. **Every deploy proves itself.** The release chain is part of the product, not scaffolding:
+   version-truth → typecheck → lint → build → tree-stability → the full live test suite against a
+   throwaway production-mode server (306 tests) → package → ship → smokes → the 6/6 tenant-isolation
+   probe. A release cannot reach customers without passing every layer, and the gates are fail-closed
+   by design (torn builds refuse to ship; stale gate servers are refused; test creds are pinned
+   deterministically). This is what makes the honesty doctrine mechanical instead of aspirational —
+   see DEPLOY.md for the chain in detail.
+6. **Counts are measurements, not prose.** Every number in every doc (69 pages, 90 API routes, test
+   counts, sector counts) is grepped against live data before it is committed. We have been burned by
+   doc drift more than by code bugs; the ratchet and truth-sweep tests exist so the docs cannot lie.
 
 ## User-satisfaction design
 

@@ -10,7 +10,7 @@
 
 ## Universal LLM Instructions
 
-This project follows a centralized set of instructions for all AI models. Please refer to the [Universal Instructions](UNIVERSAL_INSTRUCTIONS.md) for the core protocol, coding standards, and documentation requirements.
+This project follows a centralized set of instructions for all AI models. Please refer to the [Universal Instructions](docs/agents/UNIVERSAL_INSTRUCTIONS.md) for the core protocol, coding standards, and documentation requirements. (The master lives at `docs/agents/UNIVERSAL_INSTRUCTIONS.md` — the same file the model-specific overrides reference; a bare-root link here dangled until v0.67.121.)
 
 ### RAG Architecture Unification
 The RAG (Retrieval-Augmented Generation) infrastructure has been fully consolidated into `src/lib/rag.ts`. Any vector syncs or RAG queries should rely solely on `src/lib/rag.ts`. The previously utilized `rag-sync.ts` has been merged and removed.

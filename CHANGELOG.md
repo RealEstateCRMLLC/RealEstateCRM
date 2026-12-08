@@ -1,3 +1,20 @@
+## v0.67.121 (2026-12-08)
+
+### Docs governance pass: VISION deepened, numbers verified, instruction chain repaired
+
+- **VISION.md deepened** toward the "extreme detail" bar: added the buyer's three named failure
+  cracks (ownership, handoff context, paperwork trail — the lens every roadmap item is judged
+  against) and two more foundational concepts — "every deploy proves itself" (the fail-closed
+  release chain as part of the product, not scaffolding) and "counts are measurements, not prose."
+- **Docs-numbers discipline verified live:** 69 `src/app` pages ✓ and 90 API routes ✓ — exactly as
+  VISION.md claims. No truth-fix needed this pass.
+- **Instruction-chain repair (Section 4's master-file ask):** AGENTS.md linked a bare-root
+  `UNIVERSAL_INSTRUCTIONS.md` that does not exist — the real master is `docs/agents/
+  UNIVERSAL_INSTRUCTIONS.md` (the same file CLAUDE.md/GEMINI.md/GPT.md reference). Link fixed;
+  the override chain (AGENTS → master → model-specific files) is now fully resolvable.
+- IDEAS.md reviewed and left alone — dense and healthy ("go nuts" mandate already satisfied);
+  bloat would dilute it.
+
 ## v0.67.120 (2026-12-08)
 
 ### Executive-repo-sync protocol pass: structural map + workstation throttle
