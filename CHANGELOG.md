@@ -1,3 +1,15 @@
+## v0.67.131 (2026-12-08)
+
+### LeadAutomationsWidget “My Plans” disclosure (demo name-match, not ownership)
+
+Continuing the simulation/mock-disclosure class: the **My Plans** category tab filtered plans by
+name substring (`'elrt'`/`'gpt'`) while the label implied real ownership — the UI claimed a filter
+it does not enforce. Now honest: the tab reads **“My Plans (demo)”** with a tooltip disclosing it is
+a name-match demo (not ownership), and the filter comment states the same. Real ownership wiring is
+feature work (frozen) — tracked in TODO.md.
+
+Verified: tsc 0, eslint 0, suite 300/0.
+
 ## v0.67.130 (2026-12-08)
 
 ### Email honest-UI + a masked send-failure bug, and CONFIRMED prod-simulation finding
