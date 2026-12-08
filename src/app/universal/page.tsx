@@ -105,7 +105,13 @@ export default function UniversalPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold">Add-ons by United Beats LLC (Bob &amp; Lum)</h2>
+          <h2 className="text-2xl font-bold">
+            Add-ons by United Beats LLC (Bob &amp; Lum) — full catalog ({ADD_ONS.length})
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The complete catalog below. Sector provisioning in the configurator above includes the
+            compatible subset — every add-on is priced and tagged where it applies.
+          </p>
           <div className="mt-4 space-y-3">
             {ADD_ONS.map((a) => (
               <div
