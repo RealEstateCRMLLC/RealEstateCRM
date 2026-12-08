@@ -1,3 +1,19 @@
+## v0.67.133 (2026-12-08)
+
+### media-pipeline “Magnific AI” disclosure (completes the simulation/mock-disclosure class)
+
+Final item in the honest-UI sweep: the image-workflow subtitle claimed “generate branded Day/Night
+variants via Magnific AI,” but `handleGenerate` returns placeholder `/mock-day.jpg` / `/mock-night.jpg`
+variants after a simulated delay — no Magnific AI call. The subtitle now carries a “(Demo —
+placeholder variants.)” disclosure with a tooltip stating Magnific AI is not wired yet. Real generation
+is feature work (frozen), tracked in TODO.md.
+
+Class status — **all five disclosed**: bulk toolbar (0.67.125/126), SMS timeline (0.67.127), email
+timeline+toast (0.67.130), “My Plans” filter (0.67.131), media-pipeline (0.67.133). AgentProfileModal
+was already clean (starts empty, no seeded placeholders).
+
+Verified: tsc 0, eslint 0, suite 300/0.
+
 ## v0.67.132 (2026-12-08)
 
 ### P1 data-loss fix: MyPlusLeads import silently dropped every phone beyond `phone1` + dead-declaration burn-down COMPLETE (100 → 0)
