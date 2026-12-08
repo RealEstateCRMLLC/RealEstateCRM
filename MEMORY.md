@@ -1,6 +1,6 @@
 # MEMORY.md — Architectural Observations & Design Preferences
 
-*Working memory for successor models. Facts about how this codebase is built and why — not a changelog.*
+_Working memory for successor models. Facts about how this codebase is built and why — not a changelog._
 
 ## Architecture traits
 
@@ -48,8 +48,8 @@
 - A concurrent "Protocol #336" (opencode) sync process shares this checkout — its working-tree churn shows up as modified files; leave its dirt alone, rebase your commits on top.
 
 ## [2026-12-02] Third untracked-file loss + the "stray copy" trap (docs path confusion)
-docs/smoke-results/ proof packs vanished again (3rd sync-process cleanup of untracked files). NEW root-cause twist: session edits to "docs/DEPLOY.md" succeeded all along against a STRAY UNTRACKED COPY while the tracked governance file is root DEPLOY.md — the notes silently died with the stray. HARDENED RULE: before editing any doc, verify it is TRACKED (`git ls-files <path>`) — editing an untracked copy feels identical but the work evaporates on the next cleanup. Proof packs regenerated and committed same-turn (isolation 6/6 HOLD, dry run 29/29).
 
+docs/smoke-results/ proof packs vanished again (3rd sync-process cleanup of untracked files). NEW root-cause twist: session edits to "docs/DEPLOY.md" succeeded all along against a STRAY UNTRACKED COPY while the tracked governance file is root DEPLOY.md — the notes silently died with the stray. HARDENED RULE: before editing any doc, verify it is TRACKED (`git ls-files <path>`) — editing an untracked copy feels identical but the work evaporates on the next cleanup. Proof packs regenerated and committed same-turn (isolation 6/6 HOLD, dry run 29/29).
 
 ## [2026-12-02] v0.67.84–93 campaign lessons (type-debt → gates → honesty passes)
 
@@ -61,7 +61,7 @@ docs/smoke-results/ proof packs vanished again (3rd sync-process cleanup of untr
   never throws — a RangeError in a server component takes down a whole page subtree. Class-killing rule,
   regression-pinned.
 - **Redacted RSC error → diagnosis route:** production hides the message but includes a digest; the full
-  stack lives in the server's PM2 error logs (`ssh hetzner`, ~/.pm2/logs/*-error.log). Grep the digest.
+  stack lives in the server's PM2 error logs (`ssh hetzner`, ~/.pm2/logs/\*-error.log). Grep the digest.
 - **Test determinism rule:** live tests must run against PRODUCTION-MODE (`next start`) servers — dev
   servers race lazy recompiles into migrating framework 500s. `deploy/test-gate.sh` enforces it fail-closed.
 - **slug-as-id convention:** the workspace id IS the slug (`auth.ts` conflates `workspaceId ?? workspaceSlug`);

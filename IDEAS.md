@@ -1,6 +1,6 @@
 # IDEAS.md — Aggressive Ideas (unfunded, undated, unconstrained)
 
-*Deliberately unranked and unapproved. Nothing here is roadmap. It exists so ambition has a home and the roadmap stays boring. Owner decides what escapes.*
+_Deliberately unranked and unapproved. Nothing here is roadmap. It exists so ambition has a home and the roadmap stays boring. Owner decides what escapes._
 
 ## Product pivots & expansions
 
@@ -27,7 +27,6 @@
 3. **Public status + trust page.** Uptime, security posture, data-handling promises on a public page. Brokerages hand over their client list — show them the care. (SECURITY.md content, productized.)
 4. **Weekly "deal desk" digest email.** The smart-mailer engine drafts a Monday morning brief per agent: stale leads, hot deals, missing paperwork. Habit-forming; retention-shaped.
 
-
 ## [2026-12-02] Fresh tranche (from the v0.67.84–93 honesty/tooling campaign)
 
 1. **"Proof-of-honesty" as the sales wedge.** The whole campaign's doctrine (no false greens, honest UI,
@@ -48,10 +47,10 @@
 
 1. **"Provably-correct deploy" as the wedge.** The whole chain — MD5-verified tarball → swap-safe
    zero-downtime swap → automated post-deploy E2E proof ("76/76 authed pages clean, 0 exceptions") — is a
-   *shippable trust artifact*. Every release carries its own E2E certificate. Brokerages hand over their
+   _shippable trust artifact_. Every release carries its own E2E certificate. Brokerages hand over their
    client list; show them the chain of custody. Beats any competitor's "99.9% uptime" sticker.
 2. **Differential-fix verification, generalized.** The A/B probe that pinned React #310 (crash-on-redirect
-   vs clean-direct) is a *pattern*: every bug fix ships with a before/after differential probe that proves
+   vs clean-direct) is a _pattern_: every bug fix ships with a before/after differential probe that proves
    the defect existed and is gone. Regression-proof QA as a build step. Productize as a PR bot.
 3. **The false-success detector as a service.** This whole campaign was a hunt for fake-success UI (buttons
    that lie about sending, phantom bulk actions, undisclosed simulation). Turn the doctrine into a scanner:
@@ -59,8 +58,8 @@
    in your dashboard" — sell to compliance-heavy buyers.
 4. **Multi-lane autonomous ship safety.** The merge-guardrails + pre-bump version-lock + co-operative-lane
    discipline that let two AI agents ship to one repo without trampling each other is itself the hard
-   problem in agentic engineering. Document + package the *process* (not just the code) as a playbook.
-5. **Cold-lead resurrection with reasons.** "Nothing Goes Cold" nags; this *reasons* — read the lead's
+   problem in agentic engineering. Document + package the _process_ (not just the code) as a playbook.
+5. **Cold-lead resurrection with reasons.** "Nothing Goes Cold" nags; this _reasons_ — read the lead's
    timeline, infer why it stalled (price, timing, financing, went with a competitor), and draft the
    specific re-engagement play. The event-sourced timeline (architecture idea #3) is the substrate.
 6. **Field-agent capture (voice + camera).** At a showing, the agent narrates; the phone captures photos +
@@ -77,10 +76,10 @@
    market intelligence. MLS feed is the input.
 10. **Book-of-business graph visualizer.** Render leads → deals → referrals → trusts as a living network
     graph; surface the referral clusters and the at-risk nodes. Makes the flywheel (product idea #3)
-    *visible* to the agent, not just true in the database.
-11. **Architecture: E2E harness shift-left.** Run the CDP audit against every PR *preview*, not just prod.
+    _visible_ to the agent, not just true in the database.
+11. **Architecture: E2E harness shift-left.** Run the CDP audit against every PR _preview_, not just prod.
     The React #310 class (15 pages silently broken in prod) would've been caught pre-merge. Preview-deploy
-    + audit = the gate.
+    - audit = the gate.
 12. **Architecture: SQLite → Litestream → Postgres.** Cheap HA now (stream SQLite to object storage, cheap
     point-in-time recovery) before the full Postgres/multi-region lift — buys reliability without the
     migration risk while the pilot lands.
