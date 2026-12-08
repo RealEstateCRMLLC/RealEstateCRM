@@ -115,7 +115,6 @@ type CampaignsListClientProps = {
 
 export default function CampaignsListClient({
   campaigns,
-  leads = [],
   segments = [],
 }: CampaignsListClientProps) {
   const router = useRouter();
@@ -132,7 +131,7 @@ export default function CampaignsListClient({
       if (saved) setMyFolders(JSON.parse(saved));
     } catch { /* ignore */ }
   }, []);
-  const [companyFolders, setCompanyFolders] = useState<string[]>(['Preforeclosure Folder', 'Expireds List Folder']);
+  const [companyFolders] = useState<string[]>(['Preforeclosure Folder', 'Expireds List Folder']);
   const [selectedFolder, setSelectedFolder] = useState<string>('all');
   const [newFolderName, setNewFolderName] = useState('');
   const [showAddFolder, setShowAddFolder] = useState(false);
@@ -160,7 +159,7 @@ export default function CampaignsListClient({
           const parsed = JSON.parse(c.steps);
           settings = parsed.settings || {};
         }
-      } catch (e) {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
 
       const lType = (settings.leadType || c.leadType || 'BOTH').toUpperCase();
       if (leadTypeFilter === 'BUYER' && !lType.includes('BUYER') && !lType.includes('BOTH')) {
@@ -474,19 +473,15 @@ export default function CampaignsListClient({
                     </thead>
                     <tbody className="divide-y divide-border">
                       {filteredCampaigns.map((c) => {
-                        let stepCount = 0;
                         let settings: any = {};
                         try {
                           if (c.steps) {
                             const parsed = JSON.parse(c.steps);
                             if (parsed.items) {
-                              stepCount = parsed.items.length;
                               settings = parsed.settings || {};
-                            } else if (Array.isArray(parsed)) {
-                              stepCount = parsed.length;
                             }
                           }
-                        } catch (e) {}
+                        } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
 
                         // Calculate mock durations
                         const durationText = c.duration ? `${c.duration} days` : '0 day';

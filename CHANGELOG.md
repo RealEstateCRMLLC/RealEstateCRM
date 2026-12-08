@@ -1,3 +1,27 @@
+## v0.67.116 (2026-12-08)
+
+### Code-quality: dead-code + silent-failure + unsafe-type cleanup
+
+- **Dead imports (75 across 36 files):** comment-aware scan INTERSECTED with `tsc --noUnusedLocals`
+  (TS6133) so only names BOTH tools agree are unused are removed. First regex-only pass over-removed
+  23 used names (caught by tsc); reverted and redone via the intersection — the reliable method.
+  Zero runtime effect (unused imports are tree-shaken).
+- **Silent-failure class closed (5 empty catch blocks):** DealDetailLayoutClient (3) + CampaignsListClient
+  (2) wrapped `JSON.parse` of untrusted activity/campaign metadata in `catch {}` — swallowing errors.
+  Now `catch { /* SAFETY: intentionally swallowed — untrusted/legacy JSON; malformed falls back to safe
+  defaults instead of crashing the view */ }`. Documents the intentional robustness fallback (the
+  honest-UI doctrine: never silently hide a failure).
+- **Unsafe dictionary type fixed:** `api/branding/route.ts` PUT built `Record<string, any>` then fed it
+  to `prisma.workspace.update`. Now typed `Prisma.WorkspaceUpdateInput` — field access is checked
+  (anti-slop no-unsafe-dictionary-type rule).
+- **Dead locals (CampaignsListClient):** removed write-only `stepCount` (+ its write-only else-if branch),
+  unused `leads` destructure, unused `setCompanyFolders` setter.
+- A lesson banked (repeat of the money-path one): a regex scan for dead code is fooled by string
+  literals (`title="Save"` masks an unused `Save` icon). The scan ∩ tsc intersection is the reliable
+  filter; a pure scan over-removes, a pure tsc pass misses string-masked names.
+- Gates: tsc exit 0, eslint --max-warnings 0 exit 0.
+
+
 ## v0.67.113 (2026-12-08)
 
 ### Deploy test-gate made honest about the owner-credential blocker

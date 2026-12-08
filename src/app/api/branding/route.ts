@@ -5,6 +5,7 @@ import { requireWorkspaceAccess, isWorkspaceAccessError } from '@/lib/workspace-
 import { hasPermission } from '@/lib/permissions';
 import { getWorkspaceBranding } from '@/lib/branding';
 import prisma from '@/lib/prisma';
+import type { Prisma } from '@prisma/client';
 
 /**
  * White-label Branding API.
@@ -56,7 +57,10 @@ export async function PUT(request: NextRequest) {
     const { name, logoUrl, primaryColor, accentColor, portalSlug, emailFooter, brokeragePhone, brokerageAddress } = body;
 
     // Validate before writing anything.
-    const data: Record<string, any> = {};
+    // Typed to the Prisma update input (not Record<string, any>): the 8 validated fields below
+    // are all string|null and feed prisma.workspace.update({ data }) directly. A precise type here
+    // keeps field access checked (the anti-slop no-unsafe-dictionary-type rule).
+    const data: Prisma.WorkspaceUpdateInput = {};
     if (name !== undefined) {
       if (typeof name !== 'string' || !name.trim()) {
         return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 });
