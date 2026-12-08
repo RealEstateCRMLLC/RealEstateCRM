@@ -1,3 +1,18 @@
+## v0.67.125 (2026-12-08)
+
+### Honest-UI fix — removed a false-success on lead bulk actions (P1)
+
+`LeadTableClient`'s bulk-action handler had a `// Simulate backend processing` branch: every
+fallback action (**Assign / Tags / Enroll Smart Plan / Delete**) ran a fake `toast.promise` over a
+1.5s `setTimeout` that printed "Successfully triggered X!" while calling **no backend at all**. So
+selecting leads and clicking **Delete** showed a false success and deleted nothing — a dangerous
+false-success on data operations, and the exact "never fake a delivery" anti-pattern our own suite
+forbids. Replaced with an honest "not wired yet — no changes were made" disclosure (honest-UI
+doctrine v0.67.90). The real handlers (`handleBulkAssign`/`handleBulkChangeTags`/
+`handleEnrollCampaignBulk`) + panels exist but are unwired; the `showWorkflowModal`/
+`showSegmentModal`/`showCampaignModal` states are write-only (no modal renders on them). Full wiring
+tracked as P1 in TODO.md. Verified: tsc 0, eslint 0, suite 300/0.
+
 ## v0.67.124 (2026-12-08)
 
 ### Executive protocol catch: aicrm work line absorbed + three structural maps consolidated to one

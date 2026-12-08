@@ -1278,17 +1278,20 @@ export function LeadTableClient({
       return;
     }
 
-    // Simulate backend processing
-    const promise = new Promise((resolve) => setTimeout(resolve, 1500));
-
-    toast.promise(promise, {
-      loading: `Executing ${action} for ${selectedIds.size} leads...`,
-      success: `Successfully triggered ${action}!`,
-      error: `Failed to execute ${action}.`,
-    });
-
-    await promise;
-    setSelectedIds(new Set());
+    // HONESTY (v0.67.125): this block used to read `// Simulate backend processing` — a fake
+    // `toast.promise` over a 1.5s setTimeout that printed "Successfully triggered {action}!"
+    // while calling NO backend at all. So selecting leads and clicking Delete / Assign / Tags /
+    // Enroll Smart Plan looked like it worked but changed nothing — a FALSE SUCCESS on data
+    // operations (the exact "never fake a delivery" anti-pattern our own suite forbids). The real
+    // bulk handlers (handleBulkAssign / handleBulkChangeTags / handleEnrollCampaignBulk) and their
+    // panels (showBulkAssignPanel / showBulkTagPanel) exist but are unwired (see TODO.md P1: bulk
+    // action wiring). Until they are connected to this menu, every fallback action DISCLOSES that
+    // it is not connected instead of faking success — honest-UI doctrine v0.67.90.
+    toast.error(
+      `"${action}" is not wired to the backend yet — no ${action} was performed. ` +
+        '(Preview control; see TODO.md "bulk action wiring".)'
+    );
+    return;
   };
 
   const handleImportFromQueue = async () => {

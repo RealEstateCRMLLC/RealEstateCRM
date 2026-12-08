@@ -16,6 +16,19 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
 
+- [ ] **P1 — bulk-action wiring gap (LeadTableClient)**: the bulk-action buttons (Assign / Tags /
+  Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
+  processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing
+  nothing. v0.67.125 replaced the false success with an honest "not wired yet" disclosure. The real
+  building blocks are present but unconnected: `handleBulkAssign`/`handleBulkChangeTags`/
+  `handleEnrollCampaignBulk` (→ `bulkAssignLeadAction`/`bulkUpdateLeadTagsAction`/
+  `enrollLeadInSmartPlanAction`) and their panels (`showBulkAssignPanel`/`showBulkTagPanel`) are
+  dead; the `showWorkflowModal`/`showSegmentModal`/`showCampaignModal` states are write-only (no
+  modal component renders on them), and the `bulkAction` branches that set them ('Add to Workflow/
+  Segment/Smart Plan') aren't even the labels the buttons use. Fix = wire each button to its real
+  handler + render the assign/tags/campaign panels and the three modals (or remove the dead branch).
+  Also add a real bulk **delete** (loop `deleteLeadAction`) since none exists.
+
 - [ ] **P2 — partners permission enforcement flow (partner-portal scope)**: `src/app/dashboard/
   partners/page.tsx` — the permission toggles persist real `PartnerPermission` rows and **already carry
   an honest "saved but not enforced yet" disclosure** (honest-UI doctrine v0.67.90 satisfied — verified
