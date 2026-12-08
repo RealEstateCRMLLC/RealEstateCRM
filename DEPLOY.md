@@ -39,6 +39,21 @@ scp deploy-v3.tar.gz deploy/deploy.sh hetzner:/tmp/
 ssh hetzner "bash /tmp/deploy.sh"   # untar, fix Prisma symlink + DATABASE_URL, pm2 restart, verify /api/auth/session
 ```
 
+### Version bumps (v0.67.103+ — origin-aware, collision-proof)
+
+```bash
+node deploy/bump-version.mjs          # patch bump: max(local + origin/main) + 1
+node deploy/bump-version.mjs 0.68.0   # explicit version
+```
+
+Two lanes work this checkout in parallel and three cycles collided on the same
+target number (v0.67.99 x2, v0.67.101 x2). The tool fetches `origin/main`
+first, so whichever lane bumps second lands above the first. It writes
+`VERSION.md` + `package.json` and prepends the CHANGELOG heading — **entries
+belong at the TOP of `CHANGELOG.md`/`HANDOFF.md` (newest-first)**, never
+appended at the bottom (the v0.67.100 cycle caught that drift via the
+version-truth gate). Offline it falls back to local-only with a loud warning.
+
 Or the orchestrator: `bash deploy/deploy-all.sh main | all | <app>` (gates → package → ship → smokes; `SKIP_GATES=1` for emergencies). Per-app: `deploy/package-<app>.py` + `deploy/deploy-<app>.sh` (same `/tmp/deploy-<app>.tar.gz` convention).
 
 ### Test gate & the deterministic test harness (v0.67.86–87)

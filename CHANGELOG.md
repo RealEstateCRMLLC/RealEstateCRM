@@ -1,6 +1,21 @@
+## v0.67.104 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (4th) + bump tool hardened
+
+- Both lanes shipped a v0.67.103 independently (this lane: ContentPlanner stuck-state fixes deployed
+  live — Topbar honest Guest/Loading/workspace label + login providers fetch basePath-absolute, plus
+  the fresh-checkout build gaps; parallel lane: the origin-aware `deploy/bump-version.mjs` collision
+  cure + DEPLOY.md flow docs). Both entries preserved verbatim below, relabelled by lane.
+- Resolved WITH the new tool: `node deploy/bump-version.mjs` computed max(all visible)+1 = 0.67.104.
+- **Tool hardened:** it consulted `origin` only — this fork's lanes push to TWO remotes
+  (origin + upstream parent), which is exactly how the collisions kept hiding. It now also reads
+  `upstream/main` versions before computing the floor.
+- With the tool in place (and both lanes using it), this collision class should be DONE: the second
+  lane to bump always lands above the first.
+
 ## v0.67.103 (2026-12-08)
 
 ### ContentPlanner stuck-state fixes (Bobbi addendum items 1-2) — deployed live
+
+[0.67.103, this lane]
 
 - **"Workspace: Loading..." eternal spinner FIXED** (`Topbar.tsx`): the label ternary only resolved
   when a session existed, so every anonymous visitor spun forever. `useSession().status` now
@@ -25,6 +40,10 @@
   finding is a RESOLUTION artifact — the source imports `'zustand'` normally; the probe printed the
   hoisted workspace path. No source violation; nothing to fix (info tier, recorded to prevent a
   non-bug "fix").
+
+[0.67.103, parallel lane]
+- **Parallel-lane collision mitigation:**- **Parallel-lane collision mitigation:** new `deploy/bump-version.mjs` makes every version bump origin-aware — next = max(local VERSION.md, local package.json, origin/main both) + 1, so the second lane to bump automatically lands above the first. Kills the 3-cycles-running collision class (v0.67.99 x2, v0.67.101 x2) that cost a merge + resolution each time. Offline fallback bumps from local only with a loud warning. Verified against the version-truth gate's own extraction (MD=PKG=LOG=0.67.103).
+- **Convention recorded in DEPLOY.md:** version bumps run through the tool (it also prepends the CHANGELOG heading in newest-first order — entries at TOP of CHANGELOG.md/HANDOFF.md, the v0.67.100 lesson).
 
 ## v0.67.102 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (3rd)
 
