@@ -1,3 +1,26 @@
+## v0.67.106 (2026-12-08)
+
+### Silent-failure class fix on /legacyleads (Bobbi no-op suspects confirmed) — deployed live
+
+- **"AI Recommendations" button** (`OmniSearch.tsx`) was a dead `<button>` with no handler (source
+  comment: "Mock AI Suggestion Widget Trigger") — Bobbi's suspected no-op, confirmed. Now opens an
+  honest disclosure ("Preview surface — not connected yet") per the v0.67.90 doctrine: a control
+  either works or says it can't yet.
+- **"Add More" credits button** (`Sidebar.tsx`) — same class (title attribute only, no handler). Now
+  opens an honest billing note ("Billing is not connected in this build — the credits shown above
+  are demo figures.") — which also honestly labels the demo credits display itself.
+- The decorative search input (promising placeholder, no handler) carries an honest title/aria-label.
+- **Verified live with real clicks** through CDP: both disclosures render their honest text.
+- **/universal ⓘ "More information" — NOT a no-op (recorded to prevent a non-bug "fix"):** the
+  `InfoTip` wraps a real Radix tooltip with content; it was hover-by-design. No change made.
+- Fresh-checkout build gaps (same family as the CP monorepo): `apps/legacyleads/frontend` had no
+  node_modules; `npm install` + build green, packaged and deployed via the repo scripts (PM2
+  `legacyleads` online, old build backed up nondestructively).
+- **Bump tool upstream-awareness validated on its very next run:** it caught `upstream/main` already
+  at 0.67.105 (the parallel lane bumped mid-session) and jumped to 0.67.106 — the 5th collision
+  avoided automatically. The collision class is retired.
+
+
 ## v0.67.104 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (4th) + bump tool hardened
 
 - Both lanes shipped a v0.67.103 independently (this lane: ContentPlanner stuck-state fixes deployed

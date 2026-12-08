@@ -32,8 +32,10 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       resolves to Guest/workspace-name via useSession().status; the login providers fetch is
       basePath-absolute and lands on the honest "Sign-in is not configured…" state within its 6s
       bound. Fresh-checkout build gaps recorded (npm install + prisma generate) with lockfile.
-- [ ] Suspected silent no-ops (verify then wire or label — the v0.67.90 silent-failure class):
-      "AI Recommendations" on /legacyleads/contacts; the ⓘ "More information" buttons on /universal.
+- [x] Suspected silent no-ops RESOLVED (v0.67.106, deployed live): "AI Recommendations" and "Add
+      More" were dead buttons (confirmed) — both now open honest disclosures (v0.67.90 doctrine);
+      the decorative search input carries an honest label. /universal ⓘ "More information" is NOT a
+      no-op — it wraps a real tooltip (hover-by-design); no change made.
 - [ ] /contentplanner/dashboard serves full dashboard content UNAUTHENTICATED (while /dashboard,
       /portal etc. wall to sign-in) — owner decision #4 (CP login) gains urgency; document exposure
       scope in the interim.
