@@ -1,4 +1,14 @@
-## v0.67.101 (2026-12-08)
+## v0.67.102 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (3rd)
+
+Both lanes bumped to v0.67.101 again this cycle (this lane: the mount trailing-slash redirect-loop
+P0 fix + dry-run F3 pin + nginx repo-script reconciliation; parallel lane: lint `--max-warnings 0`
+ratchet enforced + FormEvent->SubmitEvent advisory class retired). Neither side's work overlaps;
+both entries preserved verbatim below, relabelled by lane. The merged tip is versioned
+**0.67.102** per the v0.67.98 and v0.67.100 precedents. This is the third collision in two days —
+the fork-remote split keeps hiding bumps from each lane; the standing lesson (push to shared
+remotes early and often) is now recorded in HANDOFF as a protocol rule.
+
+## v0.67.101 (2026-12-08) [this lane: redirect-loop fix]
 
 ### P0: mount trailing-slash redirect loop — the root cause behind the "flaky /legacyleads lead queue"
 
@@ -28,6 +38,13 @@
 - Known limitation (documented, not fixable server-side): browsers that already cached both 308
   directions keep looping until their redirect cache entries expire or the user hard-refreshes
   (Ctrl+F5 / clear site cache). New visitors can no longer be poisoned.
+
+## v0.67.101 (2026-12-07) [parallel lane] — lint warnings ratchet ENFORCED + advisory class retired
+
+- **Lint gate final hardening:** `npx eslint . --max-warnings 0` now enforced in BOTH lint entry points (`deploy/deploy-all.sh` gate + `package.json` lint script) — the "next advisory ratchet" named in the v0.67.84 gate comment is now live. Baseline was already 0 errors / 0 warnings across 485 linted files, so this hardens at zero cost and blocks any future warning drift. Local and deploy lint now agree byte-for-byte.
+- **Advisory class retired in `UniversalProvisioner.tsx`:** dropped the type-only `React` default import (pi-lens: unused) and replaced deprecated `React.FormEvent` (types JSDoc: "probably meant SubmitEvent/ChangeEvent/...") with `SubmitEvent` on both form submit handlers — the correct React 19 types form. tsc 0, eslint 0, universal tests 11/11.
+- **Stale claim corrected:** prior cycle report called lint "the last soft gate" — false since v0.67.84 (lint has been a hard `&&` gate since then). Verified this cycle: `npx eslint .` lints 485 real files (the v0.67.84 fix of the `node_modules.bak*` crawl + plugin rebuild was genuine). The only softness was warnings-pass, now closed.
+- Suite green: 295 tests / 293 pass / 0 fail / 2 skipped (live-server skips run in the deploy gate).
 
 ## v0.67.100 (2026-12-07) — PARALLEL-LANE VERSION COLLISION RESOLVED (2nd)
 

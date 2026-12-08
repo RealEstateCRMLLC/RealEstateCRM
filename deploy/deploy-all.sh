@@ -45,9 +45,12 @@ if [ "${SKIP_GATES:-0}" != "1" ]; then
 # fallback existed because eslint-plugin-react-hooks crashed locally and the
 # repo-wide run crawled through node_modules.bak* archives. Both fixed:
 # npm ci rebuilt the plugin cleanly, and eslint.config.mjs now ignores the
-# backup trees. Verified: `npx eslint .` = ~1 min, 0 errors (warnings do not
-# fail the gate; they are tracked as the next advisory ratchet).
-npx eslint . && ok "lint"
+# backup trees. Verified: `npx eslint .` = ~1 min, 0 errors.
+# v0.67.101: the warnings advisory ratchet is now ENFORCED (--max-warnings 0).
+# The baseline was already 0/0 across 485 linted files, so this hardens the
+# gate at zero cost; the package.json lint script carries the same flag so
+# local runs and CI agree with the deploy gate.
+npx eslint . --max-warnings 0 && ok "lint"
 	# The build must HARD-FAIL the gate: v0.67.55 shipped a tarball with zero
 	# node_modules because this line silenced a broken build to /dev/null and
 	# kept going. Log to a file (the output is huge) but never swallow the exit.
