@@ -1,3 +1,48 @@
+## v0.67.136 (2026-12-08)
+
+### React #310 root-cause fix on the settings tabs — and an honest retraction of the v0.67.135 mitigation
+
+- **Retraction first:** v0.67.135's `startTransition` mitigation for the intermittent #310 on
+  `/dashboard/settings/branding` was **measured ineffective post-deploy: 3/6 repro runs still
+  threw** (vs 2/3 before — statistically no change). It stays in history as tried-and-failed;
+  this release replaces it.
+- **Root cause, established by elimination:** every userland component on the branding render path
+  was audited hook-by-hook (SettingsTabs, BrandingSettings, CommandCenter + its subcomponents,
+  DashboardHeaderActions) — all have FIXED hook shapes; there is no conditional hook to find. The
+  racing render comes from the tab switch itself: `router.replace()` schedules a full App Router
+  server-page re-render for tab content that is pure client state, and that concurrent interleaving
+  is the known framework-race #310 class.
+- **The fix removes the racing render instead of batching it:** `selectTab` now uses
+  `window.history.replaceState` — the escape hatch Next.js endorses for URL state that needs no
+  server re-render. URL/deep-links intact (initial state reads `tabParam`), entry semantics
+  identical (replace, not push — back/forward unchanged), the sync effect can't loop
+  (`useSearchParams` doesn't re-fire without a router render). `useRouter`/`useTransition` orphans
+  from the v0.67.135 attempt removed (strict unused-check stays 0).
+- Verification ladder: gates green pre-deploy (tsc exit 0, strict 0, eslint clean, 302/300); a
+  10-run post-deploy branding spot-check follows this deploy — improvement claimed only if
+  measured, per the truth-discipline rule this retraction itself follows.
+
+## v0.67.135 (2026-12-08)
+
+### Verification lane: interact audit 65/66 → intermittent React #310 caught on branding page + its long-queued mitigation finally lands
+
+- **Interaction audit re-run via the headless-Edge recipe** (non-destructive modal/tab/search
+  exerciser across 66 routes): 65/66 clean. Tooling parity fix: `cdp-interact-audit.mjs` hardcoded
+  `:9222` while its console sibling honored `CDP_HTTP` — now both do, so the isolated-headless
+  recipe works for every auditor in the chain.
+- **The one dirty page is real:** `/dashboard/settings/branding` threw Minified React error **#310**
+  (hook-order violation) from a `useMemo` during tab exercise. Reproduced **1/3** isolated runs
+  (intermittent — a race, not a deterministic conditional-hook bug). Two tooling lessons with it:
+  (1) Git Bash path-mangles `/route` args into `C:/Program Files/Git/...` — three bogus "clean"
+  runs before `MSYS_NO_PATHCONV=1` exposed the real rate; (2) an interact-audit "clean" on a
+  mangled route is meaningless — tooling should refuse routes that don't start with `/` (TODO).
+- **The mitigation queued since the #310 diagnosis finally lands:** `SettingsTabs.selectTab` fired
+  a sync `setActive()` alongside `router.replace()` — two competing sync renders (client state
+  flip vs App Router server transition). Both updates now batch inside ONE `startTransition`, the
+  documented remedy for this App Router race class. Bug-fix class (freeze-exempt).
+  Verification: gates green pre-deploy; post-deploy branding re-sweep follows in this release's
+  spot-check.
+
 ## v0.67.134 (2026-12-08)
 
 ### Verification lane: full-surface CDP console re-sweep — 69/69 pages clean
@@ -19,6 +64,7 @@
   `scripts/cdp-console-audit.results.json` (tracked).
 - Working tree also picked up pure-prettier rewraps of `myplusleads/route.ts` +
   `WebsiteBuilder.tsx` (verified line-by-line: arrow parens + wrapping only, zero semantic diff).
+
 ## v0.67.133 (2026-12-08)
 
 ### media-pipeline “Magnific AI” disclosure (completes the simulation/mock-disclosure class)
