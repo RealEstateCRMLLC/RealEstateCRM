@@ -37,6 +37,30 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
   ownership) — label it or wire real ownership.
   (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
   pre-fill — verify they disclose they're non-production.
+- [ ] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs**
+  (found by the headless-Edge authed CDP E2E sweep, 2026-12-08; 61/76 clean). **Root-cause area pinned
+  precisely:** the crash is triggered by the legacy `redirect()` stub pages, NOT the tab content.
+  Proven by direct A/B via `scripts/cdp-probe-tab.mjs` (break-glass cookie login):
+  - `/dashboard/workflows/listing-entry` (stub) → **React #310**; `/dashboard/workflows?tab=listing-entry` (direct) → CLEAN.
+  - `/dashboard/settings/team` (stub) → **React #310**; `/dashboard/settings?tab=team` (direct) → CLEAN.
+  The stub's `redirect()` target is byte-identical to the clean direct URL, so the URL isn't the
+  trigger — the **redirect transition** is (server `redirect()` → 307 → target client-hydrates with a
+  hook-count mismatch; React #310 = "rendered more hooks than the previous render"). Affects all 15
+  legacy stubs (chat, marketing/text-codes, reporting/analytics, settings/{ai-memory,ai-models,email,
+  integrations,mcp,team,voice}, websites/builder, workflows/{foreclosure-intake,listing-entry,
+  marketing-media,offer-draft}) — i.e. **bookmarks / external deep-links to legacy URLs crash** (exactly
+  what the stubs are kept for). Consolidated `?tab=` URLs are fine. **Recommended fix (next):** replace
+  the React `redirect()` stubs with HTTP-level redirects (`next.config.js` `redirects()` / `middleware.ts`)
+  so the 307 happens before React renders → no hydration hook mismatch. Ruled out as causes:
+  WorkflowStudio + SettingsTabs hook discipline is correct (all top-level); `/dashboard/layout` is a
+  server component (0 hooks); the target URL == the clean direct URL.
+  **POST-DEPLOY VERIFY (v0.67.136, re-probed 3×):** the parallel lane's `history.replaceState` fix
+  (SettingsTabs `selectTab`) closed the *tab-click* `router.replace` race but **NOT** this redirect-
+  stub trigger — `settings/team` + `chat` still throw #310 **deterministically (3/3)** after the
+  deploy (only `workflows/listing-entry` flipped clean). So the two #310 triggers are distinct:
+  tab-click (fixed) vs. server `redirect()` stub (still live). Fix remains: HTTP-level redirects so
+  the 307 fires before React renders.
+
 - [x] **P1 — CONFIRMED: prod is SIMULATING email + SMS sends (2026-12-08, verified on hetzner).**
   Checked all three env layers (PM2 spawn env, `.env.production`, `.env`) — only `.env` has the
   provider keys, and there: `AWS_ACCESS_KEY_ID` is **empty** (⇒ email provider = `SIMULATION`) and,
