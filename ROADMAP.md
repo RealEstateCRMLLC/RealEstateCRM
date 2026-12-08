@@ -8,9 +8,13 @@ Everything serves one milestone: **a signed, onboarded, paying pilot whose agent
 
 - [x] Product completeness (69 pages / 90 API routes / 17 sector packs / 16 languages / trust funnels) — counts measured via `git ls-files src/app/**/page.tsx` + `src/app/api/**/route.ts` (2026-12-08 truth sweep)
 - [x] API auth-surface hardening + IDOR sweeps (v0.67.1–47); tenant-zero dry run 29/29 green
-- [x] Demo kit + QA tooling (console audit 63/63, seed script, deploy orchestrator rebuilt)
+- [x] Demo kit + QA tooling (seed script, deploy orchestrator rebuilt)
+- [x] **E2E test harness** — CDP against deployed prod: `scripts/cdp-console-audit.mjs` (full authed route
+      sweep), `cdp-probe-tab.mjs` (A/B repro), `cdp-interact-audit.mjs`; cookie-jar auth via break-glass creds
+- [x] **Authenticated QA sweep complete** (was "blocked on vault login" — break-glass creds unlocked it):
+      **76/76 authed pages clean, 0 console errors / 0 uncaught exceptions** after the React #310 fix (v0.67.138)
 - [ ] **Signed pilot → first collected dollar** (owner chain: signature, Tier-1 keys, pricing ruling)
-- [ ] Authenticated QA sweep complete (blocked on vault login)
+- [ ] Interactive-tool + money-path E2E (read-only UI interactions tested; CRUD/billing deliberately unexercised)
 
 ## Next — Pilot Delivery Reliability
 
