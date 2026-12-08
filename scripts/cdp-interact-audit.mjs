@@ -197,15 +197,32 @@ const MODAL_JS = `(async () => {
   return JSON.stringify(out);
 })()`;
 // 2. tab switcher
+//    Two tab kinds must both be handled or we get false "dead tab" reports:
+//    (a) in-place SPA tabs (Radix TabsTrigger) — the clicked element gains
+//        data-state=active in place; (b) NAVIGATION tabs (e.g. WorkflowTabs' router.push
+//        to ?tab=<slug>) — the click triggers a server navigation that REPLACES the DOM,
+//        so the original element ref goes stale and never reads active. Fix: match the
+//        clicked tab by its text and re-query for an active tab with that text after the
+//        click, giving navigation up to 800ms to settle. Only a tab whose text never
+//        surfaces as active is a genuine dead tab.
 const TABS_JS = `(async () => {
   const out = { tabs: 0, dead: [] };
+  const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
+  const isActive = (el) => el && (el.getAttribute('aria-selected') === 'true' || el.getAttribute('data-state') === 'active');
   const tabs = [...document.querySelectorAll('[role="tab"]')].filter((el) => el.offsetParent !== null).slice(0, 12);
   for (const t of tabs) {
     try {
+      const label = norm(t.textContent);
       t.click();
-      await new Promise((r) => setTimeout(r, 250));
-      const active = t.getAttribute('aria-selected') === 'true' || t.getAttribute('data-state') === 'active';
-      if (!active) out.dead.push((t.textContent || 'tab').trim().slice(0, 30));
+      // Poll up to 800ms for the clicked tab (matched by text) to read active — covers
+      // both the instant SPA case and the slower server-navigation round trip.
+      let active = false;
+      for (let i = 0; i < 16 && !active; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        const match = [...document.querySelectorAll('[role="tab"]')].find((el) => norm(el.textContent) === label);
+        active = isActive(match) || isActive(t);
+      }
+      if (!active) out.dead.push(label.slice(0, 30));
       else out.tabs++;
     } catch (e) { out.dead.push('THROW:' + String(e).slice(0, 60)); }
   }
