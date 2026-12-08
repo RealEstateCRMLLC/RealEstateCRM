@@ -44,6 +44,12 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
   so the 307 happens before React renders → no hydration hook mismatch. Ruled out as causes:
   WorkflowStudio + SettingsTabs hook discipline is correct (all top-level); `/dashboard/layout` is a
   server component (0 hooks); the target URL == the clean direct URL.
+  **POST-DEPLOY VERIFY (v0.67.136, re-probed 3×):** the parallel lane's `history.replaceState` fix
+  (SettingsTabs `selectTab`) closed the *tab-click* `router.replace` race but **NOT** this redirect-
+  stub trigger — `settings/team` + `chat` still throw #310 **deterministically (3/3)** after the
+  deploy (only `workflows/listing-entry` flipped clean). So the two #310 triggers are distinct:
+  tab-click (fixed) vs. server `redirect()` stub (still live). Fix remains: HTTP-level redirects so
+  the 307 fires before React renders.
 
 - [x] **P1 — CONFIRMED: prod is SIMULATING email + SMS sends (2026-12-08, verified on hetzner).**
   Checked all three env layers (PM2 spawn env, `.env.production`, `.env`) — only `.env` has the
