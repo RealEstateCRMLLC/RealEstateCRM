@@ -140,8 +140,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       grep for UI consumers + auth-shape classification (session vs Bearer/SECRET) for zero-hit routes;
       dynamic routes verified live by the cloud-fn smoke + isolation probes. NOTE: /api/voice-settings and
       /api/search-alerts are intentionally kept REST alternates — their widgets use Server Actions.
-- [ ] **Dynamic route instance registry** (carried P2): `[param]` routes (`/site/[slug]`, `/[domain]`) still
-      need manifest instances for the CDP audit's coverage matrix (route walkers skip param dirs).
+- [x] **Dynamic route instance registry** (carried P2, DONE v0.67.110): `[param]` routes now have
+      manifest instances for the CDP audit's coverage matrix — `scripts/cdp-dynamic-instances.json`
+      is the curated third discovery layer (anchors + sitemap + manifest), replacing the hardcoded
+      seat list inside the script. Drift-pinned to `listAgentSeatSlugs()` by
+      `tests/cdp-dynamic-instances.test.mts`; `/*` (customer hostnames) stays empty by design.
 - [ ] **Authed 52-page QA sweep** — unchanged blocker: admin password in muse.ai vault secure card.
 
 ## React #310 — trigger identified (v0.67.59), mitigation options

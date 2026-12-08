@@ -1,3 +1,10 @@
+## v0.67.110 (2026-12-08)
+
+- **Dynamic-route instance manifest (carried P2 retired):** the CDP audit's coverage matrix now has a curated third discovery layer — `scripts/cdp-dynamic-instances.json` — alongside live anchors and the production sitemap. Replaces the hardcoded agent-seat list that lived inside `scripts/cdp-console-audit.mjs` with a "must stay in sync by hand" comment (a promise, not a guarantee). Drift is now machine-pinned: `tests/cdp-dynamic-instances.test.mts` asserts the manifest's `/site/*` entries exactly equal `listAgentSeatSlugs()` from `src/lib/agent-seats.ts`. The `/*` root wildcard (customer hostnames, Host-header routed) stays empty by design — hostname-scoped families need DNS/DB discovery, not path sweeps.
+- **Matrix honesty refinement:** a manifest-supplied instance can never be reported as UNVERIFIED/GAP — when the sitemap is down mid-run, the tag now reads "manifest-supplied — sitemap was unreachable". GAP remains exactly "every discoverable source found zero".
+- **Pin repointed (not weakened):** `tests/public-site-index.test.mts`'s fallback-registry pin followed the data to its new home (manifest file) — sitemap assertions untouched. First test failure of the campaign where a pin fired on my own edit and the pin's INTENT survived the refactor.
+- Suite: 299 tests / 297 pass / 0 fail / 2 skipped (live-server skips run in the deploy gate).
+
 ## v0.67.109 (2026-12-08)
 
 ### SEO metadata: self-referential canonicals on every sitemap-exposed surface
