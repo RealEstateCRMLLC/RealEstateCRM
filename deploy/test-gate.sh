@@ -59,8 +59,12 @@ fi
 step "test-gate: production-mode server on :${PORT}"
 
 # Throwaway production server (its own port so it never fights the :3000 dev harness).
+# v0.67.116: run next as a DIRECT node child — `npx next start` wraps the real
+# server in an npx shim, and killing the shim orphans the grandchild, which then
+# squats :3105 as an invisible zombie that later gates happily tested instead
+# of their own server (the real root cause of the 401 saga, v0.67.115).
 SERVER_LOG="${TMPDIR:-/tmp}/test-gate-server.log"
-npx next start -p "${PORT}" >"${SERVER_LOG}" 2>&1 &
+node node_modules/next/dist/bin/next start -p "${PORT}" >"${SERVER_LOG}" 2>&1 &
 SERVER_PID=$!
 # Always tear the server down, pass or fail — nothing durable lives on :${PORT}.
 trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT

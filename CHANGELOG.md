@@ -1,3 +1,13 @@
+## v0.67.116 (2026-12-08)
+
+- **The zombie factory itself fixed:** `deploy/test-gate.sh` started its throwaway server via
+  `npx next start` — an npx shim wrapping the real node process. The `trap ... kill $SERVER_PID`
+  teardown killed the SHIM and orphaned the grandchild, which kept squatting :3105 invisibly —
+  the machine that manufactured the v0.67.115 squatter in the first place. Now the gate runs
+  `node node_modules/next/dist/bin/next start` as a direct child: the trap kills the actual server.
+  Verified: suite green AND **0 listeners on :3105 after teardown** (previously every run leaked one).
+- The v0.67.115 squatter guard stays as the tripwire; this release removes the source.
+
 ## v0.67.115 (2026-12-08)
 
 ### The 401 saga: stale gate server squatted the port (three-layer root cause)
