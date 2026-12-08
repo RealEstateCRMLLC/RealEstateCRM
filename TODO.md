@@ -54,23 +54,16 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
   so the 307 happens before React renders → no hydration hook mismatch. Ruled out as causes:
   WorkflowStudio + SettingsTabs hook discipline is correct (all top-level); `/dashboard/layout` is a
   server component (0 hooks); the target URL == the clean direct URL.
-  **POST-DEPLOY VERIFY (v0.67.136 + HTTP-redirect experiment):** the two #310 triggers are distinct
-  and BOTH live. (1) tab-click `router.replace` race — closed by the parallel lane's
-  `history.replaceState`. (2) **redirected-navigation hydration race on the TARGET page** — this one
-  is NOT fixed. Crucial correction to my earlier read: it is **deterministic that navigating to a
-  legacy stub URL via *any* redirect crashes the target, while direct `?tab=` is clean 3/3** — proven
-  again after I converted the stubs to HTTP-level `next.config.js` `redirects()` (v0.67.137 attempt):
-  `settings/team` (→307→ `?tab=team`) still throws #310 3/3, but `?tab=team` direct is clean 3/3.
-  So **the `redirect()`-vs-HTTP distinction is irrelevant** — the crash is the redirected-nav
-  hydration of the target, not the stub's redirect mechanism. My HTTP-redirect conversion is kept as
-  cleaner routing (query preserved, dead React-redirect path removed) but it is **NOT the #310 fix**.
-  Because diverse targets (settings tabs, /dashboard/inbox, /dashboard/reporting) all crash via
-  redirect while direct is clean, this is a **framework-level `useSearchParams` / Suspense hydration
-  race**, not one app component. **Next step to actually fix:** get a non-minified stack (dev-mode
-  repro) to pin the hook, or wrap the `useSearchParams()`-consuming dashboard shells in `<Suspense>`
-  (the standard remedy for this hydration class) and re-probe. Ruled out as causes: WorkflowStudio +
-  SettingsTabs hook discipline (all top-level); `/dashboard/layout` (server comp, 0 hooks); the URL
-  (identical for direct vs redirect).
+  **RESOLVED (v0.67.138, verified 76/76 CLEAN):** React #310 is **FIXED**. Two distinct triggers,
+  both now closed by the parallel lane's v0.67.138 + my HTTP-redirect work: (A) tab-click `router.replace`
+  race → closed by `history.replaceState` in SettingsTabs; (B) legacy server-`redirect()` stubs → closed
+  by HTTP-level `next.config.js` `redirects()` for all 16 stubs. Crucial measurement nuance: the HTTP
+  redirect ALONE was NOT sufficient (deterministic A/B showed the target still threw #310 3/3 when
+  reached via a bare 307, while direct `?tab=` was clean) — the redirected-nav hydration race needed the
+  replaceState fix TOO. The COMBINED v0.67.138 fix is verified: full authed E2E audit (`cdp-console-audit.mjs`)
+  reports **76/76 pages clean, 0 exceptions, 0 #310** (was 61/73 with 12 crashing). Credit to the parallel
+  lane for the replaceState root-cause work; the HTTP-redirect conversion (both lanes independently
+  converged on it) preserved the workflows CRM prefill query (verified live). This was the last live P1.
 
 - [x] **P1 — CONFIRMED: prod is SIMULATING email + SMS sends (2026-12-08, verified on hetzner).**
   Checked all three env layers (PM2 spawn env, `.env.production`, `.env`) — only `.env` has the
