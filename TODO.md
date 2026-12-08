@@ -27,10 +27,15 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
   ownership) — label it or wire real ownership.
   (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
   pre-fill — verify they disclose they're non-production.
-- [ ] **P1 — owner config check (prod SMS/email delivery)**: verify-live-prod reports
-  `stripeConfigured=false`; if `TWILIO_*` / SES/Resend creds are also unset in prod, every "send"
-  runs the SIMULATION fallback and logs as sent. Either configure the provider creds or make the
-  simulated-send disclosure (above) the default everywhere. Owner decision.
+- [x] **P1 — CONFIRMED: prod is SIMULATING email + SMS sends (2026-12-08, verified on hetzner).**
+  Checked all three env layers (PM2 spawn env, `.env.production`, `.env`) — only `.env` has the
+  provider keys, and there: `AWS_ACCESS_KEY_ID` is **empty** (⇒ email provider = `SIMULATION`) and,
+  though `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN` are set (32-char each), `TWILIO_PHONE_NUMBER` is
+  **empty** (⇒ `simulated = !(sid&&token&&fromPhone)` = true). So neither channel actually delivers:
+  Twilio is half-configured (missing FROM number) and AWS SES has no key. **Owner action:** set
+  `TWILIO_PHONE_NUMBER` + `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (+ optional `AWS_SES_FROM_EMAIL`)
+  in `/var/www/excellegacyrealtygroup/.env`, then `pm2 restart excellegacyrealtygroup`. Until then the
+  CRM must show sends as simulated (SMS disclosure shipped v0.67.127; email disclosure v0.67.129).
 
 - [ ] **P1 — bulk-action wiring gap (LeadTableClient)**: the bulk-action buttons (Assign / Tags /
       Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
