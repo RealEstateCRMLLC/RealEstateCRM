@@ -17,6 +17,21 @@
 - **Two test systems:** `tests/*.test.mts` (tracked, `node --test`, 288 tests as of v0.67.93) — source-scan + invariant style; and a lost untracked vitest suite (32 files) — see HANDOFF "TEST SUITE LOSS INCIDENT". Rule born from that loss: **every test is committed the session it is created.** Rebuild inventory lives in HANDOFF.
 - **Never a false green.** A test that asserts a count must read the count from data (see the compliance-packs 8→17 lesson: I wrote a test from a stale brief, reality was 17).
 - **Deploy gates** are real gates: version-truth → typecheck → lint → build → TEST GATE (full live suite vs a throwaway production-mode server) → package → ship → smoke (auth + tenant-zero dry run) + isolation probe. See DEPLOY.md. `deploy-all.sh` is the orchestrator over tracked pieces only.
+- **E2E harness against deployed prod** (`scripts/cdp-*.mjs`): `cdp-console-audit.mjs` (authed route sweep, 76 routes),
+  `cdp-probe-tab.mjs` (A/B repro), `cdp-click-tabs.mjs` (interactive tab clicks), `cdp-interact-audit.mjs` (66 interactions).
+  Cookie-jar auth via break-glass creds. Under Git Bash run node scripts with `MSYS_NO_PATHCONV=1` or the `/path` args
+  get mangled to `C:/Program Files/Git/...`. This is the only way to see client-side console/exception reality
+  (prod is a minified standalone build with no source maps — stack offsets don't map to source).
+
+## Gotchas (hard-won)
+
+- **React #310 ("rendered more hooks than the previous render") class:** a redirected-navigation hydration race.
+  Navigating to a legacy `redirect()` stub crashed the TARGET page 3/3, while direct `?tab=` was clean 3/3 — and a
+  bare HTTP 307 also crashed it. The fix needed BOTH: HTTP-level `next.config.js` `redirects()` for the stubs AND
+  `window.history.replaceState` (not `router.replace`) for in-app tab switches. `router.replace` on a tab click
+  races a server re-render. Lesson: **a bug can have two independent triggers; fixing one isn't the fix.** Verify
+  each trigger path separately (the A/B probe pattern).
+- **Git Bash mangles `/path` CLI args** to `C:/Program Files/Git/...` — use `MSYS_NO_PATHCONV=1` for scripts taking paths.
 
 ## Design preferences (established by consensus 2026-12-01/02)
 
