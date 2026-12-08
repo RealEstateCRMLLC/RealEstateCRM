@@ -16,10 +16,13 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
 
-- [ ] **P2 — partners permission switches don't enforce (honest-UI)**: `src/app/dashboard/partners/
-  page.tsx:278` — the toggle switches render but "gate anything" is a TODO; the enforcing flow is not
-  built. Per the honest-UI doctrine (v0.67.90: controls must work or disclose inability), either wire
-  the enforcement or make the switches disclose they're preview-only. Currently a silent no-op control.
+- [ ] **P2 — partners permission enforcement flow (partner-portal scope)**: `src/app/dashboard/
+  partners/page.tsx` — the permission toggles persist real `PartnerPermission` rows and **already carry
+  an honest "saved but not enforced yet" disclosure** (honest-UI doctrine v0.67.90 satisfied — verified
+  against the rendered panel; not a silent no-op). The remaining work is building the partner-facing
+  flow that actually *reads* these flags (ships post-pilot). This is a feature-build item, not an
+  honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
+  silent no-op; the visible disclosure is present.)
 - [ ] **P2 — dead-declaration tail**: `tsc --noUnusedLocals --noUnusedParameters` reports ~80 unused
   locals/imports remaining across `src/` (imports cleaned in the touched components; the broader tail
   is untouched). Safe tree-shaken cleanup; do it incrementally behind the tsc-intersection method
