@@ -1,3 +1,34 @@
+## v0.67.101 (2026-12-08)
+
+### P0: mount trailing-slash redirect loop — the root cause behind the "flaky /legacyleads lead queue"
+
+- **Reproduced and killed the redirect-loop class on ALL seven mounts.** Every Next mount
+  canonicalised `/mount/` → `/mount` with a bare 308 carrying NO `Cache-Control`; browsers
+  heuristically cache "permanent" redirects, so a client holding both directions cached looped
+  bare↔slash to `ERR_TOO_MANY_REDIRECTS` (reproduced in Edge: 16 alternating hops, then the error
+  page). curl/HEAD never saw it — GETs without the poisoned cache get 200 instantly.
+- **This is Bobbi's "genuinely concerning" flake explained**: mixed cache states made sections
+  appear on first load and vanish on reload/navigate-back — the disappearing "200 leads" lead-queue
+  panel was the same loop in its early phase, not a render bug. With cache disabled the page always
+  rendered fully ("200 leads", Draw Boundary, map fallback).
+- **Fix (nginx, live + repo script):** trailing-slash TRANSPARENCY — a regex location intercepts
+  every mount's slashed form (root AND sub-routes, `(/.*)?/$` with backtracking) and serves it via
+  an INTERNAL rewrite, so no redirect is ever emitted and nothing cacheable is produced. Upstream
+  ports come from a new http-context map (`conf.d/mount-trailing-slash.conf`; patterns
+  `~^/mount(/|$)` — slash-optional because the rewrite runs before the map resolves; the first
+  attempt with `~^/mount/` 500'd, caught and fixed live).
+- **Regression pin:** `deploy/tenant-zero-dry-run.mjs` F3 — every mount's slashed form must never
+  return 308 (200 = served, 307 = the app's own session gate; anything else fails). Dry run now
+  43/43.
+- **Repo script drift reconciled** (`deploy/add-all-subservices-nginx.sh`): its heredoc still had
+  the pre-v0.67.95 strip-forms for leadg/foreclosure (running it would have reverted the
+  mount-asset fixes) and its idempotency guard grepped `location /leadg/` which never matches the
+  live `location /leadg` (it would rewrite the config every run). Both fixed; it now also writes
+  the map file and the transparency block.
+- Known limitation (documented, not fixable server-side): browsers that already cached both 308
+  directions keep looping until their redirect cache entries expire or the user hard-refreshes
+  (Ctrl+F5 / clear site cache). New visitors can no longer be poisoned.
+
 ## v0.67.100 (2026-12-07) — PARALLEL-LANE VERSION COLLISION RESOLVED (2nd)
 
 Both lanes independently bumped to v0.67.99 this cycle (this lane: legacyleads submodule-pin restore + prettier wrap + audit results; parallel lane: /universal add-on count relationship + changelog date repair). Merged both without loss; the merged tip is versioned **0.67.100** per the v0.67.98 collision precedent. No functional overlap between the two sides.
