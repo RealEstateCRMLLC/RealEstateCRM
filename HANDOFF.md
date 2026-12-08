@@ -1474,3 +1474,18 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   Fail-open by construction. Keep this line when refactoring the orchestrator.
 - Cycle also swept the markdownlint reformat churn (CHANGELOG/DEPLOY/TODO) per the standing
   convention. Live at v0.67.120; full suite green; isolation 6/6 HOLD.
+
+## [2026-12-08] v0.67.121 — docs governance pass: VISION deepened, numbers verified, instruction chain repaired (pi lane)
+
+- **VISION.md deepened** to the "extreme detail" bar: the buyer's three named failure cracks
+  (ownership / handoff context / paperwork trail — the judgment lens for every roadmap item) plus
+  two foundational concepts: "every deploy proves itself" (the fail-closed release chain is part of
+  the product) and "counts are measurements, not prose."
+- **Docs-numbers discipline (live verification):** 69 src/app pages and 90 API routes — exactly the
+  VISION.md claims. Keep grepping counts against `git ls-files` before committing any prose number.
+- **Instruction chain repaired:** AGENTS.md linked a bare-root UNIVERSAL_INSTRUCTIONS.md that never
+  existed; the real master is docs/agents/UNIVERSAL_INSTRUCTIONS.md (what CLAUDE/GEMINI/GPT.md
+  reference). Chain now resolves: AGENTS.md → docs/agents master → model-specific overrides.
+- IDEAS.md reviewed, left alone deliberately (dense + healthy; bloat would dilute the "go nuts"
+  mandate). Stash-dance recovery again: a stale pre-format SUBMODULES.md snapshot was dropped after
+  confirming the lint-clean table was already in HEAD.
