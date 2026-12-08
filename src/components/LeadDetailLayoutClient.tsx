@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { Phone, Mail, MessageSquare, Plus, Trash2, Edit2, Sparkles, Check, Clock, ArrowLeft, Calendar, MapPin, UserPlus, X, Briefcase, Bold, Italic, List, Pin, PinOff, Trash } from 'lucide-react';
+import { Phone, Mail, MessageSquare, Plus, Trash2, Edit2, Sparkles, Clock, ArrowLeft, Calendar, MapPin, UserPlus, X, Briefcase, Bold, Italic, List, Pin, PinOff, Trash } from 'lucide-react';
 
 import LeadStatusSelector from './LeadStatusSelector';
 import LeadTagsEditor from './LeadTagsEditor';
