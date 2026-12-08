@@ -40,7 +40,6 @@ export async function POST(request: NextRequest) {
   const workspaceId = access.workspaceId;
 
   const CANVA_API_KEY = process.env.CANVA_API_KEY;
-  const CANVA_BRAND_ID = process.env.CANVA_BRAND_KIT_ID;
 
   // Load brand kit from Activity records
   let brandKit = null;
@@ -52,7 +51,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Generate Canva deep link with pre-filled design
-  const canvaUrl = buildCanvaDeepLink(templateType, brandKit, content, outputFormat);
+  const canvaUrl = buildCanvaDeepLink(templateType, brandKit, content);
 
   // Track as activity
   await prisma.activity.create({
@@ -75,7 +74,7 @@ export async function POST(request: NextRequest) {
   });
 }
 
-function buildCanvaDeepLink(templateType: string, brandKit: any, content?: string, outputFormat?: string): string {
+function buildCanvaDeepLink(templateType: string, brandKit: any, content?: string): string {
   const templates: Record<string, string> = {
     'social-post': 'instagram-post',
     'story': 'instagram-story',

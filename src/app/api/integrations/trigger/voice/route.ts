@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-    const { leadId, campaignType, script, voiceId, workspaceId } = body;
+    const { leadId, campaignType, script, voiceId } = body;
 
     if (!leadId) {
       return NextResponse.json({ error: 'leadId required' }, { status: 400 });

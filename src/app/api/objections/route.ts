@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { objection, context, workspaceId, channel } = body;
+  const { objection, channel } = body;
 
   if (!objection) {
     return NextResponse.json({ error: 'objection text required' }, { status: 400 });
@@ -97,8 +97,7 @@ export async function GET(request: NextRequest) {
   }
   const { searchParams } = new URL(request.url);
   const workspaceId = access.workspaceId;
-  const category = searchParams.get('category');
-
+  
   const where: any = {
     workspaceId,
     type: { in: ['OBJECTION_RESPONSE', 'CLOSING_SCRIPT'] },
@@ -119,7 +118,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ entries, total: entries.length });
 }
 
-function generateFallbackResponse(objection: string, channel?: string): string {
+function generateFallbackResponse(objection: string, _channel?: string): string {
   const lower = objection.toLowerCase();
 
   if (lower.includes('price') || lower.includes('expensive') || lower.includes('afford')) {

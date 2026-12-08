@@ -19,6 +19,26 @@ and uncovered a latent bug in the process:
   `.env`, then `pm2 restart`. Recorded P1 in TODO.md.
 
 Verified: tsc 0, eslint 0, suite 300/0.
+=======
+## v0.67.129 (2026-12-08)
+
+### P2 dead-declaration burn-down pass 2: 50 → 31 (semantic orphans classified; phantom lens blocker settled)
+
+- **19 declarations retired** across 17 API routes (line-targeted destructures/consts — dead
+  `workspaceId`/`context`/`category`/`radius`/`metric`/`refreshToken`/`agentId`/`type` bindings,
+  keeping every auth side effect intact) + **canva's 2 semantic orphans**:
+  - `CANVA_BRAND_ID` — a dead env fallback (`CANVA_BRAND_KIT_ID`) superseded by the newer
+    Activity-record brand-kit loader; removed (env var left harmless for when brand-kit linking
+    gets wired post-freeze).
+  - `buildCanvaDeepLink(..., outputFormat?)` — a vestigial parameter callers passed but the body
+    ignored; param + call site cleaned. The response payload's real `outputFormat` field is intact.
+- **Phantom blocker settled with evidence:** pi-lens flagged `checkAuditAccess` in
+  `src/app/api/audit/route.ts` as "ignoring its policy parameter" — `git grep` proves the symbol
+  (and `allowedActions`, and even `policy`) does not exist anywhere in the tracked tree. The finding
+  was mis-mapped from another revision; recorded so the next agent doesn't chase it.
+- Remaining tail: **31**. The three UI orphans (AIChat `isVoiceMode`, AICreatorTab `isSaving`/
+  `customBodyScripts`, DealDetailLayoutClient `handlePostGeneralNote`) + misc component bindings are
+  the final batch — each needs the wiring-kit classification before removal.
 
 ## v0.67.128 (2026-12-08)
 
@@ -33,7 +53,7 @@ Verified: tsc 0, eslint 0, suite 300/0.
   `updateMany`; `newLastID` was a dead leftover from an earlier per-listing cursor design. Deleted,
   no behavior change.
 - **One self-inflicted breakage caught and repaired in-cycle:** the first blanket `request →
-  _request` regex also renamed USED params in 4 files (esign had 7 live references — it declares
+_request` regex also renamed USED params in 4 files (esign had 7 live references — it declares
   `request` in multiple helpers). Repaired by reverting the blanket rename and re-applying it only
   at the exact flagged lines. Lesson recorded: line-targeted renames only, never file-global.
 - `esign` `hashDocument(payload: object)` → `Record<string, unknown>` (ast-grep no-bare-object).
@@ -41,6 +61,7 @@ Verified: tsc 0, eslint 0, suite 300/0.
   `handlePostGeneralNote`, AIChat voice-mode state, AICreatorTab `customBodyScripts`, canva's
   `CANVA_BRAND_ID`/`outputFormat`, myplusleads' `collectPhoneValues`/`serializeAdditionalPhones`)
   need wiring-kit analysis à la LeadTableClient before removal — next pass.
+
 ## v0.67.127 (2026-12-08)
 
 ### Simulation/mock disclosure class — SMS timeline now marks non-delivered sends

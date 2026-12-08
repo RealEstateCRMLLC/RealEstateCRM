@@ -21,8 +21,7 @@ function accessError(e: unknown) {
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const workspaceId = searchParams.get('workspaceId');
-  const slug = searchParams.get('slug');
+    const slug = searchParams.get('slug');
 
   if (slug) {
     // Public endpoint for published site

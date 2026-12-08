@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { source, workspaceId } = body;
+  const { source } = body;
 
   const fs = await import('fs/promises');
   const path = await import('path');

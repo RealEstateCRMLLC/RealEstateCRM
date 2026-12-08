@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { phone, agentId, preferredGender } = body;
+  const { phone, preferredGender } = body;
 
   if (!phone) {
     return NextResponse.json({ error: 'phone number required' }, { status: 400 });
