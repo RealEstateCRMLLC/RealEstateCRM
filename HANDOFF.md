@@ -1678,3 +1678,18 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   regression checks; no conflicts). Suite 302/300, isolation 6/6. Live at v0.67.139.
 - Standing owner-gated items unchanged: CP login decision (#4), Edge :9222 for the dual-agent
   Muse.ai audit, Tier-1 keys, Redis, freeze-lift decision for the FOOM WIP merge.
+
+## [2026-12-08] v0.67.140 — full audit surface green: console 69/69 (pi lane)
+
+- **Console re-sweep against the accumulated releases (v0.67.135-139: both #310 trigger fixes +
+  lead-poller abort fix): 69/69 pages clean.** Combined with the interact sweep (66/66 effective
+  after the branding + chat fixes), the ENTIRE audit surface is green for the first time:
+  console 69/69 | interact 66/66 | tenant-zero 43/43 | isolation 6/6 | suite 302/300.
+- Docs/results-only release — no runtime code changed since v0.67.139, deliberately NOT redeployed
+  (prod runs the exact validated bytes; the results JSON is updated in-tree for trend comparison).
+  Don't burn a deploy for a results-file refresh — but DO re-sweep after any runtime change.
+- Lane merged cleanly (MEMORY.md gotcha records incl. the two-trigger #310 story + Git Bash path
+  mangling; IDEAS.md third tranche). Push-verified chain held again (one rejected push caught,
+  merged, retried).
+- Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
+  Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
