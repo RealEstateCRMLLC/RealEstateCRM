@@ -1,3 +1,25 @@
+## v0.67.134 (2026-12-08)
+
+### Verification lane: full-surface CDP console re-sweep — 69/69 pages clean
+
+- **First full sweep since the route manifest grew up:** the last clean report (2026-12-02) covered
+  an 18-page manifest; drift-proof route discovery now enumerates **69 pages** and every one is
+  console-clean on the accumulated v0.67.120–133 releases — zero errors, exceptions, or failed
+  4xx/5xx fetches across public + authed surfaces (auth via the break-glass cookie injection; no
+  passwords typed, values never printed).
+- **Instance coverage (dynamic routes):** `/site/*` 3/4 instances swept; root wildcard 1/6;
+  `/dashboard/deals/*` + `/dashboard/leads/*` show GAP because the sitemap legitimately lists no
+  DB-managed detail instances (empty workspace = no seed rows); `/sign/*` remains UNENUMERABLE by
+  design (secret-managed instances). Timing healthy: avg 3.5s/page.
+- **Tooling note (recipe now proven end-to-end):** `cdp-console-audit.mjs` attaches to whatever
+  `CDP_HTTP` points at. Since user-Edge `:9222` stays closed (owner gate), the sweep ran against an
+  **isolated headless Edge** on a spare port with a throwaway profile — user profile untouched —
+  and the process tree was torn down by port-owner lookup afterward (`taskkill` on the launcher
+  PID misses it; the detached msedge holds the listener). Results persisted to
+  `scripts/cdp-console-audit.results.json` (tracked).
+- Working tree also picked up pure-prettier rewraps of `myplusleads/route.ts` +
+  `WebsiteBuilder.tsx` (verified line-by-line: arrow parens + wrapping only, zero semantic diff).
+
 ## v0.67.132 (2026-12-08)
 
 ### P1 data-loss fix: MyPlusLeads import silently dropped every phone beyond `phone1` + dead-declaration burn-down COMPLETE (100 → 0)
@@ -10,7 +32,7 @@
   contact creation only — matched existing contacts are never overwritten (user edits win;
   tracked in TODO.md). Data-loss class = freeze-exempt.
 - **Dead-declaration burn-down COMPLETE: 100 → 0** (`tsc --noEmit --noUnusedLocals
-  --noUnusedParameters` now exits clean). Final batch retired 24 across 20 files:
+--noUnusedParameters` now exits clean). Final batch retired 24 across 20 files:
   UI orphans classified per the v0.67.126 wiring-kit precedent — AIChat `isVoiceMode` (never-wired
   voice/text toggle), AICreatorTab `customBodyScripts` + half-wired `isSaving` indicator,
   DealDetailLayoutClient `handlePostGeneralNote` (full note-posting handler whose trigger button
@@ -24,6 +46,7 @@
   appear in 5 sites) and renamed the USED one. Repaired by line-number slicing. **Rule upgraded:
   when a binding name may recur in a file, edit by line number — first-occurrence replace is just
   a slower file-global regex.**
+
 ## v0.67.131 (2026-12-08)
 
 ### LeadAutomationsWidget “My Plans” disclosure (demo name-match, not ownership)
@@ -42,6 +65,7 @@ Verified: tsc 0, eslint 0, suite 300/0.
 
 Following the SMS disclosure (v0.67.127), fixed the email side of the same false-success class —
 and uncovered a latent bug in the process:
+
 - **Masked send-failure (bug):** `sendEmailAction` `await`ed `sendMail` but ignored its return.
   `sendMail` **returns** `{success:false, error}` on provider failure (missing key, SES/Resend error)
   rather than throwing — so a failed send fell through and the CRM logged "Sent Email" + returned
