@@ -16,26 +16,26 @@
     {
       "id": "2",
       "subject": "Authenticated QA sweep (52 dashboard pages + functional smokes)",
-      "description": "P0: run the authenticated dashboard QA sweep against production using break-glass creds (%TEMP%\\prod-admin-pw.txt / prod-admin-email.txt). Verify all 52 dashboard pages render clean, cross-check console audit counts, record findings in docs/QA record. If creds rejected, document blocker precisely.",
+      "description": "Local leg COMPLETE (v0.67.99): CDP interact audit 62/66 pages clean (4 = known React #310 framework race only, no functional defects in modals/tabs/search); cloud-fn smoke PASS (labeled [QA-AUDIT-TEST] + cleanup); MCP payload pass 9/9 (promoted to scripts/mcp-payload-pass.mjs); verify-live-prod ALL PASSED. REMOTE/Bobbi leg: her public cross-check done (all 4 prior fixes verified, DOM-truth corrections recorded); remaining authenticated sweep still blocked on admin password arriving via muse.ai vault secure card (saved entry rejected).",
       "status": "pending",
       "activeForm": "Running authenticated QA sweep",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796611851374,
-      "updatedAt": 1796611851374
+      "updatedAt": 1796688976487
     },
     {
       "id": "3",
       "subject": "Dynamic route instance registry for CDP audit coverage",
       "description": "P2 carried: [param] routes (/site/[slug], /[domain]) need manifest instances so the CDP console audit coverage matrix covers them. Also add public sites index / sitemap entries so crawlers + console audit can cover /site/* and [domain] pages.",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "Building dynamic route instance registry",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796611851405,
-      "updatedAt": 1796611851405
+      "updatedAt": 1796689044750
     },
     {
       "id": "4",

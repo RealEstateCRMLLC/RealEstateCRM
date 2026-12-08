@@ -1,3 +1,13 @@
+## v0.67.100 (2026-12-07) — PARALLEL-LANE VERSION COLLISION RESOLVED (2nd)
+
+Both lanes independently bumped to v0.67.99 this cycle (this lane: legacyleads submodule-pin restore + prettier wrap + audit results; parallel lane: /universal add-on count relationship + changelog date repair). Merged both without loss; the merged tip is versioned **0.67.100** per the v0.67.98 collision precedent. No functional overlap between the two sides.
+
+## v0.67.99 (2026-12-07) [this lane]
+
+- **Fix (gate failure triage):** `tests/subapp-mounts.test.mts` failed against the merged tip because the `apps/legacyleads` submodule working tree sat one commit behind its pinned gitlink (`fc6c6a5` < `ca90ab6`, the v0.67.95 basePath fix). `git submodule update` restored the pinned commit; mount suite 5/5 green. Root cause was checkout drift in a shared working tree, not a code regression — the pin was always correct.
+- **Chore:** commit parallel-lane/pi-lens prettier wrap of `AICreatorTab.tsx` (line wrapping only) and refreshed `cdp-console-audit.results.json`; `prisma/dev.db` test-data delta reconciled to the merged tip.
+- Full suite green: 294 tests / 292 pass / 0 fail / 2 skipped (live-server skips run in the deploy gate).
+
 ## v0.67.99 (2026-12-07)
 ### /universal add-on count presentation (Bobbi finding triage)
 
