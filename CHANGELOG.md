@@ -1,3 +1,8 @@
+## v0.67.103 (2026-12-08)
+
+- **Parallel-lane collision mitigation:** new `deploy/bump-version.mjs` makes every version bump origin-aware — next = max(local VERSION.md, local package.json, origin/main both) + 1, so the second lane to bump automatically lands above the first. Kills the 3-cycles-running collision class (v0.67.99 x2, v0.67.101 x2) that cost a merge + resolution each time. Offline fallback bumps from local only with a loud warning. Verified against the version-truth gate's own extraction (MD=PKG=LOG=0.67.103).
+- **Convention recorded in DEPLOY.md:** version bumps run through the tool (it also prepends the CHANGELOG heading in newest-first order — entries at TOP of CHANGELOG.md/HANDOFF.md, the v0.67.100 lesson).
+
 ## v0.67.102 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (3rd)
 
 Both lanes bumped to v0.67.101 again this cycle (this lane: the mount trailing-slash redirect-loop
