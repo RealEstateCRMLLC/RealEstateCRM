@@ -102,7 +102,7 @@ function buildCanvaDeepLink(templateType: string, brandKit: any, content?: strin
 /**
  * GET: List available Canva templates and brand kits.
  */
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   let access;
   try {
     access = await requireAccess();

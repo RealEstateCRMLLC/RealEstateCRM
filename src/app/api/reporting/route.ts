@@ -17,7 +17,7 @@ function accessError(e: unknown) {
   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   let access;
   try {
     access = await requireAccess();

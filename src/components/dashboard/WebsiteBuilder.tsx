@@ -33,7 +33,6 @@ const BLOCK_TYPES = [
 ];
 
 export default function WebsiteBuilder() {
-  const [dataLoading, setDataLoading] = useState(true);
   const [sites, setSites] = useState<Site[]>([]);
   const [blocks, setBlocks] = useState<Block[]>([]);
   // Title and slug start empty — the author names each site. No default name is

@@ -21,7 +21,7 @@ function accessError(e: unknown) {
  * Data Quality API
  * Analyzes records for completeness, accuracy, and consistency.
  */
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   let access;
   try {
     access = await requireAccess();

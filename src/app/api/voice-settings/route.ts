@@ -24,7 +24,7 @@ function accessError(e: unknown) {
  * GET: fetch current settings.
  * PUT: upsert settings.
  */
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   let access;
   try {
     access = await requireAccess();

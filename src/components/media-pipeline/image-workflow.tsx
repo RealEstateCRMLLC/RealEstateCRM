@@ -9,7 +9,6 @@ interface ImageWorkflowProps {
 }
 
 export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
-  const [dataLoading, setDataLoading] = useState(true);
   const [variants, setVariants] = useState<GeneratedVariant[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [sourcePath, setSourcePath] = useState('');

@@ -1,3 +1,25 @@
+## v0.67.128 (2026-12-08)
+
+### P2 dead-declaration burn-down pass 1: 67 → 50 (mechanical classes cleared; one real-bug suspect exonerated)
+
+- **17 dead declarations retired** across 10 files: 4 × the `dataLoading` copy-paste pair (the exact
+  LeadQuickMenu pattern — WebsiteBuilder, LeadAlertListener, image-workflow, workflow-studio),
+  8 unused `request` handler params on API routes (underscore-prefixed at the exact flagged lines),
+  and myplusleads' `newLastID`.
+- **`newLastID` investigated as a possible real bug and EXONERATED:** the sync cursor advance is
+  correctly driven by the API's own `res.result.lastID` → `returnedLastID` → persisted via
+  `updateMany`; `newLastID` was a dead leftover from an earlier per-listing cursor design. Deleted,
+  no behavior change.
+- **One self-inflicted breakage caught and repaired in-cycle:** the first blanket `request →
+  _request` regex also renamed USED params in 4 files (esign had 7 live references — it declares
+  `request` in multiple helpers). Repaired by reverting the blanket rename and re-applying it only
+  at the exact flagged lines. Lesson recorded: line-targeted renames only, never file-global.
+- `esign` `hashDocument(payload: object)` → `Record<string, unknown>` (ast-grep no-bare-object).
+  Remaining tail: **50** declarations — the semantic orphans (DealDetailLayoutClient's
+  `handlePostGeneralNote`, AIChat voice-mode state, AICreatorTab `customBodyScripts`, canva's
+  `CANVA_BRAND_ID`/`outputFormat`, myplusleads' `collectPhoneValues`/`serializeAdditionalPhones`)
+  need wiring-kit analysis à la LeadTableClient before removal — next pass.
+
 ## v0.67.126 (2026-12-08)
 
 ### P1 honest-UI repair: the bulk-actions toolbar was LYING + LeadTableClient dead-tail retired (33 → 0)
