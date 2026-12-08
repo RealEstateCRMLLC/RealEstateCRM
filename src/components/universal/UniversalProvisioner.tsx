@@ -517,7 +517,8 @@ export default function UniversalProvisioner({
           <div className="space-y-3 border-t border-border/60 pt-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-                3. United Beats LLC Add-Ons ({availableAddOns.length} of {ADD_ONS.length} compatible)
+                3. United Beats LLC Add-Ons ({availableAddOns.length} of {ADD_ONS.length}{' '}
+                compatible)
                 <InfoTip text="Modular capabilities authored by United Beats LLC (Bob & Lum). Automatically filtered to add-ons relevant to the selected sector pack." />
               </span>
               <span className="text-xs font-bold text-primary">
