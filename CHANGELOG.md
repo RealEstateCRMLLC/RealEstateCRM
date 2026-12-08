@@ -38,6 +38,7 @@ or adopt the disclosure.
 - **Executive-protocol sweep (all 8 submodules this time):** `apps/legacyleads`' stray `origin`-named
   branch (refspec artifact) holds the tested pin line — remote main already contains it (`0 0`
   identity), so nothing to merge. All 8 submodules reconciled.
+
 ## v0.67.125 (2026-12-08)
 
 ### Honest-UI fix — removed a false-success on lead bulk actions (P1)
