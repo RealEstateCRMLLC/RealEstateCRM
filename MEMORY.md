@@ -11,6 +11,12 @@ _Working memory for successor models. Facts about how this codebase is built and
 - **MCP surface** (`/api/mcp`, server `agentcore-crm`): 11 tools, JSON-RPC 2024-11-05, all inputSchemas validated 2026-12-02. `apps/aicrm` sub-app has a drifted duplicate surface — the drift is now SPECIFIED in `docs/MCP_SURFACE.md`
   (7 shared, 2 semantic renames, 2 main-only, 3 aicrm-only); unification is post-pilot owner-gated work.
 - **Billing is deliberately disarmed** (`lead_only` mode). Enabling checkout is an owner decision (pricing ruling pending), never an engineering default.
+- **Money-path guardrails verified safe (2026-12-08, re-verify before any billing arm-up):** `isBillingCheckoutArmed()`
+  is the code-level gate (armed ONLY when `BILLING_CHECKOUT_ENABLED=true`; a `STRIPE_SECRET_KEY` alone does not arm).
+  Live prod probe: `GET /api/billing/checkout` -> `armed:false, stripeConfigured:false, mode:lead_only`; `POST` -> 403
+  disarmed, no Stripe session created. No other charge surface bypasses the gate (no raw `stripe.charges` /
+  `paymentIntents` / `checkout.sessions` calls anywhere in src/). `tests/billing.test.mts` locks the gate logic.
+  **The money surface is safe to leave untouched until the owner arms it.**
 
 ## Verification & testing
 

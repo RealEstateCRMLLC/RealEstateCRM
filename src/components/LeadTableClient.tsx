@@ -1153,7 +1153,7 @@ export function LeadTableClient({
   // Delete now run their REAL server actions. "Enroll Smart Plan" is the one
   // honest holdout - there is no smart-plans registry/list action to source a
   // plan id from, so it keeps the disclosure until that exists (see TODO.md).
-  const [bulkPanel, setBulkPanel] = useState<'none' | 'assign' | 'tags' | 'delete'>('none');
+  const [bulkPanel, setBulkPanel] = useState<'none' | 'assign' | 'tags' | 'smartplan' | 'delete'>('none');
   const [bulkAssignTo, setBulkAssignTo] = useState('');
   const [bulkTagInput, setBulkTagInput] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -1209,13 +1209,32 @@ export function LeadTableClient({
     }
   };
 
-  const bulkAction = async (action: string) => {
-    // Only the Smart Plan path lands here now; every other button opens its
-    // real panel directly. Kept as one function so the honest-disclosure
-    // wording stays in one place as more bulk actions get wired.
-    toast(`Bulk ${action} is not connected yet — it would enroll the selected leads in a Smart Plan (${selectedIds.size} selected), but no smart-plans registry exists to pick one from yet. Tracked in TODO.md; your selection is untouched.`, {
-      icon: 'ℹ️',
-    });
+  // Bulk Smart Plan enroll (P1 residual CLOSED 2026-12-08): the earlier
+  // "no smart-plans registry exists" note was WRONG - in this codebase
+  // campaigns ARE SmartPlans (campaign.ts operates on prisma.smartPlan) and
+  // the registry arrives as the `campaigns` prop. Enroll loops the per-lead
+  // auth-gated action and reports per-lead outcomes honestly.
+  const [bulkSmartPlanId, setBulkSmartPlanId] = useState('');
+
+  const runBulkSmartPlan = async () => {
+    if (!bulkSmartPlanId) return;
+    setBulkBusy(true);
+    try {
+      let ok = 0;
+      const failures: string[] = [];
+      for (const id of selectedIdsArray()) {
+        const res = await enrollLeadInSmartPlanAction(id, bulkSmartPlanId);
+        if (res?.error) failures.push(res.error);
+        else ok++;
+      }
+      if (failures.length) toast.error(`Enrolled ${ok}/${selectedIds.size} - ${failures[0]}`);
+      else toast.success(`Enrolled ${ok} lead${ok === 1 ? '' : 's'} in the plan.`);
+      setSelectedIds(new Set());
+      setBulkPanel('none');
+      router.refresh();
+    } finally {
+      setBulkBusy(false);
+    }
   };
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -1493,7 +1512,7 @@ export function LeadTableClient({
               </button>
               <button
                 type="button"
-                onClick={() => bulkAction('Enroll Smart Plan')}
+                onClick={() => setBulkPanel('smartplan')}
                 className="px-3 py-1.5 bg-background border border-border hover:bg-muted rounded-xl transition-all cursor-pointer"
               >
                 🤖 Smart Plan
@@ -1547,6 +1566,27 @@ export function LeadTableClient({
                 <button type="button" onClick={runBulkTags} disabled={bulkBusy}
                   className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
                   {bulkBusy ? 'Saving…' : 'Save tags'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+              </div>
+            )}
+            {bulkPanel === 'smartplan' && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Enroll {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} in:</span>
+                <select
+                  value={bulkSmartPlanId}
+                  onChange={(e) => setBulkSmartPlanId(e.target.value)}
+                  className="px-2 py-1.5 bg-background border border-border rounded-lg"
+                >
+                  <option value="">Choose a Smart Plan…</option>
+                  {campaigns.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <button type="button" onClick={runBulkSmartPlan} disabled={!bulkSmartPlanId || bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Enrolling…' : 'Enroll'}
                 </button>
                 <button type="button" onClick={() => setBulkPanel('none')}
                   className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
