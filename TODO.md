@@ -27,53 +27,53 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
 
 - [ ] **P2 — simulation/mock disclosure class (honest-UI)**: several paths simulate or mock real
-  behavior but don't say so in the UI — the same gap class as the bulk-toolbar false-success (fixed
-  v0.67.125/126). SMS timeline marking is FIXED (v0.67.127): `src/lib/actions/sms.ts` now logs
-  `[SIMULATED — NOT DELIVERED …]` when Twilio creds are absent. Remaining in the class:
-  (a) **email**: `sendEmailAction` (`src/lib/actions/email.ts`) resolves `{success:true}` and
-  **swallows** the `mode:'SIMULATION'` from `sendEmail`, so `EmailForm`'s `toast.promise` shows
-  "Email sent successfully!" even when simulated — thread `mode` through the action and surface it.
-  (b) **LeadAutomationsWidget** "my" filter is a mock (`matches name 'elrt'/'gpt'`, not real
-  ownership) — label it or wire real ownership.
-  (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
-  pre-fill — verify they disclose they're non-production.
+      behavior but don't say so in the UI — the same gap class as the bulk-toolbar false-success (fixed
+      v0.67.125/126). SMS timeline marking is FIXED (v0.67.127): `src/lib/actions/sms.ts` now logs
+      `[SIMULATED — NOT DELIVERED …]` when Twilio creds are absent. Remaining in the class:
+      (a) **email**: `sendEmailAction` (`src/lib/actions/email.ts`) resolves `{success:true}` and
+      **swallows** the `mode:'SIMULATION'` from `sendEmail`, so `EmailForm`'s `toast.promise` shows
+      "Email sent successfully!" even when simulated — thread `mode` through the action and surface it.
+      (b) **LeadAutomationsWidget** "my" filter is a mock (`matches name 'elrt'/'gpt'`, not real
+      ownership) — label it or wire real ownership.
+      (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
+      pre-fill — verify they disclose they're non-production.
 - [ ] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs**
-  (found by the headless-Edge authed CDP E2E sweep, 2026-12-08; 61/76 clean). **Root-cause area pinned
-  precisely:** the crash is triggered by the legacy `redirect()` stub pages, NOT the tab content.
-  Proven by direct A/B via `scripts/cdp-probe-tab.mjs` (break-glass cookie login):
+      (found by the headless-Edge authed CDP E2E sweep, 2026-12-08; 61/76 clean). **Root-cause area pinned
+      precisely:** the crash is triggered by the legacy `redirect()` stub pages, NOT the tab content.
+      Proven by direct A/B via `scripts/cdp-probe-tab.mjs` (break-glass cookie login):
   - `/dashboard/workflows/listing-entry` (stub) → **React #310**; `/dashboard/workflows?tab=listing-entry` (direct) → CLEAN.
   - `/dashboard/settings/team` (stub) → **React #310**; `/dashboard/settings?tab=team` (direct) → CLEAN.
-  The stub's `redirect()` target is byte-identical to the clean direct URL, so the URL isn't the
-  trigger — the **redirect transition** is (server `redirect()` → 307 → target client-hydrates with a
-  hook-count mismatch; React #310 = "rendered more hooks than the previous render"). Affects all 15
-  legacy stubs (chat, marketing/text-codes, reporting/analytics, settings/{ai-memory,ai-models,email,
-  integrations,mcp,team,voice}, websites/builder, workflows/{foreclosure-intake,listing-entry,
-  marketing-media,offer-draft}) — i.e. **bookmarks / external deep-links to legacy URLs crash** (exactly
-  what the stubs are kept for). Consolidated `?tab=` URLs are fine. **Recommended fix (next):** replace
-  the React `redirect()` stubs with HTTP-level redirects (`next.config.js` `redirects()` / `middleware.ts`)
-  so the 307 happens before React renders → no hydration hook mismatch. Ruled out as causes:
-  WorkflowStudio + SettingsTabs hook discipline is correct (all top-level); `/dashboard/layout` is a
-  server component (0 hooks); the target URL == the clean direct URL.
-  **RESOLVED (v0.67.138, verified 76/76 CLEAN):** React #310 is **FIXED**. Two distinct triggers,
-  both now closed by the parallel lane's v0.67.138 + my HTTP-redirect work: (A) tab-click `router.replace`
-  race → closed by `history.replaceState` in SettingsTabs; (B) legacy server-`redirect()` stubs → closed
-  by HTTP-level `next.config.js` `redirects()` for all 16 stubs. Crucial measurement nuance: the HTTP
-  redirect ALONE was NOT sufficient (deterministic A/B showed the target still threw #310 3/3 when
-  reached via a bare 307, while direct `?tab=` was clean) — the redirected-nav hydration race needed the
-  replaceState fix TOO. The COMBINED v0.67.138 fix is verified: full authed E2E audit (`cdp-console-audit.mjs`)
-  reports **76/76 pages clean, 0 exceptions, 0 #310** (was 61/73 with 12 crashing). Credit to the parallel
-  lane for the replaceState root-cause work; the HTTP-redirect conversion (both lanes independently
-  converged on it) preserved the workflows CRM prefill query (verified live). This was the last live P1.
+    The stub's `redirect()` target is byte-identical to the clean direct URL, so the URL isn't the
+    trigger — the **redirect transition** is (server `redirect()` → 307 → target client-hydrates with a
+    hook-count mismatch; React #310 = "rendered more hooks than the previous render"). Affects all 15
+    legacy stubs (chat, marketing/text-codes, reporting/analytics, settings/{ai-memory,ai-models,email,
+    integrations,mcp,team,voice}, websites/builder, workflows/{foreclosure-intake,listing-entry,
+    marketing-media,offer-draft}) — i.e. **bookmarks / external deep-links to legacy URLs crash** (exactly
+    what the stubs are kept for). Consolidated `?tab=` URLs are fine. **Recommended fix (next):** replace
+    the React `redirect()` stubs with HTTP-level redirects (`next.config.js` `redirects()` / `middleware.ts`)
+    so the 307 happens before React renders → no hydration hook mismatch. Ruled out as causes:
+    WorkflowStudio + SettingsTabs hook discipline is correct (all top-level); `/dashboard/layout` is a
+    server component (0 hooks); the target URL == the clean direct URL.
+    **RESOLVED (v0.67.138, verified 76/76 CLEAN):** React #310 is **FIXED**. Two distinct triggers,
+    both now closed by the parallel lane's v0.67.138 + my HTTP-redirect work: (A) tab-click `router.replace`
+    race → closed by `history.replaceState` in SettingsTabs; (B) legacy server-`redirect()` stubs → closed
+    by HTTP-level `next.config.js` `redirects()` for all 16 stubs. Crucial measurement nuance: the HTTP
+    redirect ALONE was NOT sufficient (deterministic A/B showed the target still threw #310 3/3 when
+    reached via a bare 307, while direct `?tab=` was clean) — the redirected-nav hydration race needed the
+    replaceState fix TOO. The COMBINED v0.67.138 fix is verified: full authed E2E audit (`cdp-console-audit.mjs`)
+    reports **76/76 pages clean, 0 exceptions, 0 #310** (was 61/73 with 12 crashing). Credit to the parallel
+    lane for the replaceState root-cause work; the HTTP-redirect conversion (both lanes independently
+    converged on it) preserved the workflows CRM prefill query (verified live). This was the last live P1.
 
 - [x] **P1 — CONFIRMED: prod is SIMULATING email + SMS sends (2026-12-08, verified on hetzner).**
-  Checked all three env layers (PM2 spawn env, `.env.production`, `.env`) — only `.env` has the
-  provider keys, and there: `AWS_ACCESS_KEY_ID` is **empty** (⇒ email provider = `SIMULATION`) and,
-  though `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN` are set (32-char each), `TWILIO_PHONE_NUMBER` is
-  **empty** (⇒ `simulated = !(sid&&token&&fromPhone)` = true). So neither channel actually delivers:
-  Twilio is half-configured (missing FROM number) and AWS SES has no key. **Owner action:** set
-  `TWILIO_PHONE_NUMBER` + `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (+ optional `AWS_SES_FROM_EMAIL`)
-  in `/var/www/excellegacyrealtygroup/.env`, then `pm2 restart excellegacyrealtygroup`. Until then the
-  CRM must show sends as simulated (SMS disclosure shipped v0.67.127; email disclosure v0.67.129).
+      Checked all three env layers (PM2 spawn env, `.env.production`, `.env`) — only `.env` has the
+      provider keys, and there: `AWS_ACCESS_KEY_ID` is **empty** (⇒ email provider = `SIMULATION`) and,
+      though `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN` are set (32-char each), `TWILIO_PHONE_NUMBER` is
+      **empty** (⇒ `simulated = !(sid&&token&&fromPhone)` = true). So neither channel actually delivers:
+      Twilio is half-configured (missing FROM number) and AWS SES has no key. **Owner action:** set
+      `TWILIO_PHONE_NUMBER` + `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (+ optional `AWS_SES_FROM_EMAIL`)
+      in `/var/www/excellegacyrealtygroup/.env`, then `pm2 restart excellegacyrealtygroup`. Until then the
+      CRM must show sends as simulated (SMS disclosure shipped v0.67.127; email disclosure v0.67.129).
 
 - [x] **P1 — bulk-action wiring gap (LeadTableClient)** WIRED 2026-12-08 (Assign/Tags/Delete real; Smart Plan honest holdout): see the collapsed record below. Original item:
 - [ ] **P1 (residual) — Smart Plan bulk enroll**: the "🤖 Smart Plan" button keeps the honest disclosure because there is NO smart-plans registry/list server action to source a plan id from (`enrollLeadInSmartPlanAction(leadId, smartPlanId)` exists but nothing lists plans). Fix = add a plans list action + pass `smartPlans` to LeadTableClient + render the picker, then loop enroll. The three other buttons are fully wired.
@@ -98,7 +98,7 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
       silent no-op; the visible disclosure is present.)
 - [x] **P2 — dead-declaration burn-down — COMPLETE (v0.67.132): 100 → 0.** `tsc --noEmit
-      --noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
+    --noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
       wiring-kit precedent: AIChat voice-toggle + AICreatorTab custom-scripts + DealDetailLayout
       general-note composer kits are preserved in git history (pre-v0.67.132) for post-freeze
       wiring. myplusleads' `collectPhoneValues`/`serializeAdditionalPhones` turned out to be a

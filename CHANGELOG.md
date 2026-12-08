@@ -5,7 +5,7 @@
 - **Cross-lane reconciliation (the parallel lane's E2E A/B, `cdp-probe-tab.mjs`, split what my
   single-lane runs could not):** the #310 on this surface had TWO distinct triggers.
   - **Trigger B (the big one): 15 dashboard pages were legacy server `redirect()` stubs**
-    (settings/*, chat, marketing/text-codes, reporting/analytics, websites/builder, workflows/*).
+    (settings/_, chat, marketing/text-codes, reporting/analytics, websites/builder, workflows/_).
     A server `redirect()` renders through the App Router transition path and re-triggers the
     dispatcher race on landing — measured 3/3 crashes on settings/team + chat. **Fix: HTTP-level
     `redirects()` in `next.config.ts`** — fires before any React render, so the crash path is gone

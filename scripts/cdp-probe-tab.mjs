@@ -31,20 +31,49 @@ async function newTarget(url) {
 async function probe(url) {
   const t = await newTarget('about:blank');
   const ws = new WebSocket(t.webSocketDebuggerUrl);
-  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-  let id = 0; const pending = new Map();
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = rej;
+  });
+  let id = 0;
+  const pending = new Map();
   const issues = [];
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
-    if (m.method === 'Runtime.exceptionThrown') {
-      issues.push('EXCEPTION: ' + (m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text || '').split('\n')[0]);
+    if (m.id && pending.has(m.id)) {
+      pending.get(m.id)(m);
+      pending.delete(m.id);
+      return;
     }
-    if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(m.params.type)) {
-      issues.push(`CONSOLE[${m.params.type}]: ` + (m.params.args || []).map(a => a.value ?? a.description ?? '').join(' ').slice(0, 140));
+    if (m.method === 'Runtime.exceptionThrown') {
+      issues.push(
+        'EXCEPTION: ' +
+          (
+            m.params.exceptionDetails?.exception?.description ||
+            m.params.exceptionDetails?.text ||
+            ''
+          ).split('\n')[0],
+      );
+    }
+    if (
+      m.method === 'Runtime.consoleAPICalled' &&
+      ['error', 'warning', 'assert'].includes(m.params.type)
+    ) {
+      issues.push(
+        `CONSOLE[${m.params.type}]: ` +
+          (m.params.args || [])
+            .map((a) => a.value ?? a.description ?? '')
+            .join(' ')
+            .slice(0, 140),
+      );
     }
   };
-  const send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const send = (method, params = {}) =>
+    new Promise((res) => {
+      const i = ++id;
+      pending.set(i, res);
+      ws.send(JSON.stringify({ id: i, method, params }));
+    });
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Network.enable');
@@ -64,7 +93,9 @@ async function probe(url) {
 
 const urls = process.argv.slice(2);
 const cookies = await sessionCookies();
-console.log('auth: ' + (cookies.length ? 'logged in (' + cookies.length + ' cookies)' : 'NO COOKIES'));
+console.log(
+  'auth: ' + (cookies.length ? 'logged in (' + cookies.length + ' cookies)' : 'NO COOKIES'),
+);
 for (const u of urls) {
   const issues = await probe(u);
   console.log(`\n=== ${u} ===`);
