@@ -73,7 +73,10 @@ export default function LeadAutomationsWidget({
       const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase());
       if (!matchesSearch) return false;
 
-      // Mock filter categories
+      // DISCLOSURE: the 'my' category is a demo name-match, NOT real ownership (there is no
+      // owner relation on plans yet). It filters by name substring 'elrt'/'gpt'. The tab is labeled
+      // "(demo)" + tooltip so the UI does not claim ownership it does not enforce. Real ownership
+      // wiring is feature work (frozen) — tracked in TODO.md.
       if (planCategory === 'my') {
         return c.name.toLowerCase().includes('elrt') || c.name.toLowerCase().includes('gpt');
       }
@@ -238,11 +241,12 @@ export default function LeadAutomationsWidget({
                   </button>
                   <button type="button"
                     onClick={() => setPlanCategory('my')}
+                    title="Demo filter: matches plan names containing 'elrt'/'gpt' — not real ownership yet."
                     className={`flex-1 py-2.5 border-b-2 transition-all ${
                       planCategory === 'my' ? 'border-primary text-primary bg-background' : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    My Plans
+                    My Plans (demo)
                   </button>
                 </div>
 

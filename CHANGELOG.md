@@ -24,6 +24,39 @@
   appear in 5 sites) and renamed the USED one. Repaired by line-number slicing. **Rule upgraded:
   when a binding name may recur in a file, edit by line number — first-occurrence replace is just
   a slower file-global regex.**
+## v0.67.131 (2026-12-08)
+
+### LeadAutomationsWidget “My Plans” disclosure (demo name-match, not ownership)
+
+Continuing the simulation/mock-disclosure class: the **My Plans** category tab filtered plans by
+name substring (`'elrt'`/`'gpt'`) while the label implied real ownership — the UI claimed a filter
+it does not enforce. Now honest: the tab reads **“My Plans (demo)”** with a tooltip disclosing it is
+a name-match demo (not ownership), and the filter comment states the same. Real ownership wiring is
+feature work (frozen) — tracked in TODO.md.
+
+Verified: tsc 0, eslint 0, suite 300/0.
+
+## v0.67.130 (2026-12-08)
+
+### Email honest-UI + a masked send-failure bug, and CONFIRMED prod-simulation finding
+
+Following the SMS disclosure (v0.67.127), fixed the email side of the same false-success class —
+and uncovered a latent bug in the process:
+- **Masked send-failure (bug):** `sendEmailAction` `await`ed `sendMail` but ignored its return.
+  `sendMail` **returns** `{success:false, error}` on provider failure (missing key, SES/Resend error)
+  rather than throwing — so a failed send fell through and the CRM logged "Sent Email" + returned
+  success anyway. Now surfaces the error and does not log a send.
+- **Simulation disclosure:** `sendEmailAction` discards `sendMail`'s `mode`; the timeline said
+  "Sent Email" and `EmailForm`'s `toast.promise` said "Email sent successfully!" even when simulated.
+  Both now disclose: timeline logs `[SIMULATED — NOT DELIVERED]`, the toast reads the resolved value
+  and reports simulation / provider-failure / real success truthfully.
+- **CONFIRMED (verified on hetzner, all three env layers): prod SIMULATES both SMS and email.**
+  `AWS_ACCESS_KEY_ID` empty (⇒ email `SIMULATION`) and `TWILIO_PHONE_NUMBER` empty though the Twilio
+  SID/token are set (⇒ SMS simulated). Twilio is half-configured (missing FROM number); AWS SES has
+  no key. Owner action to actually deliver: set `TWILIO_PHONE_NUMBER` + AWS SES keys in the app's
+  `.env`, then `pm2 restart`. Recorded P1 in TODO.md.
+
+Verified: tsc 0, eslint 0, suite 300/0.
 
 ## v0.67.129 (2026-12-08)
 

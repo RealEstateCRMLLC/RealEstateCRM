@@ -30,7 +30,15 @@ export default function EmailForm({ leadId, email }: { leadId?: string; email?: 
         const promise = sendEmailAction(data);
         toast.promise(promise, {
           loading: 'Sending Email...',
-          success: 'Email sent successfully!',
+          // Inspect the RESOLVED value: sendEmailAction returns (not throws) for provider failures,
+          // and returns mode:'SIMULATION' when nothing is actually delivered. Reporting a flat
+          // "sent successfully" here was a false success in both cases (false-success class).
+          success: (result: { error?: string; mode?: string }) =>
+            result?.error
+              ? `Email failed: ${result.error}`
+              : result?.mode === 'SIMULATION'
+                ? 'Email simulated (NOT delivered) — no email provider configured.'
+                : 'Email sent successfully!',
           error: 'Failed to send email.',
         });
         await promise;

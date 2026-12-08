@@ -21,19 +21,33 @@ export async function sendEmailAction(formData: FormData) {
     return { error: 'Email and message content are required.' };
   }
 
+  let sendResult: Awaited<ReturnType<typeof sendMail>> | undefined;
   try {
-    await sendMail({ to: email, subject, message });
+    sendResult = await sendMail({ to: email, subject, message });
   } catch (err: any) {
     console.error('[Email Action] Error dispatching mail:', err);
     return { error: err.message || 'Failed to dispatch email. Check settings configuration.' };
   }
+
+  // sendMail RETURNS (rather than throws) on provider failure — surface it. Otherwise a missing
+  // key / provider error falls through and we log "Sent Email" + report success anyway (the same
+  // false-success class as the lead bulk toolbar). LATENT BUG fixed 2026-12-08.
+  if (sendResult && sendResult.success === false) {
+    return { error: sendResult.error || 'Email provider failed to send.' };
+  }
+
+  // Honest timeline: in SIMULATION mode nothing is delivered (see email-config), so the CRM must
+  // not read "Sent Email" — same disclosure as the SMS timeline (v0.67.127).
+  const simulated = sendResult?.mode === 'SIMULATION';
 
   if (leadId) {
     // Log the communication in the CRM timeline
     await prisma.activity.create({
       data: {
         type: 'EMAIL',
-        content: `Sent Email to ${email} (Subject: ${subject}):\n\n${message}`,
+        content: simulated
+          ? `[SIMULATED — NOT DELIVERED] Email to ${email} (Subject: ${subject}):\n\n${message}`
+          : `Sent Email to ${email} (Subject: ${subject}):\n\n${message}`,
         workspaceId: access.workspaceId,
         userId: access.userId,
         leadId: leadId,
@@ -44,7 +58,7 @@ export async function sendEmailAction(formData: FormData) {
   revalidatePath('/dashboard/leads');
   if (leadId) revalidatePath(`/dashboard/leads/${leadId}`);
 
-  return { success: true };
+  return { success: true, mode: sendResult?.mode };
 }
 
 export async function sendMassEmailToSegmentAction(segmentId: string, subject: string, message: string) {
