@@ -54,7 +54,23 @@ npx eslint . --max-warnings 0 && ok "lint"
 	# The build must HARD-FAIL the gate: v0.67.55 shipped a tarball with zero
 	# node_modules because this line silenced a broken build to /dev/null and
 	# kept going. Log to a file (the output is huge) but never swallow the exit.
-	if npm run build >"${TMPDIR:-/tmp}/build-gate.log" 2>&1; then ok "build"; else
+	if npm run build >"${TMPDIR:-/tmp}/build-gate.log" 2>&1; then ok "build"
+	# v0.67.108: one-shot RETRY for the known Turbopack PostCSS loader-timeout
+	# class ("PostCssTransformedAsset::process -> timeout while receiving message
+	# from process"). Hit in two consecutive deploys; a plain immediate rebuild
+	# passed both times — environmental (suspected the parallel lane building
+	# concurrently and starving the loader subprocess), NOT code (tsc + lint are
+	# green on the same tree). Bounded to exactly ONE retry and ONLY this failure
+	# signature; any other build error, or the retry itself failing, hard-fails.
+	elif grep -q "PostCssTransformedAsset" "${TMPDIR:-/tmp}/build-gate.log" && \
+	     grep -q "timeout while receiving message" "${TMPDIR:-/tmp}/build-gate.log"; then
+		echo "WARN: known Turbopack PostCSS loader-timeout flake — retrying build once" >&2
+		if npm run build >"${TMPDIR:-/tmp}/build-gate.log" 2>&1; then ok "build (after 1 flake retry)"; else
+			echo "ERROR: npm run build failed after retry — tail of log:" >&2
+			tail -20 "${TMPDIR:-/tmp}/build-gate.log" >&2
+			exit 1
+		fi
+	else
 		echo "ERROR: npm run build failed — tail of log:" >&2
 		tail -20 "${TMPDIR:-/tmp}/build-gate.log" >&2
 		exit 1
