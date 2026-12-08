@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 // Deterministic SSR-safe date display (see src/lib/format-display.ts why bare toLocale*() is banned).
 import { fmtDate } from '@/lib/format-display';

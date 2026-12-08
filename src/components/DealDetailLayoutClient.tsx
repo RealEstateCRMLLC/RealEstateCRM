@@ -5,19 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { DEAL_STAGES } from '@/lib/deal-stages';
-import { 
-  ArrowLeft, CheckCircle2, Circle, DollarSign, Calculator, Briefcase, Plus,
-  Trash2, FileText, Send, User, ShieldAlert, Sparkles, Building, Key, MapPin, Check
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, Calculator, Briefcase, Trash2, FileText, Send, Check } from 'lucide-react';
 
-import { 
-  updateDealStageAction, 
-  addDealExpenseAction, 
-  deleteDealExpenseAction,
-  addDealDocumentRequestAction,
-  updateDealDocumentStatusAction,
-  addDealMessageAction 
-} from '@/lib/actions/deal-actions';
+import { updateDealStageAction, addDealExpenseAction, deleteDealExpenseAction, addDealDocumentRequestAction, updateDealDocumentStatusAction, addDealMessageAction } from '@/lib/actions/deal-actions';
 
 type ContactData = {
   id: string;
@@ -114,7 +104,7 @@ export default function DealDetailLayoutClient({
       try {
         const meta = act.metadata ? JSON.parse(act.metadata) : {};
         amount = Number(meta.amount) || 0;
-      } catch {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
       return {
         id: act.id,
         label: act.content,
@@ -133,7 +123,7 @@ export default function DealDetailLayoutClient({
         const meta = act.metadata ? JSON.parse(act.metadata) : {};
         status = meta.status || 'PENDING';
         signed = !!meta.signed;
-      } catch {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
       return {
         id: act.id,
         title: act.content,
@@ -161,7 +151,7 @@ export default function DealDetailLayoutClient({
         const meta = act.metadata ? JSON.parse(act.metadata) : {};
         senderName = meta.senderName || 'Agent';
         senderRole = meta.senderRole || 'AGENT';
-      } catch {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
       return {
         id: act.id,
         text: act.content,

@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { 
-  Play, BookOpen, CheckCircle, ChevronRight, Settings, Phone, MessageSquare, Mail, Sparkles, Globe, ShieldAlert 
-} from 'lucide-react';
+import { Play, CheckCircle, Settings, Phone } from 'lucide-react';
 
 type VideoTopic = {
   id: string;

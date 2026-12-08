@@ -8,7 +8,7 @@
  * to the standalone deep routes for bookmarks.
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import RoutingRulesWidget from '@/components/RoutingRulesWidget';

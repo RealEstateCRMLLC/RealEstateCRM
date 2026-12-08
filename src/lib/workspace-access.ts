@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 
 import prisma from './prisma';
 import { isAtLeastRole, type AppRole } from './permissions';
-import { DEFAULT_WORKSPACE_SLUG, getActiveWorkspaceSlug } from './workspace-context';
+import { getActiveWorkspaceSlug } from './workspace-context';
 
 export class WorkspaceAccessError extends Error {
   statusCode: number;

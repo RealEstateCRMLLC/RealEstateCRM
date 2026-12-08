@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';
 // Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
 import { fmtMoney, fmtNum } from '@/lib/format-display';

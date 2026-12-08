@@ -6,18 +6,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
-import AddTaskModal from './AddTaskModal';
+
 import AddLeadModal from './AddLeadModal';
 import { bulkEnrollLeadsInCampaignAction } from '@/lib/actions/campaign';
-import {
-  deleteLeadAction,
-  assignLeadAction,
-  enrollLeadInSmartPlanAction,
-  updateLeadTagsAction,
-  bulkUpdateLeadTagsAction,
-  bulkAssignLeadAction,
-  importLeadsBulkAction,
-} from '@/lib/actions/lead';
+import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, bulkUpdateLeadTagsAction, bulkAssignLeadAction, importLeadsBulkAction } from '@/lib/actions/lead';
 import { addLeadsToSegmentBulkAction } from '@/lib/actions/segment';
 
 type LeadRow = {

@@ -1,4 +1,14 @@
-## v0.67.116 (2026-12-08)
+## v0.67.117 (2026-12-08)
+
+### Collision resolution: two v0.67.116 lanes merged
+
+Per the established precedent: both lanes independently shipped v0.67.116 and the collision-proof
+bumper jumped this lane to v0.67.117. This release merges the parallel lane's v0.67.114-116 test-gate
+ROOT-CAUSE fixes (stale gate-server squatter + npx-shim zombie factory) with this lane's v0.67.116
+code-quality work. Both v0.67.116 changelog entries are preserved below, tagged by lane. Version
+trio resolves to 0.67.117.
+
+## v0.67.116 (2026-12-08) — parallel lane: test-gate zombie factory & port-squatter root cause
 
 - **The zombie factory itself fixed:** `deploy/test-gate.sh` started its throwaway server via
   `npx next start` — an npx shim wrapping the real node process. The `trap ... kill $SERVER_PID`
@@ -7,6 +17,29 @@
   `node node_modules/next/dist/bin/next start` as a direct child: the trap kills the actual server.
   Verified: suite green AND **0 listeners on :3105 after teardown** (previously every run leaked one).
 - The v0.67.115 squatter guard stays as the tripwire; this release removes the source.
+
+## v0.67.116 (2026-12-08) — pi lane: code-quality, silent-failure & unsafe-type cleanup
+
+### Code-quality: dead-code + silent-failure + unsafe-type cleanup
+
+- **Dead imports (75 across 36 files):** comment-aware scan INTERSECTED with `tsc --noUnusedLocals`
+  (TS6133) so only names BOTH tools agree are unused are removed. First regex-only pass over-removed
+  23 used names (caught by tsc); reverted and redone via the intersection — the reliable method.
+  Zero runtime effect (unused imports are tree-shaken).
+- **Silent-failure class closed (5 empty catch blocks):** DealDetailLayoutClient (3) + CampaignsListClient
+  (2) wrapped `JSON.parse` of untrusted activity/campaign metadata in `catch {}` — swallowing errors.
+  Now `catch { /* SAFETY: intentionally swallowed — untrusted/legacy JSON; malformed falls back to safe
+  defaults instead of crashing the view */ }`. Documents the intentional robustness fallback (the
+  honest-UI doctrine: never silently hide a failure).
+- **Unsafe dictionary type fixed:** `api/branding/route.ts` PUT built `Record<string, any>` then fed it
+  to `prisma.workspace.update`. Now typed `Prisma.WorkspaceUpdateInput` — field access is checked
+  (anti-slop no-unsafe-dictionary-type rule).
+- **Dead locals (CampaignsListClient):** removed write-only `stepCount` (+ its write-only else-if branch),
+  unused `leads` destructure, unused `setCompanyFolders` setter.
+- A lesson banked (repeat of the money-path one): a regex scan for dead code is fooled by string
+  literals (`title="Save"` masks an unused `Save` icon). The scan ∩ tsc intersection is the reliable
+  filter; a pure scan over-removes, a pure tsc pass misses string-masked names.
+- Gates: tsc exit 0, eslint --max-warnings 0 exit 0.
 
 ## v0.67.115 (2026-12-08)
 

@@ -10,14 +10,9 @@
  * Tabs carry tooltips so first-time operators know what lives where.
  */
 
-import React from 'react';
+
 import { useRouter } from 'next/navigation';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { WORKFLOW_SLUGS, WORKFLOW_TAB_LABELS, type WorkflowSlug } from '@/lib/workflow-routes';
 
 const TAB_TOOLTIPS: Record<string, string> = {
