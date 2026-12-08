@@ -53,13 +53,13 @@
       "id": "5",
       "subject": "Remove 94 dead imports across src/ (comment-aware scan)",
       "description": "Clean up 94 dead (unused) imports across 40 files in aicrm src/. Class is info-level (invisible to the --max-warnings 0 lint gate) and was flagged in TODO. Use comment-aware scan (already done: strips // and /* */ comments, normalizes inline `type X` imports, handles default + named). Remove verified-dead imports with a careful script, then verify with `npx tsc --noEmit` (safety net: over-removal yields \"cannot find name\"), eslint, and the build gate. Zero runtime risk if tsc passes (unused imports are tree-shaken). Done in batches with tsc verification.",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "Removing dead imports across src/",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796720540151,
-      "updatedAt": 1796720574413
+      "updatedAt": 1796723502305
     }
   ]
 }
