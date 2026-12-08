@@ -50,9 +50,22 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       a wrong password is a real 401 failure (verified both ways). When the owner supplies the admin
       password via the secure vault, set AUTH_UNIVERSAL_ADMIN_PASSWORD in the deploy env and the full
       authenticated suite runs automatically (task #2 still blocked on that credential).
-- [ ] /contentplanner/dashboard serves full dashboard content UNAUTHENTICATED (while /dashboard,
-      /portal etc. wall to sign-in) — owner decision #4 (CP login) gains urgency; document exposure
-      scope in the interim.
+- [x] /contentplanner/dashboard served content UNAUTHENTICATED — **exposure scope MEASURED and
+      documented 2026-12-08 (v0.67.119)**: the exposure is a UI SHELL ONLY. The CP app has ZERO data
+      API routes (its only route is the next-auth handler), so anonymous visitors get the 36KB
+      dashboard shell + feature navigation and the honest "Sign-in is not configured…" state — no
+      workspace data, no mutations (all real data sits behind the main CRM's session +
+      requireWorkspaceAccess walls; guessed CP API paths 404).
+      Root cause of the dead wall found too: the CP middleware matcher listed only bare paths
+      (`/dashboard/:path*`) while the app serves under basePath `/contentplanner` — every matched
+      path (dashboard/finance/settings/campaigns/ai-studio) returned 200 anonymously. Fixed with a
+      mount-aware matcher (both forms, fail-closed under either routing model) and a
+      PROVIDER-GATED wall keyed on the same sentinel as its auth.ts (GITHUB_ID+GITHUB_SECRET) — the
+      wall activates exactly when CP sign-in becomes possible, without bricking the owner's access
+      while decision #4 is open. Pinned by tests/cp-auth-wall.test.mts (3 pins).
+      ⚠ When decision #4 lands: verify anonymous GET /contentplanner/dashboard redirects to the
+      mount-prefixed /contentplanner/login AND update deploy/verify-live-prod.mjs's CP probe (it
+      still expects 200 on that path while the wall is disarmed).
 - [ ] Config notices (owner key queue, no code): /legacyleads map shows "Map Interface Offline —
       Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN" (token unset in prod — Tier-1 provider key item).
 

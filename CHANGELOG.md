@@ -1,3 +1,30 @@
+## v0.67.119 (2026-12-08)
+
+### ContentPlanner exposure: measured, documented, and walled (provider-gated)
+
+- **Exposure scope (the TODO's interim ask, now measured):** `/contentplanner/*` served its full UI
+  shell to anonymous visitors — but the exposure is a **shell only**. The CP app has ZERO data API
+  routes (its only route is the next-auth handler); guessed API paths 404; all real data sits behind
+  the main CRM's session + `requireWorkspaceAccess` walls. Anonymous visitors see the 36KB dashboard
+  shell, the feature navigation, and the honest "Sign-in is not configured…" state.
+- **Root cause of the dead wall:** the CP middleware matcher listed only BARE paths
+  (`/dashboard/:path*`) while the app serves under `basePath: '/contentplanner'` — every matched
+  path (dashboard/finance/settings/campaigns/ai-studio) returned 200 anonymously (measured). The
+  middleware was correctly compiled into the standalone build — the matcher simply never saw the
+  mounted form.
+- **Fix (mount-aware + provider-gated):** the matcher now lists BOTH bare and `/contentplanner/`-
+  prefixed forms — fail-closed under either prefix-stripping model. The wall itself is keyed on the
+  SAME sentinel as the CP `auth.ts` (GitHub provider included only when `GITHUB_ID`+`GITHUB_SECRET`
+  are set): the wall activates exactly when CP sign-in becomes possible, instead of bricking the UI
+  for everyone (including the owner) while decision #4 ("ContentPlanner login method") is open.
+  Pinned by `tests/cp-auth-wall.test.mts` (3 source pins).
+- **Activation checklist (decision #4):** when `GITHUB_*` land, verify anonymous
+  `GET /contentplanner/dashboard` redirects to the mount-prefixed `/contentplanner/login`, and update
+  `deploy/verify-live-prod.mjs`'s CP probe (expects 200 while the wall is disarmed).
+- **Branch reconciliation (executive protocol, recursive):** three AI-generated branches hide in
+  submodules — `contentplanner/foundation-build-*`, `leadg/main-*`, `prototype/jules-*`. All are
+  fully redundant (0 commits ahead of their mains: 8/5/2 behind). Nothing to merge; recorded.
+
 ## v0.67.118 (2026-12-08)
 
 ### Docs truth-sync: type-check debt is RETIRED (measured, not remembered)
