@@ -1,3 +1,27 @@
+## v0.67.136 (2026-12-08)
+
+### React #310 root-cause fix on the settings tabs — and an honest retraction of the v0.67.135 mitigation
+
+- **Retraction first:** v0.67.135's `startTransition` mitigation for the intermittent #310 on
+  `/dashboard/settings/branding` was **measured ineffective post-deploy: 3/6 repro runs still
+  threw** (vs 2/3 before — statistically no change). It stays in history as tried-and-failed;
+  this release replaces it.
+- **Root cause, established by elimination:** every userland component on the branding render path
+  was audited hook-by-hook (SettingsTabs, BrandingSettings, CommandCenter + its subcomponents,
+  DashboardHeaderActions) — all have FIXED hook shapes; there is no conditional hook to find. The
+  racing render comes from the tab switch itself: `router.replace()` schedules a full App Router
+  server-page re-render for tab content that is pure client state, and that concurrent interleaving
+  is the known framework-race #310 class.
+- **The fix removes the racing render instead of batching it:** `selectTab` now uses
+  `window.history.replaceState` — the escape hatch Next.js endorses for URL state that needs no
+  server re-render. URL/deep-links intact (initial state reads `tabParam`), entry semantics
+  identical (replace, not push — back/forward unchanged), the sync effect can't loop
+  (`useSearchParams` doesn't re-fire without a router render). `useRouter`/`useTransition` orphans
+  from the v0.67.135 attempt removed (strict unused-check stays 0).
+- Verification ladder: gates green pre-deploy (tsc exit 0, strict 0, eslint clean, 302/300); a
+  10-run post-deploy branding spot-check follows this deploy — improvement claimed only if
+  measured, per the truth-discipline rule this retraction itself follows.
+
 ## v0.67.135 (2026-12-08)
 
 ### Verification lane: interact audit 65/66 → intermittent React #310 caught on branding page + its long-queued mitigation finally lands

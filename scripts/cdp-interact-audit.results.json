@@ -1,16 +1,18 @@
 {
   "origin": "https://excellegacyrealtygroup.site",
-  "at": "2026-12-08T19:11:41.022Z",
+  "at": "2026-12-08T19:26:18.558Z",
   "pages": [
     {
       "route": "/dashboard/settings/branding",
       "stats": "modals:1 tabs:11 search:0 gates:0",
-      "problems": []
+      "problems": [
+        "runtime except Error: Minified React error #310; visit https://react.dev/errors/310 for the full message or use the non-minified dev environment for full errors and additional helpful warnings. ⏎     at aN (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:64200) ⏎     at Object.ol [as useMemo] (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:71667) ⏎     at r.useMemo (https://excellegacyrealtygroup.site/_next/static/chunks/13wu~kj4951f6.js:1:9968) ⏎     at L (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:216234) ⏎     at ay (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:62915) ⏎     at oJ (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:83172) ⏎     at iu (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:94774) ⏎     at sd (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:138014) ⏎     at https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:137859 ⏎     at sf (https://excellegacyrealtygroup.site/_next/static/chunks/0a51akrtbqwlp.js:1:137867)"
+      ]
     }
   ],
   "summary": {
     "total": 1,
-    "dirty": 0,
-    "clean": 1
+    "dirty": 1,
+    "clean": 0
   }
 }

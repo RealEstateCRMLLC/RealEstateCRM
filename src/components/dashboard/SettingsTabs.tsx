@@ -8,9 +8,9 @@
  * to the standalone deep routes for bookmarks.
  */
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import RoutingRulesWidget from '@/components/RoutingRulesWidget';
 import BrandingSettings from '@/components/settings/BrandingSettings';
 import TeamSettings from '@/components/settings/TeamSettings';
@@ -231,7 +231,6 @@ export default function SettingsTabs({
   voiceConfig,
 }: SettingsTabsProps) {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const tabParam = searchParams.get('tab');
   const [active, setActive] = useState<string>(() => {
     if (tabParam && TABS.some((t) => t.id === tabParam)) return tabParam;
@@ -251,20 +250,20 @@ export default function SettingsTabs({
     }
   }, [tabParam]);
 
-  // v0.67.135 — #310 mitigation (the long-queued startTransition fix finally lands).
-  // The branding-page interact audit caught an intermittent Minified React error #310
-  // ("rendered more hooks than during the previous render") at this exact spot: a SYNC
-  // setActive() fired alongside router.replace() gave the App Router two competing sync
-  // renders (client state flip + server-component transition), and under tab-exercise
-  // timing the second pass saw a different hook order. Batching both updates inside ONE
-  // transition makes React treat them as a single concurrent pass — the documented remedy
-  // for this App Router race. Measured: 1/3 isolated repros failed before this change.
-  const [, startTransition] = useTransition();
+  // v0.67.136 — root-cause fix for the intermittent Minified React #310 on this page.
+  // History: v0.67.135 tried the queued mitigation (batch setActive + router.replace in one
+  // startTransition) and MEASURED IT INEFFECTIVE — post-deploy spot-check still threw 3/6 runs
+  // vs 2/3 before. The real hazard is the router.replace itself: tab content is pure client
+  // state, yet replace() schedules a whole App Router server-page re-render, and that concurrent
+  // re-render interleaving is the known framework race behind #310 (every userland component on
+  // this path has a fixed hook shape — audited 2026-12-08). Next.js endorses the escape hatch:
+  // window.history.replaceState updates the URL with NO render pass at all. Deep links keep
+  // working (initial state reads `tabParam`); entry semantics are identical (replace, not push),
+  // so back/forward behavior is unchanged. The one-time effect below still syncs `active` from
+  // the URL on mount and does not loop (useSearchParams does not re-fire without a router render).
   const selectTab = (id: string) => {
-    startTransition(() => {
-      setActive(id);
-      router.replace(`/dashboard/settings?tab=${encodeURIComponent(id)}`, { scroll: false });
-    });
+    setActive(id);
+    window.history.replaceState(null, '', `/dashboard/settings?tab=${encodeURIComponent(id)}`);
   };
 
   const current = TABS.find((t) => t.id === active) ?? TABS[0];
