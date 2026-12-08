@@ -1,3 +1,21 @@
+## v0.67.109 (2026-12-08)
+
+### SEO metadata: self-referential canonicals on every sitemap-exposed surface
+
+- **Live-measured gap closed:** seat pages, tenant root, tenant blog index and blog post all
+  returned ZERO canonical and ZERO og:url tags while the sitemap registry exposes exactly those
+  URLs to crawlers — the missing half of the SEO story since the registry shipped (v0.67.94).
+- All four surfaces now build `alternates.canonical` + `openGraph.url` from a new shared helper
+  (`src/lib/site-url.ts` — `NEXT_PUBLIC_APP_URL` with the live-origin fallback; the sitemap's
+  inline expression now has a named source of truth).
+- Blog surfaces gain real titles/descriptions too (per-post `title — tenant`, content-derived
+  description; per-tenant index and root titles) instead of the root layout's generic tags.
+- New source-assertion pin `tests/seo-metadata.test.mts` (prettier-resilient squash matching):
+  all four surfaces must set canonical + openGraph from SITE_URL; the helper's env override and
+  fallback are locked.
+- Gates: seo pin 2/2, tsc exit 0 (unmasked), strict lint exit 0, suite 297 tests / 0 fail.
+
+
 ## v0.67.107 (2026-12-08)
 
 ### Cleanup + a gate that caught its own masking

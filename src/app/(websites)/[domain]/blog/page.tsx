@@ -1,8 +1,34 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
+import { SITE_URL } from '@/lib/site-url';
 // Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
 import { fmtDate } from '@/lib/format-display';
 import Link from 'next/link';
+
+// v0.67.108: per-tenant index metadata + self-canonical (same gap class as the
+// post page — zero canonical/og:url live, generic root tags only).
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ domain: string }>;
+}): Promise<Metadata> {
+  const { domain } = await params;
+  const tenantSite = await prisma.landingPage.findFirst({
+    where: {
+      OR: [{ customDomain: domain }, { subdomain: domain }, { slug: domain }],
+    },
+  });
+  if (!tenantSite) return {};
+  const url = `${SITE_URL}/${domain}/blog`;
+  const title = `News from ${tenantSite.title}`;
+  return {
+    title,
+    description: `Market news and updates from ${tenantSite.title}.`,
+    alternates: { canonical: url },
+    openGraph: { title, description: `Market news and updates from ${tenantSite.title}.`, type: 'website', url },
+  };
+}
 
 export default async function TenantBlogIndexPage({
   params,

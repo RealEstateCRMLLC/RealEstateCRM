@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import { getAgentSeat } from '@/lib/agent-seats';
+import { SITE_URL } from '@/lib/site-url';
 import LandingPagePortalClient from '@/components/websites/LandingPagePortalClient';
 import ShareWidget from '@/components/ShareWidget';
 
@@ -20,13 +21,18 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const seat = getAgentSeat(slug);
   if (seat) {
     const title = `${seat.name} - Excel Legacy Realty Group`;
+    const url = `${SITE_URL}/site/${slug}`;
     return {
       title,
       description: `Connect directly with ${seat.name} (${seat.role}) for custom property marketing, listings sync, and virtual walkthroughs.`,
+      // v0.67.108: self-referential canonical + og:url (live-measured gap: these pages
+      // had zero canonical/og:url while the sitemap registry exposes them to crawlers).
+      alternates: { canonical: url },
       openGraph: {
         title,
         description: `Connect directly with ${seat.name} (${seat.role}).`,
         type: 'website',
+        url,
       },
       twitter: {
         card: 'summary_large_image',
@@ -40,13 +46,16 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     select: { title: true, blocks: true },
   });
   if (!landingPage) return { title: 'Page Not Found' };
+  const landingUrl = `${SITE_URL}/site/${slug}`;
   return {
     title: landingPage.title,
     description: 'Excel Legacy Realty Group - ' + landingPage.title,
+    alternates: { canonical: landingUrl },
     openGraph: {
       title: landingPage.title,
       description: 'Excel Legacy Realty Group - ' + landingPage.title,
       type: 'website',
+      url: landingUrl,
     },
     twitter: {
       card: 'summary_large_image',
