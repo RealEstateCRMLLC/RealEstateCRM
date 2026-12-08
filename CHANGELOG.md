@@ -26,7 +26,7 @@ Verified: tsc 0, eslint 0, suite 300/0.
   contact creation only — matched existing contacts are never overwritten (user edits win;
   tracked in TODO.md). Data-loss class = freeze-exempt.
 - **Dead-declaration burn-down COMPLETE: 100 → 0** (`tsc --noEmit --noUnusedLocals
-  --noUnusedParameters` now exits clean). Final batch retired 24 across 20 files:
+--noUnusedParameters` now exits clean). Final batch retired 24 across 20 files:
   UI orphans classified per the v0.67.126 wiring-kit precedent — AIChat `isVoiceMode` (never-wired
   voice/text toggle), AICreatorTab `customBodyScripts` + half-wired `isSaving` indicator,
   DealDetailLayoutClient `handlePostGeneralNote` (full note-posting handler whose trigger button
@@ -40,6 +40,7 @@ Verified: tsc 0, eslint 0, suite 300/0.
   appear in 5 sites) and renamed the USED one. Repaired by line-number slicing. **Rule upgraded:
   when a binding name may recur in a file, edit by line number — first-occurrence replace is just
   a slower file-global regex.**
+
 ## v0.67.131 (2026-12-08)
 
 ### LeadAutomationsWidget “My Plans” disclosure (demo name-match, not ownership)
