@@ -1578,7 +1578,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   Plus misc: ThemeToggle `cycleCount`, MCPSettingsClient `setLoading`, PortalListings `setFilter`,
   InvestmentCalculators `setMaint`, calendar `isLoading`, media-pipeline `listingId` props (2),
   SEOBlogTab/SocialAgentTab `workspaceId` props, digital-team `sector`, actions/task `task`,
-  lead-gen `SocialLeadSource` type, _archive/DealStageTracker (archived file — candidates for
+  lead-gen `SocialLeadSource` type, \_archive/DealStageTracker (archived file — candidates for
   archiving rules), foreclosureworkflow `llm_parser` (submodule — needs its own repo commit).
 - Deploy green: 302/300, isolation 6/6, v0.67.129 live.
 
@@ -1593,7 +1593,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   limit: matched EXISTING contacts are never touched (user edits win) — the follow-up question
   (should existing contacts gain missing phones?) is in TODO.md for the freeze lift.
 - **Dead-declaration burn-down COMPLETE: 100 → 0.** `tsc --noEmit --noUnusedLocals
-  --noUnusedParameters` exits clean repo-wide. All UI orphans classified per the wiring-kit
+--noUnusedParameters` exits clean repo-wide. All UI orphans classified per the wiring-kit
   precedent; the three feature kits (AIChat voice-toggle, AICreatorTab custom-scripts,
   DealDetailLayout general-note composer) preserved in git history pre-v0.67.132 + TODO'd.
   foreclosureworkflow's llm_parser fix lives in that submodule (`c4604f0`, gitlink bumped).
