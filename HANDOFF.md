@@ -1710,3 +1710,18 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   verified retry; the chain caught it — third real catch for the pipeline fix).
 - Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
   Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
+
+## [2026-12-08] v0.67.142 — roadmap gap pass: code-marker audit (pi lane)
+
+- **First full `TODO|FIXME|HACK` sweep** (src/ + scripts/ + deploy/) reconciled against TODO.md,
+  verified against the live tree per the stale-snapshot discipline. **Result: code and TODO.md
+  are in full sync — zero unknown/undocumented markers.** All 7 real markers map to tracked items
+  (MyPlusLeads edit policy, IDX product call, partner enforcement, automation wiring, freeze-lift
+  kit, Magnific disclosure, timezone policy). Audit table appended to TODO.md.
+- **Sweep gotcha (recorded in TODO.md — don't re-chase):** 22 of 29 grep hits are the task
+  workflow's `'TODO'` TaskStatus enum value, not debt. Future marker sweeps must exclude quoted
+  status-enum hits or they'll drown in campaign-processor/task-action false positives.
+- Mid-cycle merge absorbed the lane's interact-audit tab-test fix (navigation-tab false positive
+  — QA tooling hygiene). Parent tsc green. Suite lane unchanged 302/300.
+- Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
+  Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
