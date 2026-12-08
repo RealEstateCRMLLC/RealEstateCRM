@@ -8,7 +8,7 @@
  * to the standalone deep routes for bookmarks.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import RoutingRulesWidget from '@/components/RoutingRulesWidget';
@@ -251,9 +251,20 @@ export default function SettingsTabs({
     }
   }, [tabParam]);
 
+  // v0.67.135 — #310 mitigation (the long-queued startTransition fix finally lands).
+  // The branding-page interact audit caught an intermittent Minified React error #310
+  // ("rendered more hooks than during the previous render") at this exact spot: a SYNC
+  // setActive() fired alongside router.replace() gave the App Router two competing sync
+  // renders (client state flip + server-component transition), and under tab-exercise
+  // timing the second pass saw a different hook order. Batching both updates inside ONE
+  // transition makes React treat them as a single concurrent pass — the documented remedy
+  // for this App Router race. Measured: 1/3 isolated repros failed before this change.
+  const [, startTransition] = useTransition();
   const selectTab = (id: string) => {
-    setActive(id);
-    router.replace(`/dashboard/settings?tab=${encodeURIComponent(id)}`, { scroll: false });
+    startTransition(() => {
+      setActive(id);
+      router.replace(`/dashboard/settings?tab=${encodeURIComponent(id)}`, { scroll: false });
+    });
   };
 
   const current = TABS.find((t) => t.id === active) ?? TABS[0];

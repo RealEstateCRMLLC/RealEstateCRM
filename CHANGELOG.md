@@ -1,3 +1,24 @@
+## v0.67.135 (2026-12-08)
+
+### Verification lane: interact audit 65/66 → intermittent React #310 caught on branding page + its long-queued mitigation finally lands
+
+- **Interaction audit re-run via the headless-Edge recipe** (non-destructive modal/tab/search
+  exerciser across 66 routes): 65/66 clean. Tooling parity fix: `cdp-interact-audit.mjs` hardcoded
+  `:9222` while its console sibling honored `CDP_HTTP` — now both do, so the isolated-headless
+  recipe works for every auditor in the chain.
+- **The one dirty page is real:** `/dashboard/settings/branding` threw Minified React error **#310**
+  (hook-order violation) from a `useMemo` during tab exercise. Reproduced **1/3** isolated runs
+  (intermittent — a race, not a deterministic conditional-hook bug). Two tooling lessons with it:
+  (1) Git Bash path-mangles `/route` args into `C:/Program Files/Git/...` — three bogus "clean"
+  runs before `MSYS_NO_PATHCONV=1` exposed the real rate; (2) an interact-audit "clean" on a
+  mangled route is meaningless — tooling should refuse routes that don't start with `/` (TODO).
+- **The mitigation queued since the #310 diagnosis finally lands:** `SettingsTabs.selectTab` fired
+  a sync `setActive()` alongside `router.replace()` — two competing sync renders (client state
+  flip vs App Router server transition). Both updates now batch inside ONE `startTransition`, the
+  documented remedy for this App Router race class. Bug-fix class (freeze-exempt).
+  Verification: gates green pre-deploy; post-deploy branding re-sweep follows in this release's
+  spot-check.
+
 ## v0.67.134 (2026-12-08)
 
 ### Verification lane: full-surface CDP console re-sweep — 69/69 pages clean

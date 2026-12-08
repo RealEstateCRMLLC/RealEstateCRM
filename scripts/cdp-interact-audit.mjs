@@ -35,7 +35,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-const CDP = 'http://127.0.0.1:9222';
+// v0.67.135 parity: honor CDP_HTTP like cdp-console-audit.mjs so the isolated
+// headless-Edge recipe works here too (user-Edge :9222 is owner-gated; sweeps run
+// against a throwaway headless instance on a spare port and are torn down after).
+const CDP = process.env.CDP_HTTP || 'http://127.0.0.1:9222';
 const ORIGIN =
   (process.argv.find((a) => a.startsWith('--base=')) || '').split('=')[1] ||
   process.env.PROD_BASE_URL ||
