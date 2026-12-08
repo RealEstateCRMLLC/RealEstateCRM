@@ -10,7 +10,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import RoutingRulesWidget from '@/components/RoutingRulesWidget';
 import BrandingSettings from '@/components/settings/BrandingSettings';
 import TeamSettings from '@/components/settings/TeamSettings';
@@ -231,6 +231,7 @@ export default function SettingsTabs({
   voiceConfig,
 }: SettingsTabsProps) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const tabParam = searchParams.get('tab');
   const [active, setActive] = useState<string>(() => {
     if (tabParam && TABS.some((t) => t.id === tabParam)) return tabParam;
@@ -250,20 +251,21 @@ export default function SettingsTabs({
     }
   }, [tabParam]);
 
-  // v0.67.136 — root-cause fix for the intermittent Minified React #310 on this page.
-  // History: v0.67.135 tried the queued mitigation (batch setActive + router.replace in one
-  // startTransition) and MEASURED IT INEFFECTIVE — post-deploy spot-check still threw 3/6 runs
-  // vs 2/3 before. The real hazard is the router.replace itself: tab content is pure client
-  // state, yet replace() schedules a whole App Router server-page re-render, and that concurrent
-  // re-render interleaving is the known framework race behind #310 (every userland component on
-  // this path has a fixed hook shape — audited 2026-12-08). Next.js endorses the escape hatch:
-  // window.history.replaceState updates the URL with NO render pass at all. Deep links keep
-  // working (initial state reads `tabParam`); entry semantics are identical (replace, not push),
-  // so back/forward behavior is unchanged. The one-time effect below still syncs `active` from
-  // the URL on mount and does not loop (useSearchParams does not re-fire without a router render).
+  // v0.67.137 — REVERTED to the long-running baseline after two measured mitigation attempts.
+  // Timeline of honest measurements (interact-audit modals+tabs exercise, /dashboard/settings/branding):
+  //   baseline (sync setActive + router.replace):  ~33-50% of isolated runs throw React #310
+  //   v0.67.135 startTransition batching:          3/6 clean  — NEUTRAL, retracted
+  //   v0.67.136 history.replaceState (no render):  2/10 clean — WORSE, retracted (instant tab
+  //     flips raise collision odds against the modal exercise; signature stayed #310)
+  // Every userland component on this path has a fixed hook shape (audited 2026-12-08:
+  // SettingsTabs, BrandingSettings, CommandCenter + subs, DashboardHeaderActions), so the
+  // variable-hook render is the known App Router/React dispatcher race — not a code-conditional
+  // bug. Awaiting the framework patch; TODO.md tracks the `key={active}` panel-remount idea as
+  // the next untried lever. Keeping the baseline because it is the best-measured state AND the
+  // production-proven one (full sweeps: 65/66 and 69/69 clean, this race aside).
   const selectTab = (id: string) => {
     setActive(id);
-    window.history.replaceState(null, '', `/dashboard/settings?tab=${encodeURIComponent(id)}`);
+    router.replace(`/dashboard/settings?tab=${encodeURIComponent(id)}`, { scroll: false });
   };
 
   const current = TABS.find((t) => t.id === active) ?? TABS[0];

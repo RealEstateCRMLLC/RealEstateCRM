@@ -1,3 +1,24 @@
+## v0.67.137 (2026-12-08)
+
+### Second retraction: v0.67.136's `history.replaceState` made the #310 race WORSE — reverted to baseline
+
+- **Measured against production after deploy (the same ladder that caught v0.67.135):** 8 of 10
+  isolated branding repros threw #310 — vs ~33-50% at baseline. Same error signature (no new bug
+  class): instant tab flips simply raise collision odds against the modal/tab exercise. Claim
+  retracted; code reverted.
+- **Both userland mitigations are now measured and recorded** (startTransition = neutral 3/6;
+  replaceState = worse 2/10) in the code comment at `SettingsTabs.selectTab` and TODO.md, so no
+  future agent re-tries them. The race is the known App Router/React dispatcher class — every
+  userland component on the path has a fixed hook shape (audited hook-by-hook).
+- **State returned to the best-measured AND production-proven baseline** (sync `setActive` +
+  `router.replace`): full sweeps at this baseline were 65/66 and 69/69 clean with branding as the
+  sole known intermittent.
+- Next untried lever recorded in TODO: `key={active}` panel-remount to force clean fiber mounts
+  per tab switch. Framework-patch watch stays open.
+- **Process note (the real win of this episode):** the post-deploy measurement ladder — deploy,
+  then N-run repro against live prod before claiming a race fix — caught BOTH bad claims before
+  they hardened into changelog truth. Races demand rates, not vibes.
+
 ## v0.67.136 (2026-12-08)
 
 ### React #310 root-cause fix on the settings tabs — and an honest retraction of the v0.67.135 mitigation

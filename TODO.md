@@ -4,6 +4,16 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## Shipped — v0.67.121-123 (2026-12-08): code-quality sweep + deploy-gate self-heal
 
+- [ ] **P2 — React #310 intermittent on /dashboard/settings/branding (framework race, measured).**
+      Interact-audit modals+tabs exercise throws Minified React #310 at ~33-50% of isolated runs;
+      full-surface impact is 1 page (65/66, 69/69 sweeps clean otherwise). Two userland mitigations
+      TRIED AND MEASURED (see v0.67.135-137 CHANGELOG): startTransition batching = neutral (3/6
+      clean); history.replaceState no-render URL sync = WORSE (2/10 clean — instant tab flips raise
+      collision odds). All userland components on the path have fixed hook shapes (audited), so the
+      variable-hook render is the known App Router/React dispatcher race. **Next untried lever:**
+      `key={active}` on the tab-panel wrapper to force clean fiber mounts per tab (small, cheap).
+      Watch for the framework patch that closes the race upstream. Do NOT re-try the two measured
+      failures.
 - [x] **v0.67.123 deploy-gate self-recovery**: the recurring `:3105` stale-gate-server squatter now
       heals itself — `deploy/test-gate.sh` reclaims the port when (and only when) the squatter verifiably
       matches its own `next start -p <PORT>`, else still fails closed. Verified live (planted squatter
