@@ -1,3 +1,10 @@
+## v0.67.101 — Lint warnings ratchet enforced; "last soft gate" claim corrected (2026-12-07, pi lane)
+
+- **Lint gate finalized:** `--max-warnings 0` added to BOTH lint entry points (`deploy/deploy-all.sh` gate line + `package.json` `lint` script). This realizes the "next advisory ratchet" promised in the v0.67.84 gate comment. Baseline measured first: 0 errors / 0 warnings across 485 linted files, so the hardening costs nothing and blocks future warning drift. Lint has been a HARD gate since v0.67.84 — a prior cycle report calling it "the last soft gate" was stale; verified against live config this cycle.
+- **pi-lens advisory class retired:** `UniversalProvisioner.tsx` dropped its type-only `React` default import and moved both form submit handlers from deprecated `React.FormEvent` (types JSDoc points to `SubmitEvent`) to `SubmitEvent`. Lesson: when a deprecation advisory survives a form-of-use change (default import -> named type import), the TYPE itself is deprecated — read the @types JSDoc for the replacement before assuming the analyzer is wrong.
+- **eslint false-green check (do this whenever 0/0 looks too clean):** confirmed `npx eslint src --format json` actually lints 485 files — a bare `npx eslint .` empty output can also mean "matched nothing". Count files before trusting a green lint.
+- Deploy: v0.67.101 live, gate 302/302 (live production-mode suite), smoke-auth OK, isolation probe 6/6 HOLD.
+
 ## v0.67.97-100 — Gate-failure triage, 2nd parallel-lane collision, CHANGELOG-order lesson (2026-12-07, pi lane)
 
 - **Deploy gate failure triaged (v0.67.99 cycle):** the merged tip failed `tests/subapp-mounts.test.mts` ("apps/legacyleads/frontend/next.config.mjs must set basePath"). Root cause was NOT a code regression: the `apps/legacyleads` submodule working tree sat one commit behind its pinned gitlink (`fc6c6a5` < `ca90ab6`, the v0.67.95 basePath fix) — checkout drift in the shared working tree. `git submodule update apps/legacyleads` restored the pinned commit; mount suite 5/5. Lesson: when a mount/static test fails after a merge, check `git submodule status` vs the gitlink BEFORE suspecting code.
