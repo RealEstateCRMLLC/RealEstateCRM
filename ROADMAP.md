@@ -6,7 +6,7 @@
 
 Everything serves one milestone: **a signed, onboarded, paying pilot whose agents work in the product daily.**
 
-- [x] Product completeness (70 pages / 90 API routes / 17 sector packs / 16 languages / trust funnels)
+- [x] Product completeness (69 pages / 90 API routes / 17 sector packs / 16 languages / trust funnels) — counts measured via `git ls-files src/app/**/page.tsx` + `src/app/api/**/route.ts` (2026-12-08 truth sweep)
 - [x] API auth-surface hardening + IDOR sweeps (v0.67.1–47); tenant-zero dry run 29/29 green
 - [x] Demo kit + QA tooling (console audit 63/63, seed script, deploy orchestrator rebuilt)
 - [ ] **Signed pilot → first collected dollar** (owner chain: signature, Tier-1 keys, pricing ruling)

@@ -32,4 +32,4 @@ That is the entire product to the buyer. Everything else (17 sector packs, 16 la
 
 - A signed pilot whose agents work in it daily without prompting. ("Signed ≠ funded" — success is the first collected dollar, then renewal.)
 - A demo that survives contact with a cold stranger: one hook, five minutes, no architecture tour.
-- A repo where every claim in every doc is checkable, every test is tracked, and the console is clean (63/63 pages, audited per release).
+- A repo where every claim in every doc is checkable, every test is tracked, and the console is clean (69/69 pages, audited per release — page count measured via `git ls-files`, 2026-12-08 truth sweep).

@@ -1,5 +1,7 @@
 /**
- * Post-deploy live production probe for https://excellegacyrealtygroup.site (v0.66.2+)
+ * Post-deploy live production probe for https://excellegacyrealtygroup.site
+ * (version label is read from VERSION.md at runtime — never hardcode it here;
+ * the old "v0.66.2" banner went stale for 40+ releases before anyone noticed).
  * Verifies:
  *   1. Core routes (/, /universal, /trust-services, /trust-course, /auth/signin) return 200
  *      AND contain zero unapproved $199, $497, $997, $1,497, or INV-UB- SKU strings
@@ -9,6 +11,8 @@
  *   5. Auth & DB integrity: /api/auth/session, /api/listings (EXL-1001 preserved), /api/system/health
  *   6. Public submodule mounts: /leadg/login, /foreclosure/login, /aicrm, /leadcaller, /prototype/api/health
  */
+
+import { readFileSync } from "node:fs";
 
 const BASE = process.env.PROD_BASE_URL || "https://excellegacyrealtygroup.site";
 const FORBIDDEN_SKU_RE = /\$199|\$497|\$997|\$1,497|INV-UB-/;
@@ -156,7 +160,14 @@ async function main() {
     return "CP nav hrefs mount-prefixed (basePath intact)";
   });
 
-  console.log("ALL LIVE PRODUCTION CHECKS PASSED (v0.66.2)!");
+  // Version-truth banner: read the live label from VERSION.md so this probe
+  // can never print a stale hardcoded version again (it claimed v0.66.2 well
+  // past v0.67.100).
+  let verLabel = "unknown";
+  try {
+    verLabel = readFileSync(new URL("../VERSION.md", import.meta.url), "utf8").trim().split(/\s+/)[0];
+  } catch { /* banner-only fallback; do not fail the probe over it */ }
+  console.log(`ALL LIVE PRODUCTION CHECKS PASSED (v${verLabel})!`);
 }
 
 main().catch((err) => {

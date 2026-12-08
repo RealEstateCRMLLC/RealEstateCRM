@@ -1,3 +1,9 @@
+## v0.67.105 (2026-12-08)
+
+- **First real-world validation of `deploy/bump-version.mjs`:** the parallel lane pushed v0.67.104 to origin mid-cycle while this lane was at v0.67.103. The tool saw origin's floor and landed on v0.67.105 — the exact collision it was built to prevent (the old hand-bump would have produced a 4th same-number collision).
+- **Docs truth sweep (counts re-measured):** `ROADMAP.md` "70 pages" → **69 pages** (was drifting), `VISION.md` "63/63 pages" → **69/69** (stale since the portal/website surface growth). API routes re-verified at **90** (unchanged, claim already correct). Counts now cite their measurement method inline (`git ls-files src/app/**/page.tsx` + `src/app/api/**/route.ts`).
+- **`deploy/verify-live-prod.mjs` version-truth banner:** the success banner hardcoded "v0.66.2" for 40+ releases; it now reads `VERSION.md` at runtime (verified live: prints `v0.67.103` on the run before this bump). Also added the missing `node:fs` import — the first attempt printed `vunknown` because the catch swallowed a ReferenceError (lesson: a banner-only try/catch can hide a missing import; verify the banner text, not just the exit code).
+
 ## v0.67.103 (2026-12-08)
 
 - **Parallel-lane collision mitigation:** new `deploy/bump-version.mjs` makes every version bump origin-aware — next = max(local VERSION.md, local package.json, origin/main both) + 1, so the second lane to bump automatically lands above the first. Kills the 3-cycles-running collision class (v0.67.99 x2, v0.67.101 x2) that cost a merge + resolution each time. Offline fallback bumps from local only with a loud warning. Verified against the version-truth gate's own extraction (MD=PKG=LOG=0.67.103).
