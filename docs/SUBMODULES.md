@@ -7,16 +7,16 @@
 
 ## Inventory (8 submodules under `apps/`)
 
-| Path | Remote | Pinned commit | Role | Local port (start-all.bat) |
-|---|---|---|---|---|
-| `apps/leadg` | github.com/RealEstateCRMLLC/leadG.git | `29b3eff2` | LeadG lead-gen web (standalone Next) | 3001 |
-| `apps/foreclosureworkflow` | github.com/RealEstateCRMLLC/forclosureworkflow.git | `646ad345` | Foreclosure workflow wizard (start-3002.js) | 3002 |
-| `apps/contentplanner` | github.com/RealEstateCRMLLC/socialmediacontentplanner.git | `8671ba1f` | ContentCommand AI — nested monorepo (`apps/web` + `packages/api`) | 3003 (web), 3031 (api) |
-| `apps/media-workflow` | github.com/RealEstateCRMLLC/re-agent-workflow-media-1.git | `3e5603cd` | Media pipeline (buildings, headshots, virtual staging) | 3004 |
-| `apps/legacyleads` | github.com/RealEstateCRMLLC/LegacyLeads.git | `4bc2b8c3` | LegacyLeads frontend + backend (basePath `/legacyleads`) | 3005 (web), 3006 (api) |
-| `apps/aicrm` | github.com/RealEstateCRMLLC/aicrm.git | `ff4ee42e` | AI CRM (coach, truth-stamped ledger) | 3007 |
-| `apps/leadcaller` | github.com/RealEstateCRMLLC/realestateleadcaller.git | `a4290a45` | Lead caller service | 3008 |
-| `apps/prototype` | github.com/RealEstateCRMLLC/realestateprototype.git | `1e760fd2` | Prototype API | 3009 |
+| Path                       | Remote                                                    | Pinned commit | Role                                                              | Local port (start-all.bat) |
+| -------------------------- | --------------------------------------------------------- | ------------- | ----------------------------------------------------------------- | -------------------------- |
+| `apps/leadg`               | github.com/RealEstateCRMLLC/leadG.git                     | `29b3eff2`    | LeadG lead-gen web (standalone Next)                              | 3001                       |
+| `apps/foreclosureworkflow` | github.com/RealEstateCRMLLC/forclosureworkflow.git        | `646ad345`    | Foreclosure workflow wizard (start-3002.js)                       | 3002                       |
+| `apps/contentplanner`      | github.com/RealEstateCRMLLC/socialmediacontentplanner.git | `8671ba1f`    | ContentCommand AI — nested monorepo (`apps/web` + `packages/api`) | 3003 (web), 3031 (api)     |
+| `apps/media-workflow`      | github.com/RealEstateCRMLLC/re-agent-workflow-media-1.git | `3e5603cd`    | Media pipeline (buildings, headshots, virtual staging)            | 3004                       |
+| `apps/legacyleads`         | github.com/RealEstateCRMLLC/LegacyLeads.git               | `4bc2b8c3`    | LegacyLeads frontend + backend (basePath `/legacyleads`)          | 3005 (web), 3006 (api)     |
+| `apps/aicrm`               | github.com/RealEstateCRMLLC/aicrm.git                     | `ff4ee42e`    | AI CRM (coach, truth-stamped ledger)                              | 3007                       |
+| `apps/leadcaller`          | github.com/RealEstateCRMLLC/realestateleadcaller.git      | `a4290a45`    | Lead caller service                                               | 3008                       |
+| `apps/prototype`           | github.com/RealEstateCRMLLC/realestateprototype.git       | `1e760fd2`    | Prototype API                                                     | 3009                       |
 
 Main app (not a submodule): the Next.js CRM at repo root — local 3000, prod behind
 `excellegacyrealtygroup.site` (PM2 `excellegacyrealtygroup`). `scripts/live-audio-server.mjs` runs
@@ -36,11 +36,11 @@ on 8090/8091 (WebSocket voice waveform).
 
 ## Deploy targets (Hetzner, PM2)
 
-| Service | Notes |
-|---|---|
-| `excellegacyrealtygroup` | main CRM — deploy/deploy-all.sh orchestrates version-truth → gates → ship → smokes → isolation probe |
-| `contentplanner`, `contentplanner-api` | CP web (standalone `server.js`) + CP API |
-| `leadg`, `angelagent`, `aicrm`, … | the ~12-service fleet reported by `/api/system/health` (11/12 up; live-audio WS degraded while Redis is unprovisioned) |
+| Service                                | Notes                                                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `excellegacyrealtygroup`               | main CRM — deploy/deploy-all.sh orchestrates version-truth → gates → ship → smokes → isolation probe                   |
+| `contentplanner`, `contentplanner-api` | CP web (standalone `server.js`) + CP API                                                                               |
+| `leadg`, `angelagent`, `aicrm`, …      | the ~12-service fleet reported by `/api/system/health` (11/12 up; live-audio WS degraded while Redis is unprovisioned) |
 
 ## Maintenance loop (keep this file honest)
 

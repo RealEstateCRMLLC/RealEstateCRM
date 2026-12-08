@@ -1,3 +1,27 @@
+## v0.67.126 (2026-12-08)
+
+### P1 honest-UI repair: the bulk-actions toolbar was LYING + LeadTableClient dead-tail retired (33 → 0)
+
+- **The lie (production, live):** the leads-table selection toolbar's four buttons (👤 Assign,
+  🏷️ Tags, 🤖 Smart Plan, 🗑️ Delete) all fed a simulation — a 1.5s timer then a green
+  "Successfully triggered!" toast with NO backend call. Bulk delete told users leads were deleted
+  when nothing happened. (Bonus drift: the 'Enroll Smart Plan' button sent a label that matched no
+  branch — even the fake modal path couldn't trigger.) This is the exact false-green class the
+  campaign abolished (v0.67.106); fixed to honest per-action disclosures that say what the action
+  WOULD do and where it is tracked.
+- **Why not wire the real thing:** complete orphaned implementations existed (real server actions:
+  `bulkAssignLeadAction`, `bulkUpdateLeadTagsAction`, `bulkEnrollLeadsInCampaignAction`,
+  `addLeadsToSegmentBulkAction` — handlers + panel state disconnected by a UI refactor), but picker
+  UI is feature work and the owner's feature freeze holds. The full wiring kit is preserved in git
+  history (pre-v0.67.126) and tracked in TODO.md for the freeze lift.
+- **Dead-declaration tail (P2) — LeadTableClient.tsx done: 33 → 0** across two careful passes
+  (dead handlers/panels first, then the imports/setters their excision orphaned). Measured total tail
+  is **100** across ~30 files (the "~80" in TODO was an estimate — corrected); ~67 remain elsewhere.
+  Standard `tsc --noEmit` stays exit 0 and eslint is clean on the file.
+- **Executive-protocol sweep (all 8 submodules this time):** `apps/legacyleads`' stray `origin`-named
+  branch (refspec artifact) holds the tested pin line — remote main already contains it (`0 0`
+  identity), so nothing to merge. All 8 submodules reconciled.
+
 ## v0.67.124 (2026-12-08)
 
 ### Executive protocol catch: aicrm work line absorbed + three structural maps consolidated to one
@@ -17,6 +41,7 @@
   2026-11-12 (v0.63.7) snapshots with long-stale SHAs (actively dangerous — a reader could trust a
   wrong pin). Both are now redirect stubs; `docs/SUBMODULES.md` is the single canonical map
   (SHA column refreshed, provenance preserved, aicrm pin updated to `ff4ee42e`).
+
 ## v0.67.123 (2026-12-08)
 
 ### Deploy-gate self-recovery — the recurring `:3105` squatter now heals itself
@@ -24,7 +49,7 @@
 `deploy/test-gate.sh` gained a strictly-verified reclaim step ahead of its fail-closed port check.
 The stale-gate-server squatter kept coming back (a hard-killed run orphans its `next start -p 3105`
 child, which holds the port and fails every later deploy with EADDRINUSE-that-looked-like-env-bug;
-v0.67.115 only *detected* it and made a human kill it by hand — hit again on 2026-12-08 as PID 48520).
+v0.67.115 only _detected_ it and made a human kill it by hand — hit again on 2026-12-08 as PID 48520).
 Now the gate reclaims the port automatically, but **only** when the squatter's command line verifiably
 matches this gate's own `next start -p <PORT>`; anything else on the port is unknown and still fails
 closed (never kills a process it can't identify as its own). Verified by planting a live

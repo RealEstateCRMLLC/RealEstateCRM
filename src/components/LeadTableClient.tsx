@@ -8,9 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 import AddLeadModal from './AddLeadModal';
-import { bulkEnrollLeadsInCampaignAction } from '@/lib/actions/campaign';
-import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, bulkUpdateLeadTagsAction, bulkAssignLeadAction, importLeadsBulkAction } from '@/lib/actions/lead';
-import { addLeadsToSegmentBulkAction } from '@/lib/actions/segment';
+import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, importLeadsBulkAction } from '@/lib/actions/lead';
 
 type LeadRow = {
   id: string;
@@ -42,7 +40,6 @@ function LeadQuickMenu({
   lead,
   users,
   campaigns,
-  workspaces,
   onRefresh,
   triggerMode = 'more',
 }: {
@@ -53,7 +50,6 @@ function LeadQuickMenu({
   onRefresh: () => void;
   triggerMode?: 'more' | 'tag';
 }) {
-  const [dataLoading, setDataLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<'main' | 'assign' | 'tags' | 'smartplan' | 'ai'>(
     triggerMode === 'tag' ? 'tags' : 'main',
@@ -492,9 +488,6 @@ function LeadQuickMenu({
 
 export function LeadTableClient({
   initialLeads,
-  totalCount: serverTotalCount,
-  currentPage: serverCurrentPage,
-  pageSize: serverPageSize,
   workspaces,
   users,
   segments = [],
@@ -521,7 +514,7 @@ export function LeadTableClient({
   const [customViews, setCustomViews] = useState<{ name: string; filters: any }[]>([]);
   const [activeStatus, setActiveStatus] = useState('ALL');
   const [ownerMode, setOwnerMode] = useState('ALL'); // 'ALL' | 'COMPANY' | 'PRIVATE'
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery] = useState('');
 
   // All Filters Sidebar States
   const [showFiltersSidebar, setShowFiltersSidebar] = useState(false);
@@ -555,7 +548,7 @@ export function LeadTableClient({
 
   // Client-side pagination state overrides
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   // Load custom views on mount
   useEffect(() => {
@@ -716,11 +709,6 @@ export function LeadTableClient({
   };
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [activeWorkspace, setActiveWorkspace] = useState('');
-  const [activeAssignee, setActiveAssignee] = useState('');
-  const [activeCampaign, setActiveCampaign] = useState('');
-  const [activeSegment, setActiveSegment] = useState('');
 
   // Restore and save page limit (pageSize) in localStorage to preserve selection on back navigation
   useEffect(() => {
@@ -1104,17 +1092,9 @@ export function LeadTableClient({
     setSelectedIds(newSet);
   };
 
-  const handlePageSizeChange = (newSize: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('limit', String(newSize));
-    params.set('page', '1');
-    router.push(`?${params.toString()}`);
-  };
-
   // Select-all-pages mode
-  const [selectAllMode, setSelectAllMode] = useState(false);
+  const [, setSelectAllMode] = useState(false);
   const [showPageSizeMenu, setShowPageSizeMenu] = useState(false);
-  const [customPageSize, setCustomPageSize] = useState('');
   const pageSizeMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1128,17 +1108,8 @@ export function LeadTableClient({
     return () => document.removeEventListener('mousedown', handler);
   }, [showPageSizeMenu]);
 
-  const [showWorkflowModal, setShowWorkflowModal] = useState(false);
-  const [showSegmentModal, setShowSegmentModal] = useState(false);
-  const [showCampaignModal, setShowCampaignModal] = useState(false);
-
   // Lofty-style toolbar More dropdown state
   const [showMoreMenu, setShowMoreMenu] = useState(false);
-  const [showBulkAssignPanel, setShowBulkAssignPanel] = useState(false);
-  const [showBulkTagPanel, setShowBulkTagPanel] = useState(false);
-  const [bulkTagInput, setBulkTagInput] = useState('');
-  const [isBulkTagSaving, setIsBulkTagSaving] = useState(false);
-  const [isBulkAssigning, setIsBulkAssigning] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1152,166 +1123,32 @@ export function LeadTableClient({
     return () => document.removeEventListener('mousedown', handler);
   }, [showMoreMenu]);
 
-  const handleBulkAssign = async (userId: string | null) => {
-    if (selectedIds.size === 0) {
-      toast.error('Select at least one lead.');
-      return;
-    }
-
-    // When selectAllMode is active, apply to all filtered leads (across pages)
-    const ids = selectAllMode ? displayLeads.map((l) => l.id) : Array.from(selectedIds);
-
-    setIsBulkAssigning(true);
-    const res = await bulkAssignLeadAction(ids, userId);
-    setIsBulkAssigning(false);
-
-    if (res.error) {
-      toast.error(res.error);
-    } else {
-      toast.success(`Assigned ${ids.length} lead(s).`);
-      setShowBulkAssignPanel(false);
-      setSelectedIds(new Set());
-      setSelectAllMode(false);
-      router.refresh();
-    }
-  };
-
-  const handleBulkChangeTags = async () => {
-    if (selectedIds.size === 0) {
-      toast.error('Select at least one lead.');
-      return;
-    }
-
-    // When selectAllMode is active, apply to all filtered leads (across pages)
-    const ids = selectAllMode ? displayLeads.map((l) => l.id) : Array.from(selectedIds);
-
-    setIsBulkTagSaving(true);
-    const res = await bulkUpdateLeadTagsAction(ids, bulkTagInput);
-    setIsBulkTagSaving(false);
-
-    if (res.error) {
-      toast.error(res.error);
-    } else {
-      toast.success(`Tags updated for ${ids.length} lead(s).`);
-      setShowBulkTagPanel(false);
-      setBulkTagInput('');
-      setSelectedIds(new Set());
-      setSelectAllMode(false);
-      router.refresh();
-    }
-  };
-
-  const handleEnrollCampaignBulk = async (campaignId: string) => {
-    try {
-      const ids = Array.from(selectedIds);
-      const res = await bulkEnrollLeadsInCampaignAction(ids, campaignId);
-      if (res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success(`Successfully enrolled ${ids.length} leads in the Smart Plan.`);
-        setSelectedIds(new Set());
-        setShowCampaignModal(false);
-        router.refresh();
-      }
-    } catch (err) {
-      toast.error('Failed to bulk enroll in campaign.');
-    }
-  };
-
-  const startWorkflow = (path: string) => {
-    if (selectedIds.size !== 1) {
-      toast.error('Please select exactly ONE lead to start a workflow.');
-      setShowWorkflowModal(false);
-      return;
-    }
-    const leadId = Array.from(selectedIds)[0];
-    router.push(`${path}?leadId=${leadId}`);
-  };
-
-  const handleAddToSegment = async (segmentId: string) => {
-    try {
-      const ids = Array.from(selectedIds);
-      const res = await addLeadsToSegmentBulkAction(ids, segmentId);
-      if (res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success(`Successfully added ${ids.length} leads to the segment.`);
-        setSelectedIds(new Set());
-        setShowSegmentModal(false);
-        router.refresh();
-      }
-    } catch (err) {
-      toast.error('Failed to add leads to segment.');
-    }
-  };
-
+  // v0.67.125 honest-UI repair. This toolbar previously FAKED every bulk
+  // action: a 1.5s timer, then a green "Successfully triggered!" toast with NO
+  // backend call (and the 'Enroll Smart Plan' button didn't even match the
+  // 'Add to Smart Plan' branch it was meant to hit). That is the exact
+  // false-green anti-pattern this campaign abolished (v0.67.106 class).
+  // WHY not wire the real handlers instead: bulk assign/tags/campaign-enroll
+  // existed as orphaned implementations (real server actions: bulkAssignLeadAction,
+  // bulkUpdateLeadTagsAction, bulkEnrollLeadsInCampaignAction, addLeadsToSegmentBulkAction)
+  // lost in a UI refactor, but wiring picker UI is FEATURE WORK and the
+  // feature freeze (owner decision, multi-model consensus) is still on. The
+  // full wiring kit (handlers + panel state + props) is preserved in git
+  // history before this commit and tracked in TODO.md for the freeze lift.
+  // Until then every bulk action says plainly what it WOULD do.
   const bulkAction = async (action: string) => {
-    if (action === 'Add to Workflow') {
-      if (selectedIds.size !== 1) {
-        toast.error('Workflows require exactly 1 lead to be selected.');
-        return;
-      }
-      setShowWorkflowModal(true);
-      return;
-    }
-
-    if (action === 'Add to Segment') {
-      if (selectedIds.size === 0) {
-        toast.error('Select at least one lead first.');
-        return;
-      }
-      setShowSegmentModal(true);
-      return;
-    }
-
-    if (action === 'Add to Smart Plan') {
-      if (selectedIds.size === 0) {
-        toast.error('Select at least one lead first.');
-        return;
-      }
-      setShowCampaignModal(true);
-      return;
-    }
-
-    if (selectedIds.size === 0) {
-      toast.error('Select at least one lead first.');
-      return;
-    }
-
-    // Simulate backend processing
-    const promise = new Promise((resolve) => setTimeout(resolve, 1500));
-
-    toast.promise(promise, {
-      loading: `Executing ${action} for ${selectedIds.size} leads...`,
-      success: `Successfully triggered ${action}!`,
-      error: `Failed to execute ${action}.`,
+    const would: Record<string, string> = {
+      Assign: 'assign the selected leads to a team member',
+      Tags: 'bulk-edit tags on the selected leads',
+      'Enroll Smart Plan': 'enroll the selected leads in a Smart Plan',
+      'Add to Workflow': 'start a workflow for exactly one selected lead',
+      'Add to Segment': 'add the selected leads to a segment',
+      'Add to Smart Plan': 'enroll the selected leads in a Smart Plan',
+      Delete: 'bulk-delete the selected leads',
+    };
+    toast(`Bulk ${action} is not connected yet — it would ${would[action] ?? action} (${selectedIds.size} selected). Tracked in TODO.md; your selection is untouched.`, {
+      icon: 'ℹ️',
     });
-
-    await promise;
-    setSelectedIds(new Set());
-  };
-
-  const handleImportFromQueue = async () => {
-    setIsSyncing(true);
-    try {
-      const res = await fetch('/api/sync-queue', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'syncToCrm' }),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        toast.success(`Successfully imported ${data.syncedCount} leads from the queue.`);
-      } else {
-        toast.error(data.error || 'Failed to import from queue.');
-      }
-      router.refresh();
-    } catch (err) {
-      toast.error('Network error during sync.');
-    } finally {
-      setIsSyncing(false);
-    }
   };
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
