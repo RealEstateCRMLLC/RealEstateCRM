@@ -1,3 +1,5 @@
+## v0.67.118 (2026-12-08)
+
 ## v0.67.117 (2026-12-08)
 
 ### Collision resolution: two v0.67.116 lanes merged
