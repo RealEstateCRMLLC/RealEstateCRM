@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
-import { SITE_URL } from '@/lib/site-url';
+import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 // Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
 import { fmtDate } from '@/lib/format-display';
 import Link from 'next/link';
@@ -26,7 +26,7 @@ export async function generateMetadata({
     title,
     description: `Market news and updates from ${tenantSite.title}.`,
     alternates: { canonical: url },
-    openGraph: { title, description: `Market news and updates from ${tenantSite.title}.`, type: 'website', url },
+    openGraph: { title, description: `Market news and updates from ${tenantSite.title}.`, type: 'website', url, images: [DEFAULT_OG_IMAGE] },
   };
 }
 

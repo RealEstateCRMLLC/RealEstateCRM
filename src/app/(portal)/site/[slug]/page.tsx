@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
 import { getAgentSeat } from '@/lib/agent-seats';
-import { SITE_URL } from '@/lib/site-url';
+import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import LandingPagePortalClient from '@/components/websites/LandingPagePortalClient';
 import ShareWidget from '@/components/ShareWidget';
 
@@ -33,11 +33,13 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
         description: `Connect directly with ${seat.name} (${seat.role}).`,
         type: 'website',
         url,
+        images: [DEFAULT_OG_IMAGE],
       },
       twitter: {
         card: 'summary_large_image',
         title,
         description: `Connect directly with ${seat.name} (${seat.role}).`,
+        images: [DEFAULT_OG_IMAGE],
       },
     };
   }
@@ -56,6 +58,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       description: 'Excel Legacy Realty Group - ' + landingPage.title,
       type: 'website',
       url: landingUrl,
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
