@@ -1,3 +1,23 @@
+## v0.67.129 (2026-12-08)
+
+### P2 dead-declaration burn-down pass 2: 50 → 31 (semantic orphans classified; phantom lens blocker settled)
+
+- **19 declarations retired** across 17 API routes (line-targeted destructures/consts — dead
+  `workspaceId`/`context`/`category`/`radius`/`metric`/`refreshToken`/`agentId`/`type` bindings,
+  keeping every auth side effect intact) + **canva's 2 semantic orphans**:
+  - `CANVA_BRAND_ID` — a dead env fallback (`CANVA_BRAND_KIT_ID`) superseded by the newer
+    Activity-record brand-kit loader; removed (env var left harmless for when brand-kit linking
+    gets wired post-freeze).
+  - `buildCanvaDeepLink(..., outputFormat?)` — a vestigial parameter callers passed but the body
+    ignored; param + call site cleaned. The response payload's real `outputFormat` field is intact.
+- **Phantom blocker settled with evidence:** pi-lens flagged `checkAuditAccess` in
+  `src/app/api/audit/route.ts` as "ignoring its policy parameter" — `git grep` proves the symbol
+  (and `allowedActions`, and even `policy`) does not exist anywhere in the tracked tree. The finding
+  was mis-mapped from another revision; recorded so the next agent doesn't chase it.
+- Remaining tail: **31**. The three UI orphans (AIChat `isVoiceMode`, AICreatorTab `isSaving`/
+  `customBodyScripts`, DealDetailLayoutClient `handlePostGeneralNote`) + misc component bindings are
+  the final batch — each needs the wiring-kit classification before removal.
+
 ## v0.67.128 (2026-12-08)
 
 ### P2 dead-declaration burn-down pass 1: 67 → 50 (mechanical classes cleared; one real-bug suspect exonerated)

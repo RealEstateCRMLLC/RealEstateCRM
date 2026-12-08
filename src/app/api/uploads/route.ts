@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { fileName, contentType, leadId, contactId, workspaceId, category } = body;
+  const { fileName, contentType, leadId, contactId, category } = body;
 
   if (!fileName || !contentType) {
     return NextResponse.json({ error: 'fileName and contentType required' }, { status: 400 });

@@ -43,8 +43,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ portal: { title: portal.title, contactName: portal.contact.firstName }, listings });
   }
 
-  const workspaceId = searchParams.get('workspaceId');
-  let access;
+    let access;
   try {
     access = await requireAccess();
   } catch (e) {

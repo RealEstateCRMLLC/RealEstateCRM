@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { leadId, workspaceId } = body;
+  const { leadId } = body;
 
   if (!leadId) {
     return NextResponse.json({ error: 'leadId required' }, { status: 400 });

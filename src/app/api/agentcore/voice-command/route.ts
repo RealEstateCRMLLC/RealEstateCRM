@@ -114,7 +114,7 @@ function parseCommand(command: string): ParsedCommand {
   return { action: 'UNKNOWN', target: 'unknown', filter: {}, message: command, confidence: 0.3 };
 }
 
-async function executeCommand(parsed: ParsedCommand, workspaceId: string, userId?: string) {
+async function executeCommand(parsed: ParsedCommand, workspaceId: string, _userId?: string) {
   switch (parsed.action) {
     case 'SEND_SMS': {
       const where: any = { workspaceId };

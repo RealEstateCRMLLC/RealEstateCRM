@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
-  const { entityType, entityId, action, changes, userId, workspaceId } = body;
+  const { entityType, entityId, action, changes, userId } = body;
 
   if (!entityType || !action) {
     return NextResponse.json({ error: 'entityType and action required' }, { status: 400 });
