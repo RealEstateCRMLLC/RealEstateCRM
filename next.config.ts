@@ -20,6 +20,40 @@ const nextConfig: NextConfig = {
   // Keep submodule apps out of the main bundle — they are independent
   // projects mounted as git submodules, not Next.js route groups.
   outputFileTracingRoot: path.join(__dirname),
+  // v0.67.138 — React #310 trigger-B fix (cross-lane E2E, 2026-12-08).
+  // The #310 storm on dashboard pages traced to legacy SERVER-SIDE redirect() stubs:
+  // 15 pages (settings/*, chat, marketing/text-codes, reporting/analytics,
+  // websites/builder, workflows/*) were thin route files whose only job was
+  // redirect(...). A server redirect() renders through the App Router transition
+  // path and re-triggers the known React dispatcher race (#310) on the landing
+  // page — measured 3/3 crashes on settings/team + chat. Direct ?tab= URLs were
+  // clean (A/B isolated with scripts/cdp-probe-tab.mjs).
+  // HTTP-level redirects fire BEFORE any React render, so the crash path is gone
+  // by construction. The stub pages stay on disk as unreachable fallbacks
+  // (nondestructive). Wizard stubs (/dashboard/workflows/*) previously preserved
+  // leadId/dealId/sessionId/recordId/listingId via workflowTabHref(); Next's
+  // redirects() pass request query strings through, so behavior is identical —
+  // verified post-deploy with cdp-probe-tab.mjs (param-retention assertion).
+  async redirects() {
+    const settingsTabs = ['ai-memory', 'ai-models', 'branding', 'email', 'integrations', 'mcp', 'team', 'voice'];
+    const wizardSlugs = ['foreclosure-intake', 'listing-entry', 'marketing-media', 'offer-draft'];
+    return [
+      { source: '/dashboard/chat', destination: '/dashboard/inbox', permanent: false },
+      { source: '/dashboard/marketing/text-codes', destination: '/dashboard/marketing?tab=text-codes', permanent: false },
+      { source: '/dashboard/reporting/analytics', destination: '/dashboard/reporting', permanent: false },
+      { source: '/dashboard/websites/builder', destination: '/dashboard/websites', permanent: false },
+      ...settingsTabs.map((t) => ({
+        source: `/dashboard/settings/${t}`,
+        destination: `/dashboard/settings?tab=${t}`,
+        permanent: false,
+      })),
+      ...wizardSlugs.map((s) => ({
+        source: `/dashboard/workflows/${s}`,
+        destination: `/dashboard/workflows?tab=${s}`,
+        permanent: false,
+      })),
+    ];
+  },
 };
 
 export default nextConfig;

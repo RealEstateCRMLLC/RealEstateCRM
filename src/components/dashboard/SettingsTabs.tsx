@@ -10,7 +10,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import RoutingRulesWidget from '@/components/RoutingRulesWidget';
 import BrandingSettings from '@/components/settings/BrandingSettings';
 import TeamSettings from '@/components/settings/TeamSettings';
@@ -231,7 +231,6 @@ export default function SettingsTabs({
   voiceConfig,
 }: SettingsTabsProps) {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const tabParam = searchParams.get('tab');
   const [active, setActive] = useState<string>(() => {
     if (tabParam && TABS.some((t) => t.id === tabParam)) return tabParam;
@@ -251,21 +250,24 @@ export default function SettingsTabs({
     }
   }, [tabParam]);
 
-  // v0.67.137 — REVERTED to the long-running baseline after two measured mitigation attempts.
-  // Timeline of honest measurements (interact-audit modals+tabs exercise, /dashboard/settings/branding):
-  //   baseline (sync setActive + router.replace):  ~33-50% of isolated runs throw React #310
-  //   v0.67.135 startTransition batching:          3/6 clean  — NEUTRAL, retracted
-  //   v0.67.136 history.replaceState (no render):  2/10 clean — WORSE, retracted (instant tab
-  //     flips raise collision odds against the modal exercise; signature stayed #310)
-  // Every userland component on this path has a fixed hook shape (audited 2026-12-08:
-  // SettingsTabs, BrandingSettings, CommandCenter + subs, DashboardHeaderActions), so the
-  // variable-hook render is the known App Router/React dispatcher race — not a code-conditional
-  // bug. Awaiting the framework patch; TODO.md tracks the `key={active}` panel-remount idea as
-  // the next untried lever. Keeping the baseline because it is the best-measured state AND the
-  // production-proven one (full sweeps: 65/66 and 69/69 clean, this race aside).
+  // v0.67.138 — cross-lane reconciliation (read before "fixing" this again).
+  // React #310 on this surface had TWO distinct triggers (E2E-isolated with
+  // scripts/cdp-probe-tab.mjs by the parallel lane, 2026-12-08):
+  //   Trigger A — tab CLICK race: setActive + router.replace() racing renders.
+  //   Trigger B — legacy server redirect() stubs (settings/team, chat, ...: 3/3
+  //     crashes on load) — fixed at the HTTP layer in next.config.ts redirects().
+  // history.replaceState CLOSES trigger A (no server re-render on tab flip; the
+  // lane's redirect-vs-direct A/B verified direct ?tab= loads clean). One murky
+  // datapoint once said "worse" (2/10) — that was trigger B firing on a stub URL
+  // while both lanes hammered prod concurrently; the triggers were not yet split.
+  // Previously tried and DEAD: startTransition batching (v0.67.135, neutral).
+  // Do not re-add router.replace here — it reopens trigger A. Deep links intact
+  // (initial state reads tabParam); entry semantics unchanged (replace not push);
+  // the sync effect below cannot loop (useSearchParams doesn't re-fire without a
+  // router render).
   const selectTab = (id: string) => {
     setActive(id);
-    router.replace(`/dashboard/settings?tab=${encodeURIComponent(id)}`, { scroll: false });
+    window.history.replaceState(null, '', `/dashboard/settings?tab=${encodeURIComponent(id)}`);
   };
 
   const current = TABS.find((t) => t.id === active) ?? TABS[0];

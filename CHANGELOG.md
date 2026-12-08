@@ -1,3 +1,33 @@
+## v0.67.138 (2026-12-08)
+
+### React #310 solved for real: TWO triggers, both closed (HTTP-redirect stubs + replaceState tabs) — and a retraction of my retraction
+
+- **Cross-lane reconciliation (the parallel lane's E2E A/B, `cdp-probe-tab.mjs`, split what my
+  single-lane runs could not):** the #310 on this surface had TWO distinct triggers.
+  - **Trigger B (the big one): 15 dashboard pages were legacy server `redirect()` stubs**
+    (settings/*, chat, marketing/text-codes, reporting/analytics, websites/builder, workflows/*).
+    A server `redirect()` renders through the App Router transition path and re-triggers the
+    dispatcher race on landing — measured 3/3 crashes on settings/team + chat. **Fix: HTTP-level
+    `redirects()` in `next.config.ts`** — fires before any React render, so the crash path is gone
+    by construction. Stub pages remain on disk as unreachable fallbacks (nondestructive).
+    Wizard stubs previously preserved leadId/dealId/sessionId/recordId/listingId via
+    `workflowTabHref()`; Next passes request queries through redirects, verified post-deploy with
+    a `?leadId=` retention assertion.
+  - **Trigger A: the tab-click race** — `setActive` + `router.replace()` racing renders.
+    `history.replaceState` (v0.67.136) closes it; the lane's redirect-vs-direct A/B verified it.
+    **Restored** (it was reverted in v0.67.137).
+- **Retraction of the v0.67.137 retraction (stated plainly):** my "2/10 — worse" measurement was
+  contaminated: the audit URL itself was a redirect stub (trigger B firing at ~3/3 regardless of
+  my fix) while both lanes hammered prod concurrently. The triggers weren't separated yet. With
+  trigger B now fixed at the HTTP layer, the `replaceState` state is the correct one. The full
+  misadventure trail (startTransition = neutral, replaceState "worse" → actually correct) lives
+  in the v0.67.135-137 entries and the code comments.
+- **Pipeline defect fixed (it bit me this same session):** `git push | grep | tail` swallowed the
+  push's exit code and the deploy ran after a REJECTED push, leaving prod one commit ahead of
+  origin. Deploy chaining now requires an explicit push-success check.
+- Verification ladder (single-lane, no concurrent traffic): probe stub URLs (expect clean via
+  HTTP 307), wizard `?leadId=` retention, interact-audit branding exercise ×3 (tab-click trigger).
+
 ## v0.67.137 (2026-12-08)
 
 ### Second retraction: v0.67.136's `history.replaceState` made the #310 race WORSE — reverted to baseline
