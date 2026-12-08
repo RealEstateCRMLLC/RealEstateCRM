@@ -19,6 +19,14 @@
 # /tmp/deploy-<app>.tar.gz (main = /tmp/deploy-v3.tar.gz).
 set -euo pipefail
 
+# v0.67.120: keep the workstation responsive. Priority is inherited on Windows,
+# so dropping THIS shell to BelowNormal throttles every heavyweight child it
+# spawns (next build, the live test suite, smokes) in one shot — matching
+# start-all.bat, which already launches the 12 local services at /belownormal.
+# Fail-open: priority is comfort, not correctness — never block a deploy on it.
+# ($$ expands to this script's bash PID before PowerShell sees the command.)
+powershell -NoProfile -Command "try { (Get-Process -Id $$).PriorityClass = 'BelowNormal' } catch {}" 2>/dev/null || true
+
 SCOPE="${1:-main}"
 HOST="hetzner"
 MAIN_TARBALL="deploy-v3.tar.gz"

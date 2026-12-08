@@ -11,8 +11,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       rewrite, no redirect ever emitted) + conf.d port map. Dry-run F3 pin: slashed forms never 308
       (43/43). Reproduced in Edge, verified fixed with cache on. Repo nginx script reconciled to
       live truth (it still had pre-v0.67.95 strip-forms + a broken idempotency grep).
-- [x] /universal add-on count made an explicit relationship (v0.67.99): "N of M compatible" heading
-      + "full catalog (M)" label + source pin (prettier-resilient squash matching). The 5-vs-8
+- [x] /universal add-on count made an explicit relationship (v0.67.99): "N of M compatible" heading + "full catalog (M)" label + source pin (prettier-resilient squash matching). The 5-vs-8
       presentation drift is gone; Bobbi's "(6COMPATIBLE)" was a DOM-extraction artifact (text
       extraction ate the JSX boundary — same class as fromtest.; settle renders via textContent).
 - [x] MCP payload pass promoted to `scripts/mcp-payload-pass.mjs` (9/9 live: envelope, schemas,
@@ -24,7 +23,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       SITE_URL helper; per-post/tenant titles replace the root layout's generic tags. Source-pinned
       (tests/seo-metadata.test.mts, prettier-resilient). The old "OG/canonical metadata dedupe"
       note was a mis-description — live measurement showed the tags were MISSING entirely, not duplicated.
-- [ ] Main-app root routes (/site/*, /dashboard, /portal) still emit the trailing-slash 308 —
+- [ ] Main-app root routes (/site/\*, /dashboard, /portal) still emit the trailing-slash 308 —
       BENIGN BY CONSTRUCTION (one-directional: Next never slash-adds, so no loop can form; the
       mount loop needed the old nginx slash-add for its reverse direction). Extend the transparency
       regex to main-app paths only if a reverse redirect ever appears; keep blast radius small pre-pilot.
@@ -68,7 +67,6 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       still expects 200 on that path while the wall is disarmed).
 - [ ] Config notices (owner key queue, no code): /legacyleads map shows "Map Interface Offline —
       Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN" (token unset in prod — Tier-1 provider key item).
-
 
 ## Shipped — type-debt campaign (v0.67.79–82) + build gate (v0.67.83)
 
@@ -213,7 +211,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [x] **RETIRED**: `typescript.ignoreBuildErrors` is `false` (flipped v0.67.83) and `npx tsc --noEmit`
       now exits **clean (exit 0, zero errors)** as of 2026-12-08 — the whole 42-error distribution
       (image-workflow.tsx 16, api/imports 5, lib/actions/imports 2, LeadTableClient 2, voice.ts 1,
-      workflow-screen 1, BrandingSettings 1, _archive/LeadQuickActions 1, + the api/agentcore and
+      workflow-screen 1, BrandingSettings 1, \_archive/LeadQuickActions 1, + the api/agentcore and
       api/ai/memory-settings counts) has been worked off and the build gate enforces zero type errors.
       Historical distribution kept for provenance only.
 - [x] tsconfig now excludes `node_modules.bak*` (nondestructive backup trees were being typechecked).
