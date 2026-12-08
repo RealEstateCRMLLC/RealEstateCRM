@@ -1,4 +1,36 @@
+## v0.67.122 (2026-12-08)
+
+### Collision resolution — dual v0.67.121 reconciled
+
+Both parallel lanes independently released as 0.67.121 (code-quality lane: LeadDetail/dead-imports/
+CampaignEditor/MCP-probe; docs lane: VISION deepening + AGENTS.md instruction-chain repair). This
+build merges both lineages under one version — both CHANGELOG entries preserved and tagged under
+v0.67.121 — and re-pins the trio to 0.67.122 as the single collision-resolution version. Follows the
+established precedent (preserve both, tag, bump).
+
 ## v0.67.121 (2026-12-08)
+
+**Dual-lane release (parallel-lane collision, both landed as 0.67.121):** code-quality lane + docs-governance lane. Resolved in v0.67.122.
+
+### Code-quality sweep + honest-UI / anti-slop cleanup (verified tsc 0, eslint 0, MCP 9/9)
+
+- **`LeadDetailLayoutClient.tsx`:** removed 5 dead declarations (`useRef` import, unused `users`/
+  `workspaces` props, dead `isPending`/`startTransition` from a never-read `useTransition`) and fixed the
+  `[no-open-redirect]` finding at its source — `window.location.href` → `router.push` (the target was a
+  hardcoded same-origin `/dashboard/leads`, so it was never a real open redirect; now it is internal-only
+  by construction and matches the component's own `router.refresh()` pattern). Note: `--noUnusedLocals`
+  missed the two prop destructures (params need `--noUnusedParameters`); the lens was right there.
+- **6 more tsc-verified unused imports removed** across `AICreatorTab`/`SEOBlogTab` (`Save` icons —
+  string-masked, missed by the regex sweep), `help-center`, `CampaignEditor`, `LeadDetailLayoutClient`.
+  Method: `tsc --noUnusedLocals` TS6133 ∩ import-bindings (reliable; catches string-masked names).
+- **`CampaignEditor.tsx`:** documented 2 empty `JSON.parse` catches (SAFETY comment, silent-failure class)
+  — untrusted/legacy campaign-step JSON falls back to safe defaults instead of crashing the editor.
+- **Prettier format pass** (lucide import reflow, markdown escaping) — tool-applied, no semantic change.
+- **MCP payload probe 9/9 PASS** (`scripts/mcp-payload-pass.mjs`) — all 11 agentcore-crm tools schema-clean;
+  error payload leaks nothing (clean `not found`, no Prisma internals).
+- **Repo-sync protocol:** `upstream/FOOM-AI-CRM` verified **fully-redundant** (unrelated-history orphan, 86
+  commits behind, content already reconciled into main — version-truth gate present). Not merged, per the
+  Protocol Sync Guardrail (no-merge of unrelated/duplicate histories).
 
 ### Docs governance pass: VISION deepened, numbers verified, instruction chain repaired
 
