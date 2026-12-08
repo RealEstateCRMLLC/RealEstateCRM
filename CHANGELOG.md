@@ -2774,3 +2774,9 @@ Main app deployed to Hetzner via tracked pipeline (build → package-v3.py → d
 ### Version-sync note (same release)
 
 package.json had been stuck at `0.67.43` since v0.67.44 (that release bumped VERSION.md but skipped package.json, and every later sed targeted a version string that was never there). Corrected to `0.67.52` here; the VERSION.md string remained authoritative and accurate throughout — only the package.json mirror lagged.
+
+## v0.67.99 — 2026-12-07
+
+- **Fix (gate failure triage):** `tests/subapp-mounts.test.mts` failed against the merged tip because the `apps/legacyleads` submodule working tree sat one commit behind its pinned gitlink (`fc6c6a5` < `ca90ab6`, the v0.67.95 basePath fix). `git submodule update` restored the pinned commit; mount suite 5/5 green. Root cause was checkout drift in a shared working tree, not a code regression — the pin was always correct.
+- **Chore:** commit parallel-lane/pi-lens prettier wrap of `AICreatorTab.tsx` (line wrapping only) and refreshed `cdp-console-audit.results.json`; `prisma/dev.db` test-data delta reconciled to the merged tip.
+- Full suite green: 294 tests / 292 pass / 0 fail / 2 skipped (live-server skips run in the deploy gate).

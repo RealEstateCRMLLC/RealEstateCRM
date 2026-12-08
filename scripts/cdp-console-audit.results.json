@@ -76,10 +76,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content",
-        "/portal"
-      ]
+      "links": ["#main-content", "/portal"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/auth/signin",
@@ -88,9 +85,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content"
-      ]
+      "links": ["#main-content"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/",
@@ -121,10 +116,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content",
-        "/dashboard"
-      ]
+      "links": ["#main-content", "/dashboard"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/trust-services",
@@ -133,12 +125,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content",
-        "#kit",
-        "#bundle",
-        "/trust-course"
-      ]
+      "links": ["#main-content", "#kit", "#bundle", "/trust-course"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/universal",
@@ -566,10 +553,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content",
-        "/portal"
-      ]
+      "links": ["#main-content", "/portal"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/site/agent-don-sobieski",
@@ -578,10 +562,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content",
-        "/portal"
-      ]
+      "links": ["#main-content", "/portal"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/site/agent-harry-kourlos",
@@ -590,10 +571,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content",
-        "/portal"
-      ]
+      "links": ["#main-content", "/portal"]
     },
     {
       "url": "https://excellegacyrealtygroup.site/dashboard",
@@ -4888,9 +4866,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content"
-      ],
+      "links": ["#main-content"],
       "instanceOf": "/*"
     },
     {
@@ -5389,9 +5365,7 @@
       "console": [],
       "exceptions": [],
       "network": [],
-      "links": [
-        "#main-content"
-      ],
+      "links": ["#main-content"],
       "instanceOf": "(sitemap extra)"
     }
   ]
