@@ -88,6 +88,14 @@ export default function LeadAlertListener() {
   };
 
   useEffect(() => {
+    // v0.67.139: AbortController for poll cancellation. The interact-audit caught a noisy
+    // `TypeError: Failed to fetch` here whenever the page unmounted mid-poll (the auditor —
+    // or a real user — navigates away while the 2s initial poll is in flight). Nothing aborted
+    // the fetch, so the browser killed it raw and the catch logged it as an error, polluting the
+    // console-clean guarantee. Endpoint itself is healthy (401 unauthenticated, by design).
+    // Cleanup aborts politely: the rejection becomes AbortError with signal.aborted set, which
+    // the catch swallows as expected behavior. Genuine network failures still log.
+    const controller = new AbortController();
     const pollForNewLeads = async () => {
       // Respect the master kill switch
       if (localStorage.getItem('lead-alerts-killed') === 'true') {
@@ -95,7 +103,7 @@ export default function LeadAlertListener() {
       }
 
       try {
-        const res = await fetch(`/api/leads/latest-unread?since=${encodeURIComponent(lastCheckedRef.current)}`);
+        const res = await fetch(`/api/leads/latest-unread?since=${encodeURIComponent(lastCheckedRef.current)}`, { signal: controller.signal });
         if (!res.ok) return;
 
         const data = await res.json();
@@ -192,6 +200,8 @@ export default function LeadAlertListener() {
         // Update checkpoint timestamp
         lastCheckedRef.current = new Date().toISOString();
       } catch (err) {
+        // Navigation/unmount cancellation is expected — not an error worth logging.
+        if (controller.signal.aborted) return;
         console.error('Error polling for new leads:', err);
       }
     };
@@ -203,6 +213,7 @@ export default function LeadAlertListener() {
     const initialTimeout = setTimeout(pollForNewLeads, 2000);
 
     return () => {
+      controller.abort();
       clearInterval(interval);
       clearTimeout(initialTimeout);
     };

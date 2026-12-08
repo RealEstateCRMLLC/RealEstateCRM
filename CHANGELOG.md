@@ -1,3 +1,20 @@
+## v0.67.139 (2026-12-08)
+
+### Interact-audit finding: lead-poller noise on /dashboard/chat — navigation-cancelled fetches now abort cleanly
+
+- **The 66-page interact sweep post-#310-fix is branding-clean** (both triggers closed, as
+  promised) — the sole dirty page was `/dashboard/chat` with `Error polling for new leads:
+  TypeError: Failed to fetch`. Root-caused, not papered over: the endpoint is HEALTHY (401
+  unauthenticated, by design) and the poller uses a relative URL — the failure is the page
+  unmounting while the 2s initial poll is in flight (auditor or real user navigating away).
+  Nothing aborted the fetch, so the browser killed it raw and the catch logged it as an error.
+- **Fix:** `AbortController` wired into `LeadAlertListener`'s poll effect — cleanup aborts
+  politely, the catch swallows the cancellation (`signal.aborted`) as expected behavior, and
+  genuine network failures still log. Console-clean guarantee restored without hiding real
+  errors.
+- Verification ladder again: gates green (tsc exit 0, strict unused 0, eslint clean), suite
+  302/300, post-deploy chat re-check follows this deploy.
+
 ## v0.67.138 (2026-12-08)
 
 ### React #310 solved for real: TWO triggers, both closed (HTTP-redirect stubs + replaceState tabs) — and a retraction of my retraction
