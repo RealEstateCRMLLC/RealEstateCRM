@@ -1660,3 +1660,21 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   WIP is now warm and conflict-free for the freeze lift. `FOOM-AI-CRM` = 0-ahead redundant; the
   bare `origin`-named ref = known refspec artifact (= main).
 - Live at v0.67.138. Suite 302/300. Everything green.
+
+## [2026-12-08] v0.67.139 — interact-audit surface now 66/66 (pi lane)
+
+- **Full 66-page interact sweep post-#310-fix:** branding clean (both triggers closed confirmed),
+  sole dirty page = `/dashboard/chat` — `Error polling for new leads: TypeError: Failed to fetch`.
+  Root-caused NOT papered over: endpoint healthy (401 unauthenticated by design), relative URL —
+  the failure is the page UNMOUNTING while the 2s initial poll is in flight (auditor or user
+  navigating away). Nothing aborted the fetch → browser killed it raw → catch logged it as error.
+- **Fix:** `AbortController` in `LeadAlertListener`'s poll effect; cleanup aborts politely,
+  `signal.aborted` cancellations swallowed as expected, genuine network failures still log.
+  Post-deploy: **3/3 clean** on the chat page. Interact surface effectively 66/66.
+- Pipeline discipline held this cycle: a rejected push (lane moved) was caught by the verified
+  chain and the deploy correctly did NOT run until merge + verified retry. (The chain works —
+  first real test since the v0.67.138 fix.)
+- Lane merged (added `scripts/cdp-click-tabs.mjs` tab-click probe — useful for trigger-A
+  regression checks; no conflicts). Suite 302/300, isolation 6/6. Live at v0.67.139.
+- Standing owner-gated items unchanged: CP login decision (#4), Edge :9222 for the dual-agent
+  Muse.ai audit, Tier-1 keys, Redis, freeze-lift decision for the FOOM WIP merge.
