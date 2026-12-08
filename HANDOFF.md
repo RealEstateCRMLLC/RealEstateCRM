@@ -1,9 +1,56 @@
+## v0.67.101-102 — Mount redirect-loop P0 (the "flaky lead queue" root cause) + Bobbi addendum triage (2026-12-08, pi lane)
+
+- **THE P0 THAT WASN'T A RENDER BUG:** Bobbi's "genuinely concerning" find — /legacyleads lead-queue
+  section ("200 leads" panel) rendering on first load, vanishing on reload/navigate-back — was a
+  **browser-cached redirect loop**. Every Next mount canonicalises `/mount/` -> `/mount` with a bare
+  308 carrying NO Cache-Control; Edge heuristically caches "permanent" redirects, so a client holding
+  both directions cached loops bare<->slash until `ERR_TOO_MANY_REDIRECTS` (reproduced: 16 alternating
+  NAV hops in the CDP Network log). curl/HEAD never see it (curl HEAD even returned a misleading 200).
+  The panel was ALWAYS in the DOM; mixed cache states made sections "appear and disappear".
+- **Diagnosis recipe that cracked it:** CDP `Network.requestWillBeSent` on the failing navigation
+  showed the bare<->slash ping-pong directly; `Network.setCacheDisabled(true)` made the page render
+  perfectly ("200 leads", Draw Boundary, map fallback). If a page "works once then breaks", check the
+  redirect chain WITH full network logging before hunting render bugs.
+- **Fix (live + repo):** nginx trailing-slash TRANSPARENCY — regex location intercepts every mount's
+  slashed form (root AND sub-routes) and serves it via INTERNAL rewrite, so no redirect is ever
+  emitted. Map in `conf.d/mount-trailing-slash.conf` (http context — maps can't live in server
+  blocks). GOTCHAS: (1) the location regex needs `(/.*)?/$` — the `(.*)/$` shape misses the slashed
+  ROOT (backtracking: `(/.*)?` skips, final `/$` consumes); (2) the map patterns must be
+  `~^/mount(/|$)` — the rewrite strips the slash BEFORE the map resolves, so `~^/mount/` 500'd.
+  Dry-run F3 pin: slashed forms must never 308 (43/43).
+- **Known limitation (documented):** clients that already cached both 308s loop until their
+  redirect-cache entries expire or they hard-refresh. New visitors can no longer be poisoned.
+  Main-app root routes (/site/*, /dashboard, /portal) still emit the one-directional slash-remove
+  308 — benign by construction (Next never slash-adds; the loop's reverse direction came from the
+  pre-fix nginx), left unpinned deliberately to keep blast radius small pre-pilot.
+- **Repo nginx script drift reconciled** (`deploy/add-all-subservices-nginx.sh`): heredoc still had
+  pre-v0.67.95 strip-forms (running it would revert the mount-asset fixes live) and its idempotency
+  guard grepped `location /leadg/` which never matches live's `location /leadg`. Both fixed.
+- **3rd parallel-lane version collision** (both lanes at v0.67.101 again) resolved to **v0.67.102**
+  with both entries preserved/relabelled — same recipe as .98/.100. Three collisions in two days is
+  the fork-remote split hiding bumps from each lane: PUSH TO SHARED REMOTES AFTER EVERY VERSIONED
+  COMMIT (now a protocol rule, not a courtesy).
+- **Probe lessons banked:** (1) assert-message template literals are EAGER — `String(JSON.stringify(x)).slice()`
+  guard needed or undefined crashes fake 6 FAILs in a payload pass; (2) `node missing-script.mjs |
+  tail` masks MODULE_NOT_FOUND behind tail's exit 0 (pipe exit-code masking) — the version-truth gate
+  is INLINE in deploy-all.sh, not a standalone script; (3) source-assertion pins must be
+  PRETTIER-RESILIENT (squash whitespace + `{' '}` markers) — exact strings broke when the chain's
+  format pass rewrapped JSX; (4) settle render questions via DOM `textContent`, never text extraction
+  (Bobbi's "(6COMPATIBLE)" was the JSX-boundary artifact class again — truth: "(5 Compatible)").
+- **CDP coordination note:** tab IDs get REUSED when a tab navigates (the Bobbi thread tab had become
+  an OmniCore preview tab — a full internal message got typed into it harmlessly; preview mode, no
+  sends). ALWAYS re-resolve the target and read thread context before `--send`, even with a known ID.
+- MCP payload pass promoted from %TEMP% to `scripts/mcp-payload-pass.mjs` (9/9 live). Interact audit:
+  62/66 pages clean, 4 dirty = the known React #310 framework race only. Cloud-fn smoke PASS. Suite
+  295/0 fail, strict lint 0 (--max-warnings 0 adopted from the parallel lane), tsc 0, dry run 43/43.
+
 ## v0.67.101 — Lint warnings ratchet enforced; "last soft gate" claim corrected (2026-12-07, pi lane)
 
 - **Lint gate finalized:** `--max-warnings 0` added to BOTH lint entry points (`deploy/deploy-all.sh` gate line + `package.json` `lint` script). This realizes the "next advisory ratchet" promised in the v0.67.84 gate comment. Baseline measured first: 0 errors / 0 warnings across 485 linted files, so the hardening costs nothing and blocks future warning drift. Lint has been a HARD gate since v0.67.84 — a prior cycle report calling it "the last soft gate" was stale; verified against live config this cycle.
 - **pi-lens advisory class retired:** `UniversalProvisioner.tsx` dropped its type-only `React` default import and moved both form submit handlers from deprecated `React.FormEvent` (types JSDoc points to `SubmitEvent`) to `SubmitEvent`. Lesson: when a deprecation advisory survives a form-of-use change (default import -> named type import), the TYPE itself is deprecated — read the @types JSDoc for the replacement before assuming the analyzer is wrong.
 - **eslint false-green check (do this whenever 0/0 looks too clean):** confirmed `npx eslint src --format json` actually lints 485 files — a bare `npx eslint .` empty output can also mean "matched nothing". Count files before trusting a green lint.
 - Deploy: v0.67.101 live, gate 302/302 (live production-mode suite), smoke-auth OK, isolation probe 6/6 HOLD.
+
 
 ## v0.67.97-100 — Gate-failure triage, 2nd parallel-lane collision, CHANGELOG-order lesson (2026-12-07, pi lane)
 

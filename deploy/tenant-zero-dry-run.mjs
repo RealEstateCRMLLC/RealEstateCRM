@@ -224,6 +224,36 @@ for (const mount of [
   });
 }
 
+// F3. Trailing-slash transparency — the redirect-loop class (v0.67.101). Every Next
+// mount canonicalises /mount/ -> /mount with a bare 308 carrying NO Cache-Control;
+// browsers heuristically cache "permanent" redirects, so clients holding both
+// directions cached looped bare<->slash to ERR_TOO_MANY_REDIRECTS (reproduced in
+// Edge 2026-12-08 — it also masqueraded as "sections vanish on reload" flakiness).
+// The nginx rewrite serves slashed forms transparently; this pin FAILS if any mount
+// ever emits that cacheable 308 again (status 308 = the exact poison we removed).
+for (const mount of [
+  '/legacyleads',
+  '/leadg',
+  '/foreclosure',
+  '/contentplanner',
+  '/aicrm',
+  '/leadcaller',
+  '/prototype',
+]) {
+  await check(`Trailing-slash transparency ${mount}/`, async () => {
+    const r = await fetch(`${BASE}${mount}/`, { redirect: 'manual' });
+    if (r.status === 308) {
+      throw new Error(
+        `HTTP 308 on ${mount}/ — cacheable canonicalisation redirect is back (see v0.67.101 notes)`,
+      );
+    }
+    // 200 (served) or 307 (the app's own session gate) are both correct; nothing
+    // else should appear at this boundary.
+    if (r.status !== 200 && r.status !== 307) throw new Error(`HTTP ${r.status}`);
+    return `HTTP ${r.status} (no cacheable redirect)`;
+  });
+}
+
 // G. Client-facing portal
 await check('Portal /portal (public render)', async () => {
   const r = await fetch(`${BASE}/portal`, { redirect: 'manual' });

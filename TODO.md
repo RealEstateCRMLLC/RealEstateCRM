@@ -2,6 +2,44 @@
 
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
+## Shipped — v0.67.99-102 (2026-12-07/08): Bobbi addendum triage + redirect-loop P0
+
+- [x] **P0 redirect-loop class killed on all 7 mounts (v0.67.101)**: browser-cached bare 308s (no
+      Cache-Control) looped bare<->slash to ERR_TOO_MANY_REDIRECTS — the ROOT CAUSE of Bobbi's
+      "flaky /legacyleads lead queue disappears on reload" (it was cache-state chaos, not a render
+      bug; the 200-leads panel was always in the DOM). nginx trailing-slash transparency (internal
+      rewrite, no redirect ever emitted) + conf.d port map. Dry-run F3 pin: slashed forms never 308
+      (43/43). Reproduced in Edge, verified fixed with cache on. Repo nginx script reconciled to
+      live truth (it still had pre-v0.67.95 strip-forms + a broken idempotency grep).
+- [x] /universal add-on count made an explicit relationship (v0.67.99): "N of M compatible" heading
+      + "full catalog (M)" label + source pin (prettier-resilient squash matching). The 5-vs-8
+      presentation drift is gone; Bobbi's "(6COMPATIBLE)" was a DOM-extraction artifact (text
+      extraction ate the JSX boundary — same class as fromtest.; settle renders via textContent).
+- [x] MCP payload pass promoted to `scripts/mcp-payload-pass.mjs` (9/9 live: envelope, schemas,
+      6 read-only tools, clean negative case). Probe lesson: assert-message template literals are
+      EAGER — `JSON.stringify(undefined).slice()` faked 6 failures; and `node missing | tail` masks
+      MODULE_NOT_FOUND behind tail's exit 0 (the version-truth gate is inline in deploy-all.sh).
+- [ ] Main-app root routes (/site/*, /dashboard, /portal) still emit the trailing-slash 308 —
+      BENIGN BY CONSTRUCTION (one-directional: Next never slash-adds, so no loop can form; the
+      mount loop needed the old nginx slash-add for its reverse direction). Extend the transparency
+      regex to main-app paths only if a reverse redirect ever appears; keep blast radius small pre-pilot.
+- [ ] Dead icon imports in AICreatorTab.tsx (left by the v0.67.97 rickroll-embed removal; info-level,
+      invisible to the --max-warnings 0 gate) — trivial cleanup pass.
+
+## P0 — Bobbi addendum REMAINING (her 2026-12-07 first-pass list)
+
+- [ ] /contentplanner stuck states: "Workspace: Loading..." never resolves on all 3 CP pages;
+      "Checking available sign-in methods…" persists >8s on /login. Likely fetches that never
+      resolve in the no-auth state — honest-UI fix: resolve to the known state instead of spinning.
+- [ ] Suspected silent no-ops (verify then wire or label — the v0.67.90 silent-failure class):
+      "AI Recommendations" on /legacyleads/contacts; the ⓘ "More information" buttons on /universal.
+- [ ] /contentplanner/dashboard serves full dashboard content UNAUTHENTICATED (while /dashboard,
+      /portal etc. wall to sign-in) — owner decision #4 (CP login) gains urgency; document exposure
+      scope in the interim.
+- [ ] Config notices (owner key queue, no code): /legacyleads map shows "Map Interface Offline —
+      Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN" (token unset in prod — Tier-1 provider key item).
+
+
 ## Shipped — type-debt campaign (v0.67.79–82) + build gate (v0.67.83)
 
 - [x] Type-debt campaign COMPLETE: 42 -> 0 tsc errors over 4 batches. Surfaced and fixed 7 latent runtime

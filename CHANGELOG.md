@@ -1,4 +1,45 @@
-## v0.67.101 (2026-12-07) — lint warnings ratchet ENFORCED + advisory class retired
+## v0.67.102 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (3rd)
+
+Both lanes bumped to v0.67.101 again this cycle (this lane: the mount trailing-slash redirect-loop
+P0 fix + dry-run F3 pin + nginx repo-script reconciliation; parallel lane: lint `--max-warnings 0`
+ratchet enforced + FormEvent->SubmitEvent advisory class retired). Neither side's work overlaps;
+both entries preserved verbatim below, relabelled by lane. The merged tip is versioned
+**0.67.102** per the v0.67.98 and v0.67.100 precedents. This is the third collision in two days —
+the fork-remote split keeps hiding bumps from each lane; the standing lesson (push to shared
+remotes early and often) is now recorded in HANDOFF as a protocol rule.
+
+## v0.67.101 (2026-12-08) [this lane: redirect-loop fix]
+
+### P0: mount trailing-slash redirect loop — the root cause behind the "flaky /legacyleads lead queue"
+
+- **Reproduced and killed the redirect-loop class on ALL seven mounts.** Every Next mount
+  canonicalised `/mount/` → `/mount` with a bare 308 carrying NO `Cache-Control`; browsers
+  heuristically cache "permanent" redirects, so a client holding both directions cached looped
+  bare↔slash to `ERR_TOO_MANY_REDIRECTS` (reproduced in Edge: 16 alternating hops, then the error
+  page). curl/HEAD never saw it — GETs without the poisoned cache get 200 instantly.
+- **This is Bobbi's "genuinely concerning" flake explained**: mixed cache states made sections
+  appear on first load and vanish on reload/navigate-back — the disappearing "200 leads" lead-queue
+  panel was the same loop in its early phase, not a render bug. With cache disabled the page always
+  rendered fully ("200 leads", Draw Boundary, map fallback).
+- **Fix (nginx, live + repo script):** trailing-slash TRANSPARENCY — a regex location intercepts
+  every mount's slashed form (root AND sub-routes, `(/.*)?/$` with backtracking) and serves it via
+  an INTERNAL rewrite, so no redirect is ever emitted and nothing cacheable is produced. Upstream
+  ports come from a new http-context map (`conf.d/mount-trailing-slash.conf`; patterns
+  `~^/mount(/|$)` — slash-optional because the rewrite runs before the map resolves; the first
+  attempt with `~^/mount/` 500'd, caught and fixed live).
+- **Regression pin:** `deploy/tenant-zero-dry-run.mjs` F3 — every mount's slashed form must never
+  return 308 (200 = served, 307 = the app's own session gate; anything else fails). Dry run now
+  43/43.
+- **Repo script drift reconciled** (`deploy/add-all-subservices-nginx.sh`): its heredoc still had
+  the pre-v0.67.95 strip-forms for leadg/foreclosure (running it would have reverted the
+  mount-asset fixes) and its idempotency guard grepped `location /leadg/` which never matches the
+  live `location /leadg` (it would rewrite the config every run). Both fixed; it now also writes
+  the map file and the transparency block.
+- Known limitation (documented, not fixable server-side): browsers that already cached both 308
+  directions keep looping until their redirect cache entries expire or the user hard-refreshes
+  (Ctrl+F5 / clear site cache). New visitors can no longer be poisoned.
+
+## v0.67.101 (2026-12-07) [parallel lane] — lint warnings ratchet ENFORCED + advisory class retired
 
 - **Lint gate final hardening:** `npx eslint . --max-warnings 0` now enforced in BOTH lint entry points (`deploy/deploy-all.sh` gate + `package.json` lint script) — the "next advisory ratchet" named in the v0.67.84 gate comment is now live. Baseline was already 0 errors / 0 warnings across 485 linted files, so this hardens at zero cost and blocks any future warning drift. Local and deploy lint now agree byte-for-byte.
 - **Advisory class retired in `UniversalProvisioner.tsx`:** dropped the type-only `React` default import (pi-lens: unused) and replaced deprecated `React.FormEvent` (types JSDoc: "probably meant SubmitEvent/ChangeEvent/...") with `SubmitEvent` on both form submit handlers — the correct React 19 types form. tsc 0, eslint 0, universal tests 11/11.
