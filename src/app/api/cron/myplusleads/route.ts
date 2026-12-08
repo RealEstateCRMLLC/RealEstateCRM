@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { authenticate, fetchListings } from '@/lib/myplusleads';
 
-
 function collectPhoneValues(value: unknown, out: string[] = []): string[] {
   if (!value) return out;
 
@@ -32,10 +31,12 @@ function collectPhoneValues(value: unknown, out: string[] = []): string[] {
 }
 
 function serializeAdditionalPhones(phones: string[]) {
-  return JSON.stringify(phones.slice(1).map((phone, index) => ({
-    value: phone,
-    label: index === 0 ? 'Cell Phone 2' : `Phone ${index + 2}`,
-  })));
+  return JSON.stringify(
+    phones.slice(1).map((phone, index) => ({
+      value: phone,
+      label: index === 0 ? 'Cell Phone 2' : `Phone ${index + 2}`,
+    })),
+  );
 }
 
 // Disable caching for cron jobs
@@ -89,10 +90,7 @@ export async function GET(request: Request) {
             const existingContact = await prisma.contact.findFirst({
               where: {
                 workspaceId: integration.workspaceId,
-                OR: [
-                  ...(email ? [{ email }] : []),
-                  ...(phone ? [{ phone }] : []),
-                ],
+                OR: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
               },
             });
             if (existingContact) {
@@ -101,7 +99,8 @@ export async function GET(request: Request) {
           }
 
           // Generate appropriate hashtag from status
-          const statusRaw = listing.propertyDetails?.status || listing.propertyDetails?.normalizedStatus || '';
+          const statusRaw =
+            listing.propertyDetails?.status || listing.propertyDetails?.normalizedStatus || '';
           let generatedTag = '';
           if (statusRaw) {
             // e.g. "Expired" -> "#Expired", "FSBO" -> "#FSBO"
@@ -120,7 +119,9 @@ export async function GET(request: Request) {
 
           // If no contact found, create one
           if (!contactId) {
-            const nameParts = (listing.owner?.name || listing.contact1?.name || 'Unknown').split(' ');
+            const nameParts = (listing.owner?.name || listing.contact1?.name || 'Unknown').split(
+              ' ',
+            );
             const firstName = listing.owner?.firstName || nameParts[0] || 'Unknown';
             const lastName = listing.owner?.lastName || nameParts.slice(1).join(' ') || null;
 
@@ -148,7 +149,9 @@ export async function GET(request: Request) {
               workspaceId: integration.workspaceId,
               contactId,
               tags: generatedTag || null,
-              publicRecords: listing.propertyDetails ? JSON.stringify(listing.propertyDetails) : null,
+              publicRecords: listing.propertyDetails
+                ? JSON.stringify(listing.propertyDetails)
+                : null,
             },
           });
 
@@ -160,9 +163,9 @@ export async function GET(request: Request) {
         if (returnedLastID && returnedLastID !== integration.lastID) {
           await prisma.myPlusLeadsIntegration.updateMany({
             where: { id: integration.id },
-            data: { 
+            data: {
               lastID: returnedLastID,
-              lastSyncAt: new Date()
+              lastSyncAt: new Date(),
             },
           });
         }
@@ -172,9 +175,11 @@ export async function GET(request: Request) {
           status: 'success',
           processedCount,
         });
-
       } catch (err: any) {
-        console.error(`Error processing integration for workspace ${integration.workspaceId}:`, err);
+        console.error(
+          `Error processing integration for workspace ${integration.workspaceId}:`,
+          err,
+        );
         results.push({
           workspaceId: integration.workspaceId,
           status: 'error',
@@ -184,7 +189,6 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.json({ message: 'Sync complete', results });
-
   } catch (error: any) {
     console.error('Fatal cron error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

@@ -1,3 +1,24 @@
+## v0.67.134 (2026-12-08)
+
+### Verification lane: full-surface CDP console re-sweep — 69/69 pages clean
+
+- **First full sweep since the route manifest grew up:** the last clean report (2026-12-02) covered
+  an 18-page manifest; drift-proof route discovery now enumerates **69 pages** and every one is
+  console-clean on the accumulated v0.67.120–133 releases — zero errors, exceptions, or failed
+  4xx/5xx fetches across public + authed surfaces (auth via the break-glass cookie injection; no
+  passwords typed, values never printed).
+- **Instance coverage (dynamic routes):** `/site/*` 3/4 instances swept; root wildcard 1/6;
+  `/dashboard/deals/*` + `/dashboard/leads/*` show GAP because the sitemap legitimately lists no
+  DB-managed detail instances (empty workspace = no seed rows); `/sign/*` remains UNENUMERABLE by
+  design (secret-managed instances). Timing healthy: avg 3.5s/page.
+- **Tooling note (recipe now proven end-to-end):** `cdp-console-audit.mjs` attaches to whatever
+  `CDP_HTTP` points at. Since user-Edge `:9222` stays closed (owner gate), the sweep ran against an
+  **isolated headless Edge** on a spare port with a throwaway profile — user profile untouched —
+  and the process tree was torn down by port-owner lookup afterward (`taskkill` on the launcher
+  PID misses it; the detached msedge holds the listener). Results persisted to
+  `scripts/cdp-console-audit.results.json` (tracked).
+- Working tree also picked up pure-prettier rewraps of `myplusleads/route.ts` +
+  `WebsiteBuilder.tsx` (verified line-by-line: arrow parens + wrapping only, zero semantic diff).
 ## v0.67.133 (2026-12-08)
 
 ### media-pipeline “Magnific AI” disclosure (completes the simulation/mock-disclosure class)

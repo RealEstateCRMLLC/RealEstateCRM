@@ -1604,3 +1604,21 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   string match.** tsc caught both breaks within the same cycle.
 - Lane merged (v0.67.131 LeadAutomationsWidget 'My Plans' disclosure). Suite 302/300, deploy
   green, isolation 6/6. Live at v0.67.132.
+
+## [2026-12-08] v0.67.134 — verification lane: full-surface CDP re-sweep 69/69 clean (pi lane)
+
+- **Audit lane re-opened as planned:** first full console sweep since the manifest grew from the
+  18-page era — **69/69 pages clean** (zero console errors/exceptions/failed fetches, public +
+  authed) across the accumulated v0.67.120–133 releases. Results persisted to
+  `scripts/cdp-console-audit.results.json` (tracked, machine-readable).
+- **Headless-Edge recipe now proven end-to-end and worth reusing:** user-Edge `:9222` stays owner-
+  gated, so the sweep ran against an isolated headless Edge on a spare port with a throwaway
+  profile. TWO gotchas recorded: (1) `taskkill` on the PID bash reports does NOT kill it — bash
+  reports the launcher, the detached msedge holds the CDP listener; find the port owner via
+  `netstat -ano | grep :PORT` and `taskkill //PID <owner> //F //T`. (2) The audit takes `CDP_HTTP`
+  env — point it at the headless port and the whole existing tool chain works unchanged.
+- Instance coverage sanity: `/site/*` 3/4 + root 1/6 instances (rest are empty-workspace DB rows),
+  `/dashboard/deals|leads/*` GAP = legitimate (sitemap lists no DB-managed instances),
+  `/sign/*` UNENUMERABLE by design. Timing avg 3.5s/page.
+- Lane merged (v0.67.133 Magnific AI disclosure). Working tree picked up pure-prettier rewraps
+  (verified semantic-zero diff). Suite 302/300, isolation 6/6. Live at v0.67.134.
