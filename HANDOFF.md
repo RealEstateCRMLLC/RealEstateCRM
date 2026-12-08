@@ -1554,3 +1554,30 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   `collectPhoneValues`/`serializeAdditionalPhones` — check each for orphaned-feature intent before
   deleting, per the v0.67.126 precedent).
 - Parallel lane merged (v0.67.127 simulation/mock disclosure class). Deploy green, 302/300, 6/6.
+
+## [2026-12-08] v0.67.129 — dead-declaration burn-down pass 2 (50→31) (pi lane)
+
+- **19 declarations retired** across 17 API routes (line-targeted destructure/const removal —
+  every auth side effect kept intact; the only safe way to touch `const { ... } = body` lines since
+  the call around them often IS the auth gate) + canva's 2 semantic orphans:
+  - `CANVA_BRAND_ID`: dead env fallback (`CANVA_BRAND_KIT_ID`), superseded by the Activity-record
+    brand-kit loader. Env var left harmless for post-freeze brand-kit wiring.
+  - `buildCanvaDeepLink`'s `outputFormat?` param: vestigial (callers passed it, body ignored it);
+    param + call site cleaned, response payload's real `outputFormat` field untouched.
+- **Phantom lens blocker settled WITH EVIDENCE (worth remembering):** pi-lens flagged
+  `checkAuditAccess` in `audit/route.ts` as "ignoring its policy parameter" — `git grep` proved the
+  symbol doesn't exist anywhere in the tracked tree (nor `allowedActions`, nor `policy` in that
+  file). The finding was mis-mapped from another revision. **When lens and tsc/git disagree, trust
+  the tree: `git grep` beats a cache.** Recorded so no one chases it.
+- Remaining tail: **31**. Final batch = the 3 UI orphans needing wiring-kit classification:
+  AIChat `isVoiceMode` (voice mode toggle — state dead, but `isRecording`/`isTranscribing` + the
+  `/api/chat/voice` flow are live; the toggle was likely a voice-vs-text UI switch never wired),
+  AICreatorTab `isSaving` (setter used by a live save handler, value never displayed — half-wired
+  indicator) + `customBodyScripts` pair (dead state),
+  DealDetailLayoutClient `handlePostGeneralNote` + `isPostingNote` (note-posting flow orphan).
+  Plus misc: ThemeToggle `cycleCount`, MCPSettingsClient `setLoading`, PortalListings `setFilter`,
+  InvestmentCalculators `setMaint`, calendar `isLoading`, media-pipeline `listingId` props (2),
+  SEOBlogTab/SocialAgentTab `workspaceId` props, digital-team `sector`, actions/task `task`,
+  lead-gen `SocialLeadSource` type, _archive/DealStageTracker (archived file — candidates for
+  archiving rules), foreclosureworkflow `llm_parser` (submodule — needs its own repo commit).
+- Deploy green: 302/300, isolation 6/6, v0.67.129 live.
