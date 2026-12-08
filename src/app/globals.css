@@ -64,6 +64,41 @@ body {
   @apply antialiased;
 }
 
+/* Lumbros Optical Spectrum & Prescription Vision Enhancements */
+:root {
+  --crm-font-scale: 1;
+  --crm-optical-contrast: 1;
+  --crm-glass-opacity: 1;
+  --crm-glass-blur: 10px;
+}
+
+[data-optical-active="true"] body {
+  filter: contrast(var(--crm-optical-contrast, 1));
+}
+
+[data-theme-override="oled"] {
+  --background: #000000 !important;
+  --foreground: #f8fafc !important;
+  --muted: #050505 !important;
+  --border: #18181b !important;
+}
+
+[data-theme-override="solar"] {
+  --background: #ffffff !important;
+  --foreground: #09090b !important;
+  --muted: #f4f4f5 !important;
+  --border: #e4e4e7 !important;
+}
+
+[data-theme-override="cyber"] {
+  --background: #040907 !important;
+  --foreground: #ecfdf5 !important;
+  --primary: #10b981 !important;
+  --secondary: #00ff88 !important;
+  --muted: #061c14 !important;
+  --border: #064e3b !important;
+}
+
 /* Global focus-visible styles for keyboard navigation */
 button:focus-visible,
 a:focus-visible,

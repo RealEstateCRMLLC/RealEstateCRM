@@ -4,6 +4,7 @@ import { SessionProvider } from 'next-auth/react';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'react-hot-toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { OpticalThemeBubble } from '@/components/optical';
 
 // Silence false-positive React 19 script tag injection warning from next-themes in dev mode
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
@@ -31,6 +32,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <SessionProvider>
         <TooltipProvider>
           {children}
+          <OpticalThemeBubble />
         </TooltipProvider>
         <Toaster
           position="bottom-right"

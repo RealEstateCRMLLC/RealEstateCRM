@@ -71,3 +71,6 @@ _staging/
 .tmp-*.py
 .tmp-*.txt
 .tmp-*.sql
+
+# SENSITIVE/GENERATED - raw session transcripts captured leaked API keys; kept on disk.
+.hypercode/imported_sessions/

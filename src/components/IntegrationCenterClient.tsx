@@ -7,6 +7,7 @@ import {
   Search, ShieldAlert, Sparkles, Code2, Database, HelpCircle, MailCheck, UserPlus, Sliders, Globe2, CreditCard, ToggleRight, ToggleLeft
 } from 'lucide-react';
 import { MyPlusLeadsSettingsForm } from '@/components/MyPlusLeadsSettingsForm';
+import { CyberBackgroundChecksSettingsForm } from '@/components/CyberBackgroundChecksSettingsForm';
 import { getNotificationPreferencesAction, updateNotificationPreferencesAction } from '@/lib/actions/notification';
 
 type PartnerProduct = {
@@ -35,6 +36,14 @@ const INITIAL_PARTNERS: PartnerProduct[] = [
     category: 'Lead Providers',
     logo: '🎯',
     description: 'Sync expired, FSBO, FRBO, and pre-foreclosure listings directly into your round-robin lead queues every morning automatically.',
+    connected: false
+  },
+  {
+    id: 'cyberbg',
+    name: 'CyberBackgroundChecks',
+    category: 'Data Services',
+    logo: '🕵️',
+    description: 'People-search enrichment for leads — surface name, address, phone, and email deep links plus automated public-records enrichment.',
     connected: false
   },
   {
@@ -82,9 +91,11 @@ const CATEGORIES = [
 
 export default function IntegrationCenterClient({
   initialData,
+  cyberBgData,
   workspaceId
 }: {
   initialData: any;
+  cyberBgData: any;
   workspaceId: string;
 }) {
   const router = useRouter();
@@ -128,6 +139,10 @@ export default function IntegrationCenterClient({
     if (id === 'myplus') {
       // MyPlusLeads has a real, working integration (credentials + hourly sync).
       setActivePartnerConfig('myplus');
+      return;
+    }
+    if (id === 'cyberbg') {
+      setActivePartnerConfig('cyberbg');
       return;
     }
     if (id === 'realcomp') {
@@ -241,10 +256,10 @@ export default function IntegrationCenterClient({
 
                 <div className="pt-3 border-t border-border/40 flex justify-between items-center text-[10px] font-black uppercase tracking-wider">
                   <button type="button" 
-                    onClick={() => toggleConnection(p.id)}
+                    onClick={() => toggleConnection(p.id, p.name)}
                     className="text-indigo-500 hover:text-indigo-600 transition-colors cursor-pointer"
                   >
-                    {p.id === 'myplus' ? 'Configure Integration Settings →' : 'Learn More & Install →'}
+                    {p.id === 'myplus' || p.id === 'cyberbg' ? 'Configure Integration Settings →' : 'Learn More & Install →'}
                   </button>
                 </div>
               </div>
@@ -323,6 +338,29 @@ export default function IntegrationCenterClient({
 
             <div className="overflow-y-auto max-h-[480px]">
               <MyPlusLeadsSettingsForm initialData={initialData} workspaceId={workspaceId} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CyberBackgroundChecks Config dialog */}
+      {activePartnerConfig === 'cyberbg' && (
+        <div className="fixed inset-0 bg-background/85 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-4">
+            <div className="flex justify-between items-center border-b border-border/40 pb-3">
+              <h3 className="text-base font-black text-foreground uppercase tracking-wider">
+                🕵️ Configure CyberBackgroundChecks
+              </h3>
+              <button type="button" 
+                onClick={() => setActivePartnerConfig(null)}
+                className="text-muted-foreground hover:text-foreground text-sm cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="overflow-y-auto max-h-[480px]">
+              <CyberBackgroundChecksSettingsForm initialData={cyberBgData} workspaceId={workspaceId} />
             </div>
           </div>
         </div>

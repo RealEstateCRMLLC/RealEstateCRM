@@ -1,0 +1,63 @@
+{
+  "version": "0.99.1",
+  "timestamp": 1780172479516,
+  "sessionId": "current",
+  "stats": {
+    "totalCount": 298,
+    "sessionCount": 2,
+    "workingCount": 2,
+    "longTermCount": 294,
+    "observationCount": 2,
+    "uniqueObservationCount": 2,
+    "promptCount": 0,
+    "sessionSummaryCount": 86,
+    "session": 2,
+    "working": 2,
+    "long_term": 294,
+    "user": 0,
+    "agent": 0,
+    "project": 298,
+    "discovery": 1,
+    "decision": 0,
+    "progress": 0,
+    "warning": 1,
+    "fix": 0
+  },
+  "recentContext": [
+    {
+      "content": "JIT tool context for analyze_screenshot:\nFocus query: analyze_screenshot What is on this page?\nPotentially relevant observations:\n- read_page completed — read_page completed in 3ms. { \"content\": [] } (discovery · read_page)\nPotentially relevant session summaries:\n- Generate an image of a futuristic car driving through an old mountain road surrounded by natureâhttps://www.gstatic.co (antigravity) ended with status imported. Working directory: C:/Users/jakeg/.gemini/antigravity/brain/3433d0db-4908-436\n- [{\"_1\":2,\"_3\":-5,\"_4\":-5},\"loaderData\",{\"_5\":6,\"_7\":8},\"actionData\",\"errors\",\"root\",{\"_6323\":6324,\"_6325\":26,\"_6326\":14, (antigravity) ended with status imported. Working directory: C:/Users/jakeg/.gemini/antigravity/brain/3433d0db-4908-436\nUse only the parts that still match the current intent; ignore stale context.",
+      "metadata": {
+        "source": "pre_tool_context",
+        "tags": [
+          "tool-context",
+          "pre-tool",
+          "analyze_screenshot"
+        ],
+        "toolName": "analyze_screenshot",
+        "query": "analyze_screenshot What is on this page?",
+        "matchedPaths": [],
+        "observationCount": 1,
+        "summaryCount": 2,
+        "preview": "JIT context: 1 observation · 2 summarysummaries"
+      }
+    },
+    {
+      "content": "JIT tool context for read_page:\nFocus query: read_page\nPotentially relevant session summaries:\n- <loaded_context> <project_context> --- Context from: C:/Users/jakeg/workspace/brokeragentworkflow/GEMINI.md --- # Gemini (gemini) ended with status imported. Working directory: C:/Users/jakeg/.gemini/tmp/brokeragentworkflow/chats/f6beae03-8\n- run this program bc im too lazy to read bitch (gemini) ended with status imported. Working directory: C:/Users/jakeg/.gemini/tmp/chatgpt-viewer/chats Log tail: run this program bc im too lazy to read bitch | The program is now running. You \nUse only the parts that still match the current intent; ignore stale context.",
+      "metadata": {
+        "source": "pre_tool_context",
+        "tags": [
+          "tool-context",
+          "pre-tool",
+          "read_page"
+        ],
+        "toolName": "read_page",
+        "query": "read_page",
+        "matchedPaths": [],
+        "observationCount": 0,
+        "summaryCount": 2,
+        "preview": "JIT context: 2 summarysummaries"
+      }
+    }
+  ],
+  "notes": "Automatic background handoff"
+}

@@ -18,6 +18,7 @@ import LeadScoreWidget from './LeadScoreWidget';
 import LeadQualifyWidget from './LeadQualifyWidget';
 import LeadAutomationsWidget from './LeadAutomationsWidget';
 import CommunicationsHub from './CommunicationsHub';
+import { BackgroundCheckEnrichment } from './BackgroundCheckEnrichment';
 import { createDealAction } from '@/lib/actions/deal';
 import { deleteLeadAction, updateLeadContactDetailsAction } from '@/lib/actions/lead';
 import { addLeadToSegmentAction } from '@/lib/actions/segment';
@@ -1328,6 +1329,21 @@ export default function LeadDetailLayoutClient({
                   <span className="text-[10px] text-muted-foreground">Workspace Owner</span>
                 </div>
               </div>
+            </div>
+
+            {/* Background Check Enrichment Card */}
+            <div className="pt-4 border-t border-border/60">
+              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block mb-2.5">People Search Enrichment</span>
+              <BackgroundCheckEnrichment
+                leadId={lead.id}
+                contact={{
+                  firstName: lead.contact.firstName,
+                  lastName: lead.contact.lastName,
+                  email: lead.contact.email,
+                  phone: lead.contact.phone,
+                  address: lead.contact.address,
+                }}
+              />
             </div>
 
           </div>

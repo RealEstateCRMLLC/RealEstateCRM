@@ -2,7 +2,7 @@
 
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
-import { Moon, Sun, Monitor } from 'lucide-react';
+import { Moon, Sun, Monitor, Glasses } from 'lucide-react';
 
 export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
@@ -33,19 +33,34 @@ export function ThemeToggle() {
   })();
 
   return (
-    <button type="button"
-      onClick={cycleTheme}
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all text-[11px] font-semibold"
-      title={`Theme: ${resolvedDisplay}. Click to cycle: system → light → dark`}
-    >
-      {resolvedDisplay === 'dark' ? (
-        <Moon className="w-3.5 h-3.5" />
-      ) : resolvedDisplay === 'light' ? (
-        <Sun className="w-3.5 h-3.5" />
-      ) : (
-        <Monitor className="w-3.5 h-3.5" />
-      )}
-      <span className="hidden sm:inline capitalize">{resolvedDisplay}</span>
-    </button>
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={cycleTheme}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all text-[11px] font-semibold"
+        title={`Theme: ${resolvedDisplay}. Click to cycle: system → light → dark`}
+      >
+        {resolvedDisplay === 'dark' ? (
+          <Moon className="w-3.5 h-3.5" />
+        ) : resolvedDisplay === 'light' ? (
+          <Sun className="w-3.5 h-3.5" />
+        ) : (
+          <Monitor className="w-3.5 h-3.5" />
+        )}
+        <span className="hidden sm:inline capitalize">{resolvedDisplay}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('crm-toggle-optical-hud'));
+          }
+        }}
+        className="p-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-emerald-500/15 hover:border-emerald-500/40 text-muted-foreground hover:text-emerald-400 transition-all"
+        title="Lumbros 532nm Optical Spectrum & Prescription HUD (Alt+O)"
+      >
+        <Glasses className="w-3.5 h-3.5" />
+      </button>
+    </div>
   );
 }

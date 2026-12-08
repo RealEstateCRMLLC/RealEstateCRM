@@ -216,6 +216,7 @@ function FolderMonitoringPanel() {
 export interface SettingsTabsProps {
   workspaceId?: string;
   integrationData?: unknown;
+  cyberBgData?: unknown;
   emailConfig?: EmailConfig;
   voiceConfig?: VoiceConfig | null;
 }
@@ -223,6 +224,7 @@ export interface SettingsTabsProps {
 export default function SettingsTabs({
   workspaceId = 'default',
   integrationData = null,
+  cyberBgData = null,
   emailConfig,
   voiceConfig,
 }: SettingsTabsProps) {
@@ -329,7 +331,7 @@ export default function SettingsTabs({
 
           {current.id === 'integrations' && (
             <div className="space-y-6">
-              <IntegrationCenterClient initialData={integrationData} workspaceId={workspaceId} />
+              <IntegrationCenterClient initialData={integrationData} cyberBgData={cyberBgData} workspaceId={workspaceId} />
               <MlsConnectionForm />
             </div>
           )}

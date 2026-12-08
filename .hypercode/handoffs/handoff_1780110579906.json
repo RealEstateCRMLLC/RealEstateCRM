@@ -1,0 +1,28 @@
+{
+  "version": "0.99.1",
+  "timestamp": 1780110579906,
+  "sessionId": "current",
+  "stats": {
+    "totalCount": 294,
+    "sessionCount": 0,
+    "workingCount": 0,
+    "longTermCount": 294,
+    "observationCount": 0,
+    "uniqueObservationCount": 0,
+    "promptCount": 0,
+    "sessionSummaryCount": 86,
+    "session": 0,
+    "working": 0,
+    "long_term": 294,
+    "user": 0,
+    "agent": 0,
+    "project": 294,
+    "discovery": 0,
+    "decision": 0,
+    "progress": 0,
+    "warning": 0,
+    "fix": 0
+  },
+  "recentContext": [],
+  "notes": "Automatic background handoff"
+}

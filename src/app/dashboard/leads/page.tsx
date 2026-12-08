@@ -157,33 +157,56 @@ export default async function LeadsPage(props: {
     loadError = 'The leads list could not load from the database. Showing a safe fallback view.';
   }
 
-  const workspaces = await prisma.workspace.findMany({
-    where: {
-      members: {
-        some: { userId: access.userId },
+  let workspaces: Array<{ id: string; name: string }> = [];
+  let users: Array<{ id: string; name: string | null; email: string | null }> = [];
+  let segments: Array<{ id: string; name: string }> = [];
+  let campaigns: Array<{ id: string; name: string }> = [];
+
+  try {
+    workspaces = await prisma.workspace.findMany({
+      where: {
+        members: {
+          some: { userId: access.userId },
+        },
       },
-    },
-  });
+      select: { id: true, name: true },
+    });
+  } catch (error) {
+    console.error('Workspaces load failed on leads page:', error);
+  }
 
-  const users = await prisma.user.findMany({
-    where: {
-      workspaces: {
-        some: { workspaceId },
+  try {
+    users = await prisma.user.findMany({
+      where: {
+        workspaces: {
+          some: { workspaceId },
+        },
       },
-    },
-  });
+      select: { id: true, name: true, email: true },
+    });
+  } catch (error) {
+    console.error('Users load failed on leads page:', error);
+  }
 
-  const segments = await prisma.segment.findMany({
-    where: { workspaceId },
-    select: { id: true, name: true },
-    orderBy: { name: 'asc' },
-  });
+  try {
+    segments = await prisma.segment.findMany({
+      where: { workspaceId },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  } catch (error) {
+    console.error('Segments load failed on leads page:', error);
+  }
 
-  const campaigns = await prisma.smartPlan.findMany({
-    where: { workspaceId, isActive: true },
-    select: { id: true, name: true },
-    orderBy: { name: 'asc' },
-  });
+  try {
+    campaigns = await prisma.smartPlan.findMany({
+      where: { workspaceId, isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  } catch (error) {
+    console.error('Campaigns load failed on leads page:', error);
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
