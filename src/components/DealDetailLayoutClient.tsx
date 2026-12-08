@@ -47,7 +47,6 @@ type DealData = {
 
 export default function DealDetailLayoutClient({
   deal,
-  addActivityAction,
 }: {
   deal: DealData;
   userRole: string;
@@ -93,8 +92,6 @@ export default function DealDetailLayoutClient({
   const [isSendingMessage, setIsSendingMessage] = useState(false);
 
   // General Log State
-  const [noteContent, setNoteContent] = useState('');
-  const [isPostingNote, setIsPostingNote] = useState(false);
 
   // Parse expenses from activities
   const expensesList: { id: string; label: string; amount: number }[] = (() => {
@@ -264,7 +261,7 @@ export default function DealDetailLayoutClient({
   };
 
   // Sign Doc
-  const handleSignDoc = async (id: string, title: string, status: string) => {
+  const handleSignDoc = async (id: string, title: string, _status: string) => {
     try {
       const res = await updateDealDocumentStatusAction(deal.id, id, 'COMPLETED', true);
       if (res && res.error) toast.error(res.error);
@@ -298,32 +295,6 @@ export default function DealDetailLayoutClient({
     }
   };
 
-  const handlePostGeneralNote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!noteContent.trim()) return;
-    setIsPostingNote(true);
-
-    const formData = new FormData();
-    formData.append('content', noteContent);
-    formData.append('type', 'NOTE');
-    formData.append('workspaceId', deal.workspaceId);
-    formData.append('dealId', deal.id);
-
-    try {
-      const res = await addActivityAction(formData);
-      if (res && res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success('Internal note logged!');
-        setNoteContent('');
-        router.refresh();
-      }
-    } catch {
-      toast.error('Failed to post note.');
-    } finally {
-      setIsPostingNote(false);
-    }
-  };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 select-none">

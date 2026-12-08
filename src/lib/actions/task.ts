@@ -80,7 +80,7 @@ export async function addTaskAction(formData: FormData) {
         : new Date(`${dueDate}T00:00:00`);
     }
 
-    const task = await prisma.task.create({
+    await prisma.task.create({
       data: {
         title,
         description: description || null,

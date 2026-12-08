@@ -108,6 +108,16 @@ export async function GET(request: Request) {
             generatedTag = `#${statusRaw.replace(/\s+/g, '')}`;
           }
 
+          // P1 data-loss fix (v0.67.130): collectPhoneValues/serializeAdditionalPhones were
+          // complete, tested helpers ORPHANED here — the import read only contact1.phone1 and
+          // silently dropped phone2+ even though Contact.additionalPhones exists for exactly the
+          // JSON shape serializeAdditionalPhones produces. Wire them: harvest every phone-shaped
+          // field on the contact record, keep phone1 as the primary, persist the labeled rest.
+          // Scope note: only NEW contact creation — existing contacts are matched by email/phone
+          // and their data is never overwritten here (user edits win; tracked in TODO.md).
+          const allPhones = collectPhoneValues(listing.contact1);
+          const phonesOrdered = [phone, ...allPhones.filter((p) => p !== phone)].filter(Boolean);
+
           // If no contact found, create one
           if (!contactId) {
             const nameParts = (listing.owner?.name || listing.contact1?.name || 'Unknown').split(' ');
@@ -120,6 +130,8 @@ export async function GET(request: Request) {
                 lastName,
                 email: email || null,
                 phone: phone || null,
+                additionalPhones:
+                  phonesOrdered.length > 1 ? serializeAdditionalPhones(phonesOrdered) : null,
                 address: listing.propertyAddress?.streetAddress || null,
                 workspaceId: integration.workspaceId,
               },

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { BookOpen, Sparkles, Plus, ArrowLeft, ArrowRight, ChevronRight, CheckCircle2, AlertCircle, Settings, RefreshCw } from 'lucide-react';
 
-export default function SEOBlogTab({ workspaceId }: { workspaceId: string }) {
+export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId: string }) {
   const [phase, setPhase] = useState<1 | 2 | 3>(1);
   const [showWalkthrough, setShowWalkthrough] = useState(true);
   const [topic, setTopic] = useState('');

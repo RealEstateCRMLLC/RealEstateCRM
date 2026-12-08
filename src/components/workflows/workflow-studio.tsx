@@ -211,21 +211,21 @@ function ActivityFeed({ activity }: { activity: WorkflowActivityEntry[] }) {
         <div className="text-sm text-muted-foreground py-2">No recent activity.</div>
       ) : (
         activity.map((entry) => (
-        <div
-          key={`${entry.timestamp}-${entry.title}`}
-          className="rounded-xl border border-border bg-muted/20 p-3"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold text-foreground">{entry.title}</p>
-              <p className="mt-1 text-sm leading-5 text-muted-foreground">{entry.detail}</p>
+          <div
+            key={`${entry.timestamp}-${entry.title}`}
+            className="rounded-xl border border-border bg-muted/20 p-3"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-foreground">{entry.title}</p>
+                <p className="mt-1 text-sm leading-5 text-muted-foreground">{entry.detail}</p>
+              </div>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                {entry.timestamp}
+              </span>
             </div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              {entry.timestamp}
-            </span>
           </div>
-        </div>
-      ))
+        ))
       )}
     </div>
   );
@@ -286,7 +286,9 @@ export function WorkflowStudio({
 
     const loadState = async () => {
       try {
-        const response = await fetch(`/api/workflows/${encodeURIComponent(workflowId)}`, { cache: 'no-store' });
+        const response = await fetch(`/api/workflows/${encodeURIComponent(workflowId)}`, {
+          cache: 'no-store',
+        });
         if (!isActive) return;
 
         if (response.ok) {
@@ -602,7 +604,16 @@ export function WorkflowStudio({
               </div>
               <div className="space-y-2">
                 <p className="text-sm font-medium text-muted-foreground">{routeLabel}</p>
-                <h1 className="text-3xl font-bold tracking-tight md:text-5xl">{title} <span title={subtitle || title} aria-label={'About this section: ' + (subtitle || title)} className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border text-[10px] text-muted-foreground cursor-help ml-2 align-middle">?</span></h1>
+                <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
+                  {title}{' '}
+                  <span
+                    title={subtitle || title}
+                    aria-label={'About this section: ' + (subtitle || title)}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border text-[10px] text-muted-foreground cursor-help ml-2 align-middle"
+                  >
+                    ?
+                  </span>
+                </h1>
                 <p className="max-w-3xl text-sm leading-6 text-muted-foreground md:text-base">
                   {subtitle}
                 </p>

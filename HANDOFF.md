@@ -1581,3 +1581,26 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   lead-gen `SocialLeadSource` type, _archive/DealStageTracker (archived file — candidates for
   archiving rules), foreclosureworkflow `llm_parser` (submodule — needs its own repo commit).
 - Deploy green: 302/300, isolation 6/6, v0.67.129 live.
+
+## [2026-12-08] v0.67.132 — P1 data-loss fix (MyPlusLeads dropped phone2+) + burn-down COMPLETE (100→0) (pi lane)
+
+- **The find of the day (data-loss class, freeze-exempt):** the MyPlusLeads import read only
+  `contact1.phone1` and silently dropped phone2+ on every imported contact. The import file ITSELF
+  contained two complete orphaned helpers (`collectPhoneValues` recursive harvester +
+  `serializeAdditionalPhones` labelling "Cell Phone 2"/"Phone N") AND the Contact schema has
+  `additionalPhones String?` waiting for exactly that JSON shape. Three pieces of one feature,
+  never connected. Wired now: new contacts persist the full labeled phone set. Deliberate scope
+  limit: matched EXISTING contacts are never touched (user edits win) — the follow-up question
+  (should existing contacts gain missing phones?) is in TODO.md for the freeze lift.
+- **Dead-declaration burn-down COMPLETE: 100 → 0.** `tsc --noEmit --noUnusedLocals
+  --noUnusedParameters` exits clean repo-wide. All UI orphans classified per the wiring-kit
+  precedent; the three feature kits (AIChat voice-toggle, AICreatorTab custom-scripts,
+  DealDetailLayout general-note composer) preserved in git history pre-v0.67.132 + TODO'd.
+  foreclosureworkflow's llm_parser fix lives in that submodule (`c4604f0`, gitlink bumped).
+- **Lesson upgraded (twice-burned class):** `str.replace(old, new, 1)` on a binding name that
+  recurs in a file (imports.ts `h` ×2 sites, digital-team.ts `sector` ×5 sites) renamed the USED
+  occurrence first — same failure as the blanket-regex incident but sneakier. **Rule: for any
+  identifier not provably unique in its file, edit by LINE NUMBER, never by first-occurrence
+  string match.** tsc caught both breaks within the same cycle.
+- Lane merged (v0.67.131 LeadAutomationsWidget 'My Plans' disclosure). Suite 302/300, deploy
+  green, isolation 6/6. Live at v0.67.132.

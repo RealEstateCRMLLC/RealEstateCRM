@@ -43,7 +43,7 @@ export function LeadCaptureModal({ tenantName, triggerDelayMs = 15000, triggerSc
     };
 
     // Trigger on explicit intent events (like photo gallery clicks)
-    const handleIntentEvent = (e: Event) => {
+    const handleIntentEvent = (_e: Event) => {
       if (!hasTriggered) {
         setIsOpen(true);
         setHasTriggered(true);

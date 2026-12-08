@@ -57,22 +57,17 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       flow that actually _reads_ these flags (ships post-pilot). This is a feature-build item, not an
       honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
       silent no-op; the visible disclosure is present.)
-- [ ] **P2 — dead-declaration tail** (MEASURED 2026-12-08: `tsc --noEmit --noUnusedLocals
-    --noUnusedParameters` reports **100** unused declarations across ~30 files — the old "~80"
-      was an estimate). **LeadTableClient.tsx retired from the tail in v0.67.125 (33 → 0)**: its dead
-      cluster was an orphaned bulk-actions feature (real server actions + handlers + panel state
-      disconnected by a UI refactor) — AND the live toolbar was LYING (1.5s timer then a green
-      "Successfully triggered!" with no backend call; bulk delete included). Now every bulk button
-      states honestly what it WOULD do (feature freeze holds the real wiring — the full kit is in
-      git history pre-v0.67.125). Remaining tail: LeadTableClient gone; ~67 left (objections/route
-      4, AICreatorTab 3, DealDetailLayoutClient 3, myplusleads 3, canva 3, + long tail of 1-2s).
-      ⚠ When the freeze lifts: wire bulk assign/tags/Smart-Plan pickers to
-      bulkAssignLeadAction / bulkUpdateLeadTagsAction / bulkEnrollLeadsInCampaignAction /
-      addLeadsToSegmentBulkAction (all live server actions) — the pre-v0.67.125 git state has
-      complete handlers ready.
-      locals/imports remaining across `src/` (imports cleaned in the touched components; the broader tail
-      is untouched). Safe tree-shaken cleanup; do it incrementally behind the tsc-intersection method
-      (regex alone misses string-masked names).
+- [x] **P2 — dead-declaration burn-down — COMPLETE (v0.67.132): 100 → 0.** `tsc --noEmit
+      --noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
+      wiring-kit precedent: AIChat voice-toggle + AICreatorTab custom-scripts + DealDetailLayout
+      general-note composer kits are preserved in git history (pre-v0.67.132) for post-freeze
+      wiring. myplusleads' `collectPhoneValues`/`serializeAdditionalPhones` turned out to be a
+      REAL data-loss bug (below) and were wired, not deleted.
+- [ ] **P2 — MyPlusLeads additional-phones follow-up (from v0.67.132 fix):** the import now
+      persists phone2+ on NEW contacts. Open question for the freeze lift: should MATCHED existing
+      contacts also gain `additionalPhones` when the source has phones we lack? (Currently never
+      touches existing contacts — user edits win.)
+
 - [ ] **P1 — product decision pending**: `src/app/api/idx/search/route.ts:20` — MLS-wide vs per-agent
       search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
 

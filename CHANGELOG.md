@@ -1,3 +1,29 @@
+## v0.67.132 (2026-12-08)
+
+### P1 data-loss fix: MyPlusLeads import silently dropped every phone beyond `phone1` + dead-declaration burn-down COMPLETE (100 → 0)
+
+- **The bug:** the MyPlusLeads import read only `contact1.phone1` and discarded phone2+ on every
+  imported contact — while `Contact.additionalPhones` sat in the schema waiting for exactly the
+  JSON shape the import's OWN unused helpers produce. `collectPhoneValues` (recursive phone
+  harvester) and `serializeAdditionalPhones` ("Cell Phone 2"/"Phone N" labelling) were complete,
+  orphaned wiring. Connected: new contacts now persist the full labeled phone set. Scope: new
+  contact creation only — matched existing contacts are never overwritten (user edits win;
+  tracked in TODO.md). Data-loss class = freeze-exempt.
+- **Dead-declaration burn-down COMPLETE: 100 → 0** (`tsc --noEmit --noUnusedLocals
+  --noUnusedParameters` now exits clean). Final batch retired 24 across 20 files:
+  UI orphans classified per the v0.67.126 wiring-kit precedent — AIChat `isVoiceMode` (never-wired
+  voice/text toggle), AICreatorTab `customBodyScripts` + half-wired `isSaving` indicator,
+  DealDetailLayoutClient `handlePostGeneralNote` (full note-posting handler whose trigger button
+  died in a UI refactor — kit preserved in git history, TODO'd for post-freeze wiring) — plus
+  setter-only holes (ThemeToggle `cycleCount`, calendar `isLoading`), unused component props
+  (listingId ×2, workspaceId ×2), dead params/consts across 10 API routes and action files, the
+  lead-gen dead interface, and foreclosureworkflow's sync-parse throw-override (submodule commit
+  `c4604f0`).
+- **Two self-inflicted breaks caught in-cycle (lesson sharpened):** `count=1` string replace hit
+  the FIRST of a duplicated binding name (`h` in imports.ts, `sector` in digital-team.ts both
+  appear in 5 sites) and renamed the USED one. Repaired by line-number slicing. **Rule upgraded:
+  when a binding name may recur in a file, edit by line number — first-occurrence replace is just
+  a slower file-global regex.**
 ## v0.67.131 (2026-12-08)
 
 ### LeadAutomationsWidget “My Plans” disclosure (demo name-match, not ownership)

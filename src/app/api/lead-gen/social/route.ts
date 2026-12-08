@@ -19,18 +19,6 @@ function accessError(e: unknown) {
   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 }
 
-interface SocialLeadSource {
-  platform: string;
-  postId: string;
-  engagementType: string;
-  userData: {
-    name?: string;
-    email?: string;
-    phone?: string;
-    profileUrl?: string;
-  };
-  metadata?: Record<string, any>;
-}
 
 async function syncToHubSpot(lead: any, apiKey: string): Promise<string | null> {
   if (!apiKey) return null;
