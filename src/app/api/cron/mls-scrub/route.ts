@@ -1,10 +1,27 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { sendSmsAction } from '@/lib/actions/sms';
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtNum } from '../../../../lib/format-display.ts';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  // Cron gate (same fail-closed posture as agents/handshake): this job
+  // CLOSES leads and pauses campaigns, so it must never run for anonymous
+  // callers. CRON_SECRET is required in production; unset means disabled.
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Cron unavailable: CRON_SECRET is not configured.' },
+        { status: 503 }
+      );
+    }
+  } else if (request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   // ?simulate=true is a DRY RUN: it reports what would be suppressed using
   // real listing data, but performs no DB mutations and fabricates nothing.
@@ -74,7 +91,7 @@ export async function GET(request: Request) {
         await prisma.activity.create({
           data: {
             type: 'STATUS_CHANGE',
-            content: `⚠️ Campaign auto-suppressed: Property detected as ACTIVE on MLS (${mlsNum}) listed at $${price.toLocaleString()}. Expired outreach stopped.`,
+            content: `⚠️ Campaign auto-suppressed: Property detected as ACTIVE on MLS (${mlsNum}) listed at $${fmtNum(price)}. Expired outreach stopped.`,
             isPinned: true,
             workspaceId: lead.workspaceId,
             leadId: lead.id
@@ -85,7 +102,7 @@ export async function GET(request: Request) {
         await prisma.systemNotification.create({
           data: {
             title: '🚨 MLS Campaign Suppressed',
-            description: `Address ${lead.contact.address} relisted on MLS for $${price.toLocaleString()}. Drips paused.`,
+            description: `Address ${lead.contact.address} relisted on MLS for $${fmtNum(price)}. Drips paused.`,
             type: 'MLS_ALERT',
             workspaceId: lead.workspaceId,
             userId: lead.userId || null

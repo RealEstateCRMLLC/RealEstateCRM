@@ -3,7 +3,8 @@ import type { Session } from 'next-auth';
 import { NextResponse } from 'next/server';
 
 import prisma from './prisma';
-import { DEFAULT_WORKSPACE_SLUG, getActiveWorkspaceSlug } from './workspace-context';
+import { isAtLeastRole, type AppRole } from './permissions';
+import { getActiveWorkspaceSlug } from './workspace-context';
 
 export class WorkspaceAccessError extends Error {
   statusCode: number;
@@ -44,9 +45,10 @@ export function isWorkspaceAccessError(err: unknown): err is WorkspaceAccessErro
  * and always survives serialization boundaries.
  */
 export function workspaceErrorResponse(err: unknown): NextResponse | null {
-  const statusCode = typeof err === 'object' && err !== null
-    ? (err as { statusCode?: unknown }).statusCode
-    : undefined;
+  const statusCode =
+    typeof err === 'object' && err !== null
+      ? (err as { statusCode?: unknown }).statusCode
+      : undefined;
   if (typeof statusCode === 'number') {
     const msg = err instanceof Error ? err.message : 'Workspace access denied.';
     return NextResponse.json({ error: msg }, { status: statusCode });
@@ -71,7 +73,9 @@ function isDemoIdentity(session?: Session | null) {
   );
 }
 
-export async function resolveWorkspaceAccess(session?: Session | null): Promise<WorkspaceAccess | null> {
+export async function resolveWorkspaceAccess(
+  session?: Session | null,
+): Promise<WorkspaceAccess | null> {
   const user = session?.user;
 
   if (!user?.id) {
@@ -110,8 +114,8 @@ export async function resolveWorkspaceAccess(session?: Session | null): Promise<
     }
 
     // Check if user has access to the active slug
-    const membership = dbUser.workspaces.find(w => w.workspaceId === activeSlug) 
-      || dbUser.workspaces[0];
+    const membership =
+      dbUser.workspaces.find((w) => w.workspaceId === activeSlug) || dbUser.workspaces[0];
 
     return {
       userId: dbUser.id,
@@ -139,12 +143,13 @@ export async function requireWorkspaceAccess(session?: Session | null) {
   return access;
 }
 
-import { hasPermission, type UserRole } from './roles';
-
-export async function requireWorkspaceRole(session: Session | null | undefined, requiredRole: UserRole) {
+export async function requireWorkspaceRole(
+  session: Session | null | undefined,
+  requiredRole: AppRole,
+) {
   const access = await requireWorkspaceAccess(session);
 
-  if (!hasPermission(access.workspaceRole, requiredRole)) {
+  if (!isAtLeastRole(access.workspaceRole, requiredRole)) {
     throw new WorkspaceAccessError('Insufficient permissions for this action.', 403);
   }
 

@@ -1,9 +1,14 @@
 /**
- * Dashboard route wrapper for the Offer Draft wizard.
- * Consolidates /workflows/offer-draft under /dashboard/workflows/.
+ * Legacy route for the offer-draft wizard.
+ * The wizard is now a tab of the consolidated /dashboard/workflows page;
+ * this stub preserves bookmarks and deep links (incl. CRM prefill params).
  */
 import { redirect } from 'next/navigation';
+import { workflowTabHref } from '@/lib/workflow-routes';
 
-export default function Page() {
-  redirect('/workflows/offer-draft');
+export default async function Page(props: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
+  redirect(workflowTabHref('offer-draft', searchParams));
 }

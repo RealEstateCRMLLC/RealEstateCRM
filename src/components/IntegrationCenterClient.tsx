@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { 
-  Search, ShieldAlert, Sparkles, Code2, Database, HelpCircle, MailCheck, UserPlus, Sliders, Globe2, CreditCard, ToggleRight, ToggleLeft
-} from 'lucide-react';
+import { Search, ShieldAlert, ToggleRight, ToggleLeft } from 'lucide-react';
 import { MyPlusLeadsSettingsForm } from '@/components/MyPlusLeadsSettingsForm';
 import { CyberBackgroundChecksSettingsForm } from '@/components/CyberBackgroundChecksSettingsForm';
 import { getNotificationPreferencesAction, updateNotificationPreferencesAction } from '@/lib/actions/notification';

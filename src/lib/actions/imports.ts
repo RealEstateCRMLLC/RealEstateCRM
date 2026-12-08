@@ -16,6 +16,9 @@ export type ImportResult = {
 };
 
 type CsvRow = {
+  // Transient CSV column: some feeds ship one combined "First Last" name column.
+  // The parser splits it into first/last below and never persists this field.
+  name?: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -34,22 +37,29 @@ type CsvRow = {
  * Handles quoted fields and common MyPlus CSV formats.
  */
 function parseCsv(text: string): CsvRow[] {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
   if (lines.length < 2) return [];
 
   // Detect header row and map columns
-  const headerLine = lines[0].toLowerCase();
   const headers = parseCsvLine(lines[0]);
 
   const colMap: Record<string, number> = {};
   headers.forEach((h, i) => {
     const key = h.toLowerCase().replace(/[^a-z]/g, '');
-    if (['name', 'fullname', 'leadname', 'borrowername', 'mortgagorname'].includes(key)) colMap['name'] = i;
+    if (['name', 'fullname', 'leadname', 'borrowername', 'mortgagorname'].includes(key))
+      colMap['name'] = i;
     else if (['firstname', 'first', 'fname'].includes(key)) colMap['firstName'] = i;
     else if (['lastname', 'last', 'lname'].includes(key)) colMap['lastName'] = i;
     else if (['email', 'emailaddress', 'e-mail'].includes(key)) colMap['email'] = i;
-    else if (['phone', 'phonenumber', 'phone number', 'cell', 'homephone'].includes(key)) colMap['phone'] = i;
-    else if (['address', 'propertyaddress', 'property address', 'street', 'siteaddress'].includes(key)) colMap['address'] = i;
+    else if (['phone', 'phonenumber', 'phone number', 'cell', 'homephone'].includes(key))
+      colMap['phone'] = i;
+    else if (
+      ['address', 'propertyaddress', 'property address', 'street', 'siteaddress'].includes(key)
+    )
+      colMap['address'] = i;
     else if (['city'].includes(key)) colMap['city'] = i;
     else if (['state'].includes(key)) colMap['state'] = i;
     else if (['zip', 'zipcode', 'postalcode'].includes(key)) colMap['zip'] = i;
@@ -61,7 +71,7 @@ function parseCsv(text: string): CsvRow[] {
   if (Object.keys(colMap).length === 0) {
     // No recognizable headers — assume raw data lines
     // Try to parse simple format: name,address,city,state,zip
-    headers.forEach((h, i) => {
+    headers.forEach((_h, i) => {
       if (i === 0) colMap['name'] = i;
       if (i === 1) colMap['address'] = i;
       if (i === 2) colMap['city'] = i;
@@ -102,7 +112,12 @@ function parseCsv(text: string): CsvRow[] {
     const listType = (row.listType || row.source || '').toLowerCase();
     if (listType.includes('expired') || listType.includes('exp')) status = 'EXPIRED';
     else if (listType.includes('fsbo') || listType.includes('forsalebyowner')) status = 'FSBO';
-    else if (listType.includes('preforeclosure') || listType.includes('pre') || listType.includes('foreclosure')) status = 'PREFORECLOSURE';
+    else if (
+      listType.includes('preforeclosure') ||
+      listType.includes('pre') ||
+      listType.includes('foreclosure')
+    )
+      status = 'PREFORECLOSURE';
 
     rows.push({
       firstName: row.firstName || '',
@@ -188,10 +203,9 @@ export async function importCsvAction(formData: FormData) {
       const existingContact = await prisma.contact.findFirst({
         where: {
           workspaceId,
-          OR: [
-            row.email ? { email: row.email } : {},
-            row.phone ? { phone: row.phone } : {},
-          ].filter(o => Object.keys(o).length > 0),
+          OR: [row.email ? { email: row.email } : {}, row.phone ? { phone: row.phone } : {}].filter(
+            (o) => Object.keys(o).length > 0,
+          ),
         },
       });
 
@@ -248,7 +262,9 @@ export async function importCsvAction(formData: FormData) {
       result.imported++;
     } catch (err) {
       console.error('CSV import row error:', err);
-      result.errors.push(`Row ${result.imported + result.skipped + 1}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      result.errors.push(
+        `Row ${result.imported + result.skipped + 1}: ${err instanceof Error ? err.message : 'Unknown error'}`,
+      );
     }
   }
 
@@ -306,10 +322,9 @@ export async function quickAddLeadAction(formData: FormData) {
     const existingContact = await prisma.contact.findFirst({
       where: {
         workspaceId: access.workspaceId,
-        OR: [
-          email ? { email } : {},
-          phone ? { phone } : {},
-        ].filter(o => Object.keys(o).length > 0),
+        OR: [email ? { email } : {}, phone ? { phone } : {}].filter(
+          (o) => Object.keys(o).length > 0,
+        ),
       },
     });
 
@@ -344,7 +359,8 @@ export async function quickAddLeadAction(formData: FormData) {
     const listLower = listType.toLowerCase();
     if (listLower.includes('expired')) status = 'EXPIRED';
     else if (listLower.includes('fsbo')) status = 'FSBO';
-    else if (listLower.includes('preforeclosure') || listLower.includes('foreclosure')) status = 'PREFORECLOSURE';
+    else if (listLower.includes('preforeclosure') || listLower.includes('foreclosure'))
+      status = 'PREFORECLOSURE';
 
     const lead = await prisma.lead.create({
       data: {

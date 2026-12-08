@@ -50,7 +50,17 @@ export async function addTaskAction(formData: FormData) {
     return { error: validatedData.error.issues[0].message };
   }
 
-  const { title, description, status, dueDate, dueTime, assignedToId, triggerEmail, triggerSMS, triggerCall } = validatedData.data;
+  const {
+    title,
+    description,
+    status,
+    dueDate,
+    dueTime,
+    assignedToId,
+    triggerEmail,
+    triggerSMS,
+    triggerCall,
+  } = validatedData.data;
 
   try {
     if (assignedToId) {
@@ -65,10 +75,12 @@ export async function addTaskAction(formData: FormData) {
     // Combine date + time into a single datetime
     let dueDateTime: Date | null = null;
     if (dueDate) {
-      dueDateTime = dueTime ? new Date(`${dueDate}T${dueTime}:00`) : new Date(`${dueDate}T00:00:00`);
+      dueDateTime = dueTime
+        ? new Date(`${dueDate}T${dueTime}:00`)
+        : new Date(`${dueDate}T00:00:00`);
     }
 
-    const task = await prisma.task.create({
+    await prisma.task.create({
       data: {
         title,
         description: description || null,
@@ -89,7 +101,9 @@ export async function addTaskAction(formData: FormData) {
         triggerEmail ? 'Email' : null,
         triggerSMS ? 'Text/SMS' : null,
         triggerCall ? 'Call Task Phone Alert' : null,
-      ].filter(Boolean).join(', ');
+      ]
+        .filter(Boolean)
+        .join(', ');
 
       await prisma.activity.create({
         data: {
@@ -144,7 +158,9 @@ export async function updateTaskAction(formData: FormData) {
     // Combine date + time into a single datetime
     let dueDateTime: Date | null = null;
     if (dueDate) {
-      dueDateTime = dueTime ? new Date(`${dueDate}T${dueTime}:00`) : new Date(`${dueDate}T00:00:00`);
+      dueDateTime = dueTime
+        ? new Date(`${dueDate}T${dueTime}:00`)
+        : new Date(`${dueDate}T00:00:00`);
     }
 
     await prisma.task.updateMany({
@@ -201,6 +217,22 @@ export async function deleteTaskAction(formData: FormData) {
     console.error('Failed to delete task:', error);
     return { error: 'An unexpected error occurred.' };
   }
+}
+
+/**
+ * Form-action adapter (v0.67.89) — WHY THIS EXISTS: React 19's <form action> prop is
+ * void-returning, so the tasks page previously wrapped this action in an inline async
+ * arrow. INLINE ARROWS ARE NOT COMPILED INTO SERVER-ACTION REFERENCES in this Next 16
+ * setup: the RSC serializer hits the raw closure and dies at the client boundary with
+ * "Functions cannot be passed directly to Client Components" (digest 1789005304 — the
+ * production RSC render error behind the /dashboard/tasks audit finding, fired on every
+ * render). A MODULE-LEVEL function in a 'use server' module serializes as a proper
+ * server-action reference and works from both <form action> and client onClick handlers.
+ * The result is intentionally discarded on the form path (matches the old inline
+ * wrapper's behavior; the page revalidates and shows the toggled state).
+ */
+export async function toggleTaskStatusFormAction(formData: FormData): Promise<void> {
+  await toggleTaskStatusAction(formData);
 }
 
 export async function toggleTaskStatusAction(formData: FormData) {

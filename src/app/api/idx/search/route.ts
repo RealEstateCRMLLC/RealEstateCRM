@@ -8,8 +8,17 @@ import { DEFAULT_WORKSPACE_SLUG } from '@/lib/workspace-context';
  * Supports: search, filters, pagination, saved searches.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const domain = searchParams.get('domain'); // agent website domain
+  // Safe parse: a malformed request URL must 400, not throw (pi-lens L11).
+  let searchParams: URLSearchParams;
+  try {
+    ({ searchParams } = new URL(request.url));
+  } catch {
+    return NextResponse.json({ error: 'Invalid request URL' }, { status: 400 });
+  }
+  // NOTE (2026-12-02): the `domain` query param is accepted on POST (stored in
+  // saved searches) but the GET-side per-website filter was never wired — the
+  // feed is MLS-wide for every agent site. Product decision pending (TODO.md);
+  // the unused binding was removed to keep the route lint-clean.
   const q = searchParams.get('q'); // free-text search
   const city = searchParams.get('city');
   const zip = searchParams.get('zip');
@@ -91,8 +100,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'email and criteria required' }, { status: 400 });
   }
 
-  // Store saved search as an Activity (type=SAVED_SEARCH) linked to contact
-  const contact = await prisma.contact.findFirst({ where: { email } });
+  // Store saved search as an Activity (type=SAVED_SEARCH) linked to contact.
+  // Scope fix (2026-12-02): the contact lookup must stay inside the public
+  // site's workspace — matching by bare email could attach activities to a
+  // contact in ANOTHER workspace (public write surface, cross-tenant leak).
+  const contact = await prisma.contact.findFirst({
+    where: { email, workspaceId: DEFAULT_WORKSPACE_SLUG },
+  });
 
   const activity = await prisma.activity.create({
     data: {

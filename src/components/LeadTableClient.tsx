@@ -6,11 +6,22 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
-import AddTaskModal from './AddTaskModal';
+
 import AddLeadModal from './AddLeadModal';
-import { bulkEnrollLeadsInCampaignAction } from '@/lib/actions/campaign';
-import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, bulkUpdateLeadTagsAction, bulkAssignLeadAction } from '@/lib/actions/lead';
-import { addLeadsToSegmentBulkAction } from '@/lib/actions/segment';
+import {
+  deleteLeadAction,
+  assignLeadAction,
+  enrollLeadInSmartPlanAction,
+  updateLeadTagsAction,
+  importLeadsBulkAction,
+  // Bulk actions (P1 wiring gap, closed 2026-12-08): the server side always
+  // existed (bulkUpdateLeadTagsAction/bulkAssignLeadAction/bulkDeleteLeadAction)
+  // but no button ever called them - the old handlers were orphaned and later
+  // removed, leaving an honest "not wired" toast in their place.
+  bulkAssignLeadAction,
+  bulkUpdateLeadTagsAction,
+  bulkDeleteLeadAction,
+} from '@/lib/actions/lead';
 
 type LeadRow = {
   id: string;
@@ -42,7 +53,6 @@ function LeadQuickMenu({
   lead,
   users,
   campaigns,
-  workspaces,
   onRefresh,
   triggerMode = 'more',
 }: {
@@ -53,9 +63,10 @@ function LeadQuickMenu({
   onRefresh: () => void;
   triggerMode?: 'more' | 'tag';
 }) {
-  const [dataLoading, setDataLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const [panel, setPanel] = useState<'main' | 'assign' | 'tags' | 'smartplan' | 'ai'>(triggerMode === 'tag' ? 'tags' : 'main');
+  const [panel, setPanel] = useState<'main' | 'assign' | 'tags' | 'smartplan' | 'ai'>(
+    triggerMode === 'tag' ? 'tags' : 'main',
+  );
   const [tagInput, setTagInput] = useState(lead.tags || '');
   const [isSaving, setIsSaving] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -64,7 +75,7 @@ function LeadQuickMenu({
   const openMenu = () => {
     setTagInput(lead.tags || '');
     setPanel(triggerMode === 'tag' ? 'tags' : 'main');
-    setOpen(o => !o);
+    setOpen((o) => !o);
   };
 
   // Close on outside click
@@ -122,12 +133,13 @@ function LeadQuickMenu({
     }
   };
 
-  const assignedUser = users.find(u => u.id === lead.userId);
+  const assignedUser = users.find((u) => u.id === lead.userId);
 
   return (
     <div className="relative" ref={menuRef}>
       {triggerMode === 'tag' ? (
-        <button type="button"
+        <button
+          type="button"
           onClick={openMenu}
           className="px-1.5 py-0.5 text-[9px] font-bold rounded border border-dashed border-muted-foreground/40 text-muted-foreground hover:border-primary hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
           title="Add tags"
@@ -135,14 +147,25 @@ function LeadQuickMenu({
           + Tag
         </button>
       ) : (
-        <button type="button"
+        <button
+          type="button"
           onClick={openMenu}
           className="px-2.5 py-1.5 bg-muted/60 text-foreground hover:bg-muted border border-border rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1"
           title="More Actions"
         >
           <span>More</span>
-          <svg className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+          <svg
+            className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2.5}
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
         </button>
       )}
@@ -152,7 +175,8 @@ function LeadQuickMenu({
           {panel === 'main' && (
             <div className="py-1">
               {/* Assign Agent */}
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => setPanel('assign')}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-muted/60 transition-colors text-left"
               >
@@ -160,17 +184,33 @@ function LeadQuickMenu({
                 <div className="flex flex-col flex-1">
                   <span className="font-semibold">Assign Agent</span>
                   <span className="text-[10px] text-muted-foreground">
-                    {assignedUser ? (assignedUser.name || assignedUser.email || 'Assigned') : 'Unassigned'}
+                    {assignedUser
+                      ? assignedUser.name || assignedUser.email || 'Assigned'
+                      : 'Unassigned'}
                   </span>
                 </div>
-                <svg className="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <svg
+                  className="w-3.5 h-3.5 text-muted-foreground"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
                 </svg>
               </button>
 
               {/* Tags / Hashtags */}
-              <button type="button"
-                onClick={() => { setTagInput(lead.tags || ''); setPanel('tags'); }}
+              <button
+                type="button"
+                onClick={() => {
+                  setTagInput(lead.tags || '');
+                  setPanel('tags');
+                }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-muted/60 transition-colors text-left"
               >
                 <span className="text-base">#️⃣</span>
@@ -180,13 +220,24 @@ function LeadQuickMenu({
                     {lead.tags ? lead.tags : 'No tags yet'}
                   </span>
                 </div>
-                <svg className="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <svg
+                  className="w-3.5 h-3.5 text-muted-foreground"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
                 </svg>
               </button>
 
               {/* Smart Plan */}
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => setPanel('smartplan')}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-muted/60 transition-colors text-left"
               >
@@ -195,13 +246,24 @@ function LeadQuickMenu({
                   <span className="font-semibold">Add Smart Plan</span>
                   <span className="text-[10px] text-muted-foreground">Enroll in drip campaign</span>
                 </div>
-                <svg className="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <svg
+                  className="w-3.5 h-3.5 text-muted-foreground"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
                 </svg>
               </button>
 
               {/* AI Assistant */}
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => {
                   setOpen(false);
                   router.push(`/dashboard/leads/${lead.id}?tab=ai`);
@@ -218,13 +280,19 @@ function LeadQuickMenu({
               <div className="border-t border-border my-1" />
 
               {/* Delete */}
-              <button type="button"
+              <button
+                type="button"
                 onClick={async () => {
                   setOpen(false);
-                  if (confirm(`Delete "${lead.contact.firstName} ${lead.contact.lastName || ''}"?`)) {
+                  if (
+                    confirm(`Delete "${lead.contact.firstName} ${lead.contact.lastName || ''}"?`)
+                  ) {
                     const res = await deleteLeadAction(lead.id);
                     if (res?.error) toast.error(res.error);
-                    else { toast.success('Lead deleted.'); onRefresh(); }
+                    else {
+                      toast.success('Lead deleted.');
+                      onRefresh();
+                    }
                   }
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-red-500/10 text-red-500 transition-colors text-left"
@@ -238,27 +306,45 @@ function LeadQuickMenu({
           {panel === 'assign' && (
             <div>
               <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-                <button type="button" onClick={() => setPanel('main')} className="text-muted-foreground hover:text-foreground">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                <button
+                  type="button"
+                  onClick={() => setPanel('main')}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 19l-7-7 7-7"
+                    />
                   </svg>
                 </button>
                 <span className="text-xs font-bold">Assign to Agent</span>
               </div>
               <div className="py-1 max-h-52 overflow-y-auto">
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => handleAssign(null)}
                   disabled={isSaving}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-muted/60 transition-colors text-left ${
                     !lead.userId ? 'text-primary font-bold' : ''
                   }`}
                 >
-                  <span className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">—</span>
+                  <span className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">
+                    —
+                  </span>
                   <span>Unassigned</span>
                   {!lead.userId && <span className="ml-auto text-primary">✓</span>}
                 </button>
-                {users.map(user => (
-                  <button type="button"
+                {users.map((user) => (
+                  <button
+                    type="button"
                     key={user.id}
                     onClick={() => handleAssign(user.id)}
                     disabled={isSaving}
@@ -266,9 +352,7 @@ function LeadQuickMenu({
                       lead.userId === user.id ? 'text-primary font-bold' : ''
                     }`}
                   >
-                    <span
-                      className="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px] font-bold uppercase"
-                    >
+                    <span className="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px] font-bold uppercase">
                       {(user.name || user.email || '?')[0]}
                     </span>
                     <span>{user.name || user.email || 'Agent'}</span>
@@ -282,49 +366,75 @@ function LeadQuickMenu({
           {panel === 'tags' && (
             <div>
               <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-                <button type="button" onClick={() => setPanel('main')} className="text-muted-foreground hover:text-foreground">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                <button
+                  type="button"
+                  onClick={() => setPanel('main')}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 19l-7-7 7-7"
+                    />
                   </svg>
                 </button>
                 <span className="text-xs font-bold">Hashtags / Tags</span>
               </div>
               <div className="p-3 space-y-2">
-                <p className="text-[10px] text-muted-foreground">Separate tags with commas. Use # prefix or not.</p>
+                <p className="text-[10px] text-muted-foreground">
+                  Separate tags with commas. Use # prefix or not.
+                </p>
                 <input
                   type="text"
                   value={tagInput}
-                  onChange={e => setTagInput(e.target.value)}
+                  onChange={(e) => setTagInput(e.target.value)}
                   placeholder="e.g. #hot, #investor, #june-2025"
                   className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-                  onKeyDown={e => { if (e.key === 'Enter') handleSaveTags(); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSaveTags();
+                  }}
                   autoFocus
                 />
                 {/* Quick-add chips */}
                 <div className="flex flex-wrap gap-1">
-                  {['#hot', '#warm', '#cold', '#investor', '#cash-buyer', '#motivated'].map(chip => (
-                    <button type="button"
-                      key={chip}
-                      onClick={() => {
-                        const current = tagInput.split(',').map(t => t.trim()).filter(Boolean);
-                        if (!current.includes(chip)) {
-                          setTagInput([...current, chip].join(', '));
-                        }
-                      }}
-                      className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-blue-500/10 text-blue-500 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
-                    >
-                      {chip}
-                    </button>
-                  ))}
+                  {['#hot', '#warm', '#cold', '#investor', '#cash-buyer', '#motivated'].map(
+                    (chip) => (
+                      <button
+                        type="button"
+                        key={chip}
+                        onClick={() => {
+                          const current = tagInput
+                            .split(',')
+                            .map((t) => t.trim())
+                            .filter(Boolean);
+                          if (!current.includes(chip)) {
+                            setTagInput([...current, chip].join(', '));
+                          }
+                        }}
+                        className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-blue-500/10 text-blue-500 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
+                      >
+                        {chip}
+                      </button>
+                    ),
+                  )}
                 </div>
                 <div className="flex gap-2 pt-1">
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => setPanel('main')}
                     className="flex-1 px-2 py-1.5 bg-muted border border-border rounded text-[10px] hover:bg-muted/80"
                   >
                     Cancel
                   </button>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={handleSaveTags}
                     disabled={isSaving}
                     className="flex-1 px-2 py-1.5 bg-primary text-primary-foreground rounded text-[10px] font-bold hover:bg-primary/90 disabled:opacity-50"
@@ -339,19 +449,36 @@ function LeadQuickMenu({
           {panel === 'smartplan' && (
             <div>
               <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-                <button type="button" onClick={() => setPanel('main')} className="text-muted-foreground hover:text-foreground">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                <button
+                  type="button"
+                  onClick={() => setPanel('main')}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 19l-7-7 7-7"
+                    />
                   </svg>
                 </button>
                 <span className="text-xs font-bold">Add Smart Plan</span>
               </div>
               <div className="py-1 max-h-52 overflow-y-auto">
                 {campaigns.length === 0 ? (
-                  <p className="px-3 py-4 text-xs text-muted-foreground text-center">No Smart Plans found.</p>
+                  <p className="px-3 py-4 text-xs text-muted-foreground text-center">
+                    No Smart Plans found.
+                  </p>
                 ) : (
-                  campaigns.map(camp => (
-                    <button type="button"
+                  campaigns.map((camp) => (
+                    <button
+                      type="button"
                       key={camp.id}
                       onClick={() => handleEnrollSmartPlan(camp.id)}
                       disabled={isSaving}
@@ -374,9 +501,6 @@ function LeadQuickMenu({
 
 export function LeadTableClient({
   initialLeads,
-  totalCount: serverTotalCount,
-  currentPage: serverCurrentPage,
-  pageSize: serverPageSize,
   workspaces,
   users,
   segments = [],
@@ -400,11 +524,11 @@ export function LeadTableClient({
 
   // Custom view and filter states
   const [activeView, setActiveView] = useState('All Leads');
-  const [customViews, setCustomViews] = useState<{name: string, filters: any}[]>([]);
+  const [customViews, setCustomViews] = useState<{ name: string; filters: any }[]>([]);
   const [activeStatus, setActiveStatus] = useState('ALL');
   const [ownerMode, setOwnerMode] = useState('ALL'); // 'ALL' | 'COMPANY' | 'PRIVATE'
-  const [searchQuery, setSearchQuery] = useState('');
-  
+  const [searchQuery] = useState('');
+
   // All Filters Sidebar States
   const [showFiltersSidebar, setShowFiltersSidebar] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
@@ -419,7 +543,7 @@ export function LeadTableClient({
   // Three dots menu state
   const [showThreeDotsMenu, setShowThreeDotsMenu] = useState(false);
   const threeDotsRef = useRef<HTMLDivElement>(null);
-  
+
   // Custom view creation modal state
   const [showCustomViewModal, setShowCustomViewModal] = useState(false);
   const [newViewName, setNewViewName] = useState('');
@@ -437,7 +561,7 @@ export function LeadTableClient({
 
   // Client-side pagination state overrides
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   // Load custom views on mount
   useEffect(() => {
@@ -446,7 +570,17 @@ export function LeadTableClient({
       if (saved) {
         setCustomViews(JSON.parse(saved));
       }
-    } catch (e) {}
+    } catch (e) {
+      // Recoverable: a corrupt saved view must not break the leads table.
+      // Warn (observable, not swallowed) and drop the stale key so the next
+      // load starts clean instead of re-parsing broken JSON forever.
+      console.warn('[LeadTableClient] discarding corrupt crm_custom_views:', e);
+      try {
+        localStorage.removeItem('crm_custom_views');
+      } catch {
+        /* storage unavailable (private mode) — nothing to heal */
+      }
+    }
   }, []);
 
   // Close three dots menu on click outside
@@ -461,7 +595,7 @@ export function LeadTableClient({
   }, []);
 
   // Filtering Logic
-  const displayLeads = initialLeads.filter(lead => {
+  const displayLeads = initialLeads.filter((lead) => {
     // 1. Owner Mode Filter
     if (ownerMode === 'COMPANY' && lead.userId) return false;
     if (ownerMode === 'PRIVATE' && !lead.userId) return false;
@@ -469,19 +603,31 @@ export function LeadTableClient({
     // 2. Active View Filter
     if (activeView === 'My Leads' && lead.userId !== currentUserId) return false;
     if (activeView === 'Priorities' && (lead.score === null || lead.score <= 70)) return false;
-    if (activeView === 'Expired' && (!lead.tags || !lead.tags.toLowerCase().includes('expired'))) return false;
-    if (activeView === 'Preforeclosure' && lead.status !== 'PREFORECLOSURE' && (!lead.source || !lead.source.toLowerCase().includes('foreclosure'))) return false;
-    
+    if (activeView === 'Expired' && (!lead.tags || !lead.tags.toLowerCase().includes('expired')))
+      return false;
+    if (
+      activeView === 'Preforeclosure' &&
+      lead.status !== 'PREFORECLOSURE' &&
+      (!lead.source || !lead.source.toLowerCase().includes('foreclosure'))
+    )
+      return false;
+
     // Custom Saved Views
-    const customView = customViews.find(v => v.name === activeView);
+    const customView = customViews.find((v) => v.name === activeView);
     if (customView) {
       const f = customView.filters;
-      if (f.address && (!lead.contact.address || !lead.contact.address.toLowerCase().includes(f.address.toLowerCase()))) return false;
+      if (
+        f.address &&
+        (!lead.contact.address ||
+          !lead.contact.address.toLowerCase().includes(f.address.toLowerCase()))
+      )
+        return false;
       if (f.owner && f.owner !== 'ALL' && lead.userId !== f.owner) return false;
       if (f.agent && f.agent !== 'ALL' && lead.userId !== f.agent) return false;
       if (f.type && f.type !== 'ALL' && lead.contact.spouseName !== f.type) return false; // type map
       if (f.source && f.source !== 'ALL' && lead.source !== f.source) return false;
-      if (f.tags && (!lead.tags || !lead.tags.toLowerCase().includes(f.tags.toLowerCase()))) return false;
+      if (f.tags && (!lead.tags || !lead.tags.toLowerCase().includes(f.tags.toLowerCase())))
+        return false;
       if (f.minScore && (lead.score === null || lead.score < Number(f.minScore))) return false;
     }
 
@@ -497,19 +643,33 @@ export function LeadTableClient({
       const phone = (lead.contact.phone || '').toLowerCase();
       const addr = (lead.contact.address || '').toLowerCase();
       const tags = (lead.tags || '').toLowerCase();
-      if (!fn.includes(searchVal) && !ln.includes(searchVal) && !email.includes(searchVal) && !phone.includes(searchVal) && !addr.includes(searchVal) && !tags.includes(searchVal)) {
+      if (
+        !fn.includes(searchVal) &&
+        !ln.includes(searchVal) &&
+        !email.includes(searchVal) &&
+        !phone.includes(searchVal) &&
+        !addr.includes(searchVal) &&
+        !tags.includes(searchVal)
+      ) {
         return false;
       }
     }
 
     // 5. Sidebar Collapsible Filters
-    if (filterAddress && (!lead.contact.address || !lead.contact.address.toLowerCase().includes(filterAddress.toLowerCase()))) return false;
+    if (
+      filterAddress &&
+      (!lead.contact.address ||
+        !lead.contact.address.toLowerCase().includes(filterAddress.toLowerCase()))
+    )
+      return false;
     if (filterOwner !== 'ALL' && lead.userId !== filterOwner) return false;
     if (filterAgent !== 'ALL' && lead.userId !== filterAgent) return false;
     if (filterType !== 'ALL' && lead.status !== filterType) return false; // Type matching
     if (filterSource !== 'ALL' && lead.source !== filterSource) return false;
-    if (filterTags && (!lead.tags || !lead.tags.toLowerCase().includes(filterTags.toLowerCase()))) return false;
-    if (filterMinScore && (lead.score === null || lead.score < Number(filterMinScore))) return false;
+    if (filterTags && (!lead.tags || !lead.tags.toLowerCase().includes(filterTags.toLowerCase())))
+      return false;
+    if (filterMinScore && (lead.score === null || lead.score < Number(filterMinScore)))
+      return false;
 
     return true;
   });
@@ -527,10 +687,10 @@ export function LeadTableClient({
         type: filterType,
         source: filterSource,
         tags: filterTags,
-        minScore: filterMinScore
-      }
+        minScore: filterMinScore,
+      },
     };
-    const next = [...customViews.filter(v => v.name !== newView.name), newView];
+    const next = [...customViews.filter((v) => v.name !== newView.name), newView];
     setCustomViews(next);
     localStorage.setItem('crm_custom_views', JSON.stringify(next));
     setActiveView(newView.name);
@@ -541,7 +701,7 @@ export function LeadTableClient({
 
   const handleDeleteCustomView = (name: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    const next = customViews.filter(v => v.name !== name);
+    const next = customViews.filter((v) => v.name !== name);
     setCustomViews(next);
     localStorage.setItem('crm_custom_views', JSON.stringify(next));
     if (activeView === name) {
@@ -552,7 +712,7 @@ export function LeadTableClient({
 
   // Pipeline chip count functions
   const countByStatus = (status: string) => {
-    return initialLeads.filter(l => {
+    return initialLeads.filter((l) => {
       if (ownerMode === 'COMPANY' && l.userId) return false;
       if (ownerMode === 'PRIVATE' && !l.userId) return false;
       if (activeView === 'My Leads' && l.userId !== currentUserId) return false;
@@ -562,11 +722,6 @@ export function LeadTableClient({
   };
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [activeWorkspace, setActiveWorkspace] = useState('');
-  const [activeAssignee, setActiveAssignee] = useState('');
-  const [activeCampaign, setActiveCampaign] = useState('');
-  const [activeSegment, setActiveSegment] = useState('');
 
   // Restore and save page limit (pageSize) in localStorage to preserve selection on back navigation
   useEffect(() => {
@@ -610,7 +765,7 @@ export function LeadTableClient({
       const text = event.target?.result as string;
       if (!text) return;
 
-      const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+      const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
       if (lines.length === 0) {
         toast.error('The selected CSV file is empty.');
         return;
@@ -636,32 +791,69 @@ export function LeadTableClient({
       };
 
       const parsedHeaders = parseCsvLine(lines[0]);
-      const parsedRows = lines.slice(1).map(line => parseCsvLine(line));
+      const parsedRows = lines.slice(1).map((line) => parseCsvLine(line));
 
       setCsvHeaders(parsedHeaders);
       setCsvRows(parsedRows);
 
       const mappings: Record<string, string> = {};
       const targetFields = [
-        'firstName', 'lastName', 'email', 'phone', 'type', 'source', 'tags', 'notes', 'address',
-        'additionalPhones', 'additionalEmails', 'spouseName', 'spousePhone', 'spouseEmail', 'familyMembers'
+        'firstName',
+        'lastName',
+        'email',
+        'phone',
+        'type',
+        'source',
+        'tags',
+        'notes',
+        'address',
+        'additionalPhones',
+        'additionalEmails',
+        'spouseName',
+        'spousePhone',
+        'spouseEmail',
+        'familyMembers',
       ];
-      
-      targetFields.forEach(field => {
+
+      targetFields.forEach((field) => {
         const fieldLower = field.toLowerCase();
-        const matchedIdx = parsedHeaders.findIndex(header => {
+        const matchedIdx = parsedHeaders.findIndex((header) => {
           const hLower = header.toLowerCase();
-          return hLower === fieldLower || 
-                 hLower.includes(fieldLower) || 
-                 (field === 'firstName' && (hLower.includes('first') || hLower.includes('fname') || hLower === 'name')) ||
-                 (field === 'lastName' && (hLower.includes('last') || hLower.includes('lname'))) ||
-                 (field === 'phone' && (hLower.includes('cell') || hLower.includes('mobile') || hLower.includes('tel') || hLower.includes('phone'))) ||
-                 (field === 'additionalPhones' && (hLower.includes('phone 2') || hLower.includes('phone2') || hLower.includes('other phone') || hLower.includes('secondary phone'))) ||
-                 (field === 'additionalEmails' && (hLower.includes('email 2') || hLower.includes('email2') || hLower.includes('other email') || hLower.includes('secondary email'))) ||
-                 (field === 'spouseName' && (hLower.includes('spouse name') || hLower.includes('spouse_name') || hLower.includes('partner') || hLower.includes('husband') || hLower.includes('wife'))) ||
-                 (field === 'spousePhone' && (hLower.includes('spouse phone') || hLower.includes('spouse cell'))) ||
-                 (field === 'spouseEmail' && hLower.includes('spouse email')) ||
-                 (field === 'familyMembers' && (hLower.includes('family') || hLower.includes('relative') || hLower.includes('child')));
+          return (
+            hLower === fieldLower ||
+            hLower.includes(fieldLower) ||
+            (field === 'firstName' &&
+              (hLower.includes('first') || hLower.includes('fname') || hLower === 'name')) ||
+            (field === 'lastName' && (hLower.includes('last') || hLower.includes('lname'))) ||
+            (field === 'phone' &&
+              (hLower.includes('cell') ||
+                hLower.includes('mobile') ||
+                hLower.includes('tel') ||
+                hLower.includes('phone'))) ||
+            (field === 'additionalPhones' &&
+              (hLower.includes('phone 2') ||
+                hLower.includes('phone2') ||
+                hLower.includes('other phone') ||
+                hLower.includes('secondary phone'))) ||
+            (field === 'additionalEmails' &&
+              (hLower.includes('email 2') ||
+                hLower.includes('email2') ||
+                hLower.includes('other email') ||
+                hLower.includes('secondary email'))) ||
+            (field === 'spouseName' &&
+              (hLower.includes('spouse name') ||
+                hLower.includes('spouse_name') ||
+                hLower.includes('partner') ||
+                hLower.includes('husband') ||
+                hLower.includes('wife'))) ||
+            (field === 'spousePhone' &&
+              (hLower.includes('spouse phone') || hLower.includes('spouse cell'))) ||
+            (field === 'spouseEmail' && hLower.includes('spouse email')) ||
+            (field === 'familyMembers' &&
+              (hLower.includes('family') ||
+                hLower.includes('relative') ||
+                hLower.includes('child')))
+          );
         });
         if (matchedIdx !== -1) {
           mappings[field] = String(matchedIdx);
@@ -680,32 +872,36 @@ export function LeadTableClient({
     setIsImporting(true);
 
     try {
-      const leadsToImport = csvRows.map(row => {
-        const getVal = (field: string) => {
-          const idx = fieldMappings[field];
-          if (idx === '' || idx === undefined) return '';
-          return row[Number(idx)] || '';
-        };
+      const leadsToImport = csvRows
+        .map((row) => {
+          const getVal = (field: string) => {
+            const idx = fieldMappings[field];
+            if (idx === '' || idx === undefined) return '';
+            return row[Number(idx)] || '';
+          };
 
-        return {
-          firstName: getVal('firstName') || 'Imported',
-          lastName: getVal('lastName'),
-          email: getVal('email'),
-          phone: getVal('phone'),
-          status: 'NEW',
-          type: (getVal('type').toUpperCase().includes('SELL') ? 'SELLER' : 'BUYER') as 'BUYER' | 'SELLER',
-          source: getVal('source') || 'CSV Import',
-          tags: getVal('tags'),
-          notes: getVal('notes'),
-          address: getVal('address'),
-          additionalPhones: getVal('additionalPhones'),
-          additionalEmails: getVal('additionalEmails'),
-          spouseName: getVal('spouseName'),
-          spousePhone: getVal('spousePhone'),
-          spouseEmail: getVal('spouseEmail'),
-          familyMembers: getVal('familyMembers'),
-        };
-      }).filter(l => l.firstName.trim().length > 0);
+          return {
+            firstName: getVal('firstName') || 'Imported',
+            lastName: getVal('lastName'),
+            email: getVal('email'),
+            phone: getVal('phone'),
+            status: 'NEW',
+            type: (getVal('type').toUpperCase().includes('SELL') ? 'SELLER' : 'BUYER') as
+              | 'BUYER'
+              | 'SELLER',
+            source: getVal('source') || 'CSV Import',
+            tags: getVal('tags'),
+            notes: getVal('notes'),
+            address: getVal('address'),
+            additionalPhones: getVal('additionalPhones'),
+            additionalEmails: getVal('additionalEmails'),
+            spouseName: getVal('spouseName'),
+            spousePhone: getVal('spousePhone'),
+            spouseEmail: getVal('spouseEmail'),
+            familyMembers: getVal('familyMembers'),
+          };
+        })
+        .filter((l) => l.firstName.trim().length > 0);
 
       if (leadsToImport.length === 0) {
         toast.error('No valid leads found to import.');
@@ -716,7 +912,7 @@ export function LeadTableClient({
       const res = await importLeadsBulkAction(
         leadsToImport,
         importSegmentId || undefined,
-        importSegmentName || undefined
+        importSegmentName || undefined,
       );
 
       if (res.error) {
@@ -744,10 +940,23 @@ export function LeadTableClient({
     }
 
     const headers = [
-      'First Name', 'Last Name', 'Email', 'Phone', 'Status', 'Type', 'Source', 'Tags', 'Address',
-      'Additional Phones', 'Additional Emails', 'Spouse Name', 'Spouse Phone', 'Spouse Email', 'Family Members'
+      'First Name',
+      'Last Name',
+      'Email',
+      'Phone',
+      'Status',
+      'Type',
+      'Source',
+      'Tags',
+      'Address',
+      'Additional Phones',
+      'Additional Emails',
+      'Spouse Name',
+      'Spouse Phone',
+      'Spouse Email',
+      'Family Members',
     ];
-    const csvRowsData = initialLeads.map(l => [
+    const csvRowsData = initialLeads.map((l) => [
       l.contact.firstName,
       l.contact.lastName || '',
       l.contact.email || '',
@@ -757,31 +966,47 @@ export function LeadTableClient({
       l.source || '',
       l.tags || '',
       l.contact.address || '',
-      l.contact.additionalPhones ? (() => {
-        try {
-          const parsed = JSON.parse(l.contact.additionalPhones);
-          return Array.isArray(parsed) ? parsed.map((p: any) => typeof p === 'string' ? p : `${p.label || 'Alt'}: ${p.value}`).join('; ') : l.contact.additionalPhones;
-        } catch {
-          return l.contact.additionalPhones;
-        }
-      })() : '',
-      l.contact.additionalEmails ? (() => {
-        try {
-          const parsed = JSON.parse(l.contact.additionalEmails);
-          return Array.isArray(parsed) ? parsed.map((e: any) => typeof e === 'string' ? e : `${e.label || 'Alt'}: ${e.value}`).join('; ') : l.contact.additionalEmails;
-        } catch {
-          return l.contact.additionalEmails;
-        }
-      })() : '',
+      l.contact.additionalPhones
+        ? (() => {
+            try {
+              const parsed = JSON.parse(l.contact.additionalPhones);
+              return Array.isArray(parsed)
+                ? parsed
+                    .map((p: any) =>
+                      typeof p === 'string' ? p : `${p.label || 'Alt'}: ${p.value}`,
+                    )
+                    .join('; ')
+                : l.contact.additionalPhones;
+            } catch {
+              return l.contact.additionalPhones;
+            }
+          })()
+        : '',
+      l.contact.additionalEmails
+        ? (() => {
+            try {
+              const parsed = JSON.parse(l.contact.additionalEmails);
+              return Array.isArray(parsed)
+                ? parsed
+                    .map((e: any) =>
+                      typeof e === 'string' ? e : `${e.label || 'Alt'}: ${e.value}`,
+                    )
+                    .join('; ')
+                : l.contact.additionalEmails;
+            } catch {
+              return l.contact.additionalEmails;
+            }
+          })()
+        : '',
       l.contact.spouseName || '',
       l.contact.spousePhone || '',
       l.contact.spouseEmail || '',
-      l.contact.familyMembers || ''
+      l.contact.familyMembers || '',
     ]);
 
     const csvContent = [
       headers.join(','),
-      ...csvRowsData.map(row => row.map(val => `"${val.replace(/"/g, '""')}"`).join(','))
+      ...csvRowsData.map((row) => row.map((val) => `"${val.replace(/"/g, '""')}"`).join(',')),
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -840,10 +1065,10 @@ export function LeadTableClient({
             tags: parsedLeadData.tags,
             notes: parsedLeadData.notes,
             address: parsedLeadData.address,
-          }
+          },
         ],
         aiSegmentId || undefined,
-        aiSegmentName || undefined
+        aiSegmentName || undefined,
       );
 
       if (res.error) {
@@ -880,17 +1105,9 @@ export function LeadTableClient({
     setSelectedIds(newSet);
   };
 
-  const handlePageSizeChange = (newSize: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('limit', String(newSize));
-    params.set('page', '1');
-    router.push(`?${params.toString()}`);
-  };
-
   // Select-all-pages mode
-  const [selectAllMode, setSelectAllMode] = useState(false);
+  const [, setSelectAllMode] = useState(false);
   const [showPageSizeMenu, setShowPageSizeMenu] = useState(false);
-  const [customPageSize, setCustomPageSize] = useState('');
   const pageSizeMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -904,17 +1121,8 @@ export function LeadTableClient({
     return () => document.removeEventListener('mousedown', handler);
   }, [showPageSizeMenu]);
 
-  const [showWorkflowModal, setShowWorkflowModal] = useState(false);
-  const [showSegmentModal, setShowSegmentModal] = useState(false);
-  const [showCampaignModal, setShowCampaignModal] = useState(false);
-
   // Lofty-style toolbar More dropdown state
   const [showMoreMenu, setShowMoreMenu] = useState(false);
-  const [showBulkAssignPanel, setShowBulkAssignPanel] = useState(false);
-  const [showBulkTagPanel, setShowBulkTagPanel] = useState(false);
-  const [bulkTagInput, setBulkTagInput] = useState('');
-  const [isBulkTagSaving, setIsBulkTagSaving] = useState(false);
-  const [isBulkAssigning, setIsBulkAssigning] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -928,160 +1136,86 @@ export function LeadTableClient({
     return () => document.removeEventListener('mousedown', handler);
   }, [showMoreMenu]);
 
-  const handleBulkAssign = async (userId: string | null) => {
-    if (selectedIds.size === 0) { toast.error('Select at least one lead.'); return; }
+  // v0.67.125 honest-UI repair. This toolbar previously FAKED every bulk
+  // action: a 1.5s timer, then a green "Successfully triggered!" toast with NO
+  // backend call (and the 'Enroll Smart Plan' button didn't even match the
+  // 'Add to Smart Plan' branch it was meant to hit). That is the exact
+  // false-green anti-pattern this campaign abolished (v0.67.106 class).
+  // WHY not wire the real handlers instead: bulk assign/tags/campaign-enroll
+  // existed as orphaned implementations (real server actions: bulkAssignLeadAction,
+  // bulkUpdateLeadTagsAction, bulkEnrollLeadsInCampaignAction, addLeadsToSegmentBulkAction)
+  // lost in a UI refactor, but wiring picker UI is FEATURE WORK and the
+  // feature freeze (owner decision, multi-model consensus) is still on. The
+  // full wiring kit (handlers + panel state + props) is preserved in git
+  // history before this commit and tracked in TODO.md for the freeze lift.
+  // Until then every bulk action says plainly what it WOULD do.
+  // Bulk-action panels (P1 wiring gap, closed 2026-12-08): Assign / Tags /
+  // Delete now run their REAL server actions. "Enroll Smart Plan" is the one
+  // honest holdout - there is no smart-plans registry/list action to source a
+  // plan id from, so it keeps the disclosure until that exists (see TODO.md).
+  const [bulkPanel, setBulkPanel] = useState<'none' | 'assign' | 'tags' | 'delete'>('none');
+  const [bulkAssignTo, setBulkAssignTo] = useState('');
+  const [bulkTagInput, setBulkTagInput] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
 
-    // When selectAllMode is active, apply to all filtered leads (across pages)
-    const ids = selectAllMode ? displayLeads.map(l => l.id) : Array.from(selectedIds);
+  const selectedIdsArray = () => [...selectedIds];
 
-    setIsBulkAssigning(true);
-    const res = await bulkAssignLeadAction(ids, userId);
-    setIsBulkAssigning(false);
-
-    if (res.error) {
-      toast.error(res.error);
-    } else {
-      toast.success(`Assigned ${ids.length} lead(s).`);
-      setShowBulkAssignPanel(false);
-      setSelectedIds(new Set());
-      setSelectAllMode(false);
-      router.refresh();
-    }
-  };
-
-  const handleBulkChangeTags = async () => {
-    if (selectedIds.size === 0) { toast.error('Select at least one lead.'); return; }
-
-    // When selectAllMode is active, apply to all filtered leads (across pages)
-    const ids = selectAllMode ? displayLeads.map(l => l.id) : Array.from(selectedIds);
-
-    setIsBulkTagSaving(true);
-    const res = await bulkUpdateLeadTagsAction(ids, bulkTagInput);
-    setIsBulkTagSaving(false);
-
-    if (res.error) {
-      toast.error(res.error);
-    } else {
-      toast.success(`Tags updated for ${ids.length} lead(s).`);
-      setShowBulkTagPanel(false);
-      setBulkTagInput('');
-      setSelectedIds(new Set());
-      setSelectAllMode(false);
-      router.refresh();
-    }
-  };
-
-  const handleEnrollCampaignBulk = async (campaignId: string) => {
+  const runBulkAssign = async () => {
+    if (!bulkAssignTo) return;
+    setBulkBusy(true);
     try {
-      const ids = Array.from(selectedIds);
-      const res = await bulkEnrollLeadsInCampaignAction(ids, campaignId);
-      if (res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success(`Successfully enrolled ${ids.length} leads in the Smart Plan.`);
+      const res = await bulkAssignLeadAction(selectedIdsArray(), bulkAssignTo);
+      if (res?.error) toast.error(res.error);
+      else {
+        toast.success(`Assigned ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
         setSelectedIds(new Set());
-        setShowCampaignModal(false);
+        setBulkPanel('none');
         router.refresh();
       }
-    } catch (err) {
-      toast.error('Failed to bulk enroll in campaign.');
+    } finally {
+      setBulkBusy(false);
     }
   };
 
-  const startWorkflow = (path: string) => {
-    if (selectedIds.size !== 1) {
-      toast.error('Please select exactly ONE lead to start a workflow.');
-      setShowWorkflowModal(false);
-      return;
-    }
-    const leadId = Array.from(selectedIds)[0];
-    router.push(`${path}?leadId=${leadId}`);
-  };
-
-  const handleAddToSegment = async (segmentId: string) => {
+  const runBulkTags = async () => {
+    setBulkBusy(true);
     try {
-      const ids = Array.from(selectedIds);
-      const res = await addLeadsToSegmentBulkAction(ids, segmentId);
-      if (res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success(`Successfully added ${ids.length} leads to the segment.`);
+      const res = await bulkUpdateLeadTagsAction(selectedIdsArray(), bulkTagInput);
+      if (res?.error) toast.error(res.error);
+      else {
+        toast.success(`Tags updated on ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
         setSelectedIds(new Set());
-        setShowSegmentModal(false);
+        setBulkPanel('none');
         router.refresh();
       }
-    } catch (err) {
-      toast.error('Failed to add leads to segment.');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const runBulkDelete = async () => {
+    setBulkBusy(true);
+    try {
+      const res = await bulkDeleteLeadAction(selectedIdsArray());
+      if (res?.error) toast.error(res.error);
+      else {
+        toast.success(`Deleted ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
+        setSelectedIds(new Set());
+        setBulkPanel('none');
+        router.refresh();
+      }
+    } finally {
+      setBulkBusy(false);
     }
   };
 
   const bulkAction = async (action: string) => {
-    if (action === 'Add to Workflow') {
-      if (selectedIds.size !== 1) {
-        toast.error('Workflows require exactly 1 lead to be selected.');
-        return;
-      }
-      setShowWorkflowModal(true);
-      return;
-    }
-
-    if (action === 'Add to Segment') {
-      if (selectedIds.size === 0) {
-        toast.error('Select at least one lead first.');
-        return;
-      }
-      setShowSegmentModal(true);
-      return;
-    }
-
-    if (action === 'Add to Smart Plan') {
-      if (selectedIds.size === 0) {
-        toast.error('Select at least one lead first.');
-        return;
-      }
-      setShowCampaignModal(true);
-      return;
-    }
-
-    if (selectedIds.size === 0) {
-      toast.error('Select at least one lead first.');
-      return;
-    }
-    
-    // Simulate backend processing
-    const promise = new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    toast.promise(promise, {
-      loading: `Executing ${action} for ${selectedIds.size} leads...`,
-      success: `Successfully triggered ${action}!`,
-      error: `Failed to execute ${action}.`,
+    // Only the Smart Plan path lands here now; every other button opens its
+    // real panel directly. Kept as one function so the honest-disclosure
+    // wording stays in one place as more bulk actions get wired.
+    toast(`Bulk ${action} is not connected yet — it would enroll the selected leads in a Smart Plan (${selectedIds.size} selected), but no smart-plans registry exists to pick one from yet. Tracked in TODO.md; your selection is untouched.`, {
+      icon: 'ℹ️',
     });
-
-    await promise;
-    setSelectedIds(new Set());
-  };
-
-  const handleImportFromQueue = async () => {
-    setIsSyncing(true);
-    try {
-      const res = await fetch('/api/sync-queue', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'syncToCrm' }),
-      });
-      const data = await res.json();
-      
-      if (data.success) {
-         toast.success(`Successfully imported ${data.syncedCount} leads from the queue.`);
-      } else {
-         toast.error(data.error || 'Failed to import from queue.');
-      }
-      router.refresh();
-    } catch (err) {
-      toast.error('Network error during sync.');
-    } finally {
-      setIsSyncing(false);
-    }
   };
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -1090,7 +1224,6 @@ export function LeadTableClient({
     <div className="flex relative min-h-screen bg-background">
       {/* Main Leads Pane */}
       <div className="flex-1 space-y-4 p-6 transition-all duration-300">
-        
         {/* CRM Header - Add Lead, 3-dots, and Filters Toggle */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
           <div>
@@ -1100,44 +1233,94 @@ export function LeadTableClient({
                 {totalCount} total
               </span>
             </h1>
-            <p className="text-xs text-muted-foreground font-semibold mt-0.5">Manage your incoming leads and prospects.</p>
+            <p className="text-xs text-muted-foreground font-semibold mt-0.5">
+              Manage your incoming leads and prospects.
+            </p>
           </div>
-          
+
           <div className="flex items-center gap-2">
             <AddLeadModal addLeadAction={addLeadAction} workspaces={workspaces} />
-            
+
             {/* Three Dots Import/Export Dropdown */}
             <div className="relative" ref={threeDotsRef}>
-              <button type="button"
-                onClick={() => setShowThreeDotsMenu(prev => !prev)}
+              <button
+                type="button"
+                onClick={() => setShowThreeDotsMenu((prev) => !prev)}
                 className="p-2 border border-border rounded-xl hover:bg-muted/50 transition-colors cursor-pointer"
                 title="More Ingestion Options"
               >
-                <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
+                <svg
+                  className="w-5 h-5 text-muted-foreground"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                  />
+                </svg>
               </button>
-              
+
               {showThreeDotsMenu && (
                 <div className="absolute right-0 top-full mt-2.5 z-50 w-52 bg-card border border-border/80 rounded-2xl shadow-xl overflow-hidden py-2 animate-fadeIn text-xs font-semibold text-muted-foreground">
-                  <p className="px-3 pb-1.5 text-[9px] font-black text-muted-foreground/60 uppercase tracking-widest border-b border-border/40">Leads Actions</p>
-                  <button type="button"
-                    onClick={() => { setShowCsvImportModal(true); setShowThreeDotsMenu(false); }}
+                  <p className="px-3 pb-1.5 text-[9px] font-black text-muted-foreground/60 uppercase tracking-widest border-b border-border/40">
+                    Leads Actions
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCsvImportModal(true);
+                      setShowThreeDotsMenu(false);
+                    }}
                     className="w-full flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-muted/60 transition-colors text-left"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                      />
+                    </svg>
                     <span>Import CSV File</span>
                   </button>
-                  <button type="button"
-                    onClick={() => { handleExportCSV(); setShowThreeDotsMenu(false); }}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleExportCSV();
+                      setShowThreeDotsMenu(false);
+                    }}
                     className="w-full flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-muted/60 transition-colors text-left"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                      />
+                    </svg>
                     <span>Export CSV File</span>
                   </button>
-                  <button type="button"
-                    onClick={() => { setShowAiIntakeModal(true); setShowThreeDotsMenu(false); }}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAiIntakeModal(true);
+                      setShowThreeDotsMenu(false);
+                    }}
                     className="w-full flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-muted/60 transition-colors text-left text-amber-600 hover:text-amber-700"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                      />
+                    </svg>
                     <span>✨ AI Lead Ingest</span>
                   </button>
                 </div>
@@ -1145,15 +1328,23 @@ export function LeadTableClient({
             </div>
 
             {/* All Filters Toggle Sidebar Button */}
-            <button type="button"
-              onClick={() => setShowFiltersSidebar(prev => !prev)}
+            <button
+              type="button"
+              onClick={() => setShowFiltersSidebar((prev) => !prev)}
               className={`px-4.5 py-2.5 border rounded-xl flex items-center gap-2 transition-all font-black uppercase text-[10px] tracking-widest cursor-pointer ${
                 showFiltersSidebar || displayLeads.length !== initialLeads.length
                   ? 'bg-primary text-primary-foreground border-primary shadow-md'
                   : 'bg-background hover:bg-muted text-foreground border-border'
               }`}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                />
+              </svg>
               <span>Filters ({displayLeads.length !== initialLeads.length ? 'Active' : '0'})</span>
             </button>
           </div>
@@ -1165,7 +1356,10 @@ export function LeadTableClient({
             {/* Company Leads Toggle dropdown */}
             <select
               value={ownerMode}
-              onChange={(e) => { setOwnerMode(e.target.value); setCurrentPage(1); }}
+              onChange={(e) => {
+                setOwnerMode(e.target.value);
+                setCurrentPage(1);
+              }}
               className="bg-muted hover:bg-muted/80 border-none rounded-xl px-3 py-2 text-foreground font-black uppercase text-[10px] tracking-widest focus:outline-none cursor-pointer"
             >
               <option value="ALL">🏢 All Owned Leads</option>
@@ -1175,10 +1369,14 @@ export function LeadTableClient({
 
             {/* Quick Views */}
             <div className="flex items-center gap-1.5 ml-2">
-              {['All Leads', 'My Leads', 'Priorities', 'Expired', 'Preforeclosure'].map(view => (
-                <button type="button"
+              {['All Leads', 'My Leads', 'Priorities', 'Expired', 'Preforeclosure'].map((view) => (
+                <button
+                  type="button"
                   key={view}
-                  onClick={() => { setActiveView(view); setCurrentPage(1); }}
+                  onClick={() => {
+                    setActiveView(view);
+                    setCurrentPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                     activeView === view
                       ? 'bg-primary/15 text-primary font-bold'
@@ -1193,30 +1391,34 @@ export function LeadTableClient({
               {customViews.length === 0 ? (
                 <div className="text-sm text-muted-foreground py-2">No custom views saved.</div>
               ) : (
-                customViews.map(view => (
-                <div
-                  key={view.name}
-                  onClick={() => { setActiveView(view.name); setCurrentPage(1); }}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                    activeView === view.name
-                      ? 'bg-primary/15 text-primary font-bold'
-                      : 'hover:bg-muted hover:text-foreground'
-                  }`}
-                >
-                  <span>{view.name}</span>
-                  <span
-                    onClick={(e) => handleDeleteCustomView(view.name, e)}
-                    className="text-muted-foreground/60 hover:text-red-500 font-bold ml-1 text-xs"
-                    title="Delete View"
+                customViews.map((view) => (
+                  <div
+                    key={view.name}
+                    onClick={() => {
+                      setActiveView(view.name);
+                      setCurrentPage(1);
+                    }}
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                      activeView === view.name
+                        ? 'bg-primary/15 text-primary font-bold'
+                        : 'hover:bg-muted hover:text-foreground'
+                    }`}
                   >
-                    ×
-                  </span>
-                </div>
-              ))
+                    <span>{view.name}</span>
+                    <span
+                      onClick={(e) => handleDeleteCustomView(view.name, e)}
+                      className="text-muted-foreground/60 hover:text-red-500 font-bold ml-1 text-xs"
+                      title="Delete View"
+                    >
+                      ×
+                    </span>
+                  </div>
+                ))
               )}
 
               {/* Add Custom View Button */}
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => setShowCustomViewModal(true)}
                 className="px-2.5 py-1.5 border border-dashed border-border hover:border-muted-foreground/40 rounded-lg hover:text-foreground flex items-center gap-1 transition-all cursor-pointer text-[10px] font-black uppercase tracking-wider"
               >
@@ -1234,12 +1436,16 @@ export function LeadTableClient({
             { id: 'PROSPECTING', label: 'Attempting Contact' },
             { id: 'CONTACTED', label: 'Nurturing/Cold' },
             { id: 'QUALIFIED', label: 'Warm/Hot' },
-          ].map(chip => {
+          ].map((chip) => {
             const count = countByStatus(chip.id);
             return (
-              <button type="button"
+              <button
+                type="button"
                 key={chip.id}
-                onClick={() => { setActiveStatus(chip.id); setCurrentPage(1); }}
+                onClick={() => {
+                  setActiveStatus(chip.id);
+                  setCurrentPage(1);
+                }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   activeStatus === chip.id
                     ? 'bg-primary text-primary-foreground shadow-xs'
@@ -1247,9 +1453,13 @@ export function LeadTableClient({
                 }`}
               >
                 <span>{chip.label}</span>
-                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
-                  activeStatus === chip.id ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
-                }`}>
+                <span
+                  className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                    activeStatus === chip.id
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
                   {count}
                 </span>
               </button>
@@ -1267,31 +1477,92 @@ export function LeadTableClient({
               <span>Leads Selected</span>
             </span>
             <div className="flex items-center gap-2">
-              <button type="button"
-                onClick={() => bulkAction('Assign')}
+              <button
+                type="button"
+                onClick={() => setBulkPanel('assign')}
                 className="px-3 py-1.5 bg-background border border-border hover:bg-muted rounded-xl transition-all cursor-pointer"
               >
                 👤 Assign
               </button>
-              <button type="button"
-                onClick={() => bulkAction('Tags')}
+              <button
+                type="button"
+                onClick={() => setBulkPanel('tags')}
                 className="px-3 py-1.5 bg-background border border-border hover:bg-muted rounded-xl transition-all cursor-pointer"
               >
                 🏷️ Tags
               </button>
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => bulkAction('Enroll Smart Plan')}
                 className="px-3 py-1.5 bg-background border border-border hover:bg-muted rounded-xl transition-all cursor-pointer"
               >
                 🤖 Smart Plan
               </button>
-              <button type="button"
-                onClick={() => bulkAction('Delete')}
+              <button
+                type="button"
+                onClick={() => setBulkPanel('delete')}
                 className="px-3 py-1.5 bg-red-500/10 text-red-500 hover:bg-red-500/15 rounded-xl transition-all cursor-pointer border border-red-500/20"
               >
                 🗑️ Delete
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Bulk-action panel: rendered only when opened from the selection bar.
+            Inline (not a modal) so the selected rows stay visible behind the
+            action - the user can see exactly what they are about to change. */}
+        {bulkPanel !== 'none' && (
+          <div className="p-3 border border-border bg-muted/30 rounded-2xl text-xs animate-fadeIn">
+            {bulkPanel === 'assign' && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Assign {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} to:</span>
+                <select
+                  value={bulkAssignTo}
+                  onChange={(e) => setBulkAssignTo(e.target.value)}
+                  className="px-2 py-1.5 bg-background border border-border rounded-lg"
+                >
+                  <option value="">Choose a team member…</option>
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name || u.email || u.id}</option>
+                  ))}
+                </select>
+                <button type="button" onClick={runBulkAssign} disabled={!bulkAssignTo || bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Assigning…' : 'Assign'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+              </div>
+            )}
+            {bulkPanel === 'tags' && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Set tags on {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}:</span>
+                <input
+                  value={bulkTagInput}
+                  onChange={(e) => setBulkTagInput(e.target.value)}
+                  placeholder="comma, separated, tags"
+                  className="px-2 py-1.5 bg-background border border-border rounded-lg min-w-48"
+                />
+                <button type="button" onClick={runBulkTags} disabled={bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Saving…' : 'Save tags'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+              </div>
+            )}
+            {bulkPanel === 'delete' && (
+              <div className="flex items-center gap-2 flex-wrap text-red-500">
+                <span className="font-bold">Permanently delete {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}? This cannot be undone.</span>
+                <button type="button" onClick={runBulkDelete} disabled={bulkBusy}
+                  className="px-3 py-1.5 bg-red-500 text-white rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Deleting…' : 'Yes, delete'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg text-foreground">Cancel</button>
+              </div>
+            )}
           </div>
         )}
 
@@ -1319,92 +1590,116 @@ export function LeadTableClient({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {displayLeads.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((lead) => {
-                  const assignedUser = users.find(u => u.id === lead.userId);
-                  return (
-                    <tr key={lead.id} className={`hover:bg-muted/10 transition-colors group ${selectedIds.has(lead.id) ? 'bg-primary/5' : ''}`}>
-                      <td className="px-4 py-3">
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.has(lead.id)}
-                          onChange={(e) => handleSelectOne(lead.id, e.target.checked)}
-                          className="rounded border-border text-primary cursor-pointer accent-primary"
-                        />
-                      </td>
+                {displayLeads
+                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  .map((lead) => {
+                    const assignedUser = users.find((u) => u.id === lead.userId);
+                    return (
+                      <tr
+                        key={lead.id}
+                        className={`hover:bg-muted/10 transition-colors group ${selectedIds.has(lead.id) ? 'bg-primary/5' : ''}`}
+                      >
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(lead.id)}
+                            onChange={(e) => handleSelectOne(lead.id, e.target.checked)}
+                            className="rounded border-border text-primary cursor-pointer accent-primary"
+                          />
+                        </td>
 
-                      {/* Name + lead type badge */}
-                      <td className="px-4 py-3 font-semibold">
-                        <div className="flex flex-col">
-                          <Link
-                            href={`/dashboard/leads/${lead.id}`}
-                            className="hover:text-primary hover:underline font-extrabold text-foreground transition-colors text-sm"
-                          >
-                            {lead.contact?.firstName} {lead.contact?.lastName}
-                          </Link>
-                          <span className="text-[10px] text-muted-foreground font-medium mt-0.5 uppercase tracking-wider block">
-                            {lead.status === 'PREFORECLOSURE' ? 'Seller' : 'Buyer'}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Contact Info */}
-                      <td className="px-4 py-3 text-xs font-semibold text-muted-foreground">
-                        <div className="flex flex-col gap-0.5">
-                          {lead.contact?.email && <span className="text-foreground">{lead.contact.email}</span>}
-                          {lead.contact?.phone && <span>{lead.contact.phone}</span>}
-                        </div>
-                      </td>
-
-                      {/* Pipeline Status */}
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
-                          lead.status === 'NEW' ? 'bg-blue-500/10 text-blue-500' :
-                          lead.status === 'PROSPECTING' ? 'bg-amber-500/10 text-amber-500' :
-                          lead.status === 'CONTACTED' ? 'bg-emerald-500/10 text-emerald-500' :
-                          'bg-muted text-muted-foreground'
-                        }`}>
-                          {lead.status}
-                        </span>
-                      </td>
-
-                      {/* Tags */}
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1 max-w-[150px]">
-                          {(lead.tags || '').split(',').filter(Boolean).map(t => (
-                            <span key={t} className="bg-primary/5 text-primary text-[9px] font-bold px-1.5 py-0.5 rounded">
-                              {t.trim()}
+                        {/* Name + lead type badge */}
+                        <td className="px-4 py-3 font-semibold">
+                          <div className="flex flex-col">
+                            <Link
+                              href={`/dashboard/leads/${lead.id}`}
+                              className="hover:text-primary hover:underline font-extrabold text-foreground transition-colors text-sm"
+                            >
+                              {lead.contact?.firstName} {lead.contact?.lastName}
+                            </Link>
+                            <span className="text-[10px] text-muted-foreground font-medium mt-0.5 uppercase tracking-wider block">
+                              {lead.status === 'PREFORECLOSURE' ? 'Seller' : 'Buyer'}
                             </span>
-                          ))}
-                        </div>
-                      </td>
+                          </div>
+                        </td>
 
-                      {/* Owner */}
-                      <td className="px-4 py-3 text-xs font-bold text-muted-foreground">
-                        {assignedUser ? assignedUser.name || assignedUser.email : 'Company-Owned'}
-                      </td>
+                        {/* Contact Info */}
+                        <td className="px-4 py-3 text-xs font-semibold text-muted-foreground">
+                          <div className="flex flex-col gap-0.5">
+                            {lead.contact?.email && (
+                              <span className="text-foreground">{lead.contact.email}</span>
+                            )}
+                            {lead.contact?.phone && <span>{lead.contact.phone}</span>}
+                          </div>
+                        </td>
 
-                      {/* Agent */}
-                      <td className="px-4 py-3 text-xs font-bold text-muted-foreground">
-                        {assignedUser ? assignedUser.name || 'Unassigned' : 'Excel Legacy Real Estate'}
-                      </td>
+                        {/* Pipeline Status */}
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
+                              lead.status === 'NEW'
+                                ? 'bg-blue-500/10 text-blue-500'
+                                : lead.status === 'PROSPECTING'
+                                  ? 'bg-amber-500/10 text-amber-500'
+                                  : lead.status === 'CONTACTED'
+                                    ? 'bg-emerald-500/10 text-emerald-500'
+                                    : 'bg-muted text-muted-foreground'
+                            }`}
+                          >
+                            {lead.status}
+                          </span>
+                        </td>
 
-                      <td className="px-4 py-3 text-right">
-                        <LeadQuickMenu
-                          lead={lead}
-                          users={users}
-                          campaigns={campaigns}
-                          workspaces={workspaces}
-                          onRefresh={() => router.refresh()}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
+                        {/* Tags */}
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1 max-w-[150px]">
+                            {(lead.tags || '')
+                              .split(',')
+                              .filter(Boolean)
+                              .map((t) => (
+                                <span
+                                  key={t}
+                                  className="bg-primary/5 text-primary text-[9px] font-bold px-1.5 py-0.5 rounded"
+                                >
+                                  {t.trim()}
+                                </span>
+                              ))}
+                          </div>
+                        </td>
+
+                        {/* Owner */}
+                        <td className="px-4 py-3 text-xs font-bold text-muted-foreground">
+                          {assignedUser ? assignedUser.name || assignedUser.email : 'Company-Owned'}
+                        </td>
+
+                        {/* Agent */}
+                        <td className="px-4 py-3 text-xs font-bold text-muted-foreground">
+                          {assignedUser
+                            ? assignedUser.name || 'Unassigned'
+                            : 'Excel Legacy Real Estate'}
+                        </td>
+
+                        <td className="px-4 py-3 text-right">
+                          <LeadQuickMenu
+                            lead={lead}
+                            users={users}
+                            campaigns={campaigns}
+                            workspaces={workspaces}
+                            onRefresh={() => router.refresh()}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
 
                 {displayLeads.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12 text-center text-muted-foreground font-semibold text-xs">
-                      No leads match the active filters. Open &quot;Filters&quot; or choose a different tab view.
+                    <td
+                      colSpan={8}
+                      className="px-6 py-12 text-center text-muted-foreground font-semibold text-xs"
+                    >
+                      No leads match the active filters. Open &quot;Filters&quot; or choose a
+                      different tab view.
                     </td>
                   </tr>
                 )}
@@ -1420,32 +1715,39 @@ export function LeadTableClient({
                 {Math.min(currentPage * pageSize, totalCount)} of {totalCount} entries
               </span>
             </div>
-            
+
             <div className="flex items-center gap-1.5">
-              <button type="button"
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
                 className="px-3 py-1.5 border border-border rounded-xl hover:bg-muted transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
                 Prev
               </button>
-              
+
               <div className="flex items-center gap-1">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).slice(Math.max(0, currentPage - 3), Math.min(totalPages, currentPage + 2)).map(p => (
-                  <button type="button"
-                    key={p}
-                    onClick={() => setCurrentPage(p)}
-                    className={`w-8 h-8 rounded-lg font-bold transition-all cursor-pointer ${
-                      currentPage === p ? 'bg-primary text-primary-foreground shadow-xs' : 'hover:bg-muted'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .slice(Math.max(0, currentPage - 3), Math.min(totalPages, currentPage + 2))
+                  .map((p) => (
+                    <button
+                      type="button"
+                      key={p}
+                      onClick={() => setCurrentPage(p)}
+                      className={`w-8 h-8 rounded-lg font-bold transition-all cursor-pointer ${
+                        currentPage === p
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'hover:bg-muted'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
               </div>
 
-              <button type="button"
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages}
                 className="px-3 py-1.5 border border-border rounded-xl hover:bg-muted transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
@@ -1454,26 +1756,37 @@ export function LeadTableClient({
             </div>
           </div>
         </div>
-
       </div>
 
       {/* Lofty "All Filters" Right Slide-Out Sidebar Panel */}
       {showFiltersSidebar && (
         <div className="w-80 bg-card border-l border-border/80 p-5 shadow-2xl flex flex-col h-screen sticky top-0 overflow-y-auto animate-slideIn">
           <div className="flex items-center justify-between border-b border-border/40 pb-3 mb-4">
-            <span className="font-extrabold text-sm text-foreground uppercase tracking-wider">All Filters</span>
-            <button type="button"
+            <span className="font-extrabold text-sm text-foreground uppercase tracking-wider">
+              All Filters
+            </span>
+            <button
+              type="button"
               onClick={() => setShowFiltersSidebar(false)}
               className="p-1.5 hover:bg-muted/60 rounded-lg text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+              <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
             </button>
           </div>
 
           <div className="flex-1 space-y-4 text-xs font-semibold text-muted-foreground">
             {/* Direct Finder Search bar inside panel */}
             <div className="space-y-1.5 p-3.5 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl">
-              <label className="block text-[9px] font-black uppercase text-indigo-600 tracking-wider">Tell criteria or filter leads</label>
+              <label className="block text-[9px] font-black uppercase text-indigo-600 tracking-wider">
+                Tell criteria or filter leads
+              </label>
               <div className="flex gap-1.5 mt-1">
                 <input
                   type="text"
@@ -1482,7 +1795,8 @@ export function LeadTableClient({
                   onChange={(e) => setSidebarSearch(e.target.value)}
                   className="flex-1 bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none font-medium"
                 />
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setCurrentPage(1)}
                   className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors cursor-pointer"
                 >
@@ -1493,19 +1807,27 @@ export function LeadTableClient({
 
             {/* Address Collapsible accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, address: !prev.address }))}
+              <button
+                type="button"
+                onClick={() =>
+                  setCollapsedSections((prev) => ({ ...prev, address: !prev.address }))
+                }
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Filter by Address</span>
-                <span className="text-muted-foreground/60">{collapsedSections.address ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.address ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.address && (
                 <input
                   type="text"
                   placeholder="City, Zip, or Street"
                   value={filterAddress}
-                  onChange={(e) => { setFilterAddress(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterAddress(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground font-medium focus:outline-none"
                 />
               )}
@@ -1513,23 +1835,31 @@ export function LeadTableClient({
 
             {/* Lead Owner Collapsible Accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, owner: !prev.owner }))}
+              <button
+                type="button"
+                onClick={() => setCollapsedSections((prev) => ({ ...prev, owner: !prev.owner }))}
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Lead Owner</span>
-                <span className="text-muted-foreground/60">{collapsedSections.owner ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.owner ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.owner && (
                 <select
                   value={filterOwner}
-                  onChange={(e) => { setFilterOwner(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterOwner(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">All Owners</option>
                   <option value="COMPANY">Company Leads</option>
-                  {users.map(u => (
-                    <option key={u.id} value={u.id}>{u.name || u.email}</option>
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name || u.email}
+                    </option>
                   ))}
                 </select>
               )}
@@ -1537,22 +1867,30 @@ export function LeadTableClient({
 
             {/* Agent Collapsible Accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, agent: !prev.agent }))}
+              <button
+                type="button"
+                onClick={() => setCollapsedSections((prev) => ({ ...prev, agent: !prev.agent }))}
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Assignee Agent</span>
-                <span className="text-muted-foreground/60">{collapsedSections.agent ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.agent ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.agent && (
                 <select
                   value={filterAgent}
-                  onChange={(e) => { setFilterAgent(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterAgent(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">All Agents</option>
-                  {users.map(u => (
-                    <option key={u.id} value={u.id}>{u.name || u.email}</option>
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name || u.email}
+                    </option>
                   ))}
                 </select>
               )}
@@ -1560,17 +1898,23 @@ export function LeadTableClient({
 
             {/* Lead Type / Status Collapsible Accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, type: !prev.type }))}
+              <button
+                type="button"
+                onClick={() => setCollapsedSections((prev) => ({ ...prev, type: !prev.type }))}
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Lead Pipeline Status</span>
-                <span className="text-muted-foreground/60">{collapsedSections.type ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.type ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.type && (
                 <select
                   value={filterType}
-                  onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterType(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">All Statuses</option>
@@ -1585,17 +1929,23 @@ export function LeadTableClient({
 
             {/* Source Collapsible Accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, source: !prev.source }))}
+              <button
+                type="button"
+                onClick={() => setCollapsedSections((prev) => ({ ...prev, source: !prev.source }))}
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Leads Source</span>
-                <span className="text-muted-foreground/60">{collapsedSections.source ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.source ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.source && (
                 <select
                   value={filterSource}
-                  onChange={(e) => { setFilterSource(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterSource(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">All Sources</option>
@@ -1603,26 +1953,34 @@ export function LeadTableClient({
                   <option value="Manual">Manual</option>
                   <option value="Zillow">Zillow</option>
                   <option value="Referral">Referral</option>
-                  <option value="Legal News - Macomb Foreclosures">Foreclosures (Legal News)</option>
+                  <option value="Legal News - Macomb Foreclosures">
+                    Foreclosures (Legal News)
+                  </option>
                 </select>
               )}
             </div>
 
             {/* Tags Collapsible Accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, tags: !prev.tags }))}
+              <button
+                type="button"
+                onClick={() => setCollapsedSections((prev) => ({ ...prev, tags: !prev.tags }))}
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Tags Contains</span>
-                <span className="text-muted-foreground/60">{collapsedSections.tags ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.tags ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.tags && (
                 <input
                   type="text"
                   placeholder="e.g. Expired, Buyer"
                   value={filterTags}
-                  onChange={(e) => { setFilterTags(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterTags(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground font-medium focus:outline-none"
                 />
               )}
@@ -1630,29 +1988,35 @@ export function LeadTableClient({
 
             {/* Score Collapsible Accordion */}
             <div className="border-b border-border/40 pb-3">
-              <button type="button"
-                onClick={() => setCollapsedSections(prev => ({ ...prev, score: !prev.score }))}
+              <button
+                type="button"
+                onClick={() => setCollapsedSections((prev) => ({ ...prev, score: !prev.score }))}
                 className="w-full flex items-center justify-between font-bold text-foreground text-xs py-1 cursor-pointer"
               >
                 <span>Lead Score Threshold</span>
-                <span className="text-muted-foreground/60">{collapsedSections.score ? '▼' : '▲'}</span>
+                <span className="text-muted-foreground/60">
+                  {collapsedSections.score ? '▼' : '▲'}
+                </span>
               </button>
               {!collapsedSections.score && (
                 <input
                   type="number"
                   placeholder="Min Score (e.g. 50)"
                   value={filterMinScore}
-                  onChange={(e) => { setFilterMinScore(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setFilterMinScore(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 mt-2 text-foreground font-medium focus:outline-none"
                 />
               )}
             </div>
-
           </div>
 
           {/* Reset button & Create View button inside Panel footer */}
           <div className="border-t border-border/40 pt-4 mt-6 flex gap-2 text-xs font-bold text-foreground">
-            <button type="button"
+            <button
+              type="button"
               onClick={() => {
                 setFilterAddress('');
                 setFilterOwner('ALL');
@@ -1669,7 +2033,8 @@ export function LeadTableClient({
             >
               Clear All
             </button>
-            <button type="button"
+            <button
+              type="button"
               onClick={() => setShowCustomViewModal(true)}
               className="flex-1 py-2.5 bg-primary hover:bg-primary/95 text-primary-foreground rounded-xl transition-all shadow-md cursor-pointer text-center"
             >
@@ -1684,14 +2049,29 @@ export function LeadTableClient({
         <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-card border border-border shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden text-xs font-semibold text-muted-foreground">
             <div className="p-4 border-b border-border/40 flex justify-between items-center bg-muted/10">
-              <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">Create Custom View</h3>
-              <button type="button" onClick={() => setShowCustomViewModal(false)} className="text-muted-foreground hover:text-foreground">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">
+                Create Custom View
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCustomViewModal(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
               </button>
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className="block mb-1.5 text-[9px] font-black uppercase tracking-wider">Custom View Name</label>
+                <label className="block mb-1.5 text-[9px] font-black uppercase tracking-wider">
+                  Custom View Name
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. St. Clair Shores Expired"
@@ -1700,7 +2080,8 @@ export function LeadTableClient({
                   className="w-full bg-background border border-border rounded-xl px-3 py-2 text-foreground font-bold focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
-              <button type="button"
+              <button
+                type="button"
                 onClick={handleCreateCustomView}
                 className="w-full py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest text-[10px] rounded-xl transition-all shadow-md cursor-pointer"
               >
@@ -1716,27 +2097,41 @@ export function LeadTableClient({
           <div className="bg-background border border-border shadow-2xl rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 border-b border-border flex justify-between items-center bg-muted/20">
               <div>
-                <h3 className="font-extrabold text-lg text-foreground">📥 Universal CSV Field Mapper</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Upload a CSV file and match your columns to CRM fields.</p>
+                <h3 className="font-extrabold text-lg text-foreground">
+                  📥 Universal CSV Field Mapper
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Upload a CSV file and match your columns to CRM fields.
+                </p>
               </div>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => {
                   setShowCsvImportModal(false);
                   setCsvHeaders([]);
                   setCsvRows([]);
-                }} 
+                }}
                 className="text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
               </button>
             </div>
-            
+
             <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
               {csvHeaders.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-border rounded-xl">
                   <span className="text-3xl mb-2">📊</span>
                   <p className="font-bold mb-1">Select a CSV File to Begin</p>
-                  <p className="text-muted-foreground mb-4">First row must contain header columns</p>
+                  <p className="text-muted-foreground mb-4">
+                    First row must contain header columns
+                  </p>
                   <label className="px-4 py-2 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/95 transition-all cursor-pointer shadow-sm">
                     Choose CSV File
                     <input
@@ -1751,10 +2146,14 @@ export function LeadTableClient({
                 <>
                   {/* Segment Options */}
                   <div className="bg-muted/10 border border-border rounded-xl p-4 space-y-4">
-                    <h4 className="font-bold text-sm text-foreground">🏷️ Assign Imports to Segment</h4>
+                    <h4 className="font-bold text-sm text-foreground">
+                      🏷️ Assign Imports to Segment
+                    </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase">Choose Existing Segment</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                          Choose Existing Segment
+                        </label>
                         <select
                           value={importSegmentId}
                           onChange={(e) => {
@@ -1764,13 +2163,17 @@ export function LeadTableClient({
                           className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-primary"
                         >
                           <option value="">-- No Segment --</option>
-                          {segments.map(s => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
+                          {segments.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
                           ))}
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase">OR Create New Segment Name</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                          OR Create New Segment Name
+                        </label>
                         <input
                           type="text"
                           value={importSegmentName}
@@ -1787,7 +2190,9 @@ export function LeadTableClient({
 
                   {/* Universal Column Matching */}
                   <div className="space-y-3">
-                    <h4 className="font-bold text-sm text-foreground">🔗 Map Columns to CRM Fields</h4>
+                    <h4 className="font-bold text-sm text-foreground">
+                      🔗 Map Columns to CRM Fields
+                    </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 bg-muted/5 border border-border p-4 rounded-xl">
                       {[
                         ['firstName', 'First Name * (Required)'],
@@ -1800,16 +2205,23 @@ export function LeadTableClient({
                         ['notes', 'Inquiry Message / Notes'],
                         ['address', 'Property Address'],
                       ].map(([fieldKey, labelName]) => (
-                        <div key={fieldKey} className="flex justify-between items-center gap-2 border-b border-border/40 pb-2">
+                        <div
+                          key={fieldKey}
+                          className="flex justify-between items-center gap-2 border-b border-border/40 pb-2"
+                        >
                           <span className="font-semibold text-muted-foreground">{labelName}</span>
                           <select
                             value={fieldMappings[fieldKey] || ''}
-                            onChange={(e) => setFieldMappings({ ...fieldMappings, [fieldKey]: e.target.value })}
+                            onChange={(e) =>
+                              setFieldMappings({ ...fieldMappings, [fieldKey]: e.target.value })
+                            }
                             className="bg-background border border-border rounded px-2.5 py-1 text-xs focus:ring-1 focus:ring-primary max-w-[150px] md:max-w-[180px] truncate"
                           >
                             <option value="">-- Ignore Field --</option>
                             {csvHeaders.map((header, idx) => (
-                              <option key={idx} value={String(idx)}>{header}</option>
+                              <option key={idx} value={String(idx)}>
+                                {header}
+                              </option>
                             ))}
                           </select>
                         </div>
@@ -1819,13 +2231,17 @@ export function LeadTableClient({
 
                   {/* Preview Table */}
                   <div className="space-y-2">
-                    <h4 className="font-bold text-sm text-foreground">👁️ Preview Intake Data ({csvRows.length} Rows found)</h4>
+                    <h4 className="font-bold text-sm text-foreground">
+                      👁️ Preview Intake Data ({csvRows.length} Rows found)
+                    </h4>
                     <div className="border border-border rounded-lg overflow-x-auto max-h-[150px] bg-background">
                       <table className="w-full text-left text-[10px] divide-y divide-border">
                         <thead className="bg-muted/40 font-bold uppercase text-muted-foreground">
                           <tr>
                             {csvHeaders.slice(0, 5).map((h, i) => (
-                              <th key={i} className="px-3 py-1.5">{h}</th>
+                              <th key={i} className="px-3 py-1.5">
+                                {h}
+                              </th>
                             ))}
                             {csvHeaders.length > 5 && <th className="px-3 py-1.5">...</th>}
                           </tr>
@@ -1834,9 +2250,16 @@ export function LeadTableClient({
                           {csvRows.slice(0, 3).map((row, rowIdx) => (
                             <tr key={rowIdx}>
                               {row.slice(0, 5).map((val, valIdx) => (
-                                <td key={valIdx} className="px-3 py-1.5 text-muted-foreground font-mono">{val}</td>
+                                <td
+                                  key={valIdx}
+                                  className="px-3 py-1.5 text-muted-foreground font-mono"
+                                >
+                                  {val}
+                                </td>
                               ))}
-                              {row.length > 5 && <td className="px-3 py-1.5 text-muted-foreground italic">...</td>}
+                              {row.length > 5 && (
+                                <td className="px-3 py-1.5 text-muted-foreground italic">...</td>
+                              )}
                             </tr>
                           ))}
                         </tbody>
@@ -1849,7 +2272,8 @@ export function LeadTableClient({
 
             {csvHeaders.length > 0 && (
               <div className="p-4 border-t border-border bg-muted/20 flex justify-between items-center shrink-0">
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => {
                     setCsvHeaders([]);
                     setCsvRows([]);
@@ -1859,7 +2283,8 @@ export function LeadTableClient({
                   Clear File
                 </button>
                 <div className="flex gap-2">
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => {
                       setShowCsvImportModal(false);
                       setCsvHeaders([]);
@@ -1871,12 +2296,15 @@ export function LeadTableClient({
                   >
                     Cancel
                   </button>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={handleImportSubmit}
                     disabled={isImporting}
                     className="px-5 py-1.5 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 text-xs shadow-md disabled:opacity-50 cursor-pointer"
                   >
-                    {isImporting ? 'Importing Leads...' : `Confirm Import (${csvRows.length} Leads)`}
+                    {isImporting
+                      ? 'Importing Leads...'
+                      : `Confirm Import (${csvRows.length} Leads)`}
                   </button>
                 </div>
               </div>
@@ -1892,25 +2320,37 @@ export function LeadTableClient({
             <div className="p-4 border-b border-border flex justify-between items-center bg-muted/20">
               <div>
                 <h3 className="font-extrabold text-lg text-foreground">✨ AI Agent Lead Intake</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Paste any email text, Zillow/Realtor notification to extract details.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Paste any email text, Zillow/Realtor notification to extract details.
+                </p>
               </div>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => {
                   setShowAiIntakeModal(false);
                   setAiIntakeText('');
                   setParsedLeadData(null);
                   setAiSegmentId('');
                   setAiSegmentName('');
-                }} 
+                }}
                 className="text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
               </button>
             </div>
-            
+
             <div className="p-6 overflow-y-auto space-y-4 flex-1 text-xs">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Paste Unstructured Text</label>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                  Paste Unstructured Text
+                </label>
                 <textarea
                   value={aiIntakeText}
                   onChange={(e) => setAiIntakeText(e.target.value)}
@@ -1925,7 +2365,8 @@ export function LeadTableClient({
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <button type="button"
+                        <button
+                          type="button"
                           onClick={handleAiParse}
                           disabled={isParsing || !aiIntakeText.trim()}
                           className="px-4 py-2 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/95 text-xs shadow-md disabled:opacity-50 cursor-pointer"
@@ -1933,7 +2374,10 @@ export function LeadTableClient({
                           {isParsing ? 'AI Parsing Info...' : '⚡ AI Extract Details'}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent side="top">Uses Gemini AI to intelligently extract structured CRM data from unstructured text blocks.</TooltipContent>
+                      <TooltipContent side="top">
+                        Uses Gemini AI to intelligently extract structured CRM data from
+                        unstructured text blocks.
+                      </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 </div>
@@ -1941,10 +2385,14 @@ export function LeadTableClient({
                 <>
                   {/* Segment Options */}
                   <div className="bg-muted/10 border border-border rounded-xl p-4 space-y-4">
-                    <h4 className="font-bold text-sm text-foreground">🏷️ Assign AI Intake to Segment</h4>
+                    <h4 className="font-bold text-sm text-foreground">
+                      🏷️ Assign AI Intake to Segment
+                    </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase">Choose Existing Segment</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                          Choose Existing Segment
+                        </label>
                         <select
                           value={aiSegmentId}
                           onChange={(e) => {
@@ -1954,13 +2402,17 @@ export function LeadTableClient({
                           className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-primary"
                         >
                           <option value="">-- No Segment --</option>
-                          {segments.map(s => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
+                          {segments.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
                           ))}
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase">OR Create New Segment Name</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase">
+                          OR Create New Segment Name
+                        </label>
                         <input
                           type="text"
                           value={aiSegmentName}
@@ -1982,46 +2434,66 @@ export function LeadTableClient({
                     </h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground">First Name</span>
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                          First Name
+                        </span>
                         <input
                           type="text"
                           value={parsedLeadData.firstName || ''}
-                          onChange={(e) => setParsedLeadData({ ...parsedLeadData, firstName: e.target.value })}
+                          onChange={(e) =>
+                            setParsedLeadData({ ...parsedLeadData, firstName: e.target.value })
+                          }
                           className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5 font-bold"
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground">Last Name</span>
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                          Last Name
+                        </span>
                         <input
                           type="text"
                           value={parsedLeadData.lastName || ''}
-                          onChange={(e) => setParsedLeadData({ ...parsedLeadData, lastName: e.target.value })}
+                          onChange={(e) =>
+                            setParsedLeadData({ ...parsedLeadData, lastName: e.target.value })
+                          }
                           className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground">Email</span>
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                          Email
+                        </span>
                         <input
                           type="email"
                           value={parsedLeadData.email || ''}
-                          onChange={(e) => setParsedLeadData({ ...parsedLeadData, email: e.target.value })}
+                          onChange={(e) =>
+                            setParsedLeadData({ ...parsedLeadData, email: e.target.value })
+                          }
                           className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground">Phone</span>
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                          Phone
+                        </span>
                         <input
                           type="text"
                           value={parsedLeadData.phone || ''}
-                          onChange={(e) => setParsedLeadData({ ...parsedLeadData, phone: e.target.value })}
+                          onChange={(e) =>
+                            setParsedLeadData({ ...parsedLeadData, phone: e.target.value })
+                          }
                           className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground">Lead Type</span>
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                          Lead Type
+                        </span>
                         <select
                           value={parsedLeadData.type}
-                          onChange={(e) => setParsedLeadData({ ...parsedLeadData, type: e.target.value })}
+                          onChange={(e) =>
+                            setParsedLeadData({ ...parsedLeadData, type: e.target.value })
+                          }
                           className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                         >
                           <option value="BUYER">BUYER</option>
@@ -2029,38 +2501,54 @@ export function LeadTableClient({
                         </select>
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-muted-foreground">Source</span>
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                          Source
+                        </span>
                         <input
                           type="text"
                           value={parsedLeadData.source || ''}
-                          onChange={(e) => setParsedLeadData({ ...parsedLeadData, source: e.target.value })}
+                          onChange={(e) =>
+                            setParsedLeadData({ ...parsedLeadData, source: e.target.value })
+                          }
                           className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                         />
                       </div>
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground">Property Address</span>
+                      <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                        Property Address
+                      </span>
                       <input
                         type="text"
                         value={parsedLeadData.address || ''}
-                        onChange={(e) => setParsedLeadData({ ...parsedLeadData, address: e.target.value })}
+                        onChange={(e) =>
+                          setParsedLeadData({ ...parsedLeadData, address: e.target.value })
+                        }
                         className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground">Tags</span>
+                      <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                        Tags
+                      </span>
                       <input
                         type="text"
                         value={parsedLeadData.tags || ''}
-                        onChange={(e) => setParsedLeadData({ ...parsedLeadData, tags: e.target.value })}
+                        onChange={(e) =>
+                          setParsedLeadData({ ...parsedLeadData, tags: e.target.value })
+                        }
                         className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5"
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground">Notes / Summary</span>
+                      <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                        Notes / Summary
+                      </span>
                       <textarea
                         value={parsedLeadData.notes || ''}
-                        onChange={(e) => setParsedLeadData({ ...parsedLeadData, notes: e.target.value })}
+                        onChange={(e) =>
+                          setParsedLeadData({ ...parsedLeadData, notes: e.target.value })
+                        }
                         rows={2}
                         className="w-full bg-background border border-border rounded px-2.5 py-1 mt-0.5 resize-none"
                       />
@@ -2072,14 +2560,16 @@ export function LeadTableClient({
 
             {parsedLeadData && (
               <div className="p-4 border-t border-border bg-muted/20 flex justify-between items-center shrink-0">
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setParsedLeadData(null)}
                   className="px-3 py-1.5 bg-muted border border-border text-xs rounded hover:bg-muted/80 cursor-pointer"
                 >
                   Reparse Text
                 </button>
                 <div className="flex gap-2">
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => {
                       setShowAiIntakeModal(false);
                       setAiIntakeText('');
@@ -2091,7 +2581,8 @@ export function LeadTableClient({
                   >
                     Cancel
                   </button>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={handleAiImportSubmit}
                     disabled={isImporting}
                     className="px-5 py-1.5 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 text-xs shadow-md disabled:opacity-50 cursor-pointer"

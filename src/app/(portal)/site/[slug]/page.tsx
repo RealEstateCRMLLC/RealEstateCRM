@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
+import { getAgentSeat } from '@/lib/agent-seats';
+import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import LandingPagePortalClient from '@/components/websites/LandingPagePortalClient';
 import ShareWidget from '@/components/ShareWidget';
 
@@ -12,15 +14,51 @@ type PageProps = {
 // the page title and a rich preview on Facebook/LinkedIn/X.
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { slug } = await props.params;
-  const landingPage = await prisma.landingPage.findUnique({ where: { slug }, select: { title: true, blocks: true } });
+  // Agent seats live outside the LandingPage table (see src/lib/agent-seats).
+  // Without this branch every agent page shipped a "Page Not Found" title in
+  // the browser tab, search results and OG shares while its body rendered
+  // fine (caught 2026-12-02 by the route-manifest audit).
+  const seat = getAgentSeat(slug);
+  if (seat) {
+    const title = `${seat.name} - Excel Legacy Realty Group`;
+    const url = `${SITE_URL}/site/${slug}`;
+    return {
+      title,
+      description: `Connect directly with ${seat.name} (${seat.role}) for custom property marketing, listings sync, and virtual walkthroughs.`,
+      // v0.67.108: self-referential canonical + og:url (live-measured gap: these pages
+      // had zero canonical/og:url while the sitemap registry exposes them to crawlers).
+      alternates: { canonical: url },
+      openGraph: {
+        title,
+        description: `Connect directly with ${seat.name} (${seat.role}).`,
+        type: 'website',
+        url,
+        images: [DEFAULT_OG_IMAGE],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description: `Connect directly with ${seat.name} (${seat.role}).`,
+        images: [DEFAULT_OG_IMAGE],
+      },
+    };
+  }
+  const landingPage = await prisma.landingPage.findUnique({
+    where: { slug },
+    select: { title: true, blocks: true },
+  });
   if (!landingPage) return { title: 'Page Not Found' };
+  const landingUrl = `${SITE_URL}/site/${slug}`;
   return {
     title: landingPage.title,
     description: 'Excel Legacy Realty Group - ' + landingPage.title,
+    alternates: { canonical: landingUrl },
     openGraph: {
       title: landingPage.title,
       description: 'Excel Legacy Realty Group - ' + landingPage.title,
       type: 'website',
+      url: landingUrl,
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
@@ -36,28 +74,7 @@ export default async function PublicLandingPage(props: PageProps) {
 
   // Handle agent seats dynamic routing simulation
   if (slug.startsWith('agent-')) {
-    const agentNameMap: Record<string, { name: string; email: string; phone: string; role: string }> = {
-      'agent-hank-mendez': {
-        name: 'Hank Mendez',
-        email: 'hankrealtyexec@gmail.com',
-        phone: '586-405-3333',
-        role: 'Broker / Team Leader',
-      },
-      'agent-harry-kourlos': {
-        name: 'Harry Kourlos',
-        email: 'harryrealtyexec@gmail.com',
-        phone: '586-883-3333',
-        role: 'Realtor Associate',
-      },
-      'agent-don-sobieski': {
-        name: 'Don Sobieski',
-        email: 'realtordon26@gmail.com',
-        phone: '586-306-0051',
-        role: 'Listing Agent',
-      },
-    };
-
-    const agent = agentNameMap[slug];
+    const agent = getAgentSeat(slug);
 
     if (!agent) {
       notFound();
@@ -71,12 +88,11 @@ export default async function PublicLandingPage(props: PageProps) {
         title: `${agent.name} - Excel Legacy Realty Group`,
         subtitle: `Connect directly with ${agent.name} (${agent.role}) for custom property marketing, listings sync, and virtual walkthroughs.`,
       },
-      {
-        id: 'video',
-        type: 'VIDEO',
-        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-        title: 'Excel Legacy Client Testimonial Tour',
-      },
+      // v0.67.97: the old default blocks shipped a "Client Testimonial Tour" VIDEO
+      // block whose URL was the dQw4w9WgXcQ placeholder (a rickroll) — live on
+      // production seat pages where prospects click "testimonial tour". A fabricated
+      // testimonial is worse than none (same honesty rule as the address-fabrication
+      // pin): the block is gone until a REAL testimonial video exists.
       {
         id: 'property',
         type: 'PROPERTY',
@@ -167,7 +183,7 @@ export default async function PublicLandingPage(props: PageProps) {
               'https://connect.facebook.net/en_US/fbevents.js');
               fbq('init', '${landingPage.fbPixelId}');
               fbq('track', 'PageView');
-            `
+            `,
           }}
         />
       )}

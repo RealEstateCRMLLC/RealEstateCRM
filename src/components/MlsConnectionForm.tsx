@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface Conn {
   id: string; mlsName: string; endpointUrl: string | null; authType: string;

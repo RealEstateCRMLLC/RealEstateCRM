@@ -21,15 +21,18 @@ const OVERALL_TIMEOUT_MS = 120000;
 function parseArgs(argv) {
   const args = argv.slice(2);
   let tabId = process.env.MUSE_CDP_TAB_ID || null;
+  let newTab = false;
   const positional = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--tab' && args[i + 1]) {
       tabId = args[++i];
+    } else if (args[i] === '--new') {
+      newTab = true;
     } else {
       positional.push(args[i]);
     }
   }
-  return { tabId, positional };
+  return { tabId, newTab, positional };
 }
 
 function cdpList() {
@@ -52,6 +55,33 @@ function cdpList() {
     req.on('error', e => reject(new Error(`CDP list error: ${e.message}`)));
     req.setTimeout(30000, () => req.destroy(new Error('CDP list timeout after 30s')));
   });
+}
+
+// Create a REAL new tab (fixes the old --new footgun that navigated the
+// default tab in the shared multi-lane browser). PUT /json/new, POST fallback.
+function cdpNewTab(url) {
+  const target = `http://${CDP_HOST}:${CDP_PORT}/json/new?${encodeURIComponent(url || 'about:blank')}`;
+  const attempt = method => new Promise((resolve, reject) => {
+    const req = http.request(target, { method }, res => {
+      let d = '';
+      res.on('data', c => { d += c; });
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          reject(new Error(`CDP new-tab ${method} HTTP ${res.statusCode}`));
+          return;
+        }
+        try {
+          resolve(JSON.parse(d));
+        } catch (e) {
+          reject(new Error(`CDP new-tab JSON parse failed: ${e.message}`));
+        }
+      });
+    });
+    req.on('error', e => reject(new Error(`CDP new-tab ${method} error: ${e.message}`)));
+    req.setTimeout(30000, () => req.destroy(new Error(`CDP new-tab ${method} timeout after 30s`)));
+    req.end();
+  });
+  return attempt('PUT').catch(() => attempt('POST'));
 }
 
 function pickChatTab(tabs, tabIdOverride) {
@@ -164,7 +194,7 @@ function cdp(wsUrl, actions) {
 }
 
 async function main() {
-  const { tabId, positional } = parseArgs(process.argv);
+  const { tabId, newTab: wantNewTab, positional } = parseArgs(process.argv);
   const cmd = positional[0];
   let tabs;
   try {
@@ -180,7 +210,19 @@ async function main() {
     process.exit(0);
   }
 
-  const tab = pickChatTab(tabs, tabId);
+  let tab;
+  if (wantNewTab) {
+    try {
+      tab = await cdpNewTab(positional[0] === '--nav' && positional[1] ? positional[1] : 'about:blank');
+      console.log(`NEW TAB CREATED: id=${tab.id} | ${tab.url}`);
+    } catch (e) {
+      console.error(e.message);
+      console.error('FALLBACK: target an existing tab with --tab <id> instead.');
+      process.exit(1);
+    }
+  } else {
+    tab = pickChatTab(tabs, tabId);
+  }
   const museCands = tabs.filter(
     t => typeof t.url === 'string' && t.url.startsWith(CHAT_URL) && !t.url.includes('/api/')
   );
@@ -202,6 +244,24 @@ async function main() {
         const url = positional[1] || process.env.MUSE_CDP_URL || CHAT_URL;
         await send('Page.navigate', { url }, 30000);
         console.log(`NAVIGATED: ${url}`);
+        return;
+      }
+
+      // Raw JS evaluation — needed for dynamic/collapsed DOM surfaces (e.g.
+      // the muse.ai side-chat sidebar) that innerText snapshots miss.
+      if (cmd === '--eval') {
+        const expr = positional.slice(1).join(' ') || process.env.MUSE_CDP_EVAL || '';
+        if (!expr) {
+          console.error('Usage: --eval "<js expression>"');
+          process.exit(1);
+        }
+        const r = await send(
+          'Runtime.evaluate',
+          { expression: expr, returnByValue: true, awaitPromise: true },
+          30000,
+        );
+        const v = r && r.result ? r.result.value : r;
+        console.log(typeof v === 'string' ? v : JSON.stringify(v, null, 2));
         return;
       }
 

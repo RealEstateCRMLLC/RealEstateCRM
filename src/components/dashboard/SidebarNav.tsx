@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * SidebarNav — value-ordered primary navigation.
@@ -12,15 +12,10 @@
  * The nav is a client component solely for tooltips; the layout stays RSC.
  */
 
-import React from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface NavLink {
   label: string;
@@ -40,7 +35,7 @@ interface NavGroup {
 const GROUPS: NavGroup[] = [
   {
     id: 'work',
-    title: 'Today\'s Work',
+    title: "Today's Work",
     tooltip: 'The highest-frequency daily tools. Start every session here.',
     links: [
       {
@@ -88,7 +83,8 @@ const GROUPS: NavGroup[] = [
       {
         label: 'TSF Master Bundle',
         href: '/trust-services',
-        tooltip: 'Flagship Personal Property Trust funnel (Free Branded Kit, Taught Course, and Done-With-You Assembly). Signups feed Leads.',
+        tooltip:
+          'Flagship Personal Property Trust funnel (Free Branded Kit, Taught Course, and Done-With-You Assembly). Signups feed Leads.',
         badge: 'TSF',
       },
       {
@@ -124,7 +120,7 @@ const GROUPS: NavGroup[] = [
       },
       {
         label: 'Media Studio',
-        href: '/dashboard/workflows/marketing-media',
+        href: '/dashboard/workflows?tab=marketing-media',
         tooltip: 'Photo → storyboard → AI promo video pipeline.',
       },
       {
@@ -135,7 +131,8 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Canva Designs',
         href: '/dashboard/canva',
-        tooltip: 'Design marketing materials with Canva templates — flyers, social posts, listing sheets.',
+        tooltip:
+          'Design marketing materials with Canva templates — flyers, social posts, listing sheets.',
       },
       {
         label: 'Objection Handling',
@@ -161,7 +158,7 @@ const GROUPS: NavGroup[] = [
       },
       {
         label: 'Foreclosures',
-        href: '/dashboard/workflows/foreclosure-intake',
+        href: '/dashboard/workflows?tab=foreclosure-intake',
         tooltip: 'Macomb/Bay County foreclosure monitoring with tax-assessor prefill.',
       },
       {
@@ -173,12 +170,12 @@ const GROUPS: NavGroup[] = [
         label: 'Property Data',
         href: '/dashboard/property-data',
         tooltip: 'MLS/RESO property lookup with tax records, comps, and enrichment.',
-        },
-        {
-          label: 'Investment Calculators',
-          href: '/dashboard/calculators',
-          tooltip: 'Buyer and seller investment verdicts to show clients live.',
-        },
+      },
+      {
+        label: 'Investment Calculators',
+        href: '/dashboard/calculators',
+        tooltip: 'Buyer and seller investment verdicts to show clients live.',
+      },
       {
         label: 'Data Imports',
         href: '/dashboard/imports',
@@ -194,7 +191,8 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Reporting & Analytics',
         href: '/dashboard/reporting',
-        tooltip: 'Lead/deal/listing/partner analytics with bar charts and compact stats. Tabs for Overview and Quick Stats.',
+        tooltip:
+          'Lead/deal/listing/partner analytics with bar charts and compact stats. Tabs for Overview and Quick Stats.',
       },
       {
         label: 'Leaderboard',
@@ -220,12 +218,12 @@ const GROUPS: NavGroup[] = [
       },
       {
         label: 'Listing Entry',
-        href: '/dashboard/workflows/listing-entry',
+        href: '/dashboard/workflows?tab=listing-entry',
         tooltip: 'Step-by-step MLS listing creation wizard with photo upload and validation.',
       },
       {
         label: 'Offer Draft',
-        href: '/dashboard/workflows/offer-draft',
+        href: '/dashboard/workflows?tab=offer-draft',
         tooltip: 'Purchase agreement generator with e-sign routing and compliance checks.',
       },
       {
@@ -270,12 +268,14 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Client Portal',
         href: '/dashboard/client-portal',
-        tooltip: 'Admin dashboard for curating shared listings, documents, and milestones in the client portal.',
+        tooltip:
+          'Admin dashboard for curating shared listings, documents, and milestones in the client portal.',
       },
       {
         label: 'Live Portal View',
         href: '/portal',
-        tooltip: 'Open the external white-label client portal (/portal) exactly as buyers and sellers see it.',
+        tooltip:
+          'Open the external white-label client portal (/portal) exactly as buyers and sellers see it.',
       },
       {
         label: 'Website Builder',
@@ -335,8 +335,9 @@ function InfoBadge({ text }: { text: string }) {
   );
 }
 
-export default function SidebarNav() {
+function SidebarNavInner() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -351,13 +352,16 @@ export default function SidebarNav() {
             </div>
             <div className="space-y-0.5">
               {group.links.map((link) => {
-                const isActive =
-                  link.href === '/dashboard'
+                // Tab links (?tab=) share one pathname with sibling tabs and the
+                // hub page, so the tab value must match — otherwise every tab
+                // link highlights at once on the consolidated workflows page.
+                const [linkPath, linkQuery] = link.href.split('?');
+                const linkTab = linkQuery ? new URLSearchParams(linkQuery).get('tab') : null;
+                const isActive = linkTab
+                  ? pathname === linkPath && searchParams.get('tab') === linkTab
+                  : link.href === '/dashboard'
                     ? pathname === '/dashboard'
-                    : pathname === link.href || pathname.startsWith(link.href + '/') ||
-                      pathname.startsWith(link.href + '?') ||
-                      // handle tab links like /dashboard/agent-websites?tab=...
-                      (link.href.includes('?') && pathname === link.href.split('?')[0]);
+                    : pathname === link.href || pathname.startsWith(link.href + '/');
                 return (
                   <Tooltip key={link.href}>
                     <TooltipTrigger asChild>
@@ -392,4 +396,23 @@ export default function SidebarNav() {
   );
 }
 
-
+/**
+ * Suspense wrapper: useSearchParams requires a Suspense boundary for
+ * Next's static prerender pass even though the dashboard layout is
+ * session-dynamic at request time.
+ */
+export default function SidebarNav() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 px-3 py-4 space-y-3" aria-hidden>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-6 rounded-lg bg-muted/40 animate-pulse" />
+          ))}
+        </div>
+      }
+    >
+      <SidebarNavInner />
+    </Suspense>
+  );
+}

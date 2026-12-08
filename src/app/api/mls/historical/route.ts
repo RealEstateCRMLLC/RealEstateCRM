@@ -1,12 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 
 /**
  * Legacy MLS Historical Search
  * Searches sold/expired/withdrawn listings for comps analysis and offer drafting.
  * Sources: MLS historical data, Realist tax records, prior transactions.
+ *
+ * Auth: workspace session required, scoped to the caller's workspace —
+ * sold prices, offer amounts, and seller contact ids are not a public
+ * feed (the public listing feeds are /api/listings and /api/idx).
  */
+async function requireAccess() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceAccess(session);
+}
+
+function accessError(e: unknown) {
+  const mapped = workspaceErrorResponse(e);
+  if (mapped) return mapped;
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
+
 export async function GET(request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   const { searchParams } = new URL(request.url);
   const address = searchParams.get('address');
   const city = searchParams.get('city');
@@ -18,11 +42,11 @@ export async function GET(request: NextRequest) {
   const bedrooms = searchParams.get('bedrooms');
   const bathrooms = searchParams.get('bathrooms');
   const propertyType = searchParams.get('propertyType');
-  const radius = searchParams.get('radius'); // miles from address
-  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50') || 50));
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50') || 50));
 
   // Build search over sold/expired/withdrawn listings
   const where: any = {
+    workspaceId: access.workspaceId,
     status: { in: ['SOLD', 'EXPIRED', 'WITHDRAWN'] },
   };
 

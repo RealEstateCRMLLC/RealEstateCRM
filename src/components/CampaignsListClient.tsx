@@ -3,33 +3,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { DEFAULT_CAMPAIGNS } from '@/lib/default-campaigns';
 import CampaignEditor from './CampaignEditor';
-import {
-  importCampaignTemplateAction,
-  toggleCampaignStatusAction,
-  toggleCampaignAutoApplyAction,
-  deleteCampaignAction,
-  createCampaignAction
-} from '@/lib/actions/campaign';
+import { importCampaignTemplateAction, toggleCampaignAutoApplyAction, deleteCampaignAction, createCampaignAction } from '@/lib/actions/campaign';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
-import {
-  FolderPlus,
-  Search,
-  Eye,
-  Settings,
-  Trash2,
-  Sparkles,
-  Layers,
-  Clock,
-  Compass,
-  FileText,
-  Bookmark,
-  Share2,
-  Mail,
-  MessageSquare,
-  PhoneCall,
-  Activity
-} from 'lucide-react';
+import { FolderPlus, Search, Eye, Settings, Trash2, Clock, Mail, MessageSquare, PhoneCall, Activity } from 'lucide-react';
 
 type SegmentOption = {
   id: string;
@@ -138,7 +115,6 @@ type CampaignsListClientProps = {
 
 export default function CampaignsListClient({
   campaigns,
-  leads = [],
   segments = [],
 }: CampaignsListClientProps) {
   const router = useRouter();
@@ -155,7 +131,7 @@ export default function CampaignsListClient({
       if (saved) setMyFolders(JSON.parse(saved));
     } catch { /* ignore */ }
   }, []);
-  const [companyFolders, setCompanyFolders] = useState<string[]>(['Preforeclosure Folder', 'Expireds List Folder']);
+  const [companyFolders] = useState<string[]>(['Preforeclosure Folder', 'Expireds List Folder']);
   const [selectedFolder, setSelectedFolder] = useState<string>('all');
   const [newFolderName, setNewFolderName] = useState('');
   const [showAddFolder, setShowAddFolder] = useState(false);
@@ -183,7 +159,7 @@ export default function CampaignsListClient({
           const parsed = JSON.parse(c.steps);
           settings = parsed.settings || {};
         }
-      } catch (e) {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
 
       const lType = (settings.leadType || c.leadType || 'BOTH').toUpperCase();
       if (leadTypeFilter === 'BUYER' && !lType.includes('BUYER') && !lType.includes('BOTH')) {
@@ -497,19 +473,15 @@ export default function CampaignsListClient({
                     </thead>
                     <tbody className="divide-y divide-border">
                       {filteredCampaigns.map((c) => {
-                        let stepCount = 0;
                         let settings: any = {};
                         try {
                           if (c.steps) {
                             const parsed = JSON.parse(c.steps);
                             if (parsed.items) {
-                              stepCount = parsed.items.length;
                               settings = parsed.settings || {};
-                            } else if (Array.isArray(parsed)) {
-                              stepCount = parsed.length;
                             }
                           }
-                        } catch (e) {}
+                        } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
 
                         // Calculate mock durations
                         const durationText = c.duration ? `${c.duration} days` : '0 day';

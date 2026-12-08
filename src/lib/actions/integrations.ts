@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess } from '@/lib/workspace-access';
 
 export async function saveMyPlusLeadsCredentialsAction(data: {
   email: string;
@@ -12,9 +13,11 @@ export async function saveMyPlusLeadsCredentialsAction(data: {
   workspaceId: string;
 }) {
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
-    throw new Error('Unauthorized');
-  }
+  // Credentials are per-workspace secrets: resolve the caller's workspace
+  // server-side and ignore the client-supplied workspaceId (any signed-in
+  // user could otherwise overwrite another workspace's credentials).
+  const access = await requireWorkspaceAccess(session);
+  data = { ...data, workspaceId: access.workspaceId };
 
   // Determine if it exists (unique constraint is workspaceId_email, so query by workspaceId via findFirst)
   const existing = await prisma.myPlusLeadsIntegration.findFirst({

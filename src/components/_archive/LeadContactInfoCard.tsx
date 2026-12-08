@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import EditLeadModal from './EditLeadModal';
+import EditLeadModal from '../EditLeadModal';
 import { deleteLeadAction } from '@/lib/actions/lead';
 import toast from 'react-hot-toast';
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
-import prisma from '@/lib/prisma';
+
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
@@ -113,15 +113,19 @@ export async function POST(req: NextRequest) {
             history = [];
           }
 
+          // Narrow the ImportResult | { error: string } union before field access.
+          // Behavior-preserving: the error variant has always logged a zeroed
+          // entry with status 'empty' (the || 0 defaults did the masking before).
+          const ok = !('error' in result);
           history.push({
             timestamp: new Date().toISOString(),
             listType: listType || 'Expired',
             fileName: fileName,
-            total: result.total || 0,
-            imported: result.imported || 0,
-            skipped: result.skipped || 0,
-            errors: result.errors?.length || 0,
-            status: result.imported > 0 ? 'success' : 'empty',
+            total: ok ? result.total : 0,
+            imported: ok ? result.imported : 0,
+            skipped: ok ? result.skipped : 0,
+            errors: ok ? (result.errors?.length || 0) : 0,
+            status: ok && result.imported > 0 ? 'success' : 'empty',
           });
 
           await fs.writeFile(historyPath, JSON.stringify(history, null, 2), 'utf8');

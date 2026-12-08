@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe date display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate } from '@/lib/format-display';
 
 interface Approval {
   id: string;
@@ -25,7 +27,13 @@ function parseApproval(content: string): ParsedApproval {
   try {
     return JSON.parse(content);
   } catch {
-    return { title: content, description: '', assetType: 'content', assetUrl: null, status: 'PENDING' };
+    return {
+      title: content,
+      description: '',
+      assetType: 'content',
+      assetUrl: null,
+      status: 'PENDING',
+    };
   }
 }
 
@@ -46,7 +54,9 @@ export default function ApprovalsPage() {
     }
   }, []);
 
-  useEffect(() => { loadApprovals(); }, [loadApprovals]);
+  useEffect(() => {
+    loadApprovals();
+  }, [loadApprovals]);
 
   const handleAction = async (id: string, action: 'approved' | 'rejected') => {
     try {
@@ -70,7 +80,7 @@ export default function ApprovalsPage() {
     }
   };
 
-  const filtered = approvals.filter(a => {
+  const filtered = approvals.filter((a) => {
     const parsed = parseApproval(a.content);
     return filter === 'all' || parsed.status.toLowerCase() === filter;
   });
@@ -78,7 +88,16 @@ export default function ApprovalsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Approval Workflows <span title="Review and approve pending actions including offers, listings, marketing campaigns, and content. Set multi-step approval chains." aria-label="About this section: Review and approve pending actions including offers, listings, marketing campaigns, and content. Set multi-step approval chains." className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle">?</span></h1>
+        <h1 className="text-2xl font-bold text-foreground">
+          Approval Workflows{' '}
+          <span
+            title="Review and approve pending actions including offers, listings, marketing campaigns, and content. Set multi-step approval chains."
+            aria-label="About this section: Review and approve pending actions including offers, listings, marketing campaigns, and content. Set multi-step approval chains."
+            className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle"
+          >
+            ?
+          </span>
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Review and approve content, media assets, and marketing materials before publishing.
         </p>
@@ -86,12 +105,15 @@ export default function ApprovalsPage() {
 
       {/* Filters */}
       <div className="flex gap-2">
-        {['pending', 'approved', 'rejected', 'all'].map(f => (
-          <button type="button"
+        {['pending', 'approved', 'rejected', 'all'].map((f) => (
+          <button
+            type="button"
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-2 rounded-lg text-sm font-bold capitalize transition-colors ${
-              filter === f ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+              filter === f
+                ? 'bg-secondary text-secondary-foreground'
+                : 'bg-muted text-muted-foreground hover:text-foreground'
             }`}
           >
             {f}
@@ -111,7 +133,7 @@ export default function ApprovalsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map(item => {
+          {filtered.map((item) => {
             const parsed = parseApproval(item.content);
             return (
               <div key={item.id} className="bg-background border border-border rounded-xl p-5">
@@ -119,11 +141,15 @@ export default function ApprovalsPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-bold text-foreground">{parsed.title}</h3>
-                      <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                        parsed.status === 'PENDING' ? 'bg-yellow-500/15 text-yellow-500' :
-                        parsed.status === 'APPROVED' ? 'bg-green-500/15 text-green-500' :
-                        'bg-red-500/15 text-red-500'
-                      }`}>
+                      <span
+                        className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                          parsed.status === 'PENDING'
+                            ? 'bg-yellow-500/15 text-yellow-500'
+                            : parsed.status === 'APPROVED'
+                              ? 'bg-green-500/15 text-green-500'
+                              : 'bg-red-500/15 text-red-500'
+                        }`}
+                      >
                         {parsed.status}
                       </span>
                       <span className="text-[9px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
@@ -139,19 +165,21 @@ export default function ApprovalsPage() {
                       </p>
                     )}
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      Created {new Date(item.createdAt).toLocaleDateString()}
+                      Created {fmtDate(item.createdAt)}
                     </p>
                   </div>
 
                   {parsed.status === 'PENDING' && (
                     <div className="flex gap-2">
-                      <button type="button"
+                      <button
+                        type="button"
                         onClick={() => handleAction(item.id, 'approved')}
                         className="px-4 py-2 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700"
                       >
                         ✓ Approve
                       </button>
-                      <button type="button"
+                      <button
+                        type="button"
                         onClick={() => handleAction(item.id, 'rejected')}
                         className="px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700"
                       >

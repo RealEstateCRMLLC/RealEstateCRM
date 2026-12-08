@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * SettingsTabs — true single-page inline settings console.
@@ -8,9 +8,9 @@
  * to the standalone deep routes for bookmarks.
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import RoutingRulesWidget from '@/components/RoutingRulesWidget';
 import BrandingSettings from '@/components/settings/BrandingSettings';
 import TeamSettings from '@/components/settings/TeamSettings';
@@ -24,12 +24,7 @@ import MCPSettingsClient from '@/components/MCPSettingsClient';
 import UniversalProvisioner from '@/components/universal/UniversalProvisioner';
 import type { EmailConfig } from '@/lib/email-config';
 import type { VoiceConfig } from '@/lib/voice-config';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SettingsTab {
   id: string;
@@ -45,7 +40,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'integrations',
     label: 'Lead & MLS Integrations',
-    description: 'MyPlusLeads hourly sync, RESO MLS credentials, partner connectors, and relist alerts.',
+    description:
+      'MyPlusLeads hourly sync, RESO MLS credentials, partner connectors, and relist alerts.',
     tooltip:
       'Wire external lead and MLS feeds into the CRM. MyPlusLeads runs an hourly cron with a high-frequency morning window; RESO MLS powers property search and comps.',
     href: '/dashboard/settings/integrations',
@@ -65,7 +61,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'voice',
     label: 'Voice & Speech',
-    description: 'Speech provider (OpenAI / ElevenLabs), regional accent morphing, and call recording.',
+    description:
+      'Speech provider (OpenAI / ElevenLabs), regional accent morphing, and call recording.',
     tooltip:
       'Pick TTS/STT providers and test area-code accent morphing for outbound calls. Voice sessions log transcripts back to the lead timeline.',
     href: '/dashboard/settings/voice',
@@ -95,7 +92,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'sector-pack',
     label: 'Universal Sector & Language',
-    description: 'Provision industry sector pack (8 sectors), primary UI locale (16 languages incl. RTL), generation UX, and United Beats add-ons.',
+    description:
+      'Provision industry sector pack (8 sectors), primary UI locale (16 languages incl. RTL), generation UX, and United Beats add-ons.',
     tooltip:
       'Universal CRM tenant provisioning: switch vocabulary, pipeline stages, compliance guardrails, and primary language across Real Estate, Healthcare, Legal, Finance, Construction, Retail, Hospitality, and Home Services.',
     href: '/universal',
@@ -125,7 +123,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'ai-memory',
     label: 'AI Memory',
-    description: 'Control what the AI co-pilot remembers, custom instructions, and retention windows.',
+    description:
+      'Control what the AI co-pilot remembers, custom instructions, and retention windows.',
     tooltip:
       'Manage conversation memory retention, toggle AI personalization, set persistent brokerage instructions, and export or clear stored AI context.',
     href: '/dashboard/settings/ai-memory',
@@ -174,7 +173,9 @@ function InfoBadge({ text }: { text: string }) {
 }
 
 function FolderMonitoringPanel() {
-  const [folders, setFolders] = useState<{ id: string; label: string; path: string; enabled: boolean }[]>([]);
+  const [folders, setFolders] = useState<
+    { id: string; label: string; path: string; enabled: boolean }[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -186,7 +187,8 @@ function FolderMonitoringPanel() {
   }, []);
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading watch folders...</p>;
-  if (folders.length === 0) return <p className="text-sm text-muted-foreground">No watch folders configured.</p>;
+  if (folders.length === 0)
+    return <p className="text-sm text-muted-foreground">No watch folders configured.</p>;
 
   return (
     <div className="space-y-3">
@@ -202,7 +204,9 @@ function FolderMonitoringPanel() {
           <span
             className={
               'text-xs font-semibold px-2 py-1 rounded ' +
-              (f.enabled ? 'bg-green-500/15 text-green-600 dark:text-green-400' : 'bg-muted text-muted-foreground')
+              (f.enabled
+                ? 'bg-green-500/15 text-green-600 dark:text-green-400'
+                : 'bg-muted text-muted-foreground')
             }
           >
             {f.enabled ? 'Active' : 'Inactive'}
@@ -229,7 +233,6 @@ export default function SettingsTabs({
   voiceConfig,
 }: SettingsTabsProps) {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const tabParam = searchParams.get('tab');
   const [active, setActive] = useState<string>(() => {
     if (tabParam && TABS.some((t) => t.id === tabParam)) return tabParam;
@@ -249,9 +252,24 @@ export default function SettingsTabs({
     }
   }, [tabParam]);
 
+  // v0.67.138 — cross-lane reconciliation (read before "fixing" this again).
+  // React #310 on this surface had TWO distinct triggers (E2E-isolated with
+  // scripts/cdp-probe-tab.mjs by the parallel lane, 2026-12-08):
+  //   Trigger A — tab CLICK race: setActive + router.replace() racing renders.
+  //   Trigger B — legacy server redirect() stubs (settings/team, chat, ...: 3/3
+  //     crashes on load) — fixed at the HTTP layer in next.config.ts redirects().
+  // history.replaceState CLOSES trigger A (no server re-render on tab flip; the
+  // lane's redirect-vs-direct A/B verified direct ?tab= loads clean). One murky
+  // datapoint once said "worse" (2/10) — that was trigger B firing on a stub URL
+  // while both lanes hammered prod concurrently; the triggers were not yet split.
+  // Previously tried and DEAD: startTransition batching (v0.67.135, neutral).
+  // Do not re-add router.replace here — it reopens trigger A. Deep links intact
+  // (initial state reads tabParam); entry semantics unchanged (replace not push);
+  // the sync effect below cannot loop (useSearchParams doesn't re-fire without a
+  // router render).
   const selectTab = (id: string) => {
     setActive(id);
-    router.replace(`/dashboard/settings?tab=${encodeURIComponent(id)}`, { scroll: false });
+    window.history.replaceState(null, '', `/dashboard/settings?tab=${encodeURIComponent(id)}`);
   };
 
   const current = TABS.find((t) => t.id === active) ?? TABS[0];
@@ -286,7 +304,11 @@ export default function SettingsTabs({
         </div>
 
         {/* Value-ordered tab rail */}
-        <div className="flex flex-wrap gap-1.5 border-b border-border pb-3" role="tablist" aria-label="Settings domains">
+        <div
+          className="flex flex-wrap gap-1.5 border-b border-border pb-3"
+          role="tablist"
+          aria-label="Settings domains"
+        >
           {TABS.map((tab) => {
             const isActive = tab.id === active;
             return (

@@ -74,3 +74,12 @@ _staging/
 
 # SENSITIVE/GENERATED - raw session transcripts captured leaked API keys; kept on disk.
 .hypercode/imported_sessions/
+# HyperNexus runtime state (never track)
+.hypernexus/
+**/.hypernexus/
+
+# Dev/build caches (regenerable; never commit)
+.next*
+
+# Nondestructive node_modules backups (moved aside during repair installs)
+node_modules.bak*/

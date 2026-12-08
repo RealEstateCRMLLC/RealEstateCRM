@@ -2,15 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { signOut } from 'next-auth/react';
-import { 
-  User, 
-  CreditCard, 
-  RefreshCw, 
-  Gift, 
-  LogOut, 
-  Plus, 
-  Shuffle 
-} from 'lucide-react';
+import { CreditCard, RefreshCw, Gift, LogOut, Plus, Shuffle } from 'lucide-react';
 
 export default function UserProfileDropdown({
   userName,

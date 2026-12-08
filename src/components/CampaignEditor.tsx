@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { updateCampaignStepsAction, toggleCampaignStatusAction } from '@/lib/actions/campaign';
 import toast from 'react-hot-toast';
-import { Settings } from 'lucide-react';
+
 
 type DelayUnit = 'SECOND' | 'MINUTE' | 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 
@@ -58,7 +58,7 @@ export default function CampaignEditor({
           };
         }
       }
-    } catch (e) {}
+    } catch { /* SAFETY: intentionally swallowed — untrusted/legacy JSON campaign-step metadata; malformed input falls back to safe defaults (settings defaults / empty steps) instead of crashing the editor. */ }
     return {
       scope: 'COMPANY',
       leadType: 'BOTH',
@@ -93,7 +93,7 @@ export default function CampaignEditor({
           };
         });
       }
-    } catch (e) {}
+    } catch { /* SAFETY: intentionally swallowed — untrusted/legacy JSON campaign-step metadata; malformed input falls back to safe defaults (settings defaults / empty steps) instead of crashing the editor. */ }
     return [];
   });
 

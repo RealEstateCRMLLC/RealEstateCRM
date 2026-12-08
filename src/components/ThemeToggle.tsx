@@ -7,7 +7,7 @@ import { Moon, Sun, Monitor, Glasses } from 'lucide-react';
 export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
-  const [cycleCount, setCycleCount] = useState(0);
+  const [, setCycleCount] = useState(0);
 
   useEffect(() => {
     setMounted(true);

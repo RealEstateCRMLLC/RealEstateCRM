@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import toast from 'react-hot-toast';
+
 
 interface ScheduledPost {
   id: string;
@@ -21,7 +21,7 @@ export default function PublishingCalendarPage() {
   // #418 and flashes the wrong month. Start null, set on mount.
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
   const [posts, setPosts] = useState<ScheduledPost[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
 
   useEffect(() => { setCurrentDate(new Date()); }, []);
 

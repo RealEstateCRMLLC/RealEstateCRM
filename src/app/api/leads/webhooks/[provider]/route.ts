@@ -153,7 +153,7 @@ export async function POST(
       }
 
       // Connect the lead to the segment
-      await prisma.lead.updateMany({
+      await prisma.lead.update({
         where: { id: lead.id },
         data: {
           segments: {

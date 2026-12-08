@@ -3,7 +3,7 @@ import AIChat from '@/components/AIChat';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import SignOutButton from '@/components/SignOutButton';
+
 import { getProjectVersion } from '@/lib/version';
 import UserProfileDropdown from '@/components/UserProfileDropdown';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -70,7 +70,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       getWorkspaceBranding(access.workspaceId).catch(() => DEFAULT_BRANDING),
       getStoredTenantRecord(access.workspaceId),
     ]);
-    workspaces = memberWorkspaces;
+    // WorkspaceSwitcher compares entry.slug with activeSlug (the session
+    // workspace slug = the workspace id in this app's data model).
+    workspaces = memberWorkspaces.map((w) => ({ id: w.id, name: w.name, slug: w.id }));
     resolvedTenant = resolveUniversalTenant(tenantRecord, branding);
   } catch (e) {
     console.error('Workspace access check failed in dashboard layout:', e);

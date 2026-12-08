@@ -1,6 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
-import { DEFAULT_WORKSPACE_SLUG } from '@/lib/workspace-context';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+
+// Brand kits are workspace data and POST writes activity records:
+// workspace session required, scoped to the caller's workspace. This
+// listed brand kits and wrote CANVA_DESIGN activities anonymously.
+async function requireAccess() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceAccess(session);
+}
+
+function accessError(e: unknown) {
+  const mapped = workspaceErrorResponse(e);
+  if (mapped) return mapped;
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
 
 /**
  * Canva Branding Integration
@@ -8,28 +24,34 @@ import { DEFAULT_WORKSPACE_SLUG } from '@/lib/workspace-context';
  * Supports: social posts, listing flyers, email headers.
  */
 export async function POST(request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   let body;
     try {
       body = await request.json();
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { templateType, brandKitId, content, listingId, workspaceId, outputFormat } = body;
+  const { templateType, brandKitId, content, listingId, outputFormat } = body;
+  const workspaceId = access.workspaceId;
 
   const CANVA_API_KEY = process.env.CANVA_API_KEY;
-  const CANVA_BRAND_ID = process.env.CANVA_BRAND_KIT_ID;
 
   // Load brand kit from Activity records
   let brandKit = null;
   if (brandKitId) {
-    const activity = await prisma.activity.findUnique({ where: { id: brandKitId } }).catch(() => null);
+    const activity = await prisma.activity.findFirst({ where: { id: brandKitId, workspaceId, type: 'BRAND_KIT' } }).catch(() => null);
     if (activity) {
       try { brandKit = JSON.parse(activity.content); } catch { /* skip */ }
     }
   }
 
   // Generate Canva deep link with pre-filled design
-  const canvaUrl = buildCanvaDeepLink(templateType, brandKit, content, outputFormat);
+  const canvaUrl = buildCanvaDeepLink(templateType, brandKit, content);
 
   // Track as activity
   await prisma.activity.create({
@@ -40,7 +62,7 @@ export async function POST(request: NextRequest) {
         content: content || '', listingId: listingId || null,
         canvaUrl, outputFormat: outputFormat || 'png',
       }),
-      workspaceId: workspaceId || DEFAULT_WORKSPACE_SLUG,
+      workspaceId,
     },
   });
 
@@ -52,7 +74,7 @@ export async function POST(request: NextRequest) {
   });
 }
 
-function buildCanvaDeepLink(templateType: string, brandKit: any, content?: string, outputFormat?: string): string {
+function buildCanvaDeepLink(templateType: string, brandKit: any, content?: string): string {
   const templates: Record<string, string> = {
     'social-post': 'instagram-post',
     'story': 'instagram-story',
@@ -79,9 +101,14 @@ function buildCanvaDeepLink(templateType: string, brandKit: any, content?: strin
 /**
  * GET: List available Canva templates and brand kits.
  */
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const workspaceId = searchParams.get('workspaceId') || DEFAULT_WORKSPACE_SLUG;
+export async function GET(_request: NextRequest) {
+  let access;
+  try {
+    access = await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
+  const workspaceId = access.workspaceId;
 
   const brandKits = await prisma.activity.findMany({
     where: { workspaceId, type: 'BRAND_KIT' },

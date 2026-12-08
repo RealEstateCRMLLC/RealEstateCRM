@@ -11,6 +11,9 @@
  * Built under the United Beats LLC Universal Architecture.
  */
 
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtNum } from '../format-display.ts';
+
 export type MarketGeoScope =
   | 'hyper-local'  // 1-5 mile neighborhood radius
   | 'metro'        // City or County-wide
@@ -93,11 +96,11 @@ export function calculateBusinessTruth(
   const bottlenecks: string[] = [];
   if (!isViableWithCurrentCapacity) {
     const additionalUnitsNeeded = Math.ceil((requiredDeals - maxFulfillable) / Math.max(inputs.maxDealsPerUnitMonthly, 1));
-    bottlenecks.push(`Labor Fulfillment Bottleneck: Your ${inputs.activeLaborCapacityUnits} current crew/staff units can fulfill at most ${maxFulfillable} jobs/month. You need ${additionalUnitsNeeded} more unit(s) to hit $${targetRevenue.toLocaleString()}/mo.`);
+    bottlenecks.push(`Labor Fulfillment Bottleneck: Your ${inputs.activeLaborCapacityUnits} current crew/staff units can fulfill at most ${maxFulfillable} jobs/month. You need ${additionalUnitsNeeded} more unit(s) to hit $${fmtNum(targetRevenue)}/mo.`);
   }
 
   if (inputs.monthlyAdSpend < recommendedAdSpend * 0.5) {
-    bottlenecks.push(`Lead Acquisition Under-funding: Current ad budget of $${inputs.monthlyAdSpend.toLocaleString()} is below the $${recommendedAdSpend.toLocaleString()} needed to purchase ${requiredLeads} qualified leads at standard local CAC ($${cacBenchmark}).`);
+    bottlenecks.push(`Lead Acquisition Under-funding: Current ad budget of $${fmtNum(inputs.monthlyAdSpend)} is below the $${fmtNum(recommendedAdSpend)} needed to purchase ${requiredLeads} qualified leads at standard local CAC ($${cacBenchmark}).`);
   }
 
   if (closeRate < 0.15) {
@@ -124,8 +127,8 @@ export function calculateBusinessTruth(
   }
 
   const unvarnishedTruthSummary = isViableWithCurrentCapacity
-    ? `The goal of reaching $${targetRevenue.toLocaleString()}/month is mathematically reachable within ${timeframe} months. You need ${requiredDeals} closed deals/month (${requiredLeads} qualified leads at your ${Math.round(closeRate * 100)}% conversion rate). Your operations can handle this volume.`
-    : `The goal cannot be reached with your current operational setup alone. Even if you generated all ${requiredLeads} leads, your operations max out at ${maxFulfillable} jobs ($${(maxFulfillable * avgDeal).toLocaleString()}/month). You must expand fulfillment capacity or raise prices by ${Math.round(((targetRevenue / (maxFulfillable * avgDeal)) - 1) * 100)}% before scaling ad spend.`;
+    ? `The goal of reaching $${fmtNum(targetRevenue)}/month is mathematically reachable within ${timeframe} months. You need ${requiredDeals} closed deals/month (${requiredLeads} qualified leads at your ${Math.round(closeRate * 100)}% conversion rate). Your operations can handle this volume.`
+    : `The goal cannot be reached with your current operational setup alone. Even if you generated all ${requiredLeads} leads, your operations max out at ${maxFulfillable} jobs ($${fmtNum(maxFulfillable * avgDeal)}/month). You must expand fulfillment capacity or raise prices by ${Math.round(((targetRevenue / (maxFulfillable * avgDeal)) - 1) * 100)}% before scaling ad spend.`;
 
   const encouragingExecutiveGuidance = `You now have the true numbers. Growth isn't magic—it's matching lead volume to qualified sales and fulfillment capacity. United Beats LLC's Digital Team (Atlas on intake, Vanguard on deals, and Forge on operations) will systematically execute these milestones month by month.`;
 

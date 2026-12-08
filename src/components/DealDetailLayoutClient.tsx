@@ -1,23 +1,13 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { DEAL_STAGES } from '@/lib/deal-stages';
-import { 
-  ArrowLeft, CheckCircle2, Circle, DollarSign, Calculator, Briefcase, Plus,
-  Trash2, FileText, Send, User, ShieldAlert, Sparkles, Building, Key, MapPin, Check
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, Calculator, Briefcase, Trash2, FileText, Send, Check } from 'lucide-react';
 
-import { 
-  updateDealStageAction, 
-  addDealExpenseAction, 
-  deleteDealExpenseAction,
-  addDealDocumentRequestAction,
-  updateDealDocumentStatusAction,
-  addDealMessageAction 
-} from '@/lib/actions/deal-actions';
+import { updateDealStageAction, addDealExpenseAction, deleteDealExpenseAction, addDealDocumentRequestAction, updateDealDocumentStatusAction, addDealMessageAction } from '@/lib/actions/deal-actions';
 
 type ContactData = {
   id: string;
@@ -57,16 +47,14 @@ type DealData = {
 
 export default function DealDetailLayoutClient({
   deal,
-  userRole,
-  addActivityAction,
 }: {
   deal: DealData;
   userRole: string;
   addActivityAction: (formData: FormData) => Promise<any>;
 }) {
   const router = useRouter();
-  const [dataLoading, setDataLoading] = useState(true);
-  const [isPending, startTransition] = useTransition();
+  // dataLoading's value is never read (verified: 1 raw occurrence = the binding); setDataLoading is used.
+  const [, setDataLoading] = useState(true);
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<'roadmap' | 'vault' | 'messages' | 'tasks' | 'requirements' | 'stakeholders'>('roadmap');
@@ -104,8 +92,6 @@ export default function DealDetailLayoutClient({
   const [isSendingMessage, setIsSendingMessage] = useState(false);
 
   // General Log State
-  const [noteContent, setNoteContent] = useState('');
-  const [isPostingNote, setIsPostingNote] = useState(false);
 
   // Parse expenses from activities
   const expensesList: { id: string; label: string; amount: number }[] = (() => {
@@ -114,7 +100,7 @@ export default function DealDetailLayoutClient({
       try {
         const meta = act.metadata ? JSON.parse(act.metadata) : {};
         amount = Number(meta.amount) || 0;
-      } catch {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
       return {
         id: act.id,
         label: act.content,
@@ -133,7 +119,7 @@ export default function DealDetailLayoutClient({
         const meta = act.metadata ? JSON.parse(act.metadata) : {};
         status = meta.status || 'PENDING';
         signed = !!meta.signed;
-      } catch {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
       return {
         id: act.id,
         title: act.content,
@@ -161,7 +147,7 @@ export default function DealDetailLayoutClient({
         const meta = act.metadata ? JSON.parse(act.metadata) : {};
         senderName = meta.senderName || 'Agent';
         senderRole = meta.senderRole || 'AGENT';
-      } catch {}
+      } catch {/* SAFETY: intentionally swallowed — untrusted/legacy JSON metadata; malformed input falls back to safe defaults instead of crashing the view. */}
       return {
         id: act.id,
         text: act.content,
@@ -275,7 +261,7 @@ export default function DealDetailLayoutClient({
   };
 
   // Sign Doc
-  const handleSignDoc = async (id: string, title: string, status: string) => {
+  const handleSignDoc = async (id: string, title: string, _status: string) => {
     try {
       const res = await updateDealDocumentStatusAction(deal.id, id, 'COMPLETED', true);
       if (res && res.error) toast.error(res.error);
@@ -309,32 +295,6 @@ export default function DealDetailLayoutClient({
     }
   };
 
-  const handlePostGeneralNote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!noteContent.trim()) return;
-    setIsPostingNote(true);
-
-    const formData = new FormData();
-    formData.append('content', noteContent);
-    formData.append('type', 'NOTE');
-    formData.append('workspaceId', deal.workspaceId);
-    formData.append('dealId', deal.id);
-
-    try {
-      const res = await addActivityAction(formData);
-      if (res && res.error) {
-        toast.error(res.error);
-      } else {
-        toast.success('Internal note logged!');
-        setNoteContent('');
-        router.refresh();
-      }
-    } catch {
-      toast.error('Failed to post note.');
-    } finally {
-      setIsPostingNote(false);
-    }
-  };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 select-none">

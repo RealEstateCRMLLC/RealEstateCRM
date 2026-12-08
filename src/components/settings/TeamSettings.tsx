@@ -27,12 +27,12 @@ const ROLE_LABELS: Record<string, string> = {
   ASSOCIATE_BROKER: 'Associate Broker',
   REALTOR_AGENT: 'Realtor Agent',
   AGENT: 'Agent',
-  OFFER_MANAGER: 'Office Manager',
+  OFFICE_MANAGER: 'Office Manager',
   ADMIN: 'Admin',
 };
 
 const ROLE_RANK: Record<string, number> = {
-  OWNER: 100, ADMIN: 90, BROKER: 80, ASSOCIATE_BROKER: 60, REALTOR_AGENT: 40, AGENT: 40, OFFER_MANAGER: 20,
+  OWNER: 100, ADMIN: 90, BROKER: 80, ASSOCIATE_BROKER: 60, REALTOR_AGENT: 40, AGENT: 40, OFFICE_MANAGER: 20,
 };
 
 export default function TeamSettings() {

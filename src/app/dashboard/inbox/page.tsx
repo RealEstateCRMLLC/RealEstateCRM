@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
-import TeamChat from "@/components/TeamChat";
+import TeamChat from '@/components/TeamChat';
 import toast from 'react-hot-toast';
+// Deterministic SSR-safe formatters (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
+import { fmtDate, fmtTime } from '@/lib/format-display';
 
 interface Message {
   id: string;
@@ -51,7 +53,9 @@ export default function UnifiedInboxPage() {
     }
   }, [activeChannel]);
 
-  useEffect(() => { loadMessages(); }, [loadMessages]);
+  useEffect(() => {
+    loadMessages();
+  }, [loadMessages]);
 
   const markAsRead = async (messageIds: string[]) => {
     try {
@@ -60,8 +64,10 @@ export default function UnifiedInboxPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messageIds }),
       });
-      setMessages(prev => prev.map(m => messageIds.includes(m.id) ? { ...m, isRead: true } : m));
-      setUnreadCount(prev => Math.max(0, prev - messageIds.length));
+      setMessages((prev) =>
+        prev.map((m) => (messageIds.includes(m.id) ? { ...m, isRead: true } : m)),
+      );
+      setUnreadCount((prev) => Math.max(0, prev - messageIds.length));
     } catch {
       toast.error('Failed to mark as read');
     }
@@ -74,7 +80,7 @@ export default function UnifiedInboxPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ markAll: true }),
       });
-      setMessages(prev => prev.map(m => ({ ...m, isRead: true })));
+      setMessages((prev) => prev.map((m) => ({ ...m, isRead: true })));
       setUnreadCount(0);
       toast.success('All messages marked as read');
     } catch {
@@ -82,15 +88,23 @@ export default function UnifiedInboxPage() {
     }
   };
 
-  const getChannelIcon = (channel: string) =>
-    CHANNELS.find(c => c.id === channel)?.icon || '💬';
+  const getChannelIcon = (channel: string) => CHANNELS.find((c) => c.id === channel)?.icon || '💬';
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Unified Inbox <span title="All customer communications in one place: email, SMS, voice calls, and team chat. Assign conversations and set response reminders." aria-label="About this section: All customer communications in one place: email, SMS, voice calls, and team chat. Assign conversations and set response reminders." className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle">?</span></h1>
+          <h1 className="text-2xl font-bold text-foreground">
+            Unified Inbox{' '}
+            <span
+              title="All customer communications in one place: email, SMS, voice calls, and team chat. Assign conversations and set response reminders."
+              aria-label="About this section: All customer communications in one place: email, SMS, voice calls, and team chat. Assign conversations and set response reminders."
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle"
+            >
+              ?
+            </span>
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
             All conversations from email, SMS, and social media in one place.
           </p>
@@ -101,7 +115,8 @@ export default function UnifiedInboxPage() {
               {unreadCount} unread
             </span>
           )}
-          <button type="button"
+          <button
+            type="button"
             onClick={markAllRead}
             className="px-4 py-2 text-sm text-secondary border border-border rounded-lg hover:bg-muted transition-colors"
           >
@@ -112,8 +127,9 @@ export default function UnifiedInboxPage() {
 
       {/* Channel Filters */}
       <div className="flex gap-2 overflow-x-auto pb-2">
-        {CHANNELS.map(channel => (
-          <button type="button"
+        {CHANNELS.map((channel) => (
+          <button
+            type="button"
             key={channel.id}
             onClick={() => setActiveChannel(channel.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${
@@ -140,7 +156,7 @@ export default function UnifiedInboxPage() {
         </div>
       ) : (
         <div className="space-y-2">
-          {messages.map(msg => (
+          {messages.map((msg) => (
             <div
               key={msg.id}
               onClick={() => !msg.isRead && markAsRead([msg.id])}
@@ -155,7 +171,9 @@ export default function UnifiedInboxPage() {
                   <span className="text-xl mt-0.5">{getChannelIcon(msg.channel)}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      {!msg.isRead && <span className="w-2 h-2 rounded-full bg-secondary flex-shrink-0" />}
+                      {!msg.isRead && (
+                        <span className="w-2 h-2 rounded-full bg-secondary flex-shrink-0" />
+                      )}
                       <span className="text-sm font-bold text-foreground truncate">
                         {msg.fromName || msg.fromAddress || 'Unknown'}
                       </span>
@@ -166,19 +184,25 @@ export default function UnifiedInboxPage() {
                       )}
                     </div>
                     {msg.subject && (
-                      <p className="text-sm font-medium text-foreground truncate mt-0.5">{msg.subject}</p>
+                      <p className="text-sm font-medium text-foreground truncate mt-0.5">
+                        {msg.subject}
+                      </p>
                     )}
                     <p className="text-xs text-muted-foreground truncate mt-0.5">{msg.body}</p>
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <span className="text-[10px] text-muted-foreground">
-                    {new Date(msg.createdAt).toLocaleDateString()} {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {fmtDate(msg.createdAt)} {fmtTime(msg.createdAt)}
                   </span>
                   <div className="mt-1">
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
-                      msg.direction === 'inbound' ? 'bg-green-500/15 text-green-500' : 'bg-blue-500/15 text-blue-500'
-                    }`}>
+                    <span
+                      className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
+                        msg.direction === 'inbound'
+                          ? 'bg-green-500/15 text-green-500'
+                          : 'bg-blue-500/15 text-blue-500'
+                      }`}
+                    >
                       {msg.direction}
                     </span>
                   </div>

@@ -9,6 +9,12 @@
  *    stack: logged-out /leadg/dashboard hung on "Loading...". Its
  *    middleware must be the hand-written getToken guard with a
  *    mount-aware sign-in redirect. (v0.67.8)
+ * 3. The four workflow wizards were standalone pages at /workflows/*
+ *    (outside the dashboard shell) with dashboard stubs pointing OUT
+ *    of the dashboard. They are now tabs of the single consolidated
+ *    /dashboard/workflows page (?tab=<slug>); every legacy path
+ *    redirects there and the wizard implementations live in
+ *    src/components/workflows/wizards/ (v0.67.41).
  *************************************************/
 
 import { test } from 'node:test';
@@ -49,12 +55,52 @@ test('team chat route redirects into the unified inbox', () => {
 const WORKFLOW_SLUGS = ['foreclosure-intake', 'listing-entry', 'marketing-media', 'offer-draft'];
 
 for (const slug of WORKFLOW_SLUGS) {
-  test(`dashboard/workflows/${slug} redirects to the canonical implementation`, () => {
-    const src = read(`src/app/dashboard/workflows/${slug}/page.tsx`);
-    assert.match(src, /redirect\(/, 'dashboard subpage must redirect, not duplicate the implementation');
-    assert.match(src, new RegExp(`/workflows/${slug}`), `must target /workflows/${slug}`);
+  test(`workflow wizard ${slug} is a tab of the consolidated page, not a standalone route`, () => {
+    // The implementation lives in the shared wizards directory...
+    const impl = read(`src/components/workflows/wizards/${slug}.tsx`);
+    assert.match(impl, /WorkflowStudio|PipelineTriggerPanel/, 'wizard body must render here');
+
+    // ...and BOTH legacy depths (dashboard subpage + bare /workflows)
+    // redirect into the consolidated page's tab, preserving prefill params.
+    for (const base of [
+      `src/app/dashboard/workflows/${slug}/page.tsx`,
+      `src/app/workflows/${slug}/page.tsx`,
+    ]) {
+      const src = read(base);
+      assert.match(src, /redirect\(workflowTabHref\(/, `${base} must redirect via workflowTabHref`);
+      assert.doesNotMatch(src, /WorkflowStudio/, `${base} must not duplicate the wizard implementation`);
+    }
   });
 }
+
+test('consolidated workflows page hosts all four wizard tabs', () => {
+  const src = read('src/app/dashboard/workflows/page.tsx');
+  for (const slug of WORKFLOW_SLUGS) {
+    // Plain substring check (slug is an allowlisted literal here; avoids
+    // dynamic-RegExp construction the linter rightly flags).
+    assert.ok(
+      src.includes(`tab === '${slug}'`),
+      `missing tab panel for ${slug}`,
+    );
+  }
+  // Overview keeps the catalog + automations + resumable sessions.
+  assert.match(src, /WorkflowSessionsPanel/);
+  assert.match(src, /WorkflowTabs/);
+});
+
+test('workflowTabHref targets the tab and preserves CRM prefill params', () => {
+  const src = read('src/lib/workflow-routes.ts');
+  assert.match(src, /PRESERVED_PARAMS = \['leadId', 'dealId', 'sessionId', 'recordId', 'listingId'\]/);
+  assert.match(src, /workflowTabHref/);
+  // Sidebar + command center must deep-link to the tab form, never the dead subroutes.
+  for (const file of [
+    'src/components/dashboard/SidebarNav.tsx',
+    'src/components/dashboard/CommandCenter.tsx',
+  ]) {
+    const nav = read(file);
+    assert.doesNotMatch(nav, /\/dashboard\/workflows\/[a-z]/, `${file} must use ?tab= links`);
+  }
+});
 
 test('bare /workflows redirects to the dashboard workflows index', () => {
   const src = read('src/app/workflows/page.tsx');

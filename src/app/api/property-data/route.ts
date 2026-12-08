@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+// Deterministic formatting (see src/lib/format-display.ts — bare toLocale*() output is server-timezone dependent).
+import { fmtNum } from '../../../lib/format-display.ts';
 
 /**
  * BS&A / Realcomp Property Data Integration
@@ -6,6 +11,17 @@ import { NextRequest, NextResponse } from 'next/server';
  * Supports: BS&A Online (Michigan counties), Realcomp IDX.
  */
 export async function GET(request: NextRequest) {
+  // Lookups spend BS&A/Realcomp quota once keys exist (and return mock
+  // data until then): workspace session required; only caller is the
+  // dashboard property-data page.
+  try {
+    const session = await getServerSession(authOptions);
+    await requireWorkspaceAccess(session);
+  } catch (e) {
+    const mapped = workspaceErrorResponse(e);
+    if (mapped) return mapped;
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   const { searchParams } = new URL(request.url);
   const address = searchParams.get('address');
   const parcel = searchParams.get('parcel');
@@ -190,7 +206,7 @@ function normalizePropertyType(type: string) {
 function generateListingDescription(data: any): string {
   const beds = data.bedrooms ? `${data.bedrooms} bedroom` : '';
   const baths = data.bathrooms ? ` ${data.bathrooms} bath` : '';
-  const sqft = data.squareFeet ? ` ${data.squareFeet.toLocaleString()} sq ft` : '';
+  const sqft = data.squareFeet ? ` ${fmtNum(data.squareFeet)} sq ft` : '';
   const year = data.yearBuilt ? ` built in ${data.yearBuilt}` : '';
   return `Beautiful ${data.propertyType?.toLowerCase().replace('_', ' ') || 'property'} with${beds}${baths}${sqft}${year}. Located in ${data.city}, ${data.state}.`;
 }

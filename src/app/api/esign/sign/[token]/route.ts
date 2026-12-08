@@ -9,7 +9,7 @@ import crypto from 'crypto';
  * signature text, consent, timestamp, IP, user agent.
  */
 
-function hashDocument(payload: object): string {
+function hashDocument(payload: Record<string, unknown>): string {
   return crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
 }
 
@@ -21,7 +21,7 @@ function clientIp(request: NextRequest): string {
   );
 }
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   try {
     const signature = await prisma.contractSignature.findUnique({

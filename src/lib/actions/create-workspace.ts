@@ -4,7 +4,6 @@ import { getServerSession } from 'next-auth/next';
 import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
-import { requireWorkspaceAccess } from '@/lib/workspace-access';
 
 export async function createWorkspaceAction(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -14,7 +13,7 @@ export async function createWorkspaceAction(formData: FormData) {
 
   const name = formData.get('name') as string;
   if (!name) {
-    return { error: 'Segment name is required.' };
+    return { error: 'Workspace name is required.' };
   }
 
   try {
@@ -34,6 +33,6 @@ export async function createWorkspaceAction(formData: FormData) {
     return { success: true, workspaceId: workspace.id };
   } catch (error) {
     console.error('Failed to create workspace:', error);
-    return { error: 'Failed to create segment.' };
+    return { error: 'Failed to create workspace.' };
   }
 }

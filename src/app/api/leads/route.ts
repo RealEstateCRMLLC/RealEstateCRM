@@ -91,12 +91,52 @@ export async function POST(request: NextRequest) {
     }
 
     const { firstName, lastName, email, phone, address, type, source, status, tags, notes } = body;
-    if (!firstName) {
+    if (!firstName || typeof firstName !== 'string') {
       return NextResponse.json({ error: 'firstName is required' }, { status: 400 });
     }
+    // tags is a comma-separated String column in the schema, but clients
+    // naturally send arrays (that mismatch 500'd inside Prisma before this
+    // coercion — caught live by scripts/cloud-fn-smoke.mjs). Accept both
+    // shapes; anything else is a clear 400, never an opaque 500.
+    let tagString: string | null = null;
+    if (Array.isArray(tags)) {
+      tagString = tags.map((t) => String(t)).join(',');
+    } else if (typeof tags === 'string') {
+      tagString = tags;
+    } else if (tags != null) {
+      return NextResponse.json(
+        { error: 'tags must be a string or array of strings' },
+        { status: 400 },
+      );
+    }
+    // Remaining free-text fields: reject non-strings explicitly so a bad
+    // payload gets a 400 with a message instead of a Prisma cast 500.
+    for (const [k, v] of Object.entries({
+      lastName,
+      email,
+      phone,
+      address,
+      type,
+      source,
+      status,
+      notes,
+    })) {
+      if (v != null && typeof v !== 'string') {
+        return NextResponse.json({ error: `${k} must be a string` }, { status: 400 });
+      }
+    }
 
-    // Geocode the address (Nominatim) so the map can plot the lead.
-    const coords = address ? await geocodeAddress(address) : null;
+    // Geocode the address (Nominatim) so the map can plot the lead. This is
+    // ENRICHMENT, not a requirement: a Nominatim outage or unparsable test
+    // address must never fail lead creation (it was an uncaught 500 before).
+    let coords = null;
+    if (address) {
+      try {
+        coords = await geocodeAddress(address);
+      } catch {
+        coords = null;
+      }
+    }
 
     const contact = await prisma.contact.create({
       data: {
@@ -117,7 +157,7 @@ export async function POST(request: NextRequest) {
         type: type || 'BUYER',
         source: source || 'Manual',
         status: status || 'NEW',
-        tags: tags || null,
+        tags: tagString,
         workspaceId: access.workspaceId,
         contactId: contact.id,
         userId: access.userId,
@@ -137,7 +177,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ lead: { ...lead, latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null } }, { status: 201 });
+    return NextResponse.json(
+      {
+        lead: { ...lead, latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null },
+      },
+      { status: 201 },
+    );
   } catch (error: any) {
     console.error('POST /api/leads error:', error);
     return NextResponse.json({ error: 'Failed to create lead' }, { status: 500 });

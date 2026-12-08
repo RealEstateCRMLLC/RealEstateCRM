@@ -5,20 +5,11 @@
 
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
-$services = @(
-  @{ Name = 'Main CRM';       Port = 3000; WorkDir = $Root;                                               Cmd = 'node node_modules\next\dist\bin\next start -p 3000'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'Live Audio';     Port = 8090; WorkDir = $Root;                                               Cmd = 'node scripts\live-audio-server.mjs'; Log = 'live-audio.log'; ErrLog = 'live-audio-err.log' },
-  @{ Name = 'LeadG';          Port = 3001; WorkDir = (Join-Path $Root 'apps\leadg');                      Cmd = 'set PORT=3001 && set NEXTAUTH_SECRET=dev_secret_change_me && set NEXTAUTH_URL=http://localhost:3001 && node .next\standalone\server.js'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'Foreclosure';    Port = 3002; WorkDir = (Join-Path $Root 'apps\foreclosureworkflow');        Cmd = 'set NODE_ENV=production && set PORT=3002 && set NEXTAUTH_SECRET=dev_secret_change_me && set NEXTAUTH_URL=http://localhost:3002 && node start-3002.js'; Log = 'server.out.log'; ErrLog = 'server.err5.log' },
-  @{ Name = 'CP Web';         Port = 3003; WorkDir = (Join-Path $Root 'apps\contentplanner\apps\web');    Cmd = 'node ..\..\node_modules\next\dist\bin\next start -p 3003'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'CP API';         Port = 3031; WorkDir = (Join-Path $Root 'apps\contentplanner\packages\api'); Cmd = 'cmd /c start-api.bat'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'Media Workflow'; Port = 3004; WorkDir = (Join-Path $Root 'apps\media-workflow');             Cmd = 'set PORT=3004 && node dist\src\index.js'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'LL Web';         Port = 3005; WorkDir = (Join-Path $Root 'apps\legacyleads\frontend');       Cmd = 'set NEXTAUTH_SECRET=dev_secret_change_me && set NEXTAUTH_URL=http://localhost:3005 && node node_modules\next\dist\bin\next start -p 3005'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'LL API';         Port = 3006; WorkDir = (Join-Path $Root 'apps\legacyleads\backend');        Cmd = 'set PORT=3006 && npx tsx src/index.ts'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'AI CRM';         Port = 3007; WorkDir = (Join-Path $Root 'apps\aicrm');                      Cmd = 'node node_modules\next\dist\bin\next start -p 3007'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'Lead Caller';    Port = 3008; WorkDir = (Join-Path $Root 'apps\leadcaller');                 Cmd = 'node node_modules\next\dist\bin\next start -p 3008'; Log = 'server.log'; ErrLog = 'server-err.log' },
-  @{ Name = 'Prototype API';  Port = 3009; WorkDir = (Join-Path $Root 'apps\prototype\server');           Cmd = 'set PORT=3009 && node dist\index.js'; Log = 'server.log'; ErrLog = 'server-err.log' }
-)
+. (Join-Path $PSScriptRoot 'lib\service-registry.ps1')
+
+$services = @($Services.Values | ForEach-Object {
+  @{ Name = $_.Label; Port = $_.Port; WorkDir = $_.WorkDir; Cmd = $_.Cmd; Log = $_.Log; ErrLog = $_.ErrLog }
+})
 
 function Test-Port([int]$port) {
   try {

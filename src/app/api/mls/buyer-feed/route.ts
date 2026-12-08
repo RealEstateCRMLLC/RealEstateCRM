@@ -10,12 +10,12 @@ import { getMlsStatus } from '@/lib/mls-connection';
 // match - so the agent can pull a buyer's real criteria into the numbers
 // in one tap during the appointment. Requires the agent's MLS connection
 // for live matching counts; without it, buyers still list (honest label).
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   const session = await getServerSession(authOptions);
   const userId = (session?.user as any)?.id as string | undefined;
   if (!userId) return NextResponse.json({ error: 'Sign in required' }, { status: 401 });
   const slug = await getActiveWorkspaceSlug(session);
-  const ws = await prisma.workspace.findUnique({ where: { slug } }).catch(() => null);
+  const ws = await prisma.workspace.findUnique({ where: { id: slug } }).catch(() => null);
   const workspaceId = ws?.id || slug;
   const mls = await getMlsStatus(userId);
 

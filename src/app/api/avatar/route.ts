@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 
 /**
  * DeepFake Avatar Video Sync
@@ -6,6 +9,16 @@ import { NextRequest, NextResponse } from 'next/server';
  * Creates a talking avatar synchronized with the voice agent.
  */
 export async function POST(request: NextRequest) {
+  // Creating avatar sessions spends the server's HeyGen/D-ID keys:
+  // workspace session required (GET catalog stays public).
+  try {
+    const session = await getServerSession(authOptions);
+    await requireWorkspaceAccess(session);
+  } catch (e) {
+    const mapped = workspaceErrorResponse(e);
+    if (mapped) return mapped;
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   let body;
     try {
       body = await request.json();

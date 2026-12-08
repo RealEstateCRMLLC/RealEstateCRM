@@ -13,21 +13,21 @@ const workflowCards = [
     title: 'Offer Draft Screen',
     description:
       'Draft offers with source provenance, compliance checks, review gates, and CRM writeback.',
-    href: '/workflows/offer-draft',
+    href: '/dashboard/workflows?tab=offer-draft',
     accent: 'from-primary/20 to-secondary/10',
   },
   {
     title: 'Listing Entry Screen',
     description:
       'Prefill listings, attach media, validate records, and prepare a clean MLS submission.',
-    href: '/workflows/listing-entry',
+    href: '/dashboard/workflows?tab=listing-entry',
     accent: 'from-secondary/20 to-primary/10',
   },
   {
     title: 'Foreclosure Intake Screen',
     description:
       'Capture Legal News foreclosure notices, preserve the raw public record, and prep Lofty sync.',
-    href: '/workflows/foreclosure-intake',
+    href: '/dashboard/workflows?tab=foreclosure-intake',
     accent: 'from-primary/15 to-secondary/20',
   },
 ];
@@ -71,19 +71,19 @@ export default function Home() {
                   Open Live Dashboard
                 </Link>
                 <Link
-                  href="/workflows/offer-draft"
+                  href="/dashboard/workflows?tab=offer-draft"
                   className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Open Offer Draft Screen
                 </Link>
                 <Link
-                  href="/workflows/listing-entry"
+                  href="/dashboard/workflows?tab=listing-entry"
                   className="rounded-lg border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   Open Listing Entry Screen
                 </Link>
                 <Link
-                  href="/workflows/foreclosure-intake"
+                  href="/dashboard/workflows?tab=foreclosure-intake"
                   className="rounded-lg border border-secondary/30 bg-secondary/10 px-5 py-3 text-sm font-semibold text-secondary transition-colors hover:bg-secondary/15"
                 >
                   Open Foreclosure Intake Screen

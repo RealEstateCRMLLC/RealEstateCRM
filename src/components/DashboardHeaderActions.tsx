@@ -37,9 +37,9 @@ export function DashboardHeaderActions() {
 
   const actions = [
     { label: 'Manual Deal Entry', path: '/dashboard/deals?openModal=true', icon: '📝', desc: 'Create a deal pipeline record directly' },
-    { label: 'Offer Draft Workflow', path: '/workflows/offer-draft', icon: '📄', desc: 'Buy-side: Prepare an offer with compliance checks' },
-    { label: 'Listing Entry Workflow', path: '/workflows/listing-entry', icon: '🏡', desc: 'Sell-side: Prepare a new property listing' },
-    { label: 'Foreclosure Intake', path: '/workflows/foreclosure-intake', icon: '🏛️', desc: 'Process a new distressed property lead' },
+    { label: 'Offer Draft Workflow', path: '/dashboard/workflows?tab=offer-draft', icon: '📄', desc: 'Buy-side: Prepare an offer with compliance checks' },
+    { label: 'Listing Entry Workflow', path: '/dashboard/workflows?tab=listing-entry', icon: '🏡', desc: 'Sell-side: Prepare a new property listing' },
+    { label: 'Foreclosure Intake', path: '/dashboard/workflows?tab=foreclosure-intake', icon: '🏛️', desc: 'Process a new distressed property lead' },
   ];
 
   const handleAction = (path: string) => {

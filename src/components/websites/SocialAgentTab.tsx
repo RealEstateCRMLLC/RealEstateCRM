@@ -2,9 +2,7 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { 
-  Globe, CheckCircle, Plus, Eye, MessageSquare, UserCheck, Trash2, Megaphone, Calendar, Rss, List, PlusCircle
-} from 'lucide-react';
+import { Plus, Eye, MessageSquare, UserCheck, Trash2, Megaphone, Calendar, Rss, List, PlusCircle } from 'lucide-react';
 
 type SocialPost = {
   id: string;
@@ -25,7 +23,7 @@ const INITIAL_POSTS: SocialPost[] = [];
 
 const ENGAGEMENTS: { name: string; action: string; time: string; avatar: string }[] = [];
 
-export default function SocialAgentTab({ workspaceId }: { workspaceId: string }) {
+export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspaceId: string }) {
   const [subTab, setSubTab] = useState<'posts' | 'planner' | 'listing-feed'>('posts');
   const [posts, setPosts] = useState<SocialPost[]>(INITIAL_POSTS);
   const [showWalkthrough, setShowWalkthrough] = useState(true);

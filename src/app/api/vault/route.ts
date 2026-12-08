@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { encrypt } from '@/lib/encryption';
+import { hasPermission } from '@/lib/permissions';
 
 /**
  * API Key Vault — securely stores LLM provider keys (AES-256-GCM encrypted).
@@ -14,6 +15,18 @@ import { encrypt } from '@/lib/encryption';
 async function requireAuth() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return null;
+  return session;
+}
+
+// Authz fix (2026-12-02): the vault is INSTANCE-GLOBAL (keys keyed by provider),
+// so writes are a system-administration action — any signed-in agent overwriting
+// or wiping the MLS/AI/messaging keys would cut the whole brokerage's
+// integrations (or plant their own key and intercept traffic). Writes now
+// require the manage:workspace permission (Owner/Broker/Admin tier).
+async function requireKeyManager() {
+  const session = await requireAuth();
+  if (!session) return null;
+  if (!hasPermission(session.user?.role, 'manage:workspace')) return 'forbidden';
   return session;
 }
 
@@ -29,12 +42,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ provider, exists: !!apiKey });
   }
 
-  const allKeys = await prisma.apiKey.findMany({ select: { provider: true, createdAt: true, updatedAt: true } });
+  const allKeys = await prisma.apiKey.findMany({
+    select: { provider: true, createdAt: true, updatedAt: true },
+  });
   return NextResponse.json({ configuredProviders: allKeys });
 }
 
 export async function POST(request: NextRequest) {
-  const session = await requireAuth();
+  const session = await requireKeyManager();
+  if (session === 'forbidden')
+    return NextResponse.json(
+      { error: 'Owner, Broker, or Admin role required to manage API keys.' },
+      { status: 403 },
+    );
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
@@ -42,10 +62,11 @@ export async function POST(request: NextRequest) {
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
     const { provider, key } = body;
-    if (!provider || !key) return NextResponse.json({ error: 'Provider and key are required' }, { status: 400 });
+    if (!provider || !key)
+      return NextResponse.json({ error: 'Provider and key are required' }, { status: 400 });
 
     const encryptedKey = encrypt(key);
     const savedKey = await prisma.apiKey.upsert({
@@ -54,7 +75,14 @@ export async function POST(request: NextRequest) {
       create: { provider, key: encryptedKey },
     });
 
-    return NextResponse.json({ success: true, message: `Key for ${provider} securely stored`, provider: savedKey.provider }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        message: `Key for ${provider} securely stored`,
+        provider: savedKey.provider,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error('Error storing API key:', error);
     return NextResponse.json({ error: 'Failed to securely store API key' }, { status: 500 });
@@ -62,7 +90,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const session = await requireAuth();
+  const session = await requireKeyManager();
+  if (session === 'forbidden')
+    return NextResponse.json(
+      { error: 'Owner, Broker, or Admin role required to manage API keys.' },
+      { status: 403 },
+    );
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const url = new URL(request.url);

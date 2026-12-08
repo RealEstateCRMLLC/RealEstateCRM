@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { addLeadToSegmentAction } from '@/lib/actions/segment';
 import { updateLeadTagsAction } from '@/lib/actions/lead';
 import { addTaskAction } from '@/lib/actions/task';
-import AddTaskModal from './AddTaskModal';
+import AddTaskModal from '../AddTaskModal';
 import toast from 'react-hot-toast';
 
 type SegmentOption = {

@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { authenticate, fetchListings } from '@/lib/myplusleads';
 
-
 function collectPhoneValues(value: unknown, out: string[] = []): string[] {
   if (!value) return out;
 
@@ -32,10 +31,12 @@ function collectPhoneValues(value: unknown, out: string[] = []): string[] {
 }
 
 function serializeAdditionalPhones(phones: string[]) {
-  return JSON.stringify(phones.slice(1).map((phone, index) => ({
-    value: phone,
-    label: index === 0 ? 'Cell Phone 2' : `Phone ${index + 2}`,
-  })));
+  return JSON.stringify(
+    phones.slice(1).map((phone, index) => ({
+      value: phone,
+      label: index === 0 ? 'Cell Phone 2' : `Phone ${index + 2}`,
+    })),
+  );
 }
 
 // Disable caching for cron jobs
@@ -76,7 +77,6 @@ export async function GET(request: Request) {
 
         // 3. Process Listings
         let processedCount = 0;
-        const newLastID = integration.lastID;
 
         for (const listing of res.listings) {
           // Check if contact already exists by email or phone
@@ -90,10 +90,7 @@ export async function GET(request: Request) {
             const existingContact = await prisma.contact.findFirst({
               where: {
                 workspaceId: integration.workspaceId,
-                OR: [
-                  ...(email ? [{ email }] : []),
-                  ...(phone ? [{ phone }] : []),
-                ],
+                OR: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
               },
             });
             if (existingContact) {
@@ -102,16 +99,29 @@ export async function GET(request: Request) {
           }
 
           // Generate appropriate hashtag from status
-          const statusRaw = listing.propertyDetails?.status || listing.propertyDetails?.normalizedStatus || '';
+          const statusRaw =
+            listing.propertyDetails?.status || listing.propertyDetails?.normalizedStatus || '';
           let generatedTag = '';
           if (statusRaw) {
             // e.g. "Expired" -> "#Expired", "FSBO" -> "#FSBO"
             generatedTag = `#${statusRaw.replace(/\s+/g, '')}`;
           }
 
+          // P1 data-loss fix (v0.67.130): collectPhoneValues/serializeAdditionalPhones were
+          // complete, tested helpers ORPHANED here — the import read only contact1.phone1 and
+          // silently dropped phone2+ even though Contact.additionalPhones exists for exactly the
+          // JSON shape serializeAdditionalPhones produces. Wire them: harvest every phone-shaped
+          // field on the contact record, keep phone1 as the primary, persist the labeled rest.
+          // Scope note: only NEW contact creation — existing contacts are matched by email/phone
+          // and their data is never overwritten here (user edits win; tracked in TODO.md).
+          const allPhones = collectPhoneValues(listing.contact1);
+          const phonesOrdered = [phone, ...allPhones.filter((p) => p !== phone)].filter(Boolean);
+
           // If no contact found, create one
           if (!contactId) {
-            const nameParts = (listing.owner?.name || listing.contact1?.name || 'Unknown').split(' ');
+            const nameParts = (listing.owner?.name || listing.contact1?.name || 'Unknown').split(
+              ' ',
+            );
             const firstName = listing.owner?.firstName || nameParts[0] || 'Unknown';
             const lastName = listing.owner?.lastName || nameParts.slice(1).join(' ') || null;
 
@@ -121,6 +131,8 @@ export async function GET(request: Request) {
                 lastName,
                 email: email || null,
                 phone: phone || null,
+                additionalPhones:
+                  phonesOrdered.length > 1 ? serializeAdditionalPhones(phonesOrdered) : null,
                 address: listing.propertyAddress?.streetAddress || null,
                 workspaceId: integration.workspaceId,
               },
@@ -137,7 +149,9 @@ export async function GET(request: Request) {
               workspaceId: integration.workspaceId,
               contactId,
               tags: generatedTag || null,
-              publicRecords: listing.propertyDetails ? JSON.stringify(listing.propertyDetails) : null,
+              publicRecords: listing.propertyDetails
+                ? JSON.stringify(listing.propertyDetails)
+                : null,
             },
           });
 
@@ -149,9 +163,9 @@ export async function GET(request: Request) {
         if (returnedLastID && returnedLastID !== integration.lastID) {
           await prisma.myPlusLeadsIntegration.updateMany({
             where: { id: integration.id },
-            data: { 
+            data: {
               lastID: returnedLastID,
-              lastSyncAt: new Date()
+              lastSyncAt: new Date(),
             },
           });
         }
@@ -161,9 +175,11 @@ export async function GET(request: Request) {
           status: 'success',
           processedCount,
         });
-
       } catch (err: any) {
-        console.error(`Error processing integration for workspace ${integration.workspaceId}:`, err);
+        console.error(
+          `Error processing integration for workspace ${integration.workspaceId}:`,
+          err,
+        );
         results.push({
           workspaceId: integration.workspaceId,
           status: 'error',
@@ -173,7 +189,6 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.json({ message: 'Sync complete', results });
-
   } catch (error: any) {
     console.error('Fatal cron error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

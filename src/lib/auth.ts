@@ -80,8 +80,10 @@ export const authOptions: NextAuthOptions = {
         const identifier = credentials?.email?.trim() ?? credentials?.username?.trim() ?? '';
         const password = credentials?.password ?? '';
 
-        const demoEmail = process.env.AUTH_DEMO_EMAIL?.trim() || process.env.MIREALSOURCE_USERNAME?.trim() || '';
-        const demoPassword = process.env.AUTH_DEMO_PASSWORD?.trim() || process.env.MIREALSOURCE_PASSWORD?.trim() || '';
+        const demoEmail =
+          process.env.AUTH_DEMO_EMAIL?.trim() || process.env.MIREALSOURCE_USERNAME?.trim() || '';
+        const demoPassword =
+          process.env.AUTH_DEMO_PASSWORD?.trim() || process.env.MIREALSOURCE_PASSWORD?.trim() || '';
 
         // Universal Admin (dev/demo only): env-gated, never hardcoded.
         // Disabled unless AUTH_UNIVERSAL_ADMIN_PASSWORD is set on the server.
@@ -103,7 +105,12 @@ export const authOptions: NextAuthOptions = {
           } satisfies AuthUser;
         }
 
-        if (demoEmail && demoPassword && identifier.toLowerCase() === demoEmail.toLowerCase() && password === demoPassword) {
+        if (
+          demoEmail &&
+          demoPassword &&
+          identifier.toLowerCase() === demoEmail.toLowerCase() &&
+          password === demoPassword
+        ) {
           return {
             id: 'demo-user',
             name: process.env.AUTH_DEMO_NAME ?? 'Excel Legacy Admin',

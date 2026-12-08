@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * CommandCenter — unified single-page executive console for Excel Legacy Realty Group.
@@ -16,14 +16,9 @@
  *      nginx `/leadg/`..`/prototype/` paths in production) + 12-Service Health.
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';
 import LiveAudioMonitor from '@/components/LiveAudioMonitor';
 import ServiceHealthGrid from '@/components/ServiceHealthGrid';
@@ -52,10 +47,26 @@ interface Hub {
 }
 
 const HUBS: Hub[] = [
-  { id: 'money', label: '1. Money Now', summary: 'Immediate revenue: leads, follow-ups, deals, co-pilot, and flagship funnels' },
-  { id: 'marketing', label: '2. Outreach & Marketing', summary: 'Omnichannel communication, drip plans, AI studio, and public lead magnets' },
-  { id: 'operations', label: '3. Operations & Intelligence', summary: 'Listings, calculators, guided wizards, AI agents, analytics, and compliance' },
-  { id: 'system', label: '4. Platform & Sub-Services', summary: 'Unified settings, websites, client portal, and 12-service ecosystem' },
+  {
+    id: 'money',
+    label: '1. Money Now',
+    summary: 'Immediate revenue: leads, follow-ups, deals, co-pilot, and flagship funnels',
+  },
+  {
+    id: 'marketing',
+    label: '2. Outreach & Marketing',
+    summary: 'Omnichannel communication, drip plans, AI studio, and public lead magnets',
+  },
+  {
+    id: 'operations',
+    label: '3. Operations & Intelligence',
+    summary: 'Listings, calculators, guided wizards, AI agents, analytics, and compliance',
+  },
+  {
+    id: 'system',
+    label: '4. Platform & Sub-Services',
+    summary: 'Unified settings, websites, client portal, and 12-service ecosystem',
+  },
 ];
 
 interface FeatureCard {
@@ -92,11 +103,13 @@ const SECTIONS: Section[] = [
     id: 'overview',
     hub: 'money',
     title: 'Money Now',
-    tagline: "Today's highest-ROI actions — work inbound leads, clear tasks, advance deals, and share flagship funnels",
+    tagline:
+      "Today's highest-ROI actions — work inbound leads, clear tasks, advance deals, and share flagship funnels",
     features: [
       {
         label: 'Lead Intake & Routing',
-        description: 'Capture, AI-score, and auto-assign incoming leads round-robin or by source rule.',
+        description:
+          'Capture, AI-score, and auto-assign incoming leads round-robin or by source rule.',
         href: '/dashboard/leads',
         icon: '⚡',
         tooltip:
@@ -116,7 +129,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Deal Pipeline',
-        description: 'Stage-tracked transactions with dollar volume forecasting, offers, and e-sign packets.',
+        description:
+          'Stage-tracked transactions with dollar volume forecasting, offers, and e-sign packets.',
         href: '/dashboard/deals',
         icon: '💰',
         tooltip:
@@ -126,7 +140,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'TSF Master Bundle',
-        description: 'Flagship Personal Property Trust kit, 8-module course, and Done-With-You trust assembly funnel.',
+        description:
+          'Flagship Personal Property Trust kit, 8-module course, and Done-With-You trust assembly funnel.',
         href: '/trust-services',
         external: true,
         icon: '🏛️',
@@ -146,7 +161,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'AI Co-Pilot & Console',
-        description: 'Tool-calling assistant that creates leads, tasks, segments, and workflows from chat or voice.',
+        description:
+          'Tool-calling assistant that creates leads, tasks, segments, and workflows from chat or voice.',
         href: '/dashboard/agentcore',
         icon: '🤖',
         tooltip:
@@ -156,7 +172,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Investment & Net-Sheet Calculators',
-        description: 'Live buyer affordability, investor DSCR/cap-rate/CoC verdicts, and seller net sheets.',
+        description:
+          'Live buyer affordability, investor DSCR/cap-rate/CoC verdicts, and seller net sheets.',
         href: '/dashboard/calculators',
         icon: '🧮',
         tooltip:
@@ -165,7 +182,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Lead Map & Geofencing',
-        description: 'Clustered property/lead map with polygon farm drawing and TCPA calling-hour checks.',
+        description:
+          'Clustered property/lead map with polygon farm drawing and TCPA calling-hour checks.',
         href: '/dashboard/map',
         icon: '🗺️',
         tooltip:
@@ -182,7 +200,8 @@ const SECTIONS: Section[] = [
     features: [
       {
         label: 'Smart Plans & Drip Campaigns',
-        description: 'Automated multi-day SMS, email, and call-task sequences with A/B step variants.',
+        description:
+          'Automated multi-day SMS, email, and call-task sequences with A/B step variants.',
         href: '/dashboard/campaigns',
         icon: '📈',
         tooltip:
@@ -192,7 +211,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'SMS Sign Riders & Text Codes',
-        description: 'Yard-sign keyword auto-responders (e.g. 8485SHERMAN) that capture mobile leads 24/7.',
+        description:
+          'Yard-sign keyword auto-responders (e.g. 8485SHERMAN) that capture mobile leads 24/7.',
         href: '/dashboard/marketing?tab=text-codes',
         icon: '💬',
         tooltip:
@@ -201,7 +221,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Trust Funding 101 Funnel',
-        description: 'Educational mini-course + 1-on-1 guided trust funding inquiry funnel that feeds inbound leads.',
+        description:
+          'Educational mini-course + 1-on-1 guided trust funding inquiry funnel that feeds inbound leads.',
         href: '/trust-course',
         external: true,
         icon: '🎓',
@@ -230,7 +251,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Objection Handling Playbooks',
-        description: 'Battle-tested scripts and AI rebuttals for price, rate, timing, and commission objections.',
+        description:
+          'Battle-tested scripts and AI rebuttals for price, rate, timing, and commission objections.',
         href: '/dashboard/objections',
         icon: '🛡️',
         tooltip:
@@ -239,7 +261,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Team Chat',
-        description: 'Private direct messages and deal-specific group rooms for internal brokerage coordination.',
+        description:
+          'Private direct messages and deal-specific group rooms for internal brokerage coordination.',
         href: '/dashboard/chat',
         icon: '💭',
         tooltip:
@@ -256,7 +279,8 @@ const SECTIONS: Section[] = [
     features: [
       {
         label: 'Marketing Studio',
-        description: 'Tool launcher for AI content, social scheduling, branding, and campaign creative.',
+        description:
+          'Tool launcher for AI content, social scheduling, branding, and campaign creative.',
         href: '/dashboard/marketing-studio',
         icon: '🎨',
         tooltip:
@@ -265,7 +289,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Unified Marketing & Funnels Hub',
-        description: 'All-in-one tabbed hub combining 10-channel Studio, SMS Text Codes, and Public Funnels.',
+        description:
+          'All-in-one tabbed hub combining 10-channel Studio, SMS Text Codes, and Public Funnels.',
         href: '/dashboard/marketing',
         icon: '🚀',
         tooltip:
@@ -274,7 +299,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'INSTA GEN AI Package Creator',
-        description: 'One-click AI generation of property landing pages, captions, hashtags, and social kits.',
+        description:
+          'One-click AI generation of property landing pages, captions, hashtags, and social kits.',
         href: '/dashboard/agent-websites?tab=ai-creator',
         icon: '✨',
         tooltip:
@@ -293,8 +319,9 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Media Studio (Photo → Video)',
-        description: 'Turn listing photos into storyboards, branded reels, and FFmpeg promo videos.',
-        href: '/dashboard/workflows/marketing-media',
+        description:
+          'Turn listing photos into storyboards, branded reels, and FFmpeg promo videos.',
+        href: '/dashboard/workflows?tab=marketing-media',
         icon: '🎬',
         tooltip:
           'Guided media workflow inside the dashboard shell that generates video assets with brokerage brand overlays.',
@@ -321,7 +348,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Social Studio & Fair-Housing Check',
-        description: 'Platform-tailored social posts screened automatically for Fair Housing compliance.',
+        description:
+          'Platform-tailored social posts screened automatically for Fair Housing compliance.',
         href: '/dashboard/agent-websites?tab=social-agent',
         icon: '📱',
         tooltip:
@@ -330,7 +358,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Canva Design Studio',
-        description: 'Launch flyers, postcards, open-house sheets, and social graphics with Canva templates.',
+        description:
+          'Launch flyers, postcards, open-house sheets, and social graphics with Canva templates.',
         href: '/dashboard/canva',
         icon: '🎨',
         tooltip:
@@ -339,11 +368,11 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Social Account Connections',
-        description: 'Manage OAuth tokens for Facebook, Instagram, LinkedIn, X, YouTube, and TikTok.',
+        description:
+          'Manage OAuth tokens for Facebook, Instagram, LinkedIn, X, YouTube, and TikTok.',
         href: '/dashboard/social',
         icon: '🔗',
-        tooltip:
-          'Connect social profiles and inspect per-platform engagement metrics.',
+        tooltip: 'Connect social profiles and inspect per-platform engagement metrics.',
         priority: 8,
       },
     ],
@@ -356,7 +385,8 @@ const SECTIONS: Section[] = [
     features: [
       {
         label: 'Leads & Contacts Directory',
-        description: 'Complete contact records with multi-phone validation, co-owners, tags, and timelines.',
+        description:
+          'Complete contact records with multi-phone validation, co-owners, tags, and timelines.',
         href: '/dashboard/leads',
         icon: '👥',
         tooltip:
@@ -366,7 +396,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Dynamic Segments',
-        description: 'Saved filter audiences that power drip campaigns, broadcasts, and CSV exports.',
+        description:
+          'Saved filter audiences that power drip campaigns, broadcasts, and CSV exports.',
         href: '/dashboard/segments',
         icon: '🎯',
         tooltip:
@@ -375,7 +406,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Contracts & E-Signature',
-        description: 'Purchase agreements, earnest-money receipts, leases, and tokenized `/sign/[token]` routing.',
+        description:
+          'Purchase agreements, earnest-money receipts, leases, and tokenized `/sign/[token]` routing.',
         href: '/dashboard/contracts',
         icon: '📄',
         tooltip:
@@ -384,7 +416,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Document Vault',
-        description: 'Encrypted transaction storage with magic-byte auto-classification across 8 file formats.',
+        description:
+          'Encrypted transaction storage with magic-byte auto-classification across 8 file formats.',
         href: '/dashboard/vault',
         icon: '🔒',
         tooltip:
@@ -393,7 +426,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Referral Partners Network',
-        description: 'Lenders, title companies, attorneys, and inspectors with granular deal permissions.',
+        description:
+          'Lenders, title companies, attorneys, and inspectors with granular deal permissions.',
         href: '/dashboard/partners',
         icon: '🤝',
         tooltip:
@@ -406,11 +440,13 @@ const SECTIONS: Section[] = [
     id: 'properties',
     hub: 'operations',
     title: 'Properties, MLS & Distressed Data',
-    tagline: 'Active listings, RESO MLS enrichment, county foreclosures, bulk imports, and data hygiene',
+    tagline:
+      'Active listings, RESO MLS enrichment, county foreclosures, bulk imports, and data hygiene',
     features: [
       {
         label: 'Listings Inventory',
-        description: 'Active, pending, and sold listings with photo galleries, comps, and offer tracking.',
+        description:
+          'Active, pending, and sold listings with photo galleries, comps, and offer tracking.',
         href: '/dashboard/listings',
         icon: '🏠',
         tooltip:
@@ -420,8 +456,9 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Foreclosure Intake Pipeline',
-        description: 'Macomb & Bay County legal-notice parser with BS&A tax-assessor equity prefill.',
-        href: '/dashboard/workflows/foreclosure-intake',
+        description:
+          'Macomb & Bay County legal-notice parser with BS&A tax-assessor equity prefill.',
+        href: '/dashboard/workflows?tab=foreclosure-intake',
         icon: '⚖️',
         tooltip:
           'Converts weekly county foreclosure notices into enriched, scored CRM leads with auction & redemption tracking.',
@@ -429,7 +466,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Property Data & RESO Lookup',
-        description: 'Tax records, ownership history, valuation estimates, and live MLS property search.',
+        description:
+          'Tax records, ownership history, valuation estimates, and live MLS property search.',
         href: '/dashboard/property-data',
         icon: '🔎',
         tooltip:
@@ -438,7 +476,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Data Quality & Hygiene',
-        description: 'Contact completeness scoring with prioritized missing-phone/email fix queues.',
+        description:
+          'Contact completeness scoring with prioritized missing-phone/email fix queues.',
         href: '/dashboard/data-quality',
         icon: '🧹',
         tooltip:
@@ -447,7 +486,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Bulk CSV / Excel Imports',
-        description: 'Column-mapped batch import for leads, contacts, and property lists with deduplication.',
+        description:
+          'Column-mapped batch import for leads, contacts, and property lists with deduplication.',
         href: '/dashboard/imports',
         icon: '📥',
         tooltip:
@@ -464,7 +504,8 @@ const SECTIONS: Section[] = [
     features: [
       {
         label: 'Guided Workflows Hub',
-        description: 'State-machine wizards for Foreclosure Intake, Offer Draft, Listing Entry, and Media.',
+        description:
+          'State-machine wizards for Foreclosure Intake, Offer Draft, Listing Entry, and Media.',
         href: '/dashboard/workflows',
         icon: '⚙️',
         tooltip:
@@ -474,8 +515,9 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'MLS Listing Entry Wizard',
-        description: 'Validated step-by-step property onboarding with photo ordering and AI remarks.',
-        href: '/dashboard/workflows/listing-entry',
+        description:
+          'Validated step-by-step property onboarding with photo ordering and AI remarks.',
+        href: '/dashboard/workflows?tab=listing-entry',
         icon: '🏡',
         tooltip:
           'Walks agents through complete MLS data capture and syncs directly to the Listings board.',
@@ -483,8 +525,9 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Offer Draft Wizard',
-        description: 'Guided purchase agreement builder with earnest money, contingencies, and e-sign.',
-        href: '/dashboard/workflows/offer-draft',
+        description:
+          'Guided purchase agreement builder with earnest money, contingencies, and e-sign.',
+        href: '/dashboard/workflows?tab=offer-draft',
         icon: '📝',
         tooltip:
           'Generates clean offer packets from Deal/Lead context and routes for broker review or client signature.',
@@ -492,7 +535,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Agent Studio',
-        description: 'Create specialized AI agents with custom prompts, MCP tools, memory, and triggers.',
+        description:
+          'Create specialized AI agents with custom prompts, MCP tools, memory, and triggers.',
         href: '/dashboard/agent-studio',
         icon: '🧠',
         tooltip:
@@ -502,7 +546,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Human-in-the-Loop Approvals',
-        description: 'Compliance review queue for AI-drafted offers, listings, and outbound campaigns.',
+        description:
+          'Compliance review queue for AI-drafted offers, listings, and outbound campaigns.',
         href: '/dashboard/approvals',
         icon: '✋',
         tooltip:
@@ -515,11 +560,13 @@ const SECTIONS: Section[] = [
     id: 'intelligence',
     hub: 'operations',
     title: 'Analytics, Gamification & Audit',
-    tagline: 'Executive reporting, cross-brokerage benchmarks, team leaderboards, and immutable audit logs',
+    tagline:
+      'Executive reporting, cross-brokerage benchmarks, team leaderboards, and immutable audit logs',
     features: [
       {
         label: 'Reporting & Market Trends',
-        description: 'Funnel conversion, stage values, CSV exports, and anonymized cross-tenant benchmarks.',
+        description:
+          'Funnel conversion, stage values, CSV exports, and anonymized cross-tenant benchmarks.',
         href: '/dashboard/reporting',
         icon: '📊',
         tooltip:
@@ -528,7 +575,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Team Leaderboard & Badges',
-        description: 'Gamified agent points, daily streaks, and milestone badges across calls and closings.',
+        description:
+          'Gamified agent points, daily streaks, and milestone badges across calls and closings.',
         href: '/dashboard/leaderboard',
         icon: '🏆',
         tooltip:
@@ -537,7 +585,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Immutable Audit Trail',
-        description: 'Tamper-evident create/update/delete log with user, timestamp, and IP provenance.',
+        description:
+          'Tamper-evident create/update/delete log with user, timestamp, and IP provenance.',
         href: '/dashboard/audit',
         icon: '📜',
         tooltip:
@@ -546,11 +595,11 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Outbound Sync Queue',
-        description: 'Webhook, RAG vector outbox, and external CRM sync job monitor with retry controls.',
+        description:
+          'Webhook, RAG vector outbox, and external CRM sync job monitor with retry controls.',
         href: '/dashboard/sync-queue',
         icon: '🔄',
-        tooltip:
-          'Inspect pending or failed background sync jobs and requeue failed deliveries.',
+        tooltip: 'Inspect pending or failed background sync jobs and requeue failed deliveries.',
         priority: 3,
       },
     ],
@@ -559,11 +608,13 @@ const SECTIONS: Section[] = [
     id: 'platform',
     hub: 'system',
     title: 'Websites, Portals & Unified Settings',
-    tagline: 'IDX websites, client transaction portal, inline settings console, and operator training',
+    tagline:
+      'IDX websites, client transaction portal, inline settings console, and operator training',
     features: [
       {
         label: 'Unified Settings Console (All 11 Tabs)',
-        description: 'Inline Integrations, AI Keys, Voice, Email, Branding, Universal Sector & Locale, Team, Routing, Memory, MCP & Folders.',
+        description:
+          'Inline Integrations, AI Keys, Voice, Email, Branding, Universal Sector & Locale, Team, Routing, Memory, MCP & Folders.',
         href: '/dashboard/settings',
         icon: '⚙️',
         tooltip:
@@ -572,7 +623,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Universal CRM Sector & Language Provisioning',
-        description: 'Configure your workspace sector pack (8 industries), 16 launch languages (incl. RTL Arabic), and United Beats add-ons.',
+        description:
+          'Configure your workspace sector pack (17 industries), 16 launch languages (incl. RTL Arabic), and United Beats add-ons.',
         href: '/dashboard/settings?tab=sector-pack',
         icon: '🌍',
         tooltip:
@@ -582,7 +634,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Universal CRM Public Showcase & Configurator',
-        description: 'External multi-sector white-label configurator (`/universal`) with B2B pilot blueprint intake.',
+        description:
+          'External multi-sector white-label configurator (`/universal`) with B2B pilot blueprint intake.',
         href: '/universal',
         external: true,
         icon: '🏛️',
@@ -592,7 +645,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Agent IDX Websites',
-        description: 'Multi-tenant agent sites with RESO IDX search, AI chat capture, and blog publishing.',
+        description:
+          'Multi-tenant agent sites with RESO IDX search, AI chat capture, and blog publishing.',
         href: '/dashboard/agent-websites',
         icon: '🌐',
         tooltip:
@@ -610,7 +664,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Client Portal Management',
-        description: 'Configure shared listings, milestone trackers, and documents visible to clients.',
+        description:
+          'Configure shared listings, milestone trackers, and documents visible to clients.',
         href: '/dashboard/client-portal',
         icon: '🔑',
         tooltip:
@@ -619,7 +674,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Live Client Portal Preview',
-        description: 'Open the external white-label client portal (`/portal`) exactly as clients experience it.',
+        description:
+          'Open the external white-label client portal (`/portal`) exactly as clients experience it.',
         href: '/portal',
         external: true,
         icon: '✨',
@@ -629,16 +685,17 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Lead & MLS Integrations',
-        description: 'Jump straight to MyPlusLeads cron sync, RESO MLS credentials, and alert preferences.',
+        description:
+          'Jump straight to MyPlusLeads cron sync, RESO MLS credentials, and alert preferences.',
         href: '/dashboard/settings?tab=integrations',
         icon: '🔌',
-        tooltip:
-          'Opens the Lead & MLS Integrations tab inside the Unified Settings Console.',
+        tooltip: 'Opens the Lead & MLS Integrations tab inside the Unified Settings Console.',
         priority: 5,
       },
       {
         label: 'Team, Roles & Branding',
-        description: 'Invite agents, set RBAC hierarchy roles, and customize white-label portal colors.',
+        description:
+          'Invite agents, set RBAC hierarchy roles, and customize white-label portal colors.',
         href: '/dashboard/settings?tab=team',
         icon: '👥',
         tooltip:
@@ -647,7 +704,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Help Center & Interactive Manuals',
-        description: 'Step-by-step operator guides and live console simulations for every platform feature.',
+        description:
+          'Step-by-step operator guides and live console simulations for every platform feature.',
         href: '/dashboard/help-center',
         icon: '📖',
         tooltip:
@@ -660,11 +718,13 @@ const SECTIONS: Section[] = [
     id: 'subprojects',
     hub: 'system',
     title: '8 Integrated Sub-Projects',
-    tagline: 'Independent specialized services under RealEstateCRMLLC powering voice, legal intake, media, and skip-tracing',
+    tagline:
+      'Independent specialized services under RealEstateCRMLLC powering voice, legal intake, media, and skip-tracing',
     features: [
       {
         label: 'LeadG — Voice & Lead Engine',
-        description: 'VoiceForge AI outbound calling campaigns, accent morphing, and lead qualification.',
+        description:
+          'VoiceForge AI outbound calling campaigns, accent morphing, and lead qualification.',
         href: '/leadg/',
         localPort: 3001,
         external: true,
@@ -676,7 +736,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Foreclosure Workflow',
-        description: 'Dedicated distressed-property monitor, county legal-notice parser, and auction tracker.',
+        description:
+          'Dedicated distressed-property monitor, county legal-notice parser, and auction tracker.',
         href: '/foreclosure/',
         localPort: 3002,
         external: true,
@@ -688,7 +749,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Content Planner',
-        description: 'Turborepo social studio, brand-voice kits, video/podcast pipelines, and analytics.',
+        description:
+          'Turborepo social studio, brand-voice kits, video/podcast pipelines, and analytics.',
         href: '/contentplanner/',
         localPort: 3003,
         external: true,
@@ -700,7 +762,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Media Workflow',
-        description: 'Property photo import, AI storyboard builder, and FFmpeg video rendering studio.',
+        description:
+          'Property photo import, AI storyboard builder, and FFmpeg video rendering studio.',
         href: '/media-workflow/',
         localPort: 3004,
         external: true,
@@ -736,7 +799,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Lead Caller',
-        description: 'Autonomous real-estate concierge and Twilio/Vapi/SendGrid outbound calling workflows.',
+        description:
+          'Autonomous real-estate concierge and Twilio/Vapi/SendGrid outbound calling workflows.',
         href: '/leadcaller/',
         localPort: 3008,
         external: true,
@@ -748,7 +812,8 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Prototype Sandbox',
-        description: 'Universal business-tool rapid feature sandbox (Express API + client workspace).',
+        description:
+          'Universal business-tool rapid feature sandbox (Express API + client workspace).',
         href: '/prototype/',
         localPort: 3009,
         external: true,
@@ -971,8 +1036,8 @@ function SectionRail({
                     (isActive && viewMode === 'focused'
                       ? 'bg-primary/15 text-primary border border-primary/30'
                       : isActive
-                      ? 'bg-muted text-foreground border border-border/60'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent')
+                        ? 'bg-muted text-foreground border border-border/60'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent')
                   }
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -1065,14 +1130,16 @@ export default function CommandCenter() {
       value: kpis.openTasks,
       sub: `of ${kpis.tasks.split('/')[1]?.trim() || '0'} total`,
       href: '/dashboard/tasks',
-      tooltip: 'Tasks not yet marked DONE. Clear open follow-ups daily to keep conversion velocity high.',
+      tooltip:
+        'Tasks not yet marked DONE. Clear open follow-ups daily to keep conversion velocity high.',
     },
     {
       label: 'Deal Pipeline',
       value: kpis.pipeline,
       sub: `${kpis.dealsCount} deals`,
       href: '/dashboard/deals',
-      tooltip: 'Cumulative dollar value across all workspace deals. Click to manage stages and offers.',
+      tooltip:
+        'Cumulative dollar value across all workspace deals. Click to manage stages and offers.',
     },
     {
       label: 'Active Listings',
@@ -1194,7 +1261,9 @@ export default function CommandCenter() {
         {/* High-frequency Quick Action Bar */}
         <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-lg" aria-hidden>⚡</span>
+            <span className="text-lg" aria-hidden>
+              ⚡
+            </span>
             <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
               Quick Launch
             </span>

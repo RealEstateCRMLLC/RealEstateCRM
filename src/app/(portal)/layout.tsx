@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
+import type { Session } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import PortalSignOut from '@/components/portal/PortalSignOut';
 import { getWorkspaceBranding, DEFAULT_BRANDING } from '@/lib/branding';
@@ -12,18 +13,30 @@ import { resolveWorkspaceAccess } from '@/lib/workspace-access';
  * branding is configured.
  */
 
-async function loadBranding() {
+async function loadBranding(session: Session | null) {
   try {
     // Multi-tenant: the signed-in user's workspace carries the brand.
-    const session = await getServerSession(authOptions);
     const access = await resolveWorkspaceAccess(session);
     if (access) return getWorkspaceBranding(access.workspaceId);
-  } catch { /* fall through to defaults */ }
+  } catch {
+    /* fall through to defaults */
+  }
   return DEFAULT_BRANDING;
 }
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  const branding = await loadBranding();
+  // Session resolved ONCE at the layout level (loadBranding already needed it):
+  // the Sign-Out must not render for anonymous visitors — /site/* public marketing
+  // pages share this route group's chrome and were showing "Sign Out" to prospects
+  // (Bobbi cross-audit find, 2026-12-06). Server-side gate: no client hydration
+  // flash, and a signed-out visitor simply sees no auth control.
+  let session = null;
+  try {
+    session = await getServerSession(authOptions);
+  } catch {
+    /* anonymous is a valid state here */
+  }
+  const branding = await loadBranding(session);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -31,7 +44,11 @@ export default async function PortalLayout({ children }: { children: React.React
         <Link href="/portal" className="flex items-center gap-2.5">
           {branding.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={branding.logoUrl} alt={branding.name} className="w-8 h-8 rounded-md object-contain bg-white/90 border border-border/40" />
+            <img
+              src={branding.logoUrl}
+              alt={branding.name}
+              className="w-8 h-8 rounded-md object-contain bg-white/90 border border-border/40"
+            />
           ) : (
             <div
               className="w-8 h-8 rounded-md flex items-center justify-center text-sm font-black text-white"
@@ -47,13 +64,16 @@ export default async function PortalLayout({ children }: { children: React.React
         </Link>
         <nav className="flex items-center gap-4">
           {branding.brokeragePhone ? (
-            <a href={'tel:' + branding.brokeragePhone} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <a
+              href={'tel:' + branding.brokeragePhone}
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
               Support: {branding.brokeragePhone}
             </a>
           ) : (
             <span className="text-sm font-medium text-muted-foreground">Support</span>
           )}
-          <PortalSignOut />
+          {session ? <PortalSignOut /> : null}
         </nav>
       </header>
 
@@ -62,7 +82,9 @@ export default async function PortalLayout({ children }: { children: React.React
       {(branding.brokerageAddress || branding.emailFooter) && (
         <footer className="border-t border-border/40 px-4 md:px-8 py-4 text-[11px] text-muted-foreground">
           {branding.brokerageAddress}
-          {branding.emailFooter && <span className="block mt-1 whitespace-pre-line">{branding.emailFooter}</span>}
+          {branding.emailFooter && (
+            <span className="block mt-1 whitespace-pre-line">{branding.emailFooter}</span>
+          )}
         </footer>
       )}
     </div>

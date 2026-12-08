@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ImageVariant } from '@/lib/media-pipeline-state';
+import { GeneratedVariant } from '@/lib/media-pipeline-state';
 import { Check, X, Image as ImageIcon, Wand2, MonitorPlay } from 'lucide-react';
 
 interface ImageWorkflowProps {
@@ -9,8 +9,7 @@ interface ImageWorkflowProps {
 }
 
 export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
-  const [dataLoading, setDataLoading] = useState(true);
-  const [variants, setVariants] = useState<ImageVariant[]>([]);
+  const [variants, setVariants] = useState<GeneratedVariant[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [sourcePath, setSourcePath] = useState('');
   const [address, setAddress] = useState('');
@@ -55,7 +54,7 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
                   status: 'REVIEW',
                   prompt: `Luxury front exterior of ${draft.propertyAddress}, twilight, warm glowing interior lights.`,
                   caption: `${draft.socialCaption} - Evening edition.`,
-                }
+                },
               ]);
             }
           }
@@ -94,14 +93,14 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
           status: 'REVIEW',
           prompt: `Luxury front exterior of ${address}, twilight, warm glowing interior lights.`,
           caption: `Evening elegance at ${address}. Welcome home.`,
-        }
+        },
       ]);
       setIsGenerating(false);
     }, 2000);
   };
 
   const updateStatus = (id: string, status: 'APPROVED' | 'REJECTED') => {
-    setVariants(prev => prev.map(v => v.id === id ? { ...v, status } : v));
+    setVariants((prev) => prev.map((v) => (v.id === id ? { ...v, status } : v)));
   };
 
   return (
@@ -112,14 +111,27 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
             <ImageIcon className="w-5 h-5 text-primary" />
             Image Generation
           </h3>
-          <p className="text-sm text-muted-foreground">Select a source photo and generate branded Day/Night variants via Magnific AI.</p>
+          <p className="text-sm text-muted-foreground">
+            Select a source photo and generate branded Day/Night variants via Magnific AI.{' '}
+            <span
+              className="text-amber-500/80"
+              title="Magnific AI is not wired yet — this returns placeholder demo variants after a simulated delay, not real generated images. Real generation is feature work (frozen), tracked in TODO.md."
+            >
+              (Demo — placeholder variants.)
+            </span>
+          </p>
         </div>
-        <button type="button"
+        <button
+          type="button"
           onClick={handleGenerate}
           disabled={isGenerating}
           className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md font-semibold hover:bg-primary/90 disabled:opacity-50"
         >
-          {isGenerating ? <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" /> : <Wand2 className="w-4 h-4" />}
+          {isGenerating ? (
+            <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+          ) : (
+            <Wand2 className="w-4 h-4" />
+          )}
           Generate Variants
         </button>
       </div>
@@ -141,34 +153,55 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
 
         {variants.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {variants.map(variant => (
-              <div key={variant.id} className="border border-border bg-background rounded-xl overflow-hidden shadow-sm flex flex-col">
+            {variants.map((variant) => (
+              <div
+                key={variant.id}
+                className="border border-border bg-background rounded-xl overflow-hidden shadow-sm flex flex-col"
+              >
                 <div className="aspect-video bg-muted relative flex items-center justify-center">
                   <div className="absolute top-2 left-2 bg-black/70 text-white text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded">
                     {variant.style} - {variant.ratio}
                   </div>
-                  <div className="text-muted-foreground text-xs">[ Mock Generated Image Preview ]</div>
+                  <div className="text-muted-foreground text-xs">
+                    [ Mock Generated Image Preview ]
+                  </div>
                 </div>
                 <div className="p-4 flex flex-col flex-1 gap-4">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Prompt</div>
-                    <p className="text-sm border border-border rounded-md p-2 bg-muted/20 line-clamp-2">{variant.prompt}</p>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                      Prompt
+                    </div>
+                    <p className="text-sm border border-border rounded-md p-2 bg-muted/20 line-clamp-2">
+                      {variant.prompt}
+                    </p>
                   </div>
                   <div className="flex items-center justify-between mt-auto pt-4 border-t border-border">
-                    <span className={`text-xs font-bold uppercase px-2 py-1 rounded-full ${
-                      variant.status === 'APPROVED' ? 'bg-green-500/20 text-green-500' :
-                      variant.status === 'REJECTED' ? 'bg-red-500/20 text-red-500' :
-                      'bg-secondary/20 text-secondary'
-                    }`}>
+                    <span
+                      className={`text-xs font-bold uppercase px-2 py-1 rounded-full ${
+                        variant.status === 'APPROVED'
+                          ? 'bg-green-500/20 text-green-500'
+                          : variant.status === 'REJECTED'
+                            ? 'bg-red-500/20 text-red-500'
+                            : 'bg-secondary/20 text-secondary'
+                      }`}
+                    >
                       {variant.status}
                     </span>
 
                     {variant.status === 'REVIEW' && (
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => updateStatus(variant.id, 'REJECTED')} className="p-2 border border-border rounded-md hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50 transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(variant.id, 'REJECTED')}
+                          className="p-2 border border-border rounded-md hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50 transition-colors"
+                        >
                           <X className="w-4 h-4" />
                         </button>
-                        <button type="button" onClick={() => updateStatus(variant.id, 'APPROVED')} className="p-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(variant.id, 'APPROVED')}
+                          className="p-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+                        >
                           <Check className="w-4 h-4" />
                         </button>
                       </div>

@@ -2,7 +2,7 @@
 
 import { Share2, Globe, Send } from 'lucide-react';
 
-export function IntegrationWorkflow({ listingId }: { listingId?: string }) {
+export function IntegrationWorkflow({ listingId: _listingId }: { listingId?: string }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 

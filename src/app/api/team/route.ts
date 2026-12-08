@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, isWorkspaceAccessError } from '@/lib/workspace-access';
-import { AppRole, ROLE_HIERARCHY, hasPermission, isAtLeastRole } from '@/lib/permissions';
+import { AppRole, ROLE_HIERARCHY, hasPermission } from '@/lib/permissions';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import prisma from '@/lib/prisma';
 import crypto from 'crypto';
@@ -25,6 +25,18 @@ import crypto from 'crypto';
  * real accounts with real credentials to mean anything.
  */
 
+async function safeSession() {
+  // A corrupt or expired session cookie makes next-auth's JWT decode throw
+  // (JSON.parse on an empty payload). That must read as signed-out, not as an
+  // opaque 500. requireWorkspaceAccess(null) then yields the proper 401.
+  try {
+    return await getServerSession(authOptions);
+  } catch (err) {
+    console.warn('/api/team: unreadable session cookie treated as signed out:', err);
+    return null;
+  }
+}
+
 function tempPassword(): string {
   // 12 bytes -> 16 base64url chars: enough entropy for a temporary password
   // shown once to the inviting admin, who shares it over a secure channel.
@@ -40,7 +52,7 @@ function errorResponse(err: unknown, fallback: string) {
 }
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
+  const session = await safeSession();
   let access;
   try {
     access = await requireWorkspaceAccess(session);
@@ -74,7 +86,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await safeSession();
   let access;
   try {
     access = await requireWorkspaceAccess(session);
@@ -86,8 +98,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'You do not have permission to manage team members' }, { status: 403 });
   }
 
+  let body: { email?: string; name?: string; role?: string };
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  try {
     const { email, name, role } = body;
 
     if (!email || !name) {
@@ -147,7 +165,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await safeSession();
   let access;
   try {
     access = await requireWorkspaceAccess(session);
@@ -226,7 +244,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await safeSession();
   let access;
   try {
     access = await requireWorkspaceAccess(session);

@@ -1,14 +1,34 @@
 'use client';
 
-import React, { useState, useTransition, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+// Deterministic SSR-safe formatters — bare toLocale*() caused React #418 hydration
+// mismatches on every lead detail page (caught by the instance registry, v0.67.73).
+import { fmtDate, fmtDateTime, fmtNum, fmtMoney } from '@/lib/format-display';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { 
-  Phone, Mail, MessageSquare, Plus, Trash2, Edit2, Sparkles, Check, 
-  Settings, User, Clock, ArrowLeft, Calendar, MapPin, UserPlus, 
-  FileText, ChevronRight, X, Briefcase, Info, Bold, Italic, List, Pin, PinOff, Trash
+import {
+  Phone,
+  Mail,
+  MessageSquare,
+  Plus,
+  Trash2,
+  Edit2,
+  Sparkles,
+  Clock,
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  UserPlus,
+  X,
+  Briefcase,
+  Bold,
+  Italic,
+  List,
+  Pin,
+  PinOff,
+  Trash,
 } from 'lucide-react';
 
 import LeadStatusSelector from './LeadStatusSelector';
@@ -22,7 +42,12 @@ import { BackgroundCheckEnrichment } from './BackgroundCheckEnrichment';
 import { createDealAction } from '@/lib/actions/deal';
 import { deleteLeadAction, updateLeadContactDetailsAction } from '@/lib/actions/lead';
 import { addLeadToSegmentAction } from '@/lib/actions/segment';
-import { addTaskAction, updateTaskAction, deleteTaskAction, toggleTaskStatusAction } from '@/lib/actions/task';
+import {
+  addTaskAction,
+  updateTaskAction,
+  deleteTaskAction,
+  toggleTaskStatusAction,
+} from '@/lib/actions/task';
 import { scheduleShowingAction } from '@/lib/actions/showing';
 import { deleteActivityAction, togglePinActivityAction } from '@/lib/actions/activity';
 
@@ -91,8 +116,6 @@ export default function LeadDetailLayoutClient({
   prevLeadId,
   nextLeadId,
   allSegments,
-  users,
-  workspaces,
   addActivityAction,
 }: {
   lead: LeadData;
@@ -107,22 +130,31 @@ export default function LeadDetailLayoutClient({
   addActivityAction: (formData: FormData) => Promise<any>;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
 
   // Tab State
   // Owned Properties tab state (real persistence via /api/owned-properties)
   const [ownedProps, setOwnedProps] = useState<any[]>([]);
   const [loadingProps, setLoadingProps] = useState(false);
   const [showAddProp, setShowAddProp] = useState(false);
-  const [newProp, setNewProp] = useState({ address: '', propertyType: 'Single Family', label: 'Home', beds: '', baths: '', squareFeet: '', estValue: '' });
+  const [newProp, setNewProp] = useState({
+    address: '',
+    propertyType: 'Single Family',
+    label: 'Home',
+    beds: '',
+    baths: '',
+    squareFeet: '',
+    estValue: '',
+  });
 
   const loadOwnedProps = async () => {
     if (!lead?.contact?.id) return;
     setLoadingProps(true);
     try {
-      const res = await fetch('/api/owned-properties?contactId=' + encodeURIComponent(lead.contact.id));
+      const res = await fetch(
+        '/api/owned-properties?contactId=' + encodeURIComponent(lead.contact.id),
+      );
       const data = await res.json();
-      setOwnedProps(res.ok ? (data.properties || []) : []);
+      setOwnedProps(res.ok ? data.properties || [] : []);
     } catch {
       setOwnedProps([]);
     } finally {
@@ -130,7 +162,9 @@ export default function LeadDetailLayoutClient({
     }
   };
 
-  useEffect(() => { loadOwnedProps(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [lead?.contact?.id]);
+  useEffect(() => {
+    loadOwnedProps(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [lead?.contact?.id]);
 
   const handleAddProperty = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,7 +178,15 @@ export default function LeadDetailLayoutClient({
       if (!res.ok) throw new Error(data.error || 'Failed to add property');
       toast.success('Property added');
       setShowAddProp(false);
-      setNewProp({ address: '', propertyType: 'Single Family', label: 'Home', beds: '', baths: '', squareFeet: '', estValue: '' });
+      setNewProp({
+        address: '',
+        propertyType: 'Single Family',
+        label: 'Home',
+        beds: '',
+        baths: '',
+        squareFeet: '',
+        estValue: '',
+      });
       loadOwnedProps();
     } catch (err: any) {
       toast.error(err.message);
@@ -154,7 +196,9 @@ export default function LeadDetailLayoutClient({
   const handleDeleteProperty = async (id: string) => {
     if (!window.confirm('Remove this property?')) return;
     try {
-      const res = await fetch('/api/owned-properties?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      const res = await fetch('/api/owned-properties?id=' + encodeURIComponent(id), {
+        method: 'DELETE',
+      });
       if (!res.ok) throw new Error((await res.json()).error || 'Delete failed');
       toast.success('Property removed');
       loadOwnedProps();
@@ -171,15 +215,25 @@ export default function LeadDetailLayoutClient({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Lookup failed');
       const assessed = data.raw?.assessedValue ?? data.property?.assessedValue;
-      toast.success(assessed
-        ? `Assessed value: $${Number(assessed).toLocaleString()} (source: ${data.source})`
-        : `Lookup complete (source: ${data.source}) — no assessment returned`);
+      toast.success(
+        assessed
+          ? `Assessed value: ${fmtMoney(assessed)} (source: ${data.source})`
+          : `Lookup complete (source: ${data.source}) — no assessment returned`,
+      );
     } catch (err: any) {
       toast.error(err.message);
     }
   };
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'properties' | 'searches' | 'transactions' | 'documents' | 'automations' | 'communications'>('overview');
+  const [activeTab, setActiveTab] = useState<
+    | 'overview'
+    | 'properties'
+    | 'searches'
+    | 'transactions'
+    | 'documents'
+    | 'automations'
+    | 'communications'
+  >('overview');
 
   // Inline Note Logging State
   const [noteContent, setNoteContent] = useState('');
@@ -237,7 +291,8 @@ export default function LeadDetailLayoutClient({
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const selected = noteContent.substring(start, end);
-    const newText = noteContent.substring(0, start) + prefix + selected + suffix + noteContent.substring(end);
+    const newText =
+      noteContent.substring(0, start) + prefix + selected + suffix + noteContent.substring(end);
     setNoteContent(newText);
     setTimeout(() => {
       textarea.focus();
@@ -256,7 +311,12 @@ export default function LeadDetailLayoutClient({
   const [showMoreDropdown, setShowMoreDropdown] = useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
   const dropdownPanelRef = React.useRef<HTMLDivElement>(null);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 288, maxHeight: 450 });
+  const [dropdownPosition, setDropdownPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 288,
+    maxHeight: 450,
+  });
 
   React.useLayoutEffect(() => {
     if (!showMoreDropdown) return;
@@ -267,11 +327,13 @@ export default function LeadDetailLayoutClient({
       const maxHeight = Math.min(450, window.innerHeight - 16);
       const below = window.innerHeight - anchor.bottom - 8;
       const above = anchor.top - 8;
-      const top = below >= maxHeight || below >= above ? anchor.bottom + 8 : anchor.top - maxHeight - 8;
+      const top =
+        below >= maxHeight || below >= above ? anchor.bottom + 8 : anchor.top - maxHeight - 8;
       setDropdownPosition({
         left: Math.max(8, Math.min(anchor.right - width, window.innerWidth - width - 8)),
         top: Math.max(8, Math.min(top, window.innerHeight - maxHeight - 8)),
-        width, maxHeight,
+        width,
+        maxHeight,
       });
     };
     positionDropdown();
@@ -287,7 +349,10 @@ export default function LeadDetailLayoutClient({
   React.useEffect(() => {
     if (!showMoreDropdown) return;
     const handleClick = (e: MouseEvent) => {
-      if (!dropdownRef.current?.contains(e.target as Node) && !dropdownPanelRef.current?.contains(e.target as Node)) {
+      if (
+        !dropdownRef.current?.contains(e.target as Node) &&
+        !dropdownPanelRef.current?.contains(e.target as Node)
+      ) {
         setShowMoreDropdown(false);
       }
     };
@@ -341,10 +406,12 @@ export default function LeadDetailLayoutClient({
   const secondaryPhones: { value: string; label: string }[] = (() => {
     try {
       const parsed = lead.contact.additionalPhones ? JSON.parse(lead.contact.additionalPhones) : [];
-      return Array.isArray(parsed) ? parsed.map((p: any) => {
-        if (typeof p === 'string') return { value: p, label: 'Cell Phone 1' };
-        return { value: p.value || '', label: p.label || 'Cell Phone 1' };
-      }) : [];
+      return Array.isArray(parsed)
+        ? parsed.map((p: any) => {
+            if (typeof p === 'string') return { value: p, label: 'Cell Phone 1' };
+            return { value: p.value || '', label: p.label || 'Cell Phone 1' };
+          })
+        : [];
     } catch {
       return [];
     }
@@ -353,16 +420,23 @@ export default function LeadDetailLayoutClient({
   const secondaryEmails: { value: string; label: string }[] = (() => {
     try {
       const parsed = lead.contact.additionalEmails ? JSON.parse(lead.contact.additionalEmails) : [];
-      return Array.isArray(parsed) ? parsed.map((e: any) => {
-        if (typeof e === 'string') return { value: e, label: 'Personal Email' };
-        return { value: e.value || '', label: e.label || 'Personal Email' };
-      }) : [];
+      return Array.isArray(parsed)
+        ? parsed.map((e: any) => {
+            if (typeof e === 'string') return { value: e, label: 'Personal Email' };
+            return { value: e.value || '', label: e.label || 'Personal Email' };
+          })
+        : [];
     } catch {
       return [];
     }
   })();
 
-  const familyMembersList: { name: string; relationship: string; phone?: string; email?: string }[] = (() => {
+  const familyMembersList: {
+    name: string;
+    relationship: string;
+    phone?: string;
+    email?: string;
+  }[] = (() => {
     try {
       const parsed = lead.contact.familyMembers ? JSON.parse(lead.contact.familyMembers) : [];
       return Array.isArray(parsed) ? parsed : [];
@@ -687,12 +761,15 @@ export default function LeadDetailLayoutClient({
     e.preventDefault();
     if (!familyName.trim()) return;
 
-    const newFamily = [...familyMembersList, {
-      name: familyName,
-      relationship: familyRel,
-      phone: familyPhone || undefined,
-      email: familyEmail || undefined
-    }];
+    const newFamily = [
+      ...familyMembersList,
+      {
+        name: familyName,
+        relationship: familyRel,
+        phone: familyPhone || undefined,
+        email: familyEmail || undefined,
+      },
+    ];
 
     try {
       const res = await updateLeadContactDetailsAction(lead.id, {
@@ -722,13 +799,13 @@ export default function LeadDetailLayoutClient({
   const openPhonesEmailsEditor = () => {
     const phonesList = [];
     phonesList.push({ value: lead.contact.phone || '', label: 'Cell Phone 1' });
-    secondaryPhones.forEach(p => {
+    secondaryPhones.forEach((p) => {
       phonesList.push({ value: p.value, label: p.label });
     });
 
     const emailsList = [];
     emailsList.push({ value: lead.contact.email || '', label: 'Work Email' });
-    secondaryEmails.forEach(e => {
+    secondaryEmails.forEach((e) => {
       emailsList.push({ value: e.value, label: e.label });
     });
 
@@ -743,8 +820,8 @@ export default function LeadDetailLayoutClient({
       const primaryPhone = quickPhones[0]?.value || '';
       const primaryEmail = quickEmails[0]?.value || '';
 
-      const additionalPhonesList = quickPhones.slice(1).filter(p => p.value);
-      const additionalEmailsList = quickEmails.slice(1).filter(e => e.value);
+      const additionalPhonesList = quickPhones.slice(1).filter((p) => p.value);
+      const additionalEmailsList = quickEmails.slice(1).filter((e) => e.value);
 
       const res = await updateLeadContactDetailsAction(lead.id, {
         firstName: lead.contact.firstName,
@@ -798,14 +875,18 @@ export default function LeadDetailLayoutClient({
   };
 
   const handleDeleteLead = async () => {
-    if (confirm(`Are you sure you want to permanently delete lead "${lead.contact.firstName} ${lead.contact.lastName || ''}"?`)) {
+    if (
+      confirm(
+        `Are you sure you want to permanently delete lead "${lead.contact.firstName} ${lead.contact.lastName || ''}"?`,
+      )
+    ) {
       try {
         const res = await deleteLeadAction(lead.id);
         if (res && res.error) {
           toast.error(res.error);
         } else {
           toast.success('Lead deleted successfully.');
-          window.location.href = '/dashboard/leads';
+          router.push('/dashboard/leads');
         }
       } catch {
         toast.error('Delete failed.');
@@ -814,21 +895,28 @@ export default function LeadDetailLayoutClient({
   };
 
   // Timeline events filter logic
-  const filteredActivities = lead.Activity
-    .filter(act => {
-      if (timelineFilter === 'ALL') return true;
-      if (timelineFilter === 'PINNED') return act.isPinned;
-      return act.type === timelineFilter;
-    })
-    .sort((a, b) => {
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
+  const filteredActivities = lead.Activity.filter((act) => {
+    if (timelineFilter === 'ALL') return true;
+    if (timelineFilter === 'PINNED') return act.isPinned;
+    return act.type === timelineFilter;
+  }).sort((a, b) => {
+    if (a.isPinned && !b.isPinned) return -1;
+    if (!a.isPinned && b.isPinned) return 1;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      <div className="flex items-center mb-4"><h1 className="text-xl font-semibold">Lead Detail</h1> <span title="Complete lead profile with contact info, activity timeline, campaign enrollments, search alerts, and automation history." aria-label="About this section: Complete lead profile with contact info, activity timeline, campaign enrollments, search alerts, and automation history." className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle">?</span></div>
+      <div className="flex items-center mb-4">
+        <h1 className="text-xl font-semibold">Lead Detail</h1>{' '}
+        <span
+          title="Complete lead profile with contact info, activity timeline, campaign enrollments, search alerts, and automation history."
+          aria-label="About this section: Complete lead profile with contact info, activity timeline, campaign enrollments, search alerts, and automation history."
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help ml-2 align-middle"
+        >
+          ?
+        </span>
+      </div>
       {/* Top Breadcrumb & Prev/Next Bar */}
       <div className="flex items-center justify-between gap-4 py-1.5 px-4 bg-card/65 backdrop-blur border border-border/60 rounded-xl shadow-sm">
         <div className="flex items-center gap-4">
@@ -861,7 +949,7 @@ export default function LeadDetailLayoutClient({
             )}
           </div>
         </div>
-        
+
         <div className="flex items-center gap-2">
           {lead.isAiAssisted && (
             <span className="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 text-[10px] font-black rounded border border-indigo-500/20 uppercase tracking-wider flex items-center gap-1">
@@ -885,12 +973,20 @@ export default function LeadDetailLayoutClient({
               AI Copilot Recommendation for {lead.contact.firstName}
             </h4>
             <p className="text-xs text-muted-foreground mt-1 max-w-3xl leading-relaxed">
-              New {lead.type.toLowerCase()} lead <strong>{lead.contact.firstName} {lead.contact.lastName || ''}</strong> registered on {new Date(lead.createdAt).toLocaleDateString()} for property {lead.contact.address ? `at ${lead.contact.address}` : 'alert preferences'}. Recommended action step: schedule a call to verify purchase criteria and set up an automated alert.
+              New {lead.type.toLowerCase()} lead{' '}
+              <strong>
+                {lead.contact.firstName} {lead.contact.lastName || ''}
+              </strong>{' '}
+              registered on {fmtDate(lead.createdAt)} for property{' '}
+              {lead.contact.address ? `at ${lead.contact.address}` : 'alert preferences'}.
+              Recommended action step: schedule a call to verify purchase criteria and set up an
+              automated alert.
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-end md:self-auto">
-          <button type="button" 
+          <button
+            type="button"
             onClick={() => {
               setNoteType('CALL');
               setNoteContent('Scheduled verify criteria follow-up call.');
@@ -901,7 +997,8 @@ export default function LeadDetailLayoutClient({
           >
             <Calendar className="w-3.5 h-3.5" /> Log Call Option
           </button>
-          <button type="button" 
+          <button
+            type="button"
             onClick={() => {
               setActiveTab('communications');
               toast.success('Redirecting to Chat dialer...');
@@ -915,11 +1012,9 @@ export default function LeadDetailLayoutClient({
 
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        
         {/* Left Profile Sidebar Card */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-card border border-border/60 rounded-2xl p-5 shadow-sm space-y-5">
-            
             {/* Avatar & Name */}
             <div className="text-center relative">
               <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-primary/30 to-indigo-500/20 text-foreground text-xl font-bold flex items-center justify-center mx-auto border-2 border-border">
@@ -929,16 +1024,19 @@ export default function LeadDetailLayoutClient({
               <h3 className="font-extrabold text-lg text-foreground mt-3 leading-snug">
                 {lead.contact.firstName} {lead.contact.lastName || ''}
               </h3>
-              <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                lead.type === 'SELLER' 
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
-                  : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-              }`}>
+              <span
+                className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                  lead.type === 'SELLER'
+                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                }`}
+              >
                 {lead.type}
               </span>
-              
+
               <div className="absolute top-0 right-0 flex items-center gap-1">
-                <button type="button" 
+                <button
+                  type="button"
                   onClick={() => {
                     setEditFirstName(lead.contact.firstName);
                     setEditLastName(lead.contact.lastName || '');
@@ -958,7 +1056,8 @@ export default function LeadDetailLayoutClient({
 
                 {/* 3-dots Menu Button */}
                 <div className="relative inline-block" ref={dropdownRef}>
-                  <button type="button" 
+                  <button
+                    type="button"
                     onClick={() => setShowMoreDropdown(!showMoreDropdown)}
                     className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors cursor-pointer font-black text-sm leading-none"
                     title="More options"
@@ -968,94 +1067,271 @@ export default function LeadDetailLayoutClient({
                   >
                     •••
                   </button>
-                  
-                  {showMoreDropdown && createPortal(
-                    // Escape the lead column's overflow and stacking context so the
-                    // panel can overlap the dashboard sidebar at narrow widths.
-                    <div ref={dropdownPanelRef} id={`lead-options-${lead.id}`} role="dialog" aria-label="Lead options" className="fixed bg-background border-2 border-border rounded-2xl shadow-2xl z-[100] text-left p-4 space-y-4 text-xs font-semibold overflow-y-auto" style={{ ...dropdownPosition, backgroundColor: 'var(--background)', backdropFilter: 'none', opacity: 1 }}>
-                      
-                      <div>
-                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">Lead Nurturing</p>
-                        <div className="grid grid-cols-1 gap-1">
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Mailer tool opened!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📬 Send Mailers</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Market snapshot configured!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📊 Add Market Snapshots</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Market reports added!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📈 Add Market Reports</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); setActiveTab('automations'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">🎯 Add Smart Plans</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Welcome email scheduled!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">✉️ Send Welcome Email</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); setShowAddTask(true); setActiveTab('overview'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📅 Add Task</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); setShowAddShowing(true); setActiveTab('overview'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">⏰ Add Appointment / Showing</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); setActiveTab('documents'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📁 Add Document</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Linked to Microsoft Teams!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">👥 Send to Microsoft Teams</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('AI Sales Agent activated!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">🤖 Activate Sales Agent</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Closely Link Sent!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">🔗 Send Closely Link</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Mailing label generated!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">🏷️ Mailing Label</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Consent Request Sent!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">✅ Send Consent Request</button>
-                        </div>
-                      </div>
 
-                      <div>
-                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">Lead Closing</p>
-                        <div className="grid grid-cols-1 gap-1">
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('CMA Builder opened!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📋 Create CMA</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Listing presentation tool launched!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">📝 Create Listing Presentation</button>
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); setShowAddDeal(true); setActiveTab('transactions'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">💼 Create Transaction</button>
+                  {showMoreDropdown &&
+                    createPortal(
+                      // Escape the lead column's overflow and stacking context so the
+                      // panel can overlap the dashboard sidebar at narrow widths.
+                      <div
+                        ref={dropdownPanelRef}
+                        id={`lead-options-${lead.id}`}
+                        role="dialog"
+                        aria-label="Lead options"
+                        className="fixed bg-background border-2 border-border rounded-2xl shadow-2xl z-[100] text-left p-4 space-y-4 text-xs font-semibold overflow-y-auto"
+                        style={{
+                          ...dropdownPosition,
+                          backgroundColor: 'var(--background)',
+                          backdropFilter: 'none',
+                          opacity: 1,
+                        }}
+                      >
+                        <div>
+                          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">
+                            Lead Nurturing
+                          </p>
+                          <div className="grid grid-cols-1 gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Mailer tool opened!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📬 Send Mailers
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Market snapshot configured!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📊 Add Market Snapshots
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Market reports added!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📈 Add Market Reports
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                setActiveTab('automations');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              🎯 Add Smart Plans
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Welcome email scheduled!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              ✉️ Send Welcome Email
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                setShowAddTask(true);
+                                setActiveTab('overview');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📅 Add Task
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                setShowAddShowing(true);
+                                setActiveTab('overview');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              ⏰ Add Appointment / Showing
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                setActiveTab('documents');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📁 Add Document
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Linked to Microsoft Teams!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              👥 Send to Microsoft Teams
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('AI Sales Agent activated!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              🤖 Activate Sales Agent
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Closely Link Sent!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              🔗 Send Closely Link
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Mailing label generated!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              🏷️ Mailing Label
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Consent Request Sent!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              ✅ Send Consent Request
+                            </button>
+                          </div>
                         </div>
-                      </div>
 
-                      <div>
-                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">Social Media</p>
-                        <div className="grid grid-cols-1 gap-1">
-                          <a 
-                            href={`https://www.facebook.com/search/top/?q=${encodeURIComponent(lead.contact.firstName + ' ' + (lead.contact.lastName || ''))}`}
-                            target="_blank" 
-                            rel="noreferrer" 
-                            onClick={() => setShowMoreDropdown(false)} 
-                            className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold block text-blue-500 hover:text-blue-600 transition-colors"
-                          >
-                            📘 Find on Facebook
-                          </a>
-                          <a 
-                            href={`https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(lead.contact.firstName + ' ' + (lead.contact.lastName || ''))}`}
-                            target="_blank" 
-                            rel="noreferrer" 
-                            onClick={() => setShowMoreDropdown(false)} 
-                            className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold block text-sky-600 hover:text-sky-700 transition-colors"
-                          >
-                            👔 Find on LinkedIn
-                          </a>
+                        <div>
+                          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">
+                            Lead Closing
+                          </p>
+                          <div className="grid grid-cols-1 gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('CMA Builder opened!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📋 Create CMA
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Listing presentation tool launched!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              📝 Create Listing Presentation
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                setShowAddDeal(true);
+                                setActiveTab('transactions');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              💼 Create Transaction
+                            </button>
+                          </div>
                         </div>
-                      </div>
 
-                      <div>
-                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">Others</p>
-                        <div className="grid grid-cols-1 gap-1">
-                          <button type="button" onClick={() => { setShowMoreDropdown(false); toast.success('Lead details exported to clipboard!'); }} className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold">🔗 Share Lead</button>
-                          <button type="button" 
-                            onClick={() => {
-                              setShowMoreDropdown(false);
-                              setEditFirstName(lead.contact.firstName);
-                              setEditLastName(lead.contact.lastName || '');
-                              setEditEmail(lead.contact.email || '');
-                              setEditPhone(lead.contact.phone || '');
-                              setEditAddress(lead.contact.address || '');
-                              setEditSpouseName(lead.contact.spouseName || '');
-                              setEditSpousePhone(lead.contact.spousePhone || '');
-                              setEditSpouseEmail(lead.contact.spouseEmail || '');
-                              setIsEditingContact(true);
-                            }} 
-                            className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold text-primary"
-                          >
-                            ✏️ Edit Details
-                          </button>
+                        <div>
+                          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">
+                            Social Media
+                          </p>
+                          <div className="grid grid-cols-1 gap-1">
+                            <a
+                              href={`https://www.facebook.com/search/top/?q=${encodeURIComponent(lead.contact.firstName + ' ' + (lead.contact.lastName || ''))}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={() => setShowMoreDropdown(false)}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold block text-blue-500 hover:text-blue-600 transition-colors"
+                            >
+                              📘 Find on Facebook
+                            </a>
+                            <a
+                              href={`https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(lead.contact.firstName + ' ' + (lead.contact.lastName || ''))}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={() => setShowMoreDropdown(false)}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold block text-sky-600 hover:text-sky-700 transition-colors"
+                            >
+                              👔 Find on LinkedIn
+                            </a>
+                          </div>
                         </div>
-                      </div>
 
-                    </div>,
-                    document.body
-                  )}
+                        <div>
+                          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-wider mb-1.5 border-b border-border/40 pb-1">
+                            Others
+                          </p>
+                          <div className="grid grid-cols-1 gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                toast.success('Lead details exported to clipboard!');
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
+                            >
+                              🔗 Share Lead
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreDropdown(false);
+                                setEditFirstName(lead.contact.firstName);
+                                setEditLastName(lead.contact.lastName || '');
+                                setEditEmail(lead.contact.email || '');
+                                setEditPhone(lead.contact.phone || '');
+                                setEditAddress(lead.contact.address || '');
+                                setEditSpouseName(lead.contact.spouseName || '');
+                                setEditSpousePhone(lead.contact.spousePhone || '');
+                                setEditSpouseEmail(lead.contact.spouseEmail || '');
+                                setIsEditingContact(true);
+                              }}
+                              className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold text-primary"
+                            >
+                              ✏️ Edit Details
+                            </button>
+                          </div>
+                        </div>
+                      </div>,
+                      document.body,
+                    )}
                 </div>
 
-                <button type="button" 
+                <button
+                  type="button"
                   onClick={handleDeleteLead}
                   className="p-1 hover:bg-red-500/10 rounded text-red-500 hover:text-red-400 transition-colors cursor-pointer"
                   title="Delete lead"
@@ -1068,30 +1344,41 @@ export default function LeadDetailLayoutClient({
             {/* Pipeline Dropdown & Segment Selection */}
             <div className="space-y-3 pt-3 border-t border-border/60">
               <div>
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Pipeline Stage</label>
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">
+                  Pipeline Stage
+                </label>
                 <div className="mt-1">
                   <LeadStatusSelector leadId={lead.id} initialStatus={lead.status} />
                 </div>
               </div>
-              
+
               <div>
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Assign Segment</label>
+                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">
+                  Assign Segment
+                </label>
                 <select
                   value={currentSegmentId}
                   onChange={(e) => handleAddSegment(e.target.value)}
                   className="mt-1 w-full bg-muted/40 hover:bg-muted/60 border border-border/80 rounded-lg px-2.5 py-1.5 text-xs text-foreground font-semibold focus:outline-none focus:ring-1 focus:ring-primary transition-all cursor-pointer"
                 >
                   <option value="">-- Choose Segment --</option>
-                  {allSegments.length === 0 ? <p className="text-sm text-muted-foreground py-2">No segments available.</p> : allSegments.map(s => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
+                  {allSegments.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-2">No segments available.</p>
+                  ) : (
+                    allSegments.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
             </div>
 
             {/* Quick Action Dial Bar */}
             <div className="grid grid-cols-3 gap-2 py-1 border-t border-b border-border/60">
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => {
                   setNoteType('CALL');
                   setActiveTab('overview');
@@ -1102,8 +1389,9 @@ export default function LeadDetailLayoutClient({
                 <Phone className="w-4 h-4" />
                 <span className="text-[9px] font-bold mt-1">Call</span>
               </button>
-              
-              <button type="button" 
+
+              <button
+                type="button"
                 onClick={() => {
                   setNoteType('SMS');
                   setActiveTab('overview');
@@ -1115,7 +1403,8 @@ export default function LeadDetailLayoutClient({
                 <span className="text-[9px] font-bold mt-1">Text</span>
               </button>
 
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => {
                   setNoteType('EMAIL');
                   setActiveTab('overview');
@@ -1130,12 +1419,14 @@ export default function LeadDetailLayoutClient({
 
             {/* Lead Sidebar Detail List */}
             <div className="space-y-4 pt-1 text-xs">
-              
               {/* Phones List */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">Phone Numbers</span>
-                  <button type="button" 
+                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">
+                    Phone Numbers
+                  </span>
+                  <button
+                    type="button"
                     onClick={openPhonesEmailsEditor}
                     className="text-[10px] text-primary hover:underline font-bold cursor-pointer"
                   >
@@ -1148,27 +1439,38 @@ export default function LeadDetailLayoutClient({
                       <span className="flex items-center gap-1.5">
                         <Phone className="w-3.5 h-3.5 text-muted-foreground" /> {lead.contact.phone}
                       </span>
-                      <span className="text-[9px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded font-black uppercase">Primary (Cell Phone 1)</span>
+                      <span className="text-[9px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded font-black uppercase">
+                        Primary (Cell Phone 1)
+                      </span>
                     </div>
                   ) : (
                     <span className="text-muted-foreground italic">No primary phone</span>
                   )}
-                  {secondaryPhones.length === 0 ? <p className="text-sm text-muted-foreground py-2">No secondary phones.</p> : secondaryPhones.map((ph, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-muted-foreground/60" /> {ph.value}
-                      </span>
-                      <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-black uppercase">{ph.label || `Alt ${idx + 1}`}</span>
-                    </div>
-                  ))}
+                  {secondaryPhones.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-2">No secondary phones.</p>
+                  ) : (
+                    secondaryPhones.map((ph, idx) => (
+                      <div key={idx} className="flex items-center justify-between text-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-muted-foreground/60" /> {ph.value}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-black uppercase">
+                          {ph.label || `Alt ${idx + 1}`}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
 
               {/* Emails List */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">Email Addresses</span>
-                  <button type="button" 
+                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">
+                    Email Addresses
+                  </span>
+                  <button
+                    type="button"
                     onClick={openPhonesEmailsEditor}
                     className="text-[10px] text-primary hover:underline font-bold cursor-pointer"
                   >
@@ -1181,31 +1483,45 @@ export default function LeadDetailLayoutClient({
                       <span className="flex items-center gap-1.5 truncate">
                         <Mail className="w-3.5 h-3.5 text-muted-foreground" /> {lead.contact.email}
                       </span>
-                      <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-black uppercase">Work Email</span>
+                      <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-black uppercase">
+                        Work Email
+                      </span>
                     </div>
                   ) : (
                     <span className="text-muted-foreground italic">No primary email</span>
                   )}
-                  {secondaryEmails.length === 0 ? <p className="text-sm text-muted-foreground py-2">No secondary emails.</p> : secondaryEmails.map((em, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-foreground">
-                      <span className="flex items-center gap-1.5 truncate">
-                        <Mail className="w-3.5 h-3.5 text-muted-foreground/60" /> {em.value}
-                      </span>
-                      <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-black uppercase">{em.label || `Alt ${idx + 1}`}</span>
-                    </div>
-                  ))}
+                  {secondaryEmails.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-2">No secondary emails.</p>
+                  ) : (
+                    secondaryEmails.map((em, idx) => (
+                      <div key={idx} className="flex items-center justify-between text-foreground">
+                        <span className="flex items-center gap-1.5 truncate">
+                          <Mail className="w-3.5 h-3.5 text-muted-foreground/60" /> {em.value}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-black uppercase">
+                          {em.label || `Alt ${idx + 1}`}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
 
               {/* Source & Reg Date */}
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border/40 text-[11px]">
                 <div>
-                  <span className="text-[10px] text-muted-foreground uppercase font-black block">Lead Source</span>
-                  <span className="font-bold text-foreground">{lead.source || 'Direct Website'}</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-black block">
+                    Lead Source
+                  </span>
+                  <span className="font-bold text-foreground">
+                    {lead.source || 'Direct Website'}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground uppercase font-black block">Reg Date</span>
-                  <span className="font-bold text-foreground">{new Date(lead.createdAt).toLocaleDateString()}</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-black block">
+                    Reg Date
+                  </span>
+                  <span className="font-bold text-foreground">{fmtDate(lead.createdAt)}</span>
                 </div>
               </div>
 
@@ -1216,7 +1532,9 @@ export default function LeadDetailLayoutClient({
 
               {/* Address */}
               <div className="pt-2 border-t border-border/40 space-y-1">
-                <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">Mailing Address</span>
+                <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">
+                  Mailing Address
+                </span>
                 {lead.contact.address ? (
                   <div className="flex items-start gap-1.5 text-foreground font-semibold">
                     <MapPin className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
@@ -1230,8 +1548,11 @@ export default function LeadDetailLayoutClient({
               {/* Spouse / Family section */}
               <div className="pt-2 border-t border-border/40 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">Family & Spouse</span>
-                  <button type="button" 
+                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">
+                    Family & Spouse
+                  </span>
+                  <button
+                    type="button"
                     onClick={() => setShowAddFamily(true)}
                     className="text-[10px] text-primary hover:underline font-bold flex items-center gap-0.5 cursor-pointer"
                   >
@@ -1243,26 +1564,44 @@ export default function LeadDetailLayoutClient({
                     <div className="p-2 bg-muted/30 border border-border/60 rounded-lg space-y-1">
                       <div className="flex justify-between items-center text-foreground font-bold">
                         <span>{lead.contact.spouseName}</span>
-                        <span className="text-[9px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1 rounded uppercase">Spouse</span>
+                        <span className="text-[9px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1 rounded uppercase">
+                          Spouse
+                        </span>
                       </div>
-                      {lead.contact.spousePhone && <p className="text-[10px] text-muted-foreground">📞 {lead.contact.spousePhone}</p>}
-                      {lead.contact.spouseEmail && <p className="text-[10px] text-muted-foreground">✉️ {lead.contact.spouseEmail}</p>}
+                      {lead.contact.spousePhone && (
+                        <p className="text-[10px] text-muted-foreground">
+                          📞 {lead.contact.spousePhone}
+                        </p>
+                      )}
+                      {lead.contact.spouseEmail && (
+                        <p className="text-[10px] text-muted-foreground">
+                          ✉️ {lead.contact.spouseEmail}
+                        </p>
+                      )}
                     </div>
                   )}
 
-                  {familyMembersList.length === 0 ? <p className="text-sm text-muted-foreground py-2">No family members listed.</p> : familyMembersList.map((mem, idx) => (
-                    <div key={idx} className="p-2 bg-muted/20 border border-border/40 rounded-lg flex justify-between items-center text-foreground">
-                      <span>{mem.name}</span>
-                      <span className="text-[9px] bg-muted border border-border px-1 rounded uppercase text-muted-foreground">{mem.relationship}</span>
-                    </div>
-                  ))}
+                  {familyMembersList.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-2">No family members listed.</p>
+                  ) : (
+                    familyMembersList.map((mem, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2 bg-muted/20 border border-border/40 rounded-lg flex justify-between items-center text-foreground"
+                      >
+                        <span>{mem.name}</span>
+                        <span className="text-[9px] bg-muted border border-border px-1 rounded uppercase text-muted-foreground">
+                          {mem.relationship}
+                        </span>
+                      </div>
+                    ))
+                  )}
 
                   {!lead.contact.spouseName && familyMembersList.length === 0 && (
                     <span className="text-muted-foreground italic">No family recorded</span>
                   )}
                 </div>
               </div>
-
             </div>
 
             {/* MLS Property details if available */}
@@ -1277,55 +1616,71 @@ export default function LeadDetailLayoutClient({
               if (!details || typeof details !== 'object') return null;
 
               return (
-                  <div className="pt-4 border-t border-border/60 space-y-2.5">
-                    <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">MLS & Listing Details</span>
-                    <div className="p-3 bg-muted/40 border border-border/60 rounded-xl space-y-2 text-xs font-semibold">
-                      {details.daysOnMarket !== undefined && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground">Days on Market:</span>
-                          <span className="text-foreground font-black">{details.daysOnMarket} Days</span>
-                        </div>
-                      )}
-                      {details.timesListed !== undefined && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground">Times Listed:</span>
-                          <span className="text-foreground font-black">{details.timesListed} Times</span>
-                        </div>
-                      )}
-                      {details.listPrice !== undefined && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground">List Price:</span>
-                          <span className="text-foreground font-black">${Number(details.listPrice).toLocaleString()}</span>
-                        </div>
-                      )}
-                      {details.originalPrice !== undefined && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground">Original Price:</span>
-                          <span className="text-foreground font-black">${Number(details.originalPrice).toLocaleString()}</span>
-                        </div>
-                      )}
-                      {details.lastPriceChangeDate && (
-                        <div className="flex flex-col gap-0.5 pt-1 border-t border-border/30">
-                          <span className="text-[10px] text-muted-foreground uppercase font-black">Price Change History</span>
-                          <span className="text-[10px] text-foreground font-semibold">
-                            Changed on {new Date(details.lastPriceChangeDate).toLocaleDateString()}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                <div className="pt-4 border-t border-border/60 space-y-2.5">
+                  <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">
+                    MLS & Listing Details
+                  </span>
+                  <div className="p-3 bg-muted/40 border border-border/60 rounded-xl space-y-2 text-xs font-semibold">
+                    {details.daysOnMarket !== undefined && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Days on Market:</span>
+                        <span className="text-foreground font-black">
+                          {details.daysOnMarket} Days
+                        </span>
+                      </div>
+                    )}
+                    {details.timesListed !== undefined && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Times Listed:</span>
+                        <span className="text-foreground font-black">
+                          {details.timesListed} Times
+                        </span>
+                      </div>
+                    )}
+                    {details.listPrice !== undefined && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">List Price:</span>
+                        <span className="text-foreground font-black">
+                          ${fmtNum(details.listPrice)}
+                        </span>
+                      </div>
+                    )}
+                    {details.originalPrice !== undefined && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Original Price:</span>
+                        <span className="text-foreground font-black">
+                          ${fmtNum(details.originalPrice)}
+                        </span>
+                      </div>
+                    )}
+                    {details.lastPriceChangeDate && (
+                      <div className="flex flex-col gap-0.5 pt-1 border-t border-border/30">
+                        <span className="text-[10px] text-muted-foreground uppercase font-black">
+                          Price Change History
+                        </span>
+                        <span className="text-[10px] text-foreground font-semibold">
+                          Changed on {fmtDate(details.lastPriceChangeDate)}
+                        </span>
+                      </div>
+                    )}
                   </div>
+                </div>
               );
             })()}
 
             {/* Ownership Card */}
             <div className="pt-4 border-t border-border/60 space-y-2.5">
-              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">Ownership</span>
+              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-wider block">
+                Ownership
+              </span>
               <div className="flex items-center gap-2.5 p-2.5 bg-muted/30 border border-border/60 rounded-xl">
                 <div className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-black flex items-center justify-center">
                   R
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-black text-foreground truncate">Excel Legacy Realty Group</span>
+                  <span className="text-xs font-black text-foreground truncate">
+                    Excel Legacy Realty Group
+                  </span>
                   <span className="text-[10px] text-muted-foreground">Workspace Owner</span>
                 </div>
               </div>
@@ -1351,7 +1706,6 @@ export default function LeadDetailLayoutClient({
 
         {/* Right Main Panel Column */}
         <div className="lg:col-span-3 space-y-6">
-          
           {/* Tab Navigation Menu */}
           <div className="flex border-b border-border/60 overflow-x-auto no-scrollbar gap-1 bg-card/40 p-1 border border-border/60 rounded-xl shadow-xs">
             {[
@@ -1362,8 +1716,9 @@ export default function LeadDetailLayoutClient({
               { id: 'documents', label: 'Documents' },
               { id: 'automations', label: 'Automations & Plans' },
               { id: 'communications', label: 'Communications Dialer' },
-            ].map(tab => (
-              <button type="button"
+            ].map((tab) => (
+              <button
+                type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
@@ -1379,21 +1734,23 @@ export default function LeadDetailLayoutClient({
 
           {/* Render Tab Contents */}
           <div className="min-h-[500px]">
-            
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
                 {/* Left timeline + notes log */}
                 <div className="md:col-span-2 space-y-6">
-                  
                   {/* Notes Logger box */}
-                  <form onSubmit={handlePostNote} className="bg-card border border-border/60 rounded-2xl p-5 shadow-sm space-y-4">
+                  <form
+                    onSubmit={handlePostNote}
+                    className="bg-card border border-border/60 rounded-2xl p-5 shadow-sm space-y-4"
+                  >
                     <div className="flex items-center justify-between border-b border-border/40 pb-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-extrabold text-foreground">Log Interaction / Note</span>
+                        <span className="text-sm font-extrabold text-foreground">
+                          Log Interaction / Note
+                        </span>
                       </div>
-                      
+
                       <select
                         value={noteType}
                         onChange={(e) => setNoteType(e.target.value)}
@@ -1412,7 +1769,10 @@ export default function LeadDetailLayoutClient({
                     <div className="flex items-center gap-1 pb-1.5 border-b border-border/30">
                       <button
                         type="button"
-                        onClick={() => { setIsBold(!isBold); wrapSelection('**', '**'); }}
+                        onClick={() => {
+                          setIsBold(!isBold);
+                          wrapSelection('**', '**');
+                        }}
                         className={`p-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${isBold ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
                         title="Bold"
                       >
@@ -1420,7 +1780,10 @@ export default function LeadDetailLayoutClient({
                       </button>
                       <button
                         type="button"
-                        onClick={() => { setIsItalic(!isItalic); wrapSelection('*', '*'); }}
+                        onClick={() => {
+                          setIsItalic(!isItalic);
+                          wrapSelection('*', '*');
+                        }}
                         className={`p-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${isItalic ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
                         title="Italic"
                       >
@@ -1428,7 +1791,10 @@ export default function LeadDetailLayoutClient({
                       </button>
                       <button
                         type="button"
-                        onClick={() => { setIsBullet(!isBullet); wrapSelection('\n- ', ''); }}
+                        onClick={() => {
+                          setIsBullet(!isBullet);
+                          wrapSelection('\n- ', '');
+                        }}
                         className={`p-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${isBullet ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
                         title="Bullet List"
                       >
@@ -1439,8 +1805,8 @@ export default function LeadDetailLayoutClient({
                         type="button"
                         onClick={() => setSpellCheckEnabled(!spellCheckEnabled)}
                         className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer border ${
-                          spellCheckEnabled 
-                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+                          spellCheckEnabled
+                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                             : 'bg-muted text-muted-foreground border-border'
                         }`}
                         title="Toggle Browser Spell Check"
@@ -1455,12 +1821,17 @@ export default function LeadDetailLayoutClient({
                       onChange={(e) => setNoteContent(e.target.value)}
                       spellCheck={spellCheckEnabled}
                       placeholder={
-                        noteType === 'CALL' ? 'Write summary of the phone call...' :
-                        noteType === 'TEXT' ? 'Type text message content...' :
-                        noteType === 'EMAIL' ? 'Paste email conversation...' :
-                        noteType === 'SHOWING' ? 'Property address and showing details...' :
-                        noteType === 'DOCUMENT' ? 'Document name and description...' :
-                        'Write a note or copy remarks here...'
+                        noteType === 'CALL'
+                          ? 'Write summary of the phone call...'
+                          : noteType === 'TEXT'
+                            ? 'Type text message content...'
+                            : noteType === 'EMAIL'
+                              ? 'Paste email conversation...'
+                              : noteType === 'SHOWING'
+                                ? 'Property address and showing details...'
+                                : noteType === 'DOCUMENT'
+                                  ? 'Document name and description...'
+                                  : 'Write a note or copy remarks here...'
                       }
                       rows={3}
                       className="w-full bg-muted/30 border border-border/60 rounded-xl p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-background transition-all font-semibold resize-none"
@@ -1489,8 +1860,9 @@ export default function LeadDetailLayoutClient({
                         { id: 'SYSTEM', label: 'System' },
                         { id: 'DOCUMENT', label: 'Docs' },
                         { id: 'PINNED', label: '📌 Pinned' },
-                      ].map(chip => (
-                        <button type="button"
+                      ].map((chip) => (
+                        <button
+                          type="button"
                           key={chip.id}
                           onClick={() => setTimelineFilter(chip.id)}
                           className={`px-3 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
@@ -1514,28 +1886,45 @@ export default function LeadDetailLayoutClient({
                       </div>
                     ) : (
                       filteredActivities.map((act) => (
-                        <div key={act.id} className={`bg-card border rounded-xl p-4 shadow-xs flex gap-3.5 transition-colors ${act.isPinned ? 'border-indigo-500/30 bg-indigo-500/[0.03]' : 'border-border/60 hover:border-border'}`}>
+                        <div
+                          key={act.id}
+                          className={`bg-card border rounded-xl p-4 shadow-xs flex gap-3.5 transition-colors ${act.isPinned ? 'border-indigo-500/30 bg-indigo-500/[0.03]' : 'border-border/60 hover:border-border'}`}
+                        >
                           <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/15 mt-0.5">
                             <span className="text-sm">
-                              {act.type === 'NOTE' ? '📝' : 
-                               act.type === 'CALL' ? '📞' : 
-                               act.type === 'EMAIL' ? '✉️' : 
-                               act.type === 'SMS' ? '📱' : 
-                               act.type === 'SHOWING' ? '🏡' :
-                               act.type === 'DOCUMENT' ? '📄' : '⚡'}
+                              {act.type === 'NOTE'
+                                ? '📝'
+                                : act.type === 'CALL'
+                                  ? '📞'
+                                  : act.type === 'EMAIL'
+                                    ? '✉️'
+                                    : act.type === 'SMS'
+                                      ? '📱'
+                                      : act.type === 'SHOWING'
+                                        ? '🏡'
+                                        : act.type === 'DOCUMENT'
+                                          ? '📄'
+                                          : '⚡'}
                             </span>
                           </div>
-                          
+
                           <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-start gap-2">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-extrabold text-sm text-foreground">
-                                  {act.type === 'NOTE' ? 'Logged Note' :
-                                   act.type === 'CALL' ? 'Phone Call Logged' :
-                                   act.type === 'EMAIL' ? 'Email Conversation' :
-                                   act.type === 'SMS' ? 'Text Message' :
-                                   act.type === 'SHOWING' ? 'Property Showing' :
-                                   act.type === 'DOCUMENT' ? 'Document Logged' : 'System Event'}
+                                  {act.type === 'NOTE'
+                                    ? 'Logged Note'
+                                    : act.type === 'CALL'
+                                      ? 'Phone Call Logged'
+                                      : act.type === 'EMAIL'
+                                        ? 'Email Conversation'
+                                        : act.type === 'SMS'
+                                          ? 'Text Message'
+                                          : act.type === 'SHOWING'
+                                            ? 'Property Showing'
+                                            : act.type === 'DOCUMENT'
+                                              ? 'Document Logged'
+                                              : 'System Event'}
                                 </span>
                                 {act.isPinned && (
                                   <span className="text-[9px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded font-black uppercase flex items-center gap">
@@ -1543,21 +1932,29 @@ export default function LeadDetailLayoutClient({
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[10px] text-muted-foreground whitespace-nowrap">{new Date(act.createdAt).toLocaleString()}</span>
+                              <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                                {fmtDateTime(act.createdAt)}
+                              </span>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1.5 whitespace-pre-wrap leading-relaxed">
                               {act.formattedContent || act.content}
                             </p>
                             <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border/20">
-                              <button type="button"
+                              <button
+                                type="button"
                                 onClick={() => handleTogglePin(act.id)}
                                 className={`text-[10px] font-bold flex items-center gap-1 px-2 py-0.5 rounded transition-colors cursor-pointer ${act.isPinned ? 'text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
                                 title={act.isPinned ? 'Unpin' : 'Pin to top'}
                               >
-                                {act.isPinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}
+                                {act.isPinned ? (
+                                  <PinOff className="w-3 h-3" />
+                                ) : (
+                                  <Pin className="w-3 h-3" />
+                                )}
                                 {act.isPinned ? 'Unpin' : 'Pin'}
                               </button>
-                              <button type="button"
+                              <button
+                                type="button"
                                 onClick={() => handleDeleteActivity(act.id)}
                                 className="text-[10px] font-bold text-red-500 hover:text-red-400 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-red-500/10 transition-colors cursor-pointer"
                                 title="Delete"
@@ -1571,17 +1968,18 @@ export default function LeadDetailLayoutClient({
                       ))
                     )}
                   </div>
-
                 </div>
 
                 {/* Right side widgets (Tasks + Appointments) */}
                 <div className="md:col-span-1 space-y-6">
-                  
                   {/* Tasks Card */}
                   <div className="bg-card border border-border/60 rounded-2xl p-4.5 shadow-sm space-y-4">
                     <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                      <span className="text-xs font-black text-foreground uppercase tracking-wider">Pending Tasks</span>
-                      <button type="button" 
+                      <span className="text-xs font-black text-foreground uppercase tracking-wider">
+                        Pending Tasks
+                      </span>
+                      <button
+                        type="button"
                         onClick={() => setShowAddTask(!showAddTask)}
                         className="p-1 hover:bg-muted text-primary rounded cursor-pointer"
                         title="Add Task"
@@ -1591,7 +1989,10 @@ export default function LeadDetailLayoutClient({
                     </div>
 
                     {showAddTask && (
-                      <form onSubmit={handleCreateTask} className="p-3 bg-muted/30 border border-border/60 rounded-xl space-y-3">
+                      <form
+                        onSubmit={handleCreateTask}
+                        className="p-3 bg-muted/30 border border-border/60 rounded-xl space-y-3"
+                      >
                         <input
                           type="text"
                           required
@@ -1610,7 +2011,9 @@ export default function LeadDetailLayoutClient({
                         />
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">Date</label>
+                            <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">
+                              Date
+                            </label>
                             <input
                               type="date"
                               value={newTaskDueDate}
@@ -1619,7 +2022,9 @@ export default function LeadDetailLayoutClient({
                             />
                           </div>
                           <div>
-                            <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">Time</label>
+                            <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">
+                              Time
+                            </label>
                             <input
                               type="time"
                               value={newTaskDueTime}
@@ -1649,26 +2054,37 @@ export default function LeadDetailLayoutClient({
 
                     <div className="space-y-2.5">
                       {lead.tasks.length === 0 ? (
-                        <p className="text-xs text-muted-foreground text-center py-6">No pending follow-ups or tasks.</p>
+                        <p className="text-xs text-muted-foreground text-center py-6">
+                          No pending follow-ups or tasks.
+                        </p>
+                      ) : (lead.tasks || []).length === 0 ? (
+                        <p className="text-sm text-muted-foreground py-2">No tasks yet.</p>
                       ) : (
-                        (lead.tasks || []).length === 0 ? <p className="text-sm text-muted-foreground py-2">No tasks yet.</p> : lead.tasks.map(task => (
-                          <div key={task.id} className="p-3 bg-muted/20 border border-border/50 rounded-xl flex items-start gap-2 group">
-                            <input 
-                              type="checkbox" 
+                        lead.tasks.map((task) => (
+                          <div
+                            key={task.id}
+                            className="p-3 bg-muted/20 border border-border/50 rounded-xl flex items-start gap-2 group"
+                          >
+                            <input
+                              type="checkbox"
                               className="mt-0.5 w-4 h-4 rounded border-border cursor-pointer"
-                              checked={task.status === 'DONE'} 
+                              checked={task.status === 'DONE'}
                               onChange={() => handleToggleTask(task.id)}
                             />
                             <div className="flex-1 min-w-0">
-                              <p className={`font-bold text-xs leading-snug truncate ${task.status === 'DONE' ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                              <p
+                                className={`font-bold text-xs leading-snug truncate ${task.status === 'DONE' ? 'line-through text-muted-foreground' : 'text-foreground'}`}
+                              >
                                 {task.title}
                               </p>
                               {task.description && (
-                                <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">{task.description}</p>
+                                <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">
+                                  {task.description}
+                                </p>
                               )}
                               {task.dueDate && (
                                 <span className="inline-block mt-1.5 text-[8px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1 rounded font-bold">
-                                  📅 {new Date(task.dueDate).toLocaleDateString()}
+                                  📅 {fmtDate(task.dueDate)}
                                   {(() => {
                                     const hrs = new Date(task.dueDate).getHours();
                                     const mins = new Date(task.dueDate).getMinutes();
@@ -1681,13 +2097,15 @@ export default function LeadDetailLayoutClient({
                               )}
                               {/* Edit/Delete buttons - show on hover */}
                               <div className="flex items-center gap-2 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button type="button"
+                                <button
+                                  type="button"
                                   onClick={() => openEditTask(task)}
                                   className="text-[9px] font-bold text-muted-foreground hover:text-foreground px-1.5 py-0.5 hover:bg-muted rounded transition-colors cursor-pointer"
                                 >
                                   ✏️ Edit
                                 </button>
-                                <button type="button"
+                                <button
+                                  type="button"
                                   onClick={() => handleDeleteTask(task.id)}
                                   className="text-[9px] font-bold text-red-500 hover:text-red-400 px-1.5 py-0.5 hover:bg-red-500/10 rounded transition-colors cursor-pointer"
                                 >
@@ -1705,43 +2123,82 @@ export default function LeadDetailLayoutClient({
                           <div className="bg-card border border-border max-w-sm w-full rounded-2xl p-5 shadow-xl space-y-4">
                             <div className="flex justify-between items-center border-b border-border/50 pb-2">
                               <h4 className="font-bold text-sm text-foreground">✏️ Edit Task</h4>
-                              <button type="button" onClick={() => setEditingTaskId(null)} className="p-1 hover:bg-muted rounded text-muted-foreground">
+                              <button
+                                type="button"
+                                onClick={() => setEditingTaskId(null)}
+                                className="p-1 hover:bg-muted rounded text-muted-foreground"
+                              >
                                 <X className="w-4 h-4" />
                               </button>
                             </div>
                             <form onSubmit={handleUpdateTask} className="space-y-3">
-                              <input type="text" required value={editTaskTitle} onChange={(e) => setEditTaskTitle(e.target.value)}
+                              <input
+                                type="text"
+                                required
+                                value={editTaskTitle}
+                                onChange={(e) => setEditTaskTitle(e.target.value)}
                                 className="w-full bg-background border border-border rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                                placeholder="Task title" />
-                              <textarea value={editTaskDesc} onChange={(e) => setEditTaskDesc(e.target.value)}
-                                rows={2} spellCheck={spellCheckEnabled} className="w-full bg-background border border-border rounded px-3 py-2 text-xs focus:outline-none resize-none"
-                                placeholder="Description (optional)" />
+                                placeholder="Task title"
+                              />
+                              <textarea
+                                value={editTaskDesc}
+                                onChange={(e) => setEditTaskDesc(e.target.value)}
+                                rows={2}
+                                spellCheck={spellCheckEnabled}
+                                className="w-full bg-background border border-border rounded px-3 py-2 text-xs focus:outline-none resize-none"
+                                placeholder="Description (optional)"
+                              />
                               <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">Date</label>
-                                  <input type="date" value={editTaskDueDate} onChange={(e) => setEditTaskDueDate(e.target.value)}
-                                    className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none" />
+                                  <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">
+                                    Date
+                                  </label>
+                                  <input
+                                    type="date"
+                                    value={editTaskDueDate}
+                                    onChange={(e) => setEditTaskDueDate(e.target.value)}
+                                    className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none"
+                                  />
                                 </div>
                                 <div>
-                                  <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">Time</label>
-                                  <input type="time" value={editTaskDueTime} onChange={(e) => setEditTaskDueTime(e.target.value)}
-                                    className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none" />
+                                  <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">
+                                    Time
+                                  </label>
+                                  <input
+                                    type="time"
+                                    value={editTaskDueTime}
+                                    onChange={(e) => setEditTaskDueTime(e.target.value)}
+                                    className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none"
+                                  />
                                 </div>
                               </div>
                               <div>
-                                <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">Status</label>
-                                <select value={editTaskStatus} onChange={(e) => setEditTaskStatus(e.target.value)}
-                                  className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none">
+                                <label className="text-[9px] font-bold text-muted-foreground uppercase block mb-0.5">
+                                  Status
+                                </label>
+                                <select
+                                  value={editTaskStatus}
+                                  onChange={(e) => setEditTaskStatus(e.target.value)}
+                                  className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none"
+                                >
                                   <option value="TODO">To Do</option>
                                   <option value="IN_PROGRESS">In Progress</option>
                                   <option value="DONE">Done</option>
                                 </select>
                               </div>
                               <div className="flex justify-end gap-2 pt-1">
-                                <button type="button" onClick={() => setEditingTaskId(null)}
-                                  className="px-3 py-1.5 text-xs font-bold text-muted-foreground hover:bg-muted rounded-lg">Cancel</button>
-                                <button type="submit" disabled={isUpdatingTask}
-                                  className="px-3.5 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg shadow">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingTaskId(null)}
+                                  className="px-3 py-1.5 text-xs font-bold text-muted-foreground hover:bg-muted rounded-lg"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="submit"
+                                  disabled={isUpdatingTask}
+                                  className="px-3.5 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg shadow"
+                                >
                                   {isUpdatingTask ? 'Saving...' : 'Save Changes'}
                                 </button>
                               </div>
@@ -1755,8 +2212,11 @@ export default function LeadDetailLayoutClient({
                   {/* Appointments Card */}
                   <div className="bg-card border border-border/60 rounded-2xl p-4.5 shadow-sm space-y-4">
                     <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                      <span className="text-xs font-black text-foreground uppercase tracking-wider">Scheduled Showings</span>
-                      <button type="button" 
+                      <span className="text-xs font-black text-foreground uppercase tracking-wider">
+                        Scheduled Showings
+                      </span>
+                      <button
+                        type="button"
                         onClick={() => setShowAddShowing(!showAddShowing)}
                         className="p-1 hover:bg-muted text-primary rounded cursor-pointer"
                         title="Schedule Showing"
@@ -1766,7 +2226,10 @@ export default function LeadDetailLayoutClient({
                     </div>
 
                     {showAddShowing && (
-                      <form onSubmit={handleScheduleShowing} className="p-3 bg-muted/30 border border-border/60 rounded-xl space-y-3">
+                      <form
+                        onSubmit={handleScheduleShowing}
+                        className="p-3 bg-muted/30 border border-border/60 rounded-xl space-y-3"
+                      >
                         <input
                           type="text"
                           required
@@ -1811,11 +2274,16 @@ export default function LeadDetailLayoutClient({
                     )}
 
                     <div className="space-y-2.5">
-                      {lead.Activity.filter(a => a.type === 'SHOWING').length === 0 ? (
-                        <p className="text-xs text-muted-foreground text-center py-6">No showings scheduled.</p>
+                      {lead.Activity.filter((a) => a.type === 'SHOWING').length === 0 ? (
+                        <p className="text-xs text-muted-foreground text-center py-6">
+                          No showings scheduled.
+                        </p>
                       ) : (
-                        lead.Activity.filter(a => a.type === 'SHOWING').map(show => (
-                          <div key={show.id} className="p-3 bg-emerald-500/[0.03] border border-emerald-500/15 rounded-xl flex items-start gap-2">
+                        lead.Activity.filter((a) => a.type === 'SHOWING').map((show) => (
+                          <div
+                            key={show.id}
+                            className="p-3 bg-emerald-500/[0.03] border border-emerald-500/15 rounded-xl flex items-start gap-2"
+                          >
                             <span className="text-base shrink-0 mt-0.5">🏡</span>
                             <div className="flex-1 min-w-0">
                               <p className="font-bold text-xs text-foreground leading-snug">
@@ -1830,22 +2298,22 @@ export default function LeadDetailLayoutClient({
                       )}
                     </div>
                   </div>
-
                 </div>
-
               </div>
             )}
 
             {/* PROPERTIES TAB */}
             {activeTab === 'properties' && (
               <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm space-y-6">
-
                 <div className="flex items-center justify-between border-b border-border/40 pb-3">
                   <div>
                     <h3 className="font-extrabold text-base text-foreground">Owned Properties</h3>
-                    <p className="text-xs text-muted-foreground">Real estate assets on file for {lead.contact.firstName}.</p>
+                    <p className="text-xs text-muted-foreground">
+                      Real estate assets on file for {lead.contact.firstName}.
+                    </p>
                   </div>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => setShowAddProp((v: boolean) => !v)}
                     className="px-3.5 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
                   >
@@ -1858,52 +2326,117 @@ export default function LeadDetailLayoutClient({
                     onSubmit={handleAddProperty}
                     className="p-4 bg-muted/30 border border-border/60 rounded-xl space-y-3 max-w-lg"
                   >
-                    <h4 className="font-bold text-xs text-foreground uppercase">Add Owned Property</h4>
+                    <h4 className="font-bold text-xs text-foreground uppercase">
+                      Add Owned Property
+                    </h4>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="col-span-2">
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Address *</label>
-                        <input type="text" required value={newProp.address}
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Address *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newProp.address}
                           onChange={(e) => setNewProp({ ...newProp, address: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground focus:outline-none" />
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground focus:outline-none"
+                        />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Type</label>
-                        <select value={newProp.propertyType} onChange={(e) => setNewProp({ ...newProp, propertyType: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground">
-                          <option>Single Family</option><option>Condo</option><option>Townhouse</option><option>Multi Family</option><option>Land</option>
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Type
+                        </label>
+                        <select
+                          value={newProp.propertyType}
+                          onChange={(e) => setNewProp({ ...newProp, propertyType: e.target.value })}
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground"
+                        >
+                          <option>Single Family</option>
+                          <option>Condo</option>
+                          <option>Townhouse</option>
+                          <option>Multi Family</option>
+                          <option>Land</option>
                         </select>
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Label</label>
-                        <select value={newProp.label} onChange={(e) => setNewProp({ ...newProp, label: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground">
-                          <option>Home</option><option>Rental</option><option>Vacation</option><option>Land</option>
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Label
+                        </label>
+                        <select
+                          value={newProp.label}
+                          onChange={(e) => setNewProp({ ...newProp, label: e.target.value })}
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground"
+                        >
+                          <option>Home</option>
+                          <option>Rental</option>
+                          <option>Vacation</option>
+                          <option>Land</option>
                         </select>
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Beds</label>
-                        <input type="number" min="0" value={newProp.beds} onChange={(e) => setNewProp({ ...newProp, beds: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground" />
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Beds
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={newProp.beds}
+                          onChange={(e) => setNewProp({ ...newProp, beds: e.target.value })}
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground"
+                        />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Baths</label>
-                        <input type="number" min="0" step="0.5" value={newProp.baths} onChange={(e) => setNewProp({ ...newProp, baths: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground" />
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Baths
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={newProp.baths}
+                          onChange={(e) => setNewProp({ ...newProp, baths: e.target.value })}
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground"
+                        />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Sq Ft</label>
-                        <input type="number" min="0" value={newProp.squareFeet} onChange={(e) => setNewProp({ ...newProp, squareFeet: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground" />
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Sq Ft
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={newProp.squareFeet}
+                          onChange={(e) => setNewProp({ ...newProp, squareFeet: e.target.value })}
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground"
+                        />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Est. Value ($)</label>
-                        <input type="number" min="0" value={newProp.estValue} onChange={(e) => setNewProp({ ...newProp, estValue: e.target.value })}
-                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground" />
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Est. Value ($)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={newProp.estValue}
+                          onChange={(e) => setNewProp({ ...newProp, estValue: e.target.value })}
+                          className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs text-foreground"
+                        />
                       </div>
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <button type="submit" className="px-3 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg">Save Property</button>
-                      <button type="button" onClick={() => setShowAddProp(false)} className="px-3 py-1.5 border border-border text-xs font-bold rounded-lg">Cancel</button>
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg"
+                      >
+                        Save Property
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddProp(false)}
+                        className="px-3 py-1.5 border border-border text-xs font-bold rounded-lg"
+                      >
+                        Cancel
+                      </button>
                     </div>
                   </form>
                 )}
@@ -1911,9 +2444,13 @@ export default function LeadDetailLayoutClient({
                 {lead.contact.address && (
                   <div className="p-4 bg-muted/30 border border-border/60 rounded-xl">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[9px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded font-black uppercase">Mailing Address</span>
+                      <span className="text-[9px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded font-black uppercase">
+                        Mailing Address
+                      </span>
                     </div>
-                    <h4 className="font-extrabold text-sm text-foreground truncate mt-2">{lead.contact.address}</h4>
+                    <h4 className="font-extrabold text-sm text-foreground truncate mt-2">
+                      {lead.contact.address}
+                    </h4>
                   </div>
                 )}
 
@@ -1921,42 +2458,67 @@ export default function LeadDetailLayoutClient({
                   <p className="text-sm text-muted-foreground">Loading properties...</p>
                 ) : ownedProps.length === 0 ? (
                   <div className="p-8 text-center border border-dashed border-border/60 rounded-xl">
-                    <p className="text-sm text-muted-foreground">No owned properties recorded yet.</p>
-                    <p className="text-xs text-muted-foreground/70 mt-1">Use <strong>Add Property</strong> to record real estate assets for this contact.</p>
+                    <p className="text-sm text-muted-foreground">
+                      No owned properties recorded yet.
+                    </p>
+                    <p className="text-xs text-muted-foreground/70 mt-1">
+                      Use <strong>Add Property</strong> to record real estate assets for this
+                      contact.
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-4 pt-1">
                     {ownedProps.map((p: any) => (
-                      <div key={p.id} className="p-4 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-4">
+                      <div
+                        key={p.id}
+                        className="p-4 bg-muted/30 border border-border/60 rounded-xl flex items-center justify-between gap-4"
+                      >
                         <div className="space-y-2 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded font-black uppercase">{p.propertyType}</span>
-                            <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-black uppercase">{p.label}</span>
+                            <span className="text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded font-black uppercase">
+                              {p.propertyType}
+                            </span>
+                            <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-black uppercase">
+                              {p.label}
+                            </span>
                           </div>
-                          <h4 className="font-extrabold text-sm text-foreground truncate">{p.address}</h4>
+                          <h4 className="font-extrabold text-sm text-foreground truncate">
+                            {p.address}
+                          </h4>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1 flex-wrap">
-                            <span>EST. <strong className="text-foreground">{p.estValue ? '$' + Number(p.estValue).toLocaleString() : '--'}</strong></span>
-                            {(p.beds || p.baths || p.squareFeet) ? (
-                              <span>{p.beds ?? '--'} beds | {p.baths ?? '--'} baths | {p.squareFeet ? Number(p.squareFeet).toLocaleString() : '--'} sqft</span>
+                            <span>
+                              EST.{' '}
+                              <strong className="text-foreground">
+                                {p.estValue ? fmtMoney(p.estValue) : '--'}
+                              </strong>
+                            </span>
+                            {p.beds || p.baths || p.squareFeet ? (
+                              <span>
+                                {p.beds ?? '--'} beds | {p.baths ?? '--'} baths |{' '}
+                                {p.squareFeet ? fmtNum(p.squareFeet) : '--'} sqft
+                              </span>
                             ) : null}
-                            <button type="button"
+                            <button
+                              type="button"
                               onClick={() => handleLookupValue(p.address)}
-                              className="text-[10px] text-primary hover:underline font-bold flex items-center gap-0.5 cursor-pointer">
+                              className="text-[10px] text-primary hover:underline font-bold flex items-center gap-0.5 cursor-pointer"
+                            >
                               Look up value &amp; equity &rsaquo;
                             </button>
                           </div>
                         </div>
-                        <button type="button"
+                        <button
+                          type="button"
                           onClick={() => handleDeleteProperty(p.id)}
                           title="Remove property"
-                          className="text-muted-foreground hover:text-red-500 font-extrabold text-sm p-1.5 bg-muted hover:bg-muted/80 border border-border/80 rounded-lg cursor-pointer">
+                          className="text-muted-foreground hover:text-red-500 font-extrabold text-sm p-1.5 bg-muted hover:bg-muted/80 border border-border/80 rounded-lg cursor-pointer"
+                        >
                           &bull;&bull;&bull;
                         </button>
                       </div>
                     ))}
                   </div>
                 )}
-
               </div>
             )}
 
@@ -1974,10 +2536,15 @@ export default function LeadDetailLayoutClient({
               <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm space-y-6">
                 <div className="flex items-center justify-between border-b border-border/40 pb-3">
                   <div>
-                    <h3 className="font-extrabold text-base text-foreground">Transactions & Deals Connection</h3>
-                    <p className="text-xs text-muted-foreground">Manage deal stage pipelines and transaction values for this lead.</p>
+                    <h3 className="font-extrabold text-base text-foreground">
+                      Transactions & Deals Connection
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      Manage deal stage pipelines and transaction values for this lead.
+                    </p>
                   </div>
-                  <button type="button" 
+                  <button
+                    type="button"
                     onClick={() => setShowAddDeal(!showAddDeal)}
                     className="px-3 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg transition-colors cursor-pointer"
                   >
@@ -1986,11 +2553,18 @@ export default function LeadDetailLayoutClient({
                 </div>
 
                 {showAddDeal && (
-                  <form onSubmit={handleCreateDeal} className="p-4 bg-muted/30 border border-border/60 rounded-xl space-y-4 max-w-lg">
-                    <h4 className="font-bold text-xs text-foreground uppercase">Create Deal Link</h4>
+                  <form
+                    onSubmit={handleCreateDeal}
+                    className="p-4 bg-muted/30 border border-border/60 rounded-xl space-y-4 max-w-lg"
+                  >
+                    <h4 className="font-bold text-xs text-foreground uppercase">
+                      Create Deal Link
+                    </h4>
                     <div className="space-y-3">
                       <div>
-                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">Deal Title</label>
+                        <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                          Deal Title
+                        </label>
                         <input
                           type="text"
                           required
@@ -2001,7 +2575,9 @@ export default function LeadDetailLayoutClient({
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] font-bold text-muted-foreground block uppercase">Estimated Value ($)</label>
+                          <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                            Estimated Value ($)
+                          </label>
                           <input
                             type="number"
                             value={newDealValue}
@@ -2011,7 +2587,9 @@ export default function LeadDetailLayoutClient({
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold text-muted-foreground block uppercase">Deal Stage</label>
+                          <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                            Deal Stage
+                          </label>
                           <select
                             value={newDealStage}
                             onChange={(e) => setNewDealStage(e.target.value)}
@@ -2049,11 +2627,18 @@ export default function LeadDetailLayoutClient({
                     <div className="text-center py-16 border border-dashed border-border/80 rounded-xl bg-muted/10 space-y-2 text-muted-foreground">
                       <Briefcase className="w-8 h-8 text-muted-foreground/60 mx-auto" />
                       <p className="text-sm font-bold">No connected transaction deals found.</p>
-                      <p className="text-xs">Establish potential pipeline values by linking a deal record.</p>
+                      <p className="text-xs">
+                        Establish potential pipeline values by linking a deal record.
+                      </p>
                     </div>
+                  ) : (lead.contact.deals || []).length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-2">No deals yet.</p>
                   ) : (
-                    (lead.contact.deals || []).length === 0 ? <p className="text-sm text-muted-foreground py-2">No deals yet.</p> : lead.contact.deals.map(deal => (
-                      <div key={deal.id} className="p-4 border border-border/60 rounded-xl bg-card hover:border-border transition-colors flex items-center justify-between gap-4">
+                    lead.contact.deals.map((deal) => (
+                      <div
+                        key={deal.id}
+                        className="p-4 border border-border/60 rounded-xl bg-card hover:border-border transition-colors flex items-center justify-between gap-4"
+                      >
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/15 flex items-center justify-center">
                             💼
@@ -2061,7 +2646,12 @@ export default function LeadDetailLayoutClient({
                           <div>
                             <h4 className="font-extrabold text-sm text-foreground">{deal.title}</h4>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              Estimated Value: <strong className="text-foreground">${deal.value?.toLocaleString() || 'N/A'}</strong> &bull; Stage: <strong className="text-foreground">{deal.stage}</strong>
+                              Estimated Value:{' '}
+                              <strong className="text-foreground">
+                                {deal.value != null ? fmtMoney(deal.value) : 'N/A'}
+                              </strong>{' '}
+                              &bull; Stage:{' '}
+                              <strong className="text-foreground">{deal.stage}</strong>
                             </p>
                           </div>
                         </div>
@@ -2083,10 +2673,15 @@ export default function LeadDetailLayoutClient({
               <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm space-y-6">
                 <div className="flex items-center justify-between border-b border-border/40 pb-3">
                   <div>
-                    <h3 className="font-extrabold text-base text-foreground">Documents Upload Hub</h3>
-                    <p className="text-xs text-muted-foreground">Store contracts, disclosures, and scan documents linked to this lead.</p>
+                    <h3 className="font-extrabold text-base text-foreground">
+                      Documents Upload Hub
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      Store contracts, disclosures, and scan documents linked to this lead.
+                    </p>
                   </div>
-                  <button type="button" 
+                  <button
+                    type="button"
                     onClick={() => toast.success('Select a cloud provider to authorize.')}
                     className="px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold rounded-lg transition-colors cursor-pointer"
                   >
@@ -2100,9 +2695,12 @@ export default function LeadDetailLayoutClient({
                   </div>
                   <div>
                     <p className="text-sm font-bold text-foreground">Upload Documents</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Drag and drop file folders here, or click to upload from local machine.</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Drag and drop file folders here, or click to upload from local machine.
+                    </p>
                   </div>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => {
                       const input = document.createElement('input');
                       input.type = 'file';
@@ -2113,11 +2711,18 @@ export default function LeadDetailLayoutClient({
                           const res = await fetch('/api/uploads', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ filename: file.name, size: file.size, contentType: file.type, leadId: lead.id }),
+                            body: JSON.stringify({
+                              filename: file.name,
+                              size: file.size,
+                              contentType: file.type,
+                              leadId: lead.id,
+                            }),
                           });
                           if (res.ok) toast.success('Document upload initialized');
                           else toast.error('Upload failed — check AWS S3 configuration');
-                        } catch { toast.error('Network error'); }
+                        } catch {
+                          toast.error('Network error');
+                        }
                       };
                       input.click();
                     }}
@@ -2135,8 +2740,9 @@ export default function LeadDetailLayoutClient({
                     { name: 'Google Drive', icon: '💾' },
                     { name: 'DocuSign', icon: '📝' },
                     { name: 'Onedrive', icon: '☁️' },
-                  ].map(prov => (
-                    <button type="button" 
+                  ].map((prov) => (
+                    <button
+                      type="button"
                       key={prov.name}
                       onClick={() => toast.success(`Simulating integration with ${prov.name}`)}
                       className="p-3 bg-muted/30 border border-border/60 hover:bg-muted/50 rounded-xl text-center space-y-1 transition-colors cursor-pointer"
@@ -2152,7 +2758,6 @@ export default function LeadDetailLayoutClient({
             {/* AUTOMATIONS TAB */}
             {activeTab === 'automations' && (
               <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm space-y-6">
-                
                 {/* Reports widgets header */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 border border-border/60 rounded-xl space-y-2 bg-muted/10">
@@ -2160,7 +2765,8 @@ export default function LeadDetailLayoutClient({
                       📊 Market Snapshots{' '}
                       {lead.Activity.filter((a) => a.type === 'MARKET_SNAPSHOT').length > 0 ? (
                         <span className="text-[9.5px] bg-green-500/10 border border-green-500/20 px-1.5 py-0.5 rounded font-black text-green-500 uppercase">
-                          Active / Scheduled ({lead.Activity.filter((a) => a.type === 'MARKET_SNAPSHOT').length})
+                          Active / Scheduled (
+                          {lead.Activity.filter((a) => a.type === 'MARKET_SNAPSHOT').length})
                         </span>
                       ) : (
                         <span className="text-[9.5px] bg-muted border border-border px-1.5 py-0.5 rounded font-black text-muted-foreground uppercase">
@@ -2168,8 +2774,12 @@ export default function LeadDetailLayoutClient({
                         </span>
                       )}
                     </h4>
-                    <p className="text-xs text-muted-foreground">Send real-time neighborhood metrics, pricing comps, and local trends dynamically.</p>
-                    <button type="button" 
+                    <p className="text-xs text-muted-foreground">
+                      Send real-time neighborhood metrics, pricing comps, and local trends
+                      dynamically.
+                    </p>
+                    <button
+                      type="button"
                       onClick={() => setShowMarketSnapshotModal(true)}
                       className="text-xs font-bold text-primary hover:underline cursor-pointer"
                     >
@@ -2182,7 +2792,8 @@ export default function LeadDetailLayoutClient({
                       📈 Homeowner Valuation Reports{' '}
                       {lead.Activity.filter((a) => a.type === 'VALUATION_REPORT').length > 0 ? (
                         <span className="text-[9.5px] bg-green-500/10 border border-green-500/20 px-1.5 py-0.5 rounded font-black text-green-500 uppercase">
-                          Active / Scheduled ({lead.Activity.filter((a) => a.type === 'VALUATION_REPORT').length})
+                          Active / Scheduled (
+                          {lead.Activity.filter((a) => a.type === 'VALUATION_REPORT').length})
                         </span>
                       ) : (
                         <span className="text-[9.5px] bg-muted border border-border px-1.5 py-0.5 rounded font-black text-muted-foreground uppercase">
@@ -2190,8 +2801,11 @@ export default function LeadDetailLayoutClient({
                         </span>
                       )}
                     </h4>
-                    <p className="text-xs text-muted-foreground">Automated monthly CMA equity updates and property valuation metrics.</p>
-                    <button type="button" 
+                    <p className="text-xs text-muted-foreground">
+                      Automated monthly CMA equity updates and property valuation metrics.
+                    </p>
+                    <button
+                      type="button"
                       onClick={() => setShowValuationModal(true)}
                       className="text-xs font-bold text-primary hover:underline cursor-pointer"
                     >
@@ -2201,7 +2815,11 @@ export default function LeadDetailLayoutClient({
                 </div>
 
                 <div className="pt-6 border-t border-border/60">
-                  <LeadAutomationsWidget leadId={lead.id} activePlanId={lead.smartPlanId} campaigns={campaigns} />
+                  <LeadAutomationsWidget
+                    leadId={lead.id}
+                    activePlanId={lead.smartPlanId}
+                    campaigns={campaigns}
+                  />
                 </div>
               </div>
             )}
@@ -2209,14 +2827,15 @@ export default function LeadDetailLayoutClient({
             {/* COMMUNICATIONS TAB */}
             {activeTab === 'communications' && (
               <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm">
-                <CommunicationsHub leadId={lead.id} phone={lead.contact.phone} email={lead.contact.email} />
+                <CommunicationsHub
+                  leadId={lead.id}
+                  phone={lead.contact.phone}
+                  email={lead.contact.email}
+                />
               </div>
             )}
-
           </div>
-
         </div>
-
       </div>
 
       {/* MODAL: Edit Lead Contact Info */}
@@ -2227,7 +2846,8 @@ export default function LeadDetailLayoutClient({
               <h3 className="font-extrabold text-base text-foreground flex items-center gap-1.5">
                 ✏️ Edit Lead Contact Details
               </h3>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => setIsEditingContact(false)}
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
@@ -2238,7 +2858,9 @@ export default function LeadDetailLayoutClient({
             <form onSubmit={handleUpdateContactDetails} className="space-y-4.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">First Name *</label>
+                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                    First Name *
+                  </label>
                   <input
                     type="text"
                     required
@@ -2248,7 +2870,9 @@ export default function LeadDetailLayoutClient({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">Last Name</label>
+                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                    Last Name
+                  </label>
                   <input
                     type="text"
                     value={editLastName}
@@ -2260,7 +2884,9 @@ export default function LeadDetailLayoutClient({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">Email Address</label>
+                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                    Email Address
+                  </label>
                   <input
                     type="email"
                     value={editEmail}
@@ -2269,7 +2895,9 @@ export default function LeadDetailLayoutClient({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">Phone Number</label>
+                  <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                    Phone Number
+                  </label>
                   <input
                     type="text"
                     value={editPhone}
@@ -2280,7 +2908,9 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-muted-foreground block uppercase">Property Mailing Address</label>
+                <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                  Property Mailing Address
+                </label>
                 <input
                   type="text"
                   value={editAddress}
@@ -2290,10 +2920,14 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div className="pt-2 border-t border-border/40 space-y-3">
-                <span className="text-[10px] font-black text-muted-foreground uppercase block tracking-wider">Spouse Details</span>
+                <span className="text-[10px] font-black text-muted-foreground uppercase block tracking-wider">
+                  Spouse Details
+                </span>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-[9px] font-bold text-muted-foreground block uppercase">Name</label>
+                    <label className="text-[9px] font-bold text-muted-foreground block uppercase">
+                      Name
+                    </label>
                     <input
                       type="text"
                       value={editSpouseName}
@@ -2303,7 +2937,9 @@ export default function LeadDetailLayoutClient({
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold text-muted-foreground block uppercase">Phone</label>
+                    <label className="text-[9px] font-bold text-muted-foreground block uppercase">
+                      Phone
+                    </label>
                     <input
                       type="text"
                       value={editSpousePhone}
@@ -2313,7 +2949,9 @@ export default function LeadDetailLayoutClient({
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] font-bold text-muted-foreground block uppercase">Email</label>
+                    <label className="text-[9px] font-bold text-muted-foreground block uppercase">
+                      Email
+                    </label>
                     <input
                       type="email"
                       value={editSpouseEmail}
@@ -2353,7 +2991,8 @@ export default function LeadDetailLayoutClient({
               <h3 className="font-extrabold text-base text-foreground flex items-center gap-1.5">
                 📞 Manage Phones & Emails
               </h3>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => setIsEditingPhonesEmails(false)}
                 className="p-1 hover:bg-muted rounded text-muted-foreground cursor-pointer"
               >
@@ -2365,7 +3004,9 @@ export default function LeadDetailLayoutClient({
               {/* Phone Numbers Section */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Phone Numbers</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                    Phone Numbers
+                  </label>
                   <button
                     type="button"
                     onClick={() => {
@@ -2373,62 +3014,75 @@ export default function LeadDetailLayoutClient({
                         toast.error('Maximum of 10 phone numbers allowed.');
                         return;
                       }
-                      setQuickPhones([...quickPhones, { value: '', label: `Cell Phone ${Math.min(quickPhones.length + 1, 3)}` }]);
+                      setQuickPhones([
+                        ...quickPhones,
+                        { value: '', label: `Cell Phone ${Math.min(quickPhones.length + 1, 3)}` },
+                      ]);
                     }}
                     className="text-[10px] text-primary hover:underline font-bold cursor-pointer"
                   >
                     + Add Phone
                   </button>
                 </div>
-                
+
                 <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
-                  {quickPhones.length === 0 ? <p className="text-xs text-muted-foreground py-1">No phone numbers.</p> : quickPhones.map((ph, idx) => (
-                    <div key={idx} className="flex gap-2 items-center">
-                      <select
-                        value={ph.label}
-                        onChange={(e) => {
-                          const updated = [...quickPhones];
-                          updated[idx].label = e.target.value;
-                          setQuickPhones(updated);
-                        }}
-                        className="bg-background border border-border rounded px-2 py-1 text-xs font-semibold focus:outline-none"
-                      >
-                        <option value="Cell Phone 1">Cell Phone 1</option>
-                        <option value="Cell Phone 2">Cell Phone 2</option>
-                        <option value="Cell Phone 3">Cell Phone 3</option>
-                        <option value="Home Phone">Home Phone</option>
-                        <option value="Work Phone">Work Phone</option>
-                        <option value="Other">Other</option>
-                      </select>
-                      <input
-                        type="text"
-                        value={ph.value}
-                        placeholder={idx === 0 ? "Primary Phone (First)" : `Phone Number #${idx + 1}`}
-                        onChange={(e) => {
-                          const updated = [...quickPhones];
-                          updated[idx].value = e.target.value;
-                          setQuickPhones(updated);
-                        }}
-                        className={`flex-1 bg-background border border-border rounded px-3 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary ${idx === 0 ? "font-bold text-primary border-primary/45" : ""}`}
-                      />
-                      {idx > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setQuickPhones(quickPhones.filter((_, i) => i !== idx));
+                  {quickPhones.length === 0 ? (
+                    <p className="text-xs text-muted-foreground py-1">No phone numbers.</p>
+                  ) : (
+                    quickPhones.map((ph, idx) => (
+                      <div key={idx} className="flex gap-2 items-center">
+                        <select
+                          value={ph.label}
+                          onChange={(e) => {
+                            const updated = [...quickPhones];
+                            updated[idx].label = e.target.value;
+                            setQuickPhones(updated);
                           }}
-                          className="text-xs text-red-500 hover:text-red-600 font-bold px-1"
+                          className="bg-background border border-border rounded px-2 py-1 text-xs font-semibold focus:outline-none"
                         >
-                          ✕
-                        </button>
-                      )}
-                      {idx === 0 && (
-                        <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.5 rounded font-black uppercase">Primary</span>
-                      )}
-                    </div>
-                  ))}
+                          <option value="Cell Phone 1">Cell Phone 1</option>
+                          <option value="Cell Phone 2">Cell Phone 2</option>
+                          <option value="Cell Phone 3">Cell Phone 3</option>
+                          <option value="Home Phone">Home Phone</option>
+                          <option value="Work Phone">Work Phone</option>
+                          <option value="Other">Other</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={ph.value}
+                          placeholder={
+                            idx === 0 ? 'Primary Phone (First)' : `Phone Number #${idx + 1}`
+                          }
+                          onChange={(e) => {
+                            const updated = [...quickPhones];
+                            updated[idx].value = e.target.value;
+                            setQuickPhones(updated);
+                          }}
+                          className={`flex-1 bg-background border border-border rounded px-3 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary ${idx === 0 ? 'font-bold text-primary border-primary/45' : ''}`}
+                        />
+                        {idx > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuickPhones(quickPhones.filter((_, i) => i !== idx));
+                            }}
+                            className="text-xs text-red-500 hover:text-red-600 font-bold px-1"
+                          >
+                            ✕
+                          </button>
+                        )}
+                        {idx === 0 && (
+                          <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.5 rounded font-black uppercase">
+                            Primary
+                          </span>
+                        )}
+                      </div>
+                    ))
+                  )}
                   {quickPhones.length === 0 && (
-                    <p className="text-xs text-muted-foreground italic">No phone numbers. Click &quot;+ Add Phone&quot; to add one.</p>
+                    <p className="text-xs text-muted-foreground italic">
+                      No phone numbers. Click &quot;+ Add Phone&quot; to add one.
+                    </p>
                   )}
                 </div>
               </div>
@@ -2436,7 +3090,9 @@ export default function LeadDetailLayoutClient({
               {/* Emails Section */}
               <div className="space-y-2 pt-2 border-t border-border/40">
                 <div className="flex justify-between items-center">
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Email Addresses</label>
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                    Email Addresses
+                  </label>
                   <button
                     type="button"
                     onClick={() => {
@@ -2453,50 +3109,60 @@ export default function LeadDetailLayoutClient({
                 </div>
 
                 <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
-                  {quickEmails.length === 0 ? <p className="text-xs text-muted-foreground py-1">No email addresses.</p> : quickEmails.map((em, idx) => (
-                    <div key={idx} className="flex gap-2 items-center">
-                      <select
-                        value={em.label}
-                        onChange={(e) => {
-                          const updated = [...quickEmails];
-                          updated[idx].label = e.target.value;
-                          setQuickEmails(updated);
-                        }}
-                        className="bg-background border border-border rounded px-2 py-1 text-xs font-semibold focus:outline-none"
-                      >
-                        <option value="Work Email">Work Email</option>
-                        <option value="Personal Email">Personal Email</option>
-                        <option value="Other">Other</option>
-                      </select>
-                      <input
-                        type="email"
-                        value={em.value}
-                        placeholder={idx === 0 ? "Primary Email (First)" : `Email Address #${idx + 1}`}
-                        onChange={(e) => {
-                          const updated = [...quickEmails];
-                          updated[idx].value = e.target.value;
-                          setQuickEmails(updated);
-                        }}
-                        className={`flex-1 bg-background border border-border rounded px-3 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary ${idx === 0 ? "font-bold text-primary border-primary/45" : ""}`}
-                      />
-                      {idx > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setQuickEmails(quickEmails.filter((_, i) => i !== idx));
+                  {quickEmails.length === 0 ? (
+                    <p className="text-xs text-muted-foreground py-1">No email addresses.</p>
+                  ) : (
+                    quickEmails.map((em, idx) => (
+                      <div key={idx} className="flex gap-2 items-center">
+                        <select
+                          value={em.label}
+                          onChange={(e) => {
+                            const updated = [...quickEmails];
+                            updated[idx].label = e.target.value;
+                            setQuickEmails(updated);
                           }}
-                          className="text-xs text-red-500 hover:text-red-600 font-bold px-1"
+                          className="bg-background border border-border rounded px-2 py-1 text-xs font-semibold focus:outline-none"
                         >
-                          ✕
-                        </button>
-                      )}
-                      {idx === 0 && (
-                        <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.5 rounded font-black uppercase">Primary</span>
-                      )}
-                    </div>
-                  ))}
+                          <option value="Work Email">Work Email</option>
+                          <option value="Personal Email">Personal Email</option>
+                          <option value="Other">Other</option>
+                        </select>
+                        <input
+                          type="email"
+                          value={em.value}
+                          placeholder={
+                            idx === 0 ? 'Primary Email (First)' : `Email Address #${idx + 1}`
+                          }
+                          onChange={(e) => {
+                            const updated = [...quickEmails];
+                            updated[idx].value = e.target.value;
+                            setQuickEmails(updated);
+                          }}
+                          className={`flex-1 bg-background border border-border rounded px-3 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary ${idx === 0 ? 'font-bold text-primary border-primary/45' : ''}`}
+                        />
+                        {idx > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuickEmails(quickEmails.filter((_, i) => i !== idx));
+                            }}
+                            className="text-xs text-red-500 hover:text-red-600 font-bold px-1"
+                          >
+                            ✕
+                          </button>
+                        )}
+                        {idx === 0 && (
+                          <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.5 rounded font-black uppercase">
+                            Primary
+                          </span>
+                        )}
+                      </div>
+                    ))
+                  )}
                   {quickEmails.length === 0 && (
-                    <p className="text-xs text-muted-foreground italic">No email addresses. Click &quot;+ Add Email&quot; to add one.</p>
+                    <p className="text-xs text-muted-foreground italic">
+                      No email addresses. Click &quot;+ Add Email&quot; to add one.
+                    </p>
                   )}
                 </div>
               </div>
@@ -2529,7 +3195,8 @@ export default function LeadDetailLayoutClient({
               <h4 className="font-extrabold text-sm text-foreground flex items-center gap-1.5">
                 <UserPlus className="w-4 h-4 text-primary" /> Add Family Contact
               </h4>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => setShowAddFamily(false)}
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
@@ -2539,7 +3206,9 @@ export default function LeadDetailLayoutClient({
 
             <form onSubmit={handleAddFamilyMember} className="space-y-3">
               <div>
-                <label className="text-[10px] font-bold text-muted-foreground block uppercase">Relationship</label>
+                <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                  Relationship
+                </label>
                 <select
                   value={familyRel}
                   onChange={(e) => setFamilyRel(e.target.value)}
@@ -2554,7 +3223,9 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-muted-foreground block uppercase">Full Name *</label>
+                <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                  Full Name *
+                </label>
                 <input
                   type="text"
                   required
@@ -2566,7 +3237,9 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-muted-foreground block uppercase">Phone Number</label>
+                <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                  Phone Number
+                </label>
                 <input
                   type="text"
                   value={familyPhone}
@@ -2577,7 +3250,9 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-muted-foreground block uppercase">Email Address</label>
+                <label className="text-[10px] font-bold text-muted-foreground block uppercase">
+                  Email Address
+                </label>
                 <input
                   type="email"
                   value={familyEmail}
@@ -2614,7 +3289,8 @@ export default function LeadDetailLayoutClient({
               <h3 className="font-extrabold text-base text-foreground flex items-center gap-1.5">
                 📊 Configure Neighborhood Market Snapshot
               </h3>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => setShowMarketSnapshotModal(false)}
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
@@ -2624,8 +3300,10 @@ export default function LeadDetailLayoutClient({
 
             <form onSubmit={handleCreateMarketSnapshot} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Target City / Neighborhood *</label>
-                <input 
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Target City / Neighborhood *
+                </label>
+                <input
                   type="text"
                   required
                   value={snapshotCity}
@@ -2636,7 +3314,9 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Update Frequency</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Update Frequency
+                </label>
                 <select
                   value={snapshotFrequency}
                   onChange={(e) => setSnapshotFrequency(e.target.value)}
@@ -2677,7 +3357,8 @@ export default function LeadDetailLayoutClient({
               <h3 className="font-extrabold text-base text-foreground flex items-center gap-1.5">
                 📈 Configure Homeowner Valuation Report
               </h3>
-              <button type="button" 
+              <button
+                type="button"
                 onClick={() => setShowValuationModal(false)}
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
@@ -2687,8 +3368,10 @@ export default function LeadDetailLayoutClient({
 
             <form onSubmit={handleCreateValuationReport} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Property Address *</label>
-                <input 
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Property Address *
+                </label>
+                <input
                   type="text"
                   required
                   value={valuationAddress}
@@ -2699,7 +3382,9 @@ export default function LeadDetailLayoutClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Valuation Frequency</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Valuation Frequency
+                </label>
                 <select
                   value={valuationFrequency}
                   onChange={(e) => setValuationFrequency(e.target.value)}
@@ -2731,7 +3416,6 @@ export default function LeadDetailLayoutClient({
           </div>
         </div>
       )}
-
     </div>
   );
 }

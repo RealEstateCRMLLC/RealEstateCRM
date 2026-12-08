@@ -1,5 +1,7 @@
 # NexusPulse OS & RealEstateCRM
+
 ### Universal Business Operating System, Multi-Agent Second Team & Central CRM
+
 **Under the UNITED BEATS LLC Technology Umbrella**
 
 > 🚀 **MAJOR PLATFORM EVOLUTION:** This repository has expanded from its real estate brokerage roots into a **Universal Operating System & Autonomous Growth CRM** for any business scale—from mom-and-pop shops and boutique medical clinics to construction trades, restaurants, retail stores, factories, and tech enterprises.
@@ -16,7 +18,7 @@
 - **Universal AI Gateway with Meta Muse (`src/lib/universal/ai-gateway.ts`):** Multi-model sequencing bus supporting Meta Muse (creative/visual inspection), Google Gemini (voice receptionist), Anthropic Claude (contracts), OpenAI GPT-4o, DeepSeek (margin math), and local Ollama.
 - **Market Oracle & Business Truth Mathematics (`src/lib/universal/market-oracle.ts`):** Zero-hallucination business modeling calculating exact lead volume, CAC benchmarks, labor capacity bottlenecks, and month-by-month milestone pacing.
 - **Double Vault Safe Security:** AES-256-GCM hardware-isolated secret vault at rest combined with an in-memory runtime enclave preventing AI prompt token leakage.
-- **Root Test Suite:** **109 active tests pass** (111 total assertions, 0 failures, 2 skipped offline tests).
+- **Root Test Suite:** **270 tests, 0 failures** (268 pass, 2 skipped; all tracked, run with `npm test`). Historical counts in dated sections below reflect their era and are left as written.
 
 ---
 
@@ -53,13 +55,16 @@ written up but the brokerage has not agreed to them.
   live-MLS, and the agent handshake) — they no longer fabricate mock data,
   but they are not wired to real data either. Lofty sync and paid feeds are
   Phase 2, explicitly out of demo scope.
-- **E2E tests are not wired into CI.**
+- **Root test suite runs in CI** (`test-main` job, node --test, added 2026-12-02). Browser E2E is not wired into CI.
 - **`ignoreBuildErrors` stays on, with justification:** ~173 TypeScript
   errors (~165 real). Removing it is a cleanup project, not demo prep.
 - The Hermes agent sessions that feed the pipeline live on a collaborator's
   machine; the verification report from that machine is still outstanding,
   and the brokerage login for live-listing pulls has not been provided.
-- Real API keys are unwired; production deploy is undone.
+- **Production IS deployed** (excellegacyrealtygroup.site, live since v0.61.5)
+  with real Postgres, Resend email, and Twilio SMS. Remaining unwired: the
+  paid-feed API keys above, the brokerage MLS login, and the owner/CP
+  logins (see `docs/OWNER_DECISIONS.md`).
 
 ## Architecture
 
@@ -68,14 +73,14 @@ as git submodules under `apps/` and appear as subpages in the dashboard
 (8 submodules as of the 2026-11-12 org transfer to RealEstateCRMLLC,
 including the newly added `aicrm`, `leadcaller`, and `prototype`):
 
-| Submodule | Purpose |
-|-----------|---------|
-| `apps/leadg` | Lead generation & AI outreach |
-| `apps/contentplanner` | Social content planning & publishing |
-| `apps/foreclosureworkflow` | Pre-foreclosure pipeline automation |
-| `apps/media-workflow` | Media production & asset management |
-| `apps/legacyleads` | Legacy lead data migration & archive |
-| `apps/aicrm`, `apps/leadcaller`, `apps/prototype` | New in v0.63.1–v0.63.2 |
+| Submodule                                         | Purpose                              |
+| ------------------------------------------------- | ------------------------------------ |
+| `apps/leadg`                                      | Lead generation & AI outreach        |
+| `apps/contentplanner`                             | Social content planning & publishing |
+| `apps/foreclosureworkflow`                        | Pre-foreclosure pipeline automation  |
+| `apps/media-workflow`                             | Media production & asset management  |
+| `apps/legacyleads`                                | Legacy lead data migration & archive |
+| `apps/aicrm`, `apps/leadcaller`, `apps/prototype` | New in v0.63.1–v0.63.2               |
 
 ### AgentCore
 

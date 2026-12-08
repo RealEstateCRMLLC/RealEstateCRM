@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-    const { platform, accountName, accessToken, refreshToken } = body;
+    const { platform, accountName, accessToken } = body;
     if (!platform || !accountName) {
       return NextResponse.json({ error: 'platform and accountName are required' }, { status: 400 });
     }

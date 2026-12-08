@@ -1,14 +1,18 @@
 /**
- * Post-deploy live production probe for https://excellegacyrealtygroup.site (v0.66.2+)
+ * Post-deploy live production probe for https://excellegacyrealtygroup.site
+ * (version label is read from VERSION.md at runtime — never hardcode it here;
+ * the old "v0.66.2" banner went stale for 40+ releases before anyone noticed).
  * Verifies:
  *   1. Core routes (/, /universal, /trust-services, /trust-course, /auth/signin) return 200
  *      AND contain zero unapproved $199, $497, $997, $1,497, or INV-UB- SKU strings
- *   2. Universal CRM API: /api/universal/tenant (8 sectors, 16 languages, 6 add-ons)
+ *   2. Universal CRM API: /api/universal/tenant (17 sector packs, 16 languages)
  *   3. Disarmed Billing Gate: GET /api/billing/checkout -> armed=false, mode="lead_only"; POST -> 403
  *   4. Workspace CSV Export Guard: GET /api/export?entity=foreclosures -> 401 when unauthenticated
  *   5. Auth & DB integrity: /api/auth/session, /api/listings (EXL-1001 preserved), /api/system/health
  *   6. Public submodule mounts: /leadg/login, /foreclosure/login, /aicrm, /leadcaller, /prototype/api/health
  */
+
+import { readFileSync } from "node:fs";
 
 const BASE = process.env.PROD_BASE_URL || "https://excellegacyrealtygroup.site";
 const FORBIDDEN_SKU_RE = /\$199|\$497|\$997|\$1,497|INV-UB-/;
@@ -66,7 +70,11 @@ async function main() {
     const sectors = json.catalog?.sectors?.length ?? 0;
     const langs = json.catalog?.languages?.length ?? 0;
     const addons = json.catalog?.addOns?.length ?? 0;
-    if (sectors !== 8 || langs !== 16) {
+    // Catalog pinned deliberately (17 packs since the far-off sectors landed):
+    // merge (Protocol #336) expanded SECTOR_PACKS to 17. If this trips
+    // again, the catalog changed on purpose or by accident — decide
+    // which before bumping the number.
+    if (sectors !== 17 || langs !== 16) {
       throw new Error(`Unexpected catalog counts: sectors=${sectors}, langs=${langs}`);
     }
     return `sectors=${sectors}, languages=${langs}, addOns=${addons}, defaultSector=${json.resolved?.sector?.id}`;
@@ -133,11 +141,33 @@ async function main() {
     "/aicrm",
     "/leadcaller",
     "/prototype/api/health",
+    "/contentplanner/login",
   ]) {
     await check(mount, (res) => `status=${res.status}`);
   }
 
-  console.log("ALL LIVE PRODUCTION CHECKS PASSED (v0.66.2)!");
+  // ContentPlanner mount integrity (v0.67.30): CP is basePath-mounted at
+  // /contentplanner; if its nav hrefs ever lose the prefix again they hit
+  // the main CRM at the domain root. Fail loudly instead of eyeballing.
+  await check("/contentplanner/dashboard", (res, html) => {
+    if (res.status !== 200) throw new Error(`Expected 200 on /contentplanner/dashboard, got ${res.status}`);
+    if (!html.includes('href="/contentplanner/')) {
+      throw new Error("CP dashboard HTML has no /contentplanner-prefixed hrefs — basePath mount broken");
+    }
+    if (html.includes('href="/dashboard"') || html.includes('href="/campaigns"')) {
+      throw new Error("CP dashboard HTML contains root-absolute hrefs escaping the mount");
+    }
+    return "CP nav hrefs mount-prefixed (basePath intact)";
+  });
+
+  // Version-truth banner: read the live label from VERSION.md so this probe
+  // can never print a stale hardcoded version again (it claimed v0.66.2 well
+  // past v0.67.100).
+  let verLabel = "unknown";
+  try {
+    verLabel = readFileSync(new URL("../VERSION.md", import.meta.url), "utf8").trim().split(/\s+/)[0];
+  } catch { /* banner-only fallback; do not fail the probe over it */ }
+  console.log(`ALL LIVE PRODUCTION CHECKS PASSED (v${verLabel})!`);
 }
 
 main().catch((err) => {

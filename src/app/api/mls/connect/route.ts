@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const { mlsUsername, secret } = body || {};
   if (!mlsUsername || !secret) return NextResponse.json({ error: 'mlsUsername and secret (MLS password / API token) required' }, { status: 400 });
   const slug = await getActiveWorkspaceSlug(session);
-  const ws = await prisma.workspace.findUnique({ where: { slug } }).catch(() => null);
+  const ws = await prisma.workspace.findUnique({ where: { id: slug } }).catch(() => null);
   try {
     await saveMlsCredential(userId, ws?.id || slug, String(mlsUsername), String(secret));
   } catch (e: any) {

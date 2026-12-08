@@ -1,17 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 
 /**
  * Accent Morphing — ElevenLabs voice ID assignment by area code.
  * Dynamically selects voice accent/ID based on the geo-location of the dialed number.
  */
+async function requireAccess() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceAccess(session);
+}
+
+function accessError(e: unknown) {
+  const mapped = workspaceErrorResponse(e);
+  if (mapped) return mapped;
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
+
 export async function POST(request: NextRequest) {
+  // Workspace session required (only caller is the voice settings UI).
+  try {
+    await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   let body;
     try {
       body = await request.json();
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
-  const { phone, agentId, preferredGender } = body;
+  const { phone, preferredGender } = body;
 
   if (!phone) {
     return NextResponse.json({ error: 'phone number required' }, { status: 400 });
@@ -42,6 +62,11 @@ export async function POST(request: NextRequest) {
  * GET: List available voices by region.
  */
 export async function GET() {
+  try {
+    await requireAccess();
+  } catch (e) {
+    return accessError(e);
+  }
   return NextResponse.json({
     voices: VOICE_CATALOG,
     areaCodeMap: AREA_CODE_REGIONS.slice(0, 20),
