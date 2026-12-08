@@ -1,3 +1,18 @@
+## v0.67.141 (2026-12-08)
+
+### Submodule reconciliation sweep: absorbed aicrm security hardening + memory-retention work
+
+- **apps/aicrm fast-forwarded 15 commits** (v0.14.21-23 from the parallel lane): closed a
+  cross-tenant IDOR on secrets/properties, migrated 5 more handlers to
+  `requireBrokerageSession`, and deduped `sessionTenantId` into one canonical impl —
+  the brokerage-layer authz hardening continuing in that subproject.
+- **apps/leadcaller +1:** agent memory/session stores retained (non-sensitive only —
+  consistent with the workspace's tracked-memory policy).
+- **apps/prototype +1:** handoff JSON retention (same policy) alongside its basePath work.
+- Parent pointers bumped; parent tsc stays green (submodules build independently).
+  Remaining five submodules (contentplanner, foreclosureworkflow, leadg, legacyleads,
+  media-workflow) verified 0/0 in sync.
+
 ## v0.67.140 (2026-12-08)
 
 ### Verification record: console sweep 69/69 clean — the full audit surface is now green end to end
