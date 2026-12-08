@@ -93,17 +93,12 @@ function discoverDynamicRoutePatterns() {
 
 const allRoutes = [
   ...routesUnder(path.join(repoRoot, 'src/app'), ''),
-  // Dynamic-route concrete instances — the walker skips [param] dirs by
-  // design (can't self-instantiate), which silently excluded the whole
-  // /site/[slug] family (public landing pages, robots.txt explicitly Allows
-  // /site/). The agent seats are enumerable from the page source; DB-managed
-  // LandingPage slugs come from the production sitemap (v0.67.94 — see
-  // fetchSitemapPaths below; the sitemap is the public sites index, so this
-  // list is only the no-sitemap fallback and must stay in sync with
-  // src/lib/agent-seats.ts).
-  '/site/agent-hank-mendez',
-  '/site/agent-don-sobieski',
-  '/site/agent-harry-kourlos',
+  // Dynamic-route concrete instances: the walker skips [param] dirs by design
+  // (can't self-instantiate). Instances now come from THREE layers — live
+  // anchors, production sitemap.xml, and the curated manifest
+  // scripts/cdp-dynamic-instances.json (the old hardcoded seat list lived
+  // here; it is now manifest-driven and drift-pinned by
+  // tests/cdp-dynamic-instances.test.mts against src/lib/agent-seats.ts).
 ];
 // AUDIT_FILTER: substring filter over the derived routes (fast iteration on
 // one surface without hand-editing the manifest).
@@ -400,6 +395,17 @@ await cdp.send('Page.enable');
 
 const results = [];
 const dynamicPatterns = discoverDynamicRoutePatterns();
+// Manifest layer (v0.67.110): curated instances for [param] families — the
+// coverage matrix's third discovery source, so a down sitemap or JS-less
+// crawl can never zero out /site/* coverage silently.
+let manifestInstances = {};
+try {
+  manifestInstances = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'scripts', 'cdp-dynamic-instances.json'), 'utf8'),
+  ).instances || {};
+} catch (e) {
+  console.log(`[audit] dynamic-instance manifest unreadable (${e.message}) — coverage falls back to live discovery only`);
+}
 const MAX_INSTANCES_PER_PATTERN = 3; // bounded: detail pages are expensive to audit
 const MAX_SITEMAP_EXTRAS = 8; // bounded: blog/tenant URLs matching no [param] pattern
 const discoveredLinks = new Set(); // every href seen during any sweep
@@ -458,6 +464,13 @@ for (const r of results)
 // Sitemap paths join the discovery pool alongside scraped links.
 const discoveryPool = [...discoveredLinks];
 if (sitemapPaths) for (const p of sitemapPaths) discoveryPool.push(p);
+// Manifest instances join too (as path strings), so they flow through the
+// SAME bounded promotion and get instanceOf-tagged in the coverage matrix.
+for (const [pattern, list] of Object.entries(manifestInstances)) {
+  if (pattern === '/*') continue; // hostname-scoped — cannot be path-swept
+  const base = pattern.replace(/\/\*$/, '');
+  for (const inst of list) discoveryPool.push(`${base}/${inst}`);
+}
 // Never re-audit a URL the static sweep already covered (e.g. the hardcoded
 // agent seats listed in the sitemap too, or /portal matching the root wildcard).
 const sweptPaths = new Set(results.map((r) => new URL(r.url).pathname));
@@ -531,10 +544,14 @@ if (times.length) {
 console.log('\nDYNAMIC-ROUTE INSTANCE COVERAGE:');
 for (const c of instanceCoverage) {
   const swept = results.filter((r) => r.instanceOf === c.pattern).length;
+  const manifestCount = (manifestInstances[c.pattern] || []).length;
   const tag = c.pattern.startsWith('/api/')
     ? 'API surface — not link-discoverable (cloud-fn smoke covers this)'
     : c.discovered > 0
-      ? `${swept}/${c.discovered} instances swept`
+      ? `${swept}/${c.discovered} instances swept` +
+        (sitemapPaths === null && manifestCount > 0
+          ? ` (manifest-supplied — sitemap was unreachable this run)`
+          : '')
       : // v0.67.91+ label honesty: 'GAP' only when discovery actually had a chance.
         // With the sitemap registry (v0.67.94) /site/* IS enumerable — zero there is
         // a real gap again; a down sitemap or the /sign/* email-token family is not.

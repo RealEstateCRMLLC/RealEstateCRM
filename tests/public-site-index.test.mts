@@ -111,9 +111,18 @@ test('console audit consumes the sitemap as its instance registry', () => {
   assert.ok(src.includes('fetchSitemapPaths'), 'sitemap discovery must exist');
   assert.ok(src.includes('/sitemap.xml'), 'must fetch the production sitemap');
   assert.ok(src.includes('(sitemap extra)'), 'must sweep pattern-less sitemap URLs (blog family)');
-  // The no-sitemap fallback seat list must track the code registry (drift = silent
-  // coverage loss when the sitemap is down).
+  // The no-sitemap fallback instances live in scripts/cdp-dynamic-instances.json
+  // (manifest-driven since v0.67.110; this pin formerly asserted a hardcoded
+  // seat list inside the script itself). Fallback must track the code registry
+  // — drift = silent coverage loss when the sitemap is down. The manifest is
+  // also drift-pinned directly by tests/cdp-dynamic-instances.test.mts.
+  const manifest = JSON.parse(
+    readFileSync(path.join(ROOT, 'scripts', 'cdp-dynamic-instances.json'), 'utf8'),
+  );
   for (const slug of listAgentSeatSlugs()) {
-    assert.ok(src.includes(`/site/${slug}`), `fallback sweep list must include ${slug}`);
+    assert.ok(
+      manifest.instances['/site/*'].includes(slug),
+      `manifest fallback list must include ${slug}`,
+    );
   }
 });

@@ -1,0 +1,8 @@
+{
+  "_why": "Manifest of known concrete instances for [param] dynamic-route families. Route walkers cannot self-instantiate param dirs, so the CDP audit's coverage matrix needs a curated instance source alongside live sitemap/anchor discovery. The /site/* list MUST equal listAgentSeatSlugs() in src/lib/agent-seats.ts — enforced by tests/cdp-dynamic-instances.test.mts. This replaces the old hand-synced hardcoded array inside cdp-console-audit.mjs (which its own comment admitted it 'must stay in sync' by hand).",
+  "_root_wildcard": "(websites)/[domain] maps to the /* root wildcard: its instances are customer HOSTNAMES routed by Host header, not URL paths — they need DNS/DB-level discovery, not link scraping. Left empty by design (matrix reports UNENUMERABLE).",
+  "instances": {
+    "/site/*": ["agent-hank-mendez", "agent-don-sobieski", "agent-harry-kourlos"],
+    "/*": []
+  }
+}
