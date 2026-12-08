@@ -126,7 +126,10 @@ export async function addDealDocumentRequestAction(dealId: string, title: string
     });
 
     revalidatePath(`/dashboard/deals/${dealId}`);
-    return { success: true, document: { id: activity.id, title, status: 'PENDING', signed: false } };
+    return {
+      success: true,
+      document: { id: activity.id, title, status: 'PENDING', signed: false },
+    };
   } catch (error) {
     console.error('Failed to create doc request:', error);
     return { error: 'Failed to create doc request.' };
@@ -135,10 +138,10 @@ export async function addDealDocumentRequestAction(dealId: string, title: string
 
 // Toggle document status / sign doc
 export async function updateDealDocumentStatusAction(
-  dealId: string, 
-  activityId: string, 
+  dealId: string,
+  activityId: string,
   status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED',
-  signed: boolean = false
+  signed: boolean = false,
 ) {
   const session = await getServerSession(authOptions);
   const access = await requireWorkspaceAccess(session);
@@ -203,7 +206,10 @@ export async function addDealMessageAction(dealId: string, senderRole: string, t
     });
 
     revalidatePath(`/dashboard/deals/${dealId}`);
-    return { success: true, message: { id: activity.id, text, senderName, senderRole, createdAt: activity.createdAt } };
+    return {
+      success: true,
+      message: { id: activity.id, text, senderName, senderRole, createdAt: activity.createdAt },
+    };
   } catch (error) {
     console.error('Failed to post deal message:', error);
     return { error: 'Failed to post message.' };

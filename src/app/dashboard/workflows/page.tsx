@@ -28,32 +28,40 @@ const workflows = [
   {
     id: 'foreclosure-intake',
     title: 'Foreclosure Intake',
-    description: 'Parse weekly Macomb & Bay County foreclosure notices with tax-assessor prefill into scored CRM leads.',
-    tooltip: 'Guided intake wizard that extracts parcel IDs, auction dates, redemption windows, and owner details into your distressed-property pipeline.',
+    description:
+      'Parse weekly Macomb & Bay County foreclosure notices with tax-assessor prefill into scored CRM leads.',
+    tooltip:
+      'Guided intake wizard that extracts parcel IDs, auction dates, redemption windows, and owner details into your distressed-property pipeline.',
     icon: '⚖️',
     status: 'Ready',
   },
   {
     id: 'offer-draft',
     title: 'Offer Draft & E-Sign',
-    description: 'Generate structured purchase agreements with contingencies, disclosures, and e-signature routing.',
-    tooltip: 'Auto-populates buyer, property, earnest money, and financing terms from a Deal or Lead record and prepares an e-signable packet.',
+    description:
+      'Generate structured purchase agreements with contingencies, disclosures, and e-signature routing.',
+    tooltip:
+      'Auto-populates buyer, property, earnest money, and financing terms from a Deal or Lead record and prepares an e-signable packet.',
     icon: '📝',
     status: 'Ready',
   },
   {
     id: 'listing-entry',
     title: 'MLS Listing Entry',
-    description: 'Step-by-step property intake, photo validation, AI remarks generation, and MLS/marketing prep.',
-    tooltip: 'Validates bed/bath/sqft/price fields, organizes listing photos, and syncs directly to your Listings board and Marketing Studio.',
+    description:
+      'Step-by-step property intake, photo validation, AI remarks generation, and MLS/marketing prep.',
+    tooltip:
+      'Validates bed/bath/sqft/price fields, organizes listing photos, and syncs directly to your Listings board and Marketing Studio.',
     icon: '🏠',
     status: 'Ready',
   },
   {
     id: 'marketing-media',
     title: 'Media Studio Pipeline',
-    description: 'Turn property photos into storyboards, branded social reels, AI voiceovers, and promo videos.',
-    tooltip: 'Connects CRM listing assets to the MediaWorkflow FFmpeg & AI storyboard pipeline without leaving the dashboard shell.',
+    description:
+      'Turn property photos into storyboards, branded social reels, AI voiceovers, and promo videos.',
+    tooltip:
+      'Connects CRM listing assets to the MediaWorkflow FFmpeg & AI storyboard pipeline without leaving the dashboard shell.',
     icon: '🎬',
     status: 'Ready',
   },
@@ -86,7 +94,9 @@ const relatedAutomations = [
   },
 ];
 
-export default async function WorkflowsPage(props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function WorkflowsPage(props: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getServerSession(authOptions);
   await requireWorkspaceAccess(session);
 
@@ -186,7 +196,9 @@ export default async function WorkflowsPage(props: { searchParams?: Promise<Reco
                   className="rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:bg-muted/30 transition-all group"
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-lg" aria-hidden>{item.icon}</span>
+                    <span className="text-lg" aria-hidden>
+                      {item.icon}
+                    </span>
                     <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                       {item.label}
                     </span>

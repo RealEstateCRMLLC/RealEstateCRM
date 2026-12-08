@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * SidebarNav — value-ordered primary navigation.
@@ -15,12 +15,7 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface NavLink {
   label: string;
@@ -40,7 +35,7 @@ interface NavGroup {
 const GROUPS: NavGroup[] = [
   {
     id: 'work',
-    title: 'Today\'s Work',
+    title: "Today's Work",
     tooltip: 'The highest-frequency daily tools. Start every session here.',
     links: [
       {
@@ -88,7 +83,8 @@ const GROUPS: NavGroup[] = [
       {
         label: 'TSF Master Bundle',
         href: '/trust-services',
-        tooltip: 'Flagship Personal Property Trust funnel (Free Branded Kit, Taught Course, and Done-With-You Assembly). Signups feed Leads.',
+        tooltip:
+          'Flagship Personal Property Trust funnel (Free Branded Kit, Taught Course, and Done-With-You Assembly). Signups feed Leads.',
         badge: 'TSF',
       },
       {
@@ -135,7 +131,8 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Canva Designs',
         href: '/dashboard/canva',
-        tooltip: 'Design marketing materials with Canva templates — flyers, social posts, listing sheets.',
+        tooltip:
+          'Design marketing materials with Canva templates — flyers, social posts, listing sheets.',
       },
       {
         label: 'Objection Handling',
@@ -173,12 +170,12 @@ const GROUPS: NavGroup[] = [
         label: 'Property Data',
         href: '/dashboard/property-data',
         tooltip: 'MLS/RESO property lookup with tax records, comps, and enrichment.',
-        },
-        {
-          label: 'Investment Calculators',
-          href: '/dashboard/calculators',
-          tooltip: 'Buyer and seller investment verdicts to show clients live.',
-        },
+      },
+      {
+        label: 'Investment Calculators',
+        href: '/dashboard/calculators',
+        tooltip: 'Buyer and seller investment verdicts to show clients live.',
+      },
       {
         label: 'Data Imports',
         href: '/dashboard/imports',
@@ -194,7 +191,8 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Reporting & Analytics',
         href: '/dashboard/reporting',
-        tooltip: 'Lead/deal/listing/partner analytics with bar charts and compact stats. Tabs for Overview and Quick Stats.',
+        tooltip:
+          'Lead/deal/listing/partner analytics with bar charts and compact stats. Tabs for Overview and Quick Stats.',
       },
       {
         label: 'Leaderboard',
@@ -270,12 +268,14 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Client Portal',
         href: '/dashboard/client-portal',
-        tooltip: 'Admin dashboard for curating shared listings, documents, and milestones in the client portal.',
+        tooltip:
+          'Admin dashboard for curating shared listings, documents, and milestones in the client portal.',
       },
       {
         label: 'Live Portal View',
         href: '/portal',
-        tooltip: 'Open the external white-label client portal (/portal) exactly as buyers and sellers see it.',
+        tooltip:
+          'Open the external white-label client portal (/portal) exactly as buyers and sellers see it.',
       },
       {
         label: 'Website Builder',
@@ -403,14 +403,16 @@ function SidebarNavInner() {
  */
 export default function SidebarNav() {
   return (
-    <Suspense fallback={<div className="flex-1 px-3 py-4 space-y-3" aria-hidden>
-      {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="h-6 rounded-lg bg-muted/40 animate-pulse" />
-      ))}
-    </div>}>
+    <Suspense
+      fallback={
+        <div className="flex-1 px-3 py-4 space-y-3" aria-hidden>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-6 rounded-lg bg-muted/40 animate-pulse" />
+          ))}
+        </div>
+      }
+    >
       <SidebarNavInner />
     </Suspense>
   );
 }
-
-

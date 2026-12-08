@@ -4,12 +4,12 @@ import path from 'node:path';
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type SyncStatus =
-  | 'QUEUED'        // waiting to be synced
-  | 'FINDING'       // agent is locating lead in MyPlus portal
-  | 'SYNCING'       // sync triggered in MyPlus, waiting for Lofty confirmation
-  | 'SYNCED'        // confirmed in Lofty
-  | 'FAILED'        // sync attempt failed
-  | 'SKIPPED';      // operator chose to skip this lead
+  | 'QUEUED' // waiting to be synced
+  | 'FINDING' // agent is locating lead in MyPlus portal
+  | 'SYNCING' // sync triggered in MyPlus, waiting for Lofty confirmation
+  | 'SYNCED' // confirmed in Lofty
+  | 'FAILED' // sync attempt failed
+  | 'SKIPPED'; // operator chose to skip this lead
 
 export type SyncQueueItem = {
   id: string;
@@ -116,17 +116,19 @@ export async function addToSyncQueue(lead: {
   return item;
 }
 
-export async function addLeadsToSyncQueue(leads: Array<{
-  leadId: string;
-  contactId: string;
-  firstName: string;
-  lastName: string;
-  email?: string | null;
-  phone?: string | null;
-  phones?: string[];
-  source?: string | null;
-  assignedAgent?: string | null;
-}>): Promise<{ added: number; duplicates: number }> {
+export async function addLeadsToSyncQueue(
+  leads: Array<{
+    leadId: string;
+    contactId: string;
+    firstName: string;
+    lastName: string;
+    email?: string | null;
+    phone?: string | null;
+    phones?: string[];
+    source?: string | null;
+    assignedAgent?: string | null;
+  }>,
+): Promise<{ added: number; duplicates: number }> {
   const store = await readStore();
   let added = 0;
   let duplicates = 0;
@@ -167,7 +169,9 @@ export async function addLeadsToSyncQueue(leads: Array<{
 
 export async function updateSyncItem(
   id: string,
-  updates: Partial<Pick<SyncQueueItem, 'status' | 'myplusPortalUrl' | 'loftyContactId' | 'error' | 'syncedAt'>>,
+  updates: Partial<
+    Pick<SyncQueueItem, 'status' | 'myplusPortalUrl' | 'loftyContactId' | 'error' | 'syncedAt'>
+  >,
 ): Promise<SyncQueueItem | null> {
   const store = await readStore();
   const idx = store.items.findIndex((i) => i.id === id);
@@ -187,7 +191,10 @@ export async function skipSyncItem(id: string): Promise<SyncQueueItem | null> {
   return updateSyncItem(id, { status: 'SKIPPED' });
 }
 
-export async function markSynced(id: string, loftyContactId: string): Promise<SyncQueueItem | null> {
+export async function markSynced(
+  id: string,
+  loftyContactId: string,
+): Promise<SyncQueueItem | null> {
   return updateSyncItem(id, {
     status: 'SYNCED',
     loftyContactId,

@@ -28,8 +28,8 @@ export async function qualifyLead(leadId: string): Promise<QualificationResult |
   if (!lead) return null;
 
   // Build context for LLM
-  const activitySummary = lead.Activity.map(a =>
-    `[${a.createdAt.toISOString().split('T')[0]}] ${a.type}: ${a.content.slice(0, 100)}`
+  const activitySummary = lead.Activity.map(
+    (a) => `[${a.createdAt.toISOString().split('T')[0]}] ${a.type}: ${a.content.slice(0, 100)}`,
   ).join('\n');
 
   const prompt = `Score this real estate lead from 0-100 for conversion potential.
@@ -49,7 +49,7 @@ Lead Profile:
 Recent Activity:
 ${activitySummary || 'No activity yet'}
 
-Open Tasks: ${lead.tasks.filter(t => t.status !== 'DONE').length}
+Open Tasks: ${lead.tasks.filter((t) => t.status !== 'DONE').length}
 
 Scoring criteria:
 - Complete contact info (email + phone): +15
@@ -129,13 +129,17 @@ function ruleBasedQualification(lead: {
 
   // Status quality (0-20)
   const statusMap: Record<string, number> = {
-    'HOT': 20, 'ACTIVE': 10, 'NEW': 5, 'COLD': 2,
-    'CLOSED_WON': 15, 'CLOSED_LOST': 0,
+    HOT: 20,
+    ACTIVE: 10,
+    NEW: 5,
+    COLD: 2,
+    CLOSED_WON: 15,
+    CLOSED_LOST: 0,
   };
   factors['status_quality'] = statusMap[lead.status] ?? 5;
 
   // Follow-up tasks (0-10)
-  const openTasks = lead.tasks.filter(t => t.status !== 'DONE').length;
+  const openTasks = lead.tasks.filter((t) => t.status !== 'DONE').length;
   factors['follow_up'] = openTasks > 0 ? 10 : 0;
 
   // Freshness (0-10)
@@ -144,7 +148,8 @@ function ruleBasedQualification(lead: {
 
   // Source quality (0-10)
   const goodSources = ['zillow', 'realtor.com', 'referral', 'sphere'];
-  factors['source_quality'] = lead.source && goodSources.some(s => lead.source!.toLowerCase().includes(s)) ? 10 : 3;
+  factors['source_quality'] =
+    lead.source && goodSources.some((s) => lead.source!.toLowerCase().includes(s)) ? 10 : 3;
 
   const totalScore = Object.values(factors).reduce((a, b) => a + b, 0);
   const grade = totalScore >= 70 ? 'HOT' : totalScore >= 40 ? 'WARM' : 'COLD';

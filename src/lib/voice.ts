@@ -8,7 +8,9 @@ export async function synthesizeSpeech(workspaceId: string, text: string): Promi
     // settings — used for demos/CI where no TTS key is configured). The
     // returned buffer is NOT audible audio; callers must not present it as a
     // real recording.
-    console.warn('[VoiceForge] SIMULATION provider active — returning non-audio placeholder buffer.');
+    console.warn(
+      '[VoiceForge] SIMULATION provider active — returning non-audio placeholder buffer.',
+    );
     return Buffer.from('simulated-audio-data');
   }
 
@@ -21,7 +23,7 @@ export async function synthesizeSpeech(workspaceId: string, text: string): Promi
     const response = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openAiApiKey}`,
+        Authorization: `Bearer ${openAiApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -46,21 +48,24 @@ export async function synthesizeSpeech(workspaceId: string, text: string): Promi
       throw new Error('ElevenLabs API key or Voice ID is missing for VoiceForge pipeline.');
     }
 
-    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${config.elevenLabsVoiceId}`, {
-      method: 'POST',
-      headers: {
-        'xi-api-key': elevenLabsApiKey,
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${config.elevenLabsVoiceId}`,
+      {
+        method: 'POST',
+        headers: {
+          'xi-api-key': elevenLabsApiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: text,
+          model_id: 'eleven_monolingual_v1',
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.75,
+          },
+        }),
       },
-      body: JSON.stringify({
-        text: text,
-        model_id: 'eleven_monolingual_v1',
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.75,
-        }
-      }),
-    });
+    );
 
     if (!response.ok) {
       const err = await response.text();
@@ -74,12 +79,16 @@ export async function synthesizeSpeech(workspaceId: string, text: string): Promi
   throw new Error('Unknown Voice Provider configured.');
 }
 
-export async function transcribeSpeech(workspaceId: string, audioBuffer: Buffer, mimeType: string = 'audio/webm'): Promise<string> {
+export async function transcribeSpeech(
+  workspaceId: string,
+  audioBuffer: Buffer,
+  mimeType: string = 'audio/webm',
+): Promise<string> {
   const config = await getVoiceConfig(workspaceId);
 
   if (config.provider === 'SIMULATION') {
     // console.log(`[VoiceForge] [SIMULATION] Transcribing audio buffer...`);
-    return "This is a simulated transcription of the audio.";
+    return 'This is a simulated transcription of the audio.';
   }
 
   // Currently we use OpenAI Whisper for both OPENAI and ELEVENLABS setups since ElevenLabs is only TTS
@@ -99,7 +108,7 @@ export async function transcribeSpeech(workspaceId: string, audioBuffer: Buffer,
   const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${openAiApiKey}`,
+      Authorization: `Bearer ${openAiApiKey}`,
     },
     body: formData,
   });

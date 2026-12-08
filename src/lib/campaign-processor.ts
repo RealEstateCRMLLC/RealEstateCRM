@@ -34,10 +34,12 @@ export async function enrollLeadInCampaignSteps(
   leadId: string,
   campaignId: string | null,
   workspaceId: string,
-  userId?: string | null
+  userId?: string | null,
 ) {
   if (!campaignId) {
-    await prisma.task.deleteMany({ where: { leadId, workspaceId, status: 'TODO', title: { startsWith: '[Drip:' } } });
+    await prisma.task.deleteMany({
+      where: { leadId, workspaceId, status: 'TODO', title: { startsWith: '[Drip:' } },
+    });
     return;
   }
   // 2. Fetch the campaign
@@ -73,28 +75,35 @@ export async function enrollLeadInCampaignSteps(
   const scheduledTasks = [];
   for (let idx = 0; idx < stepsList.length; idx++) {
     const step = stepsList[idx];
-    scheduledTime = addDelay(scheduledTime, step.delayValue ?? (step as CampaignStep & { delayDays?: number }).delayDays ?? 0, step.delayUnit || 'DAY');
+    scheduledTime = addDelay(
+      scheduledTime,
+      step.delayValue ?? (step as CampaignStep & { delayDays?: number }).delayDays ?? 0,
+      step.delayUnit || 'DAY',
+    );
 
-    const desc = step.type === 'EMAIL' 
-      ? `Subject: ${step.subject || ''}\n\nContent:\n${step.content}`
-      : step.content;
+    const desc =
+      step.type === 'EMAIL'
+        ? `Subject: ${step.subject || ''}\n\nContent:\n${step.content}`
+        : step.content;
 
     scheduledTasks.push({
-        title: `[Drip: ${campaign.name}] Step ${idx + 1}: ${step.type}`,
-        description: desc,
-        status: 'TODO',
-        workspaceId,
-        dueDate: scheduledTime,
-        leadId,
-        assignedToId: userId || null,
-        triggerEmail: step.type === 'EMAIL',
-        triggerSMS: step.type === 'SMS',
-        triggerCall: step.type === 'CALL',
+      title: `[Drip: ${campaign.name}] Step ${idx + 1}: ${step.type}`,
+      description: desc,
+      status: 'TODO',
+      workspaceId,
+      dueDate: scheduledTime,
+      leadId,
+      assignedToId: userId || null,
+      triggerEmail: step.type === 'EMAIL',
+      triggerSMS: step.type === 'SMS',
+      triggerCall: step.type === 'CALL',
     });
   }
 
   await prisma.$transaction([
-    prisma.task.deleteMany({ where: { leadId, workspaceId, status: 'TODO', title: { startsWith: '[Drip:' } } }),
+    prisma.task.deleteMany({
+      where: { leadId, workspaceId, status: 'TODO', title: { startsWith: '[Drip:' } },
+    }),
     prisma.task.createMany({ data: scheduledTasks }),
   ]);
 
@@ -141,12 +150,15 @@ export async function processDueCampaignTasks() {
     }
 
     const lead = task.lead;
-    const campaign = lead.smartPlanId ? await prisma.smartPlan.findFirst({
-      where: { id: lead.smartPlanId, workspaceId: task.workspaceId, isActive: true },
-    }) : null;
+    const campaign = lead.smartPlanId
+      ? await prisma.smartPlan.findFirst({
+          where: { id: lead.smartPlanId, workspaceId: task.workspaceId, isActive: true },
+        })
+      : null;
     if (!campaign || !task.title.startsWith(`[Drip: ${campaign.name}]`)) continue;
     const claimed = await prisma.task.updateMany({
-      where: { id: task.id, status: 'TODO' }, data: { status: 'IN_PROGRESS' },
+      where: { id: task.id, status: 'TODO' },
+      data: { status: 'IN_PROGRESS' },
     });
     if (!claimed.count) continue;
     const campaignNameMatch = task.title.match(/\[Drip:\s*([^\]]+)\]/);
@@ -160,9 +172,10 @@ export async function processDueCampaignTasks() {
         const subject = subjectLine ? subjectLine.replace('Subject:', '').trim() : 'Follow-up';
 
         const contentIndex = task.description?.indexOf('Content:\n') ?? -1;
-        const message = contentIndex !== -1 
-          ? task.description!.substring(contentIndex + 9) 
-          : task.description || '';
+        const message =
+          contentIndex !== -1
+            ? task.description!.substring(contentIndex + 9)
+            : task.description || '';
 
         // Execute send
         const delivery = await sendMail({
@@ -213,7 +226,9 @@ export async function processDueCampaignTasks() {
             throw e;
           }
         } else {
-          throw new Error('Campaign SMS requires configured Twilio credentials and a sending number.');
+          throw new Error(
+            'Campaign SMS requires configured Twilio credentials and a sending number.',
+          );
         }
 
         // Log Activity
@@ -227,7 +242,9 @@ export async function processDueCampaignTasks() {
           },
         });
       } else {
-        throw new Error('Campaign recipient is missing the required email address or phone number.');
+        throw new Error(
+          'Campaign recipient is missing the required email address or phone number.',
+        );
       }
 
       // Mark task as completed successfully
@@ -248,7 +265,11 @@ export async function processDueCampaignTasks() {
  * Inspects active campaigns in a workspace for auto-apply triggers
  * matching the given lead.
  */
-export async function checkAndAutoEnrollLead(leadId: string, triggerEvent: 'LEAD_CREATED' | 'ASSIGNMENT_CHANGED' | 'SEGMENT_MATCHED', segmentId?: string) {
+export async function checkAndAutoEnrollLead(
+  leadId: string,
+  triggerEvent: 'LEAD_CREATED' | 'ASSIGNMENT_CHANGED' | 'SEGMENT_MATCHED',
+  segmentId?: string,
+) {
   try {
     const lead = await prisma.lead.findUnique({
       where: { id: leadId },
@@ -264,7 +285,7 @@ export async function checkAndAutoEnrollLead(leadId: string, triggerEvent: 'LEAD
 
     for (const campaign of campaigns) {
       if (!campaign.steps) continue;
-      
+
       let stepsData: CampaignStepsData = {};
       try {
         stepsData = JSON.parse(campaign.steps);

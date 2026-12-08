@@ -1,3 +1,8 @@
+## v0.67.108 (2026-12-08)
+
+- **Prettier-resilience audit of source-text pins — class proven healthy by provocation:** the pin class (tests regex-matching source files) was suspected of fragility after the lane's `universal.test.mts` rewrap incident. Rather than guess at regex brittleness, ran the real failure mode deliberately: identified 24 pinned formattable files where prettier would rewrap, formatted all 21 changed ones (489/231 lines of pure rewrap), and re-ran the full suite. **0 failures — no pin broke.** The `\s*`-tolerant regex style (e.g. `basePath:\s*['"]...`) plus the earlier pin hardening covers the rewrap class. tsc 0, lint 0 confirm the format pass is semantically neutral. The 21 files are now uniformly prettier-formatted (aligning with the lanes' format-pass practice), so future format passes won't accumulate drift against pinned text.
+- **Bump tool third save:** origin had advanced to v0.67.107 mid-cycle; the tool stepped over it to v0.67.108 automatically. (Note: the lane extended the tool to also fetch `upstream` fork-parent versions — its warning "git fetch upstream failed" appeared this run; origin was seen fine, so the floor was correct.)
+
 ## v0.67.106 (2026-12-08)
 
 ### Silent-failure class fix on /legacyleads (Bobbi no-op suspects confirmed) — deployed live

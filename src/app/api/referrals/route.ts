@@ -46,11 +46,11 @@ export async function POST(request: NextRequest) {
     return accessError(e);
   }
   let body;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-    }
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
   const { type, partnerId, leadId, dealId, contactId, commissionRate, notes } = body;
 
   if (!type || !partnerId) {
@@ -63,7 +63,12 @@ export async function POST(request: NextRequest) {
   // cross-table workspace consistency in the schema, so the route must).
   const scoped = async (model: any, id: unknown) =>
     typeof id === 'string' && id
-      ? Boolean(await model.findFirst({ where: { id, workspaceId: access.workspaceId }, select: { id: true } }))
+      ? Boolean(
+          await model.findFirst({
+            where: { id, workspaceId: access.workspaceId },
+            select: { id: true },
+          }),
+        )
       : true; // optional refs omitted are fine
   const partnerOk = await scoped(prisma.partner, partnerId);
   const refsOk =
@@ -75,7 +80,16 @@ export async function POST(request: NextRequest) {
   }
 
   const referral = await prisma.referral.create({
-    data: { type, partnerId, leadId, dealId, contactId, commissionRate, notes, workspaceId: access.workspaceId },
+    data: {
+      type,
+      partnerId,
+      leadId,
+      dealId,
+      contactId,
+      commissionRate,
+      notes,
+      workspaceId: access.workspaceId,
+    },
   });
   return NextResponse.json(referral, { status: 201 });
 }
@@ -88,19 +102,24 @@ export async function PATCH(request: NextRequest) {
     return accessError(e);
   }
   let body;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-    }
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
   const { id, status, commissionRate, notes } = body;
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
   const existing = await prisma.referral.findUnique({ where: { id } });
-  if (!existing || existing.workspaceId !== access.workspaceId) return NextResponse.json({ error: 'Referral not found' }, { status: 404 });
+  if (!existing || existing.workspaceId !== access.workspaceId)
+    return NextResponse.json({ error: 'Referral not found' }, { status: 404 });
 
   const referral = await prisma.referral.update({
     where: { id },
-    data: { ...(status && { status }), ...(commissionRate !== undefined && { commissionRate }), ...(notes && { notes }) },
+    data: {
+      ...(status && { status }),
+      ...(commissionRate !== undefined && { commissionRate }),
+      ...(notes && { notes }),
+    },
   });
   return NextResponse.json(referral);
 }

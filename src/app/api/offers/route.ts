@@ -49,23 +49,40 @@ export async function POST(request: NextRequest) {
     return accessError(e);
   }
   let body;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-    }
-  const { amount, listingId, buyerContactId, agentId, contingencies, closingDate, earnestMoney, notes } = body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+  const {
+    amount,
+    listingId,
+    buyerContactId,
+    agentId,
+    contingencies,
+    closingDate,
+    earnestMoney,
+    notes,
+  } = body;
 
   if (!amount || !listingId || !buyerContactId) {
-    return NextResponse.json({ error: 'amount, listingId, buyerContactId required' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'amount, listingId, buyerContactId required' },
+      { status: 400 },
+    );
   }
 
   const offer = await prisma.offer.create({
     data: {
-      amount, listingId, buyerContactId, agentId,
+      amount,
+      listingId,
+      buyerContactId,
+      agentId,
       contingencies: contingencies ? JSON.stringify(contingencies) : null,
       closingDate: closingDate ? new Date(closingDate) : null,
-      earnestMoney, notes, workspaceId: access.workspaceId,
+      earnestMoney,
+      notes,
+      workspaceId: access.workspaceId,
     },
   });
   return NextResponse.json(offer, { status: 201 });
@@ -79,15 +96,16 @@ export async function PATCH(request: NextRequest) {
     return accessError(e);
   }
   let body;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-    }
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
   const { id, status, notes, closingDate, earnestMoney } = body;
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
   const existing = await prisma.offer.findUnique({ where: { id } });
-  if (!existing || existing.workspaceId !== access.workspaceId) return NextResponse.json({ error: 'Offer not found' }, { status: 404 });
+  if (!existing || existing.workspaceId !== access.workspaceId)
+    return NextResponse.json({ error: 'Offer not found' }, { status: 404 });
 
   const offer = await prisma.offer.update({
     where: { id },
