@@ -1,3 +1,21 @@
+## v0.67.120 (2026-12-08)
+
+### Executive-repo-sync protocol pass: structural map + workstation throttle
+
+- **`docs/SUBMODULES.md` generated (STEP 3.3):** the at-a-glance structural map the protocol asks
+  for — all 8 submodules with remotes, pinned SHAs, roles, and local ports, plus the pinned-commit
+  policy (legacyleads detached by design; media-workflow deliberately on its feature-branch commit —
+  both are policy, not drift) and a maintenance loop to keep the file honest.
+- **STEP 3.1 batch-script validation: clean** — `start-all.bat`'s 10 referenced entrypoints all
+  exist against the current submodule layout (zero path drift), and it already launches all 12
+  local services at `/belownormal`.
+- **Deploy-chain throttle (directive Section 3):** `deploy-all.sh` now drops its own shell to
+  BelowNormal before the gates — Windows priority is inherited, so `next build`, the live suite,
+  and the smokes all run throttled from one line, keeping the workstation responsive during long
+  deploys. Fail-open by construction (priority is comfort, not correctness).
+- **Recursive branch sweep:** consistent with v0.67.119 — no new AI-generated branches; the three
+  known ones remain fully redundant.
+
 ## v0.67.119 (2026-12-08)
 
 ### ContentPlanner exposure: measured, documented, and walled (provider-gated)
@@ -71,7 +89,7 @@ trio resolves to 0.67.117.
 - **Silent-failure class closed (5 empty catch blocks):** DealDetailLayoutClient (3) + CampaignsListClient
   (2) wrapped `JSON.parse` of untrusted activity/campaign metadata in `catch {}` — swallowing errors.
   Now `catch { /* SAFETY: intentionally swallowed — untrusted/legacy JSON; malformed falls back to safe
-  defaults instead of crashing the view */ }`. Documents the intentional robustness fallback (the
+defaults instead of crashing the view */ }`. Documents the intentional robustness fallback (the
   honest-UI doctrine: never silently hide a failure).
 - **Unsafe dictionary type fixed:** `api/branding/route.ts` PUT built `Record<string, any>` then fed it
   to `prisma.workspace.update`. Now typed `Prisma.WorkspaceUpdateInput` — field access is checked
@@ -143,7 +161,6 @@ trio resolves to 0.67.117.
   authenticated suite runs automatically.
 - Full deploy green after the fix: tenant-zero dry run 43/43, isolation probe 6/6.
 
-
 ## v0.67.112 (2026-12-08)
 
 - **Torn-build guard in the deploy gate:** a deploy passed its gates at v0.67.110 while the parallel lane's v0.67.111 bump landed MID-BUILD (the build log ran `real-estate-crm@0.67.111` and output truncated — a torn build against a mutating shared checkout). `deploy/deploy-all.sh` now snapshots tree identity (HEAD + `git status --porcelain` md5) around the build and refuses to ship if anything moved under it: "torn build, NOT shipping". The gate's earlier `WARN`/retry class covers environmental flakes; this covers CONCURRENT-CHECKOUT corruption — two different failure families, two different defenses.
@@ -157,14 +174,13 @@ trio resolves to 0.67.117.
 - **AICreatorTab dead import removed:** comment-aware AST scan (strips `//` and `/* */`, excludes
   the import block) found exactly one dead lucide import (`Settings`) left by the v0.67.97
   rickroll-embed removal. A naive grep count reported it "used" — fooled by a `// Publish & Tracking
-  Settings` comment; the comment-stripped scan is the reliable check (lesson: count refs outside
+Settings` comment; the comment-stripped scan is the reliable check (lesson: count refs outside
   comments + import statements). tsc + lint clean after removal.
 - **legacyleads submodule lock sanitation:** dropped a phantom `@next/swc-win32-x64-msvc` direct
   dependency from `frontend/package-lock.json`. Platform SWC binaries are auto-installed by Next as
   optionalDependencies and must never be a hard dependency (breaks Linux/cross-platform ci); the
   lock now matches package.json. Submodule bumped to 4bc2b8c.
 - Gates: dead-import scan 0 dead, tsc exit 0, eslint clean on the touched file.
-
 
 ## v0.67.110 (2026-12-08)
 
@@ -195,7 +211,6 @@ trio resolves to 0.67.117.
   fallback are locked.
 - Gates: seo pin 2/2, tsc exit 0 (unmasked), strict lint exit 0, suite 297 tests / 0 fail.
 
-
 ## v0.67.108 (2026-12-08)
 
 - **Prettier-resilience audit of source-text pins — class proven healthy by provocation:** the pin class (tests regex-matching source files) was suspected of fragility after the lane's `universal.test.mts` rewrap incident. Rather than guess at regex brittleness, ran the real failure mode deliberately: identified 24 pinned formattable files where prettier would rewrap, formatted all 21 changed ones (489/231 lines of pure rewrap), and re-ran the full suite. **0 failures — no pin broke.** The `\s*`-tolerant regex style (e.g. `basePath:\s*['"]...`) plus the earlier pin hardening covers the rewrap class. tsc 0, lint 0 confirm the format pass is semantically neutral. The 21 files are now uniformly prettier-formatted (aligning with the lanes' format-pass practice), so future format passes won't accumulate drift against pinned text.
@@ -222,7 +237,6 @@ trio resolves to 0.67.117.
   apps/legacyleads/frontend (npm install). All three documented in the changelog for the next
   successor.
 
-
 ## v0.67.106 (2026-12-08)
 
 ### Silent-failure class fix on /legacyleads (Bobbi no-op suspects confirmed) — deployed live
@@ -245,7 +259,6 @@ trio resolves to 0.67.117.
   at 0.67.105 (the parallel lane bumped mid-session) and jumped to 0.67.106 — the 5th collision
   avoided automatically. The collision class is retired.
 
-
 ## v0.67.105 (2026-12-08)
 
 - **First real-world validation of `deploy/bump-version.mjs`:** the parallel lane pushed v0.67.104 to origin mid-cycle while this lane was at v0.67.103. The tool saw origin's floor and landed on v0.67.105 — the exact collision it was built to prevent (the old hand-bump would have produced a 4th same-number collision).
@@ -264,7 +277,6 @@ trio resolves to 0.67.117.
   `upstream/main` versions before computing the floor.
 - With the tool in place (and both lanes using it), this collision class should be DONE: the second
   lane to bump always lands above the first.
-
 
 ## v0.67.103 (2026-12-08)
 
@@ -297,6 +309,7 @@ trio resolves to 0.67.117.
   non-bug "fix").
 
 [0.67.103, parallel lane]
+
 - **Parallel-lane collision mitigation:**- **Parallel-lane collision mitigation:** new `deploy/bump-version.mjs` makes every version bump origin-aware — next = max(local VERSION.md, local package.json, origin/main both) + 1, so the second lane to bump automatically lands above the first. Kills the 3-cycles-running collision class (v0.67.99 x2, v0.67.101 x2) that cost a merge + resolution each time. Offline fallback bumps from local only with a loud warning. Verified against the version-truth gate's own extraction (MD=PKG=LOG=0.67.103).
 - **Convention recorded in DEPLOY.md:** version bumps run through the tool (it also prepends the CHANGELOG heading in newest-first order — entries at TOP of CHANGELOG.md/HANDOFF.md, the v0.67.100 lesson).
 
@@ -359,6 +372,7 @@ Both lanes independently bumped to v0.67.99 this cycle (this lane: legacyleads s
 - Full suite green: 294 tests / 292 pass / 0 fail / 2 skipped (live-server skips run in the deploy gate).
 
 ## v0.67.99 (2026-12-07)
+
 ### /universal add-on count presentation (Bobbi finding triage)
 
 - **Count relationship made explicit** — the configurator's step-3 heading now reads "N of M compatible"
@@ -503,6 +517,7 @@ Both lanes independently bumped to v0.67.99 this cycle (this lane: legacyleads s
 - Tests: `tests/public-site-index.test.mts` (8 pins: builder semantics, seat/landing collision dedupe,
   workspace-scoped posts, the blog-link shape, link-audit self-run green, audit wiring) — suite **296/296**.
   Gates: tsc 0 errors, eslint 0 warnings, build green (`/sitemap.xml` = ƒ dynamic as designed).
+
 ## v0.67.96 (2026-12-02) [parallel docs lane]
 
 ### docs/TOOLING.md — the script suite finally has an inventory (Section 3 consolidation)
@@ -543,6 +558,7 @@ Both lanes independently bumped to v0.67.99 this cycle (this lane: legacyleads s
   honest-UI doctrine.
 - **IDEAS.md**: 4 new aggressive ideas from the campaign's vantage (proof-of-honesty sales wedge,
   QA-fleet-as-a-product, deterministic-demo mode, memory-fleet "crew" product).
+
 ## v0.67.93 (2026-12-02)
 
 ### DEPLOY.md brought current with the live chain (documentation-truth fix)

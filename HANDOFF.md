@@ -1457,3 +1457,18 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - **Two-repo commit discipline reminder:** the CP fix needed a SUBMODULE commit+push first (it has its
   own origin), then the main-repo gitlink bump. A submodule push rejection (origin moved) resolved by
   fetch+merge inside the submodule, same as the main repo.
+
+## [2026-12-08] v0.67.120 — structural map + workstation throttle + script validation (pi lane)
+
+- **docs/SUBMODULES.md generated** (executive protocol STEP 3.3): all 8 submodules — remotes,
+  pinned SHAs, roles, local ports — plus the pinned-commit policy (legacyleads detached by DESIGN,
+  media-workflow deliberately pinned to its feature-branch commit; neither is drift) and a
+  maintenance loop. Refresh the SHA column after any gitlink bump (`git ls-tree HEAD apps/`).
+- **STEP 3.1 batch-script validation: CLEAN** — start-all.bat's 10 referenced entrypoints all exist
+  (zero path drift against the current submodule layout); it already runs all 12 local services at
+  /belownormal.
+- **Deploy-chain throttle:** deploy-all.sh drops its own shell to BelowNormal before the gates —
+  Windows priority inheritance throttles next build + the live suite + smokes from one line.
+  Fail-open by construction. Keep this line when refactoring the orchestrator.
+- Cycle also swept the markdownlint reformat churn (CHANGELOG/DEPLOY/TODO) per the standing
+  convention. Live at v0.67.120; full suite green; isolation 6/6 HOLD.
