@@ -16,7 +16,7 @@ const MCP_TOOLS = [
 ];
 
 export default function MCPSettingsClient() {
-  const [loading, setLoading] = useState(true);
+  const [loading] = useState(true);
   const [endpointUrl, setEndpointUrl] = useState('');
   const [token, setToken] = useState('');
   const [showToken, setShowToken] = useState(false);

@@ -22,7 +22,7 @@ interface Listing {
 export default function PortalListingsClient() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('ACTIVE');
+  const [filter] = useState('ACTIVE');
 
   useEffect(() => {
     fetch(`/api/listings?workspaceId=${getClientWorkspaceSlug()}&status=${filter}`)

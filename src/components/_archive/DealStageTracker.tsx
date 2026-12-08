@@ -13,7 +13,7 @@ const STAGES = [
 ];
 
 export default function DealStageTracker({
-  leadId,
+  leadId: _leadId,
   initialStage = 'LEAD',
 }: {
   leadId: string;
@@ -44,7 +44,6 @@ export default function DealStageTracker({
         {STAGES.map((stage, idx) => {
           const isCompleted = idx < activeIdx;
           const isActive = idx === activeIdx;
-          const isFuture = idx > activeIdx;
 
           return (
             <div

@@ -44,7 +44,6 @@ function parseCsv(text: string): CsvRow[] {
   if (lines.length < 2) return [];
 
   // Detect header row and map columns
-  const headerLine = lines[0].toLowerCase();
   const headers = parseCsvLine(lines[0]);
 
   const colMap: Record<string, number> = {};
@@ -72,7 +71,7 @@ function parseCsv(text: string): CsvRow[] {
   if (Object.keys(colMap).length === 0) {
     // No recognizable headers — assume raw data lines
     // Try to parse simple format: name,address,city,state,zip
-    headers.forEach((h, i) => {
+    headers.forEach((_h, i) => {
       if (i === 0) colMap['name'] = i;
       if (i === 1) colMap['address'] = i;
       if (i === 2) colMap['city'] = i;

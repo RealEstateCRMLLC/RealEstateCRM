@@ -40,7 +40,7 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
   const [generatedTitle, setGeneratedTitle] = useState('AI Generated Landing Page');
   const [generatedSlug, setGeneratedSlug] = useState('ai-tour');
   const [blocks, setBlocks] = useState<GeneratedBlock[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
+  const [, setIsSaving] = useState(false);
 
   // Helper dropdown menu state
   const [showHelperMenu, setShowHelperMenu] = useState(false);
@@ -52,7 +52,6 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
   const [gaId, setGaId] = useState('');
   const [gmbVerification, setGmbVerification] = useState('');
   const [customHeaderScripts, setCustomHeaderScripts] = useState('');
-  const [customBodyScripts, setCustomBodyScripts] = useState('');
 
   const [showPublishedModal, setShowPublishedModal] = useState(false);
 

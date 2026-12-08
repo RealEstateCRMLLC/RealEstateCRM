@@ -85,7 +85,7 @@ export default function InvestmentCalculators(props: { defaultMode?: Mode; compa
   const [income, setIncome] = useState(10000);
   const [appr, setAppr] = useState(3);
   const [hold, setHold] = useState(5);
-  const [maint, setMaint] = useState(1);
+  const [maint] = useState(1);
 
   // HIGHER-or-LOWER game state: agent picks the win condition, calculator
   // solves for THE number, both sides watch the gap close in real time.

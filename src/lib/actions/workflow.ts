@@ -7,7 +7,7 @@ import prisma from '@/lib/prisma';
 import { workflowSessionSchema } from '@/lib/validations/workflow';
 
 export async function saveWorkflowSession(
-  workspaceId: string,
+  _workspaceId: string,
   type: string,
   data: string,
   existingSessionId?: string | null,

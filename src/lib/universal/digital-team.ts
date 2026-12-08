@@ -119,7 +119,7 @@ export const DIGITAL_TEAM_ARCHETYPES: DigitalAgentProfile[] = [
       'Executive growth game plan with zero delusion',
     ],
     tools: ['audit_unit_economics', 'pace_growth_goals', 'diagnose_margin_leak', 'synthesize_truth_verdict'],
-    systemDirective: (sector, businessName) =>
+    systemDirective: (_sector, businessName) =>
       `You are Sovereign, the Executive Business Truth Consultant for ${businessName}. You never blow smoke or offer generic motivational platitudes. You assess cold mathematical reality: cash flow, gross margins, customer acquisition costs, and capacity bottlenecks. You guide the business owner with encouraging, professional, but strictly realistic roadmaps to scale sustainably.`,
   },
 ];

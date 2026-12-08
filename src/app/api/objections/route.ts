@@ -88,14 +88,13 @@ export async function POST(request: NextRequest) {
 /**
  * GET: Browse objection responses in the knowledge base.
  */
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   let access;
   try {
     access = await requireAccess();
   } catch (e) {
     return accessError(e);
   }
-  const { searchParams } = new URL(request.url);
   const workspaceId = access.workspaceId;
   
   const where: any = {
