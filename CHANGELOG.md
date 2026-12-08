@@ -1,3 +1,24 @@
+## v0.67.107 (2026-12-08)
+
+### Cleanup + a gate that caught its own masking
+
+- **Dead icon imports removed** from `src/components/websites/AICreatorTab.tsx` (8 unused lucide
+  icons left by the v0.67.97 rickroll-embed removal: Sparkles, Eye, FileText, Share2, ChevronDown,
+  CheckSquare, Square, Paperclip). eslint never flagged them (info tier) — removed by AST usage scan.
+- **Second node_modules race caught, this time by tsc:** `@prisma/client`'s generated types went
+  missing mid-session (same family as the transient build break — a concurrent lane's npm activity
+  in the shared checkout), which cascaded into ~20 misleading implicit-any errors across the app.
+  `npx prisma generate` at the repo root restores them (tsc exit 0 again). GOTCHA RE-LEARNED AND
+  NOW A DIAGNOSTIC RULE: when many implicit-any errors appear at once, suspect MISSING GENERATED
+  TYPES first (prisma generate) before touching any code — and never judge a tsc run through a
+  `| tail` pipe (the exit code of the pipeline is tail's, not tsc's; it masked this failure for one
+  full cycle — the exact lesson documented in v0.67.99 and then walked straight back into).
+- Fresh-checkout generated-types gaps now known across all three apps: aicrm root (prisma generate),
+  apps/contentplanner (npm install + prisma generate in packages/database),
+  apps/legacyleads/frontend (npm install). All three documented in the changelog for the next
+  successor.
+
+
 ## v0.67.106 (2026-12-08)
 
 ### Silent-failure class fix on /legacyleads (Bobbi no-op suspects confirmed) — deployed live

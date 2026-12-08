@@ -3,24 +3,16 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-  Sparkles,
   Send,
   Play,
   MapPin,
-  Eye,
-  FileText,
-  Share2,
   Plus,
-  ChevronDown,
-  CheckSquare,
-  Square,
   RefreshCw,
   ArrowLeft,
   ArrowRight,
   Save,
   ImageIcon,
   Video,
-  Paperclip,
   Settings,
 } from 'lucide-react';
 import { createLandingPageAction, updateLandingPageBlocksAction } from '@/lib/actions/website';
