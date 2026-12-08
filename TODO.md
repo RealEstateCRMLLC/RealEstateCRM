@@ -28,8 +28,10 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       BENIGN BY CONSTRUCTION (one-directional: Next never slash-adds, so no loop can form; the
       mount loop needed the old nginx slash-add for its reverse direction). Extend the transparency
       regex to main-app paths only if a reverse redirect ever appears; keep blast radius small pre-pilot.
-- [ ] Dead icon imports in AICreatorTab.tsx (left by the v0.67.97 rickroll-embed removal; info-level,
-      invisible to the --max-warnings 0 gate) — trivial cleanup pass.
+- [x] Dead icon import in AICreatorTab.tsx cleaned (v0.67.110): comment-stripped AST scan found
+      exactly one dead lucide import (`Settings`) left by the v0.67.97 rickroll-embed removal — a
+      naive grep count was fooled by a "Publish & Tracking Settings" comment; the comment-aware scan
+      is the reliable check. tsc + lint clean after removal.
 
 ## P0 — Bobbi addendum REMAINING (her 2026-12-07 first-pass list)
 

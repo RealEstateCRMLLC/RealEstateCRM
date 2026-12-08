@@ -13,7 +13,6 @@ import {
   Save,
   ImageIcon,
   Video,
-  Settings,
 } from 'lucide-react';
 import { createLandingPageAction, updateLandingPageBlocksAction } from '@/lib/actions/website';
 import { useRouter } from 'next/navigation';

@@ -1,3 +1,19 @@
+## v0.67.111 (2026-12-08)
+
+### Hygiene: dead-import cleanup + submodule lock sanitation
+
+- **AICreatorTab dead import removed:** comment-aware AST scan (strips `//` and `/* */`, excludes
+  the import block) found exactly one dead lucide import (`Settings`) left by the v0.67.97
+  rickroll-embed removal. A naive grep count reported it "used" — fooled by a `// Publish & Tracking
+  Settings` comment; the comment-stripped scan is the reliable check (lesson: count refs outside
+  comments + import statements). tsc + lint clean after removal.
+- **legacyleads submodule lock sanitation:** dropped a phantom `@next/swc-win32-x64-msvc` direct
+  dependency from `frontend/package-lock.json`. Platform SWC binaries are auto-installed by Next as
+  optionalDependencies and must never be a hard dependency (breaks Linux/cross-platform ci); the
+  lock now matches package.json. Submodule bumped to 4bc2b8c.
+- Gates: dead-import scan 0 dead, tsc exit 0, eslint clean on the touched file.
+
+
 ## v0.67.109 (2026-12-08)
 
 ### SEO metadata: self-referential canonicals on every sitemap-exposed surface
