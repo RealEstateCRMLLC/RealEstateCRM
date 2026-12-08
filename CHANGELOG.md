@@ -1,3 +1,22 @@
+## v0.67.137 (2026-12-08)
+
+### Legacy redirect stubs → HTTP-level redirects (routing refactor) — honest note on the React #310 bug
+
+- **Legacy redirect stubs → HTTP-level `next.config.js` `redirects()`.** The 15 deprecated `/dashboard/*`
+  stubs (`settings/*`, `chat`, `reporting/analytics`, `marketing/text-codes`, `websites/builder`,
+  `workflows/*`) now 307 at the HTTP layer instead of via a server `redirect()` in each `page.tsx`.
+  Query strings pass through, so the workflows CRM prefill (`leadId/dealId/sessionId/recordId/listingId`)
+  survives (verified live: `/dashboard/workflows/listing-entry?leadId=WB123` → `?leadId=WB123&tab=listing-entry`).
+  The stub `page.tsx` files remain only as inert fallbacks (the config redirect fires first).
+- **Honest note on the React #310 bug:** this conversion is cleaner routing, NOT the crash fix.
+  Deterministic A/B (`scripts/cdp-probe-tab.mjs`) shows reaching a target page **via any redirect**
+  (React `redirect()` OR HTTP 307) still throws #310 3/3, while the same page direct (`?tab=`) is clean 3/3.
+  The crash is a **redirected-navigation hydration race on the target page** (a framework-level
+  `useSearchParams`/Suspense class affecting settings tabs, /dashboard/inbox, /dashboard/reporting alike),
+  not the stub's redirect mechanism. Ruled out: WorkflowStudio + SettingsTabs hook discipline,
+  `/dashboard/layout`, the URL. Next step to actually fix it: non-minified dev-repro to pin the hook, or
+  wrap the `useSearchParams()`-consuming dashboard shells in `<Suspense>` and re-probe.
+
 ## v0.67.136 (2026-12-08)
 
 ### React #310 root-cause fix on the settings tabs — and an honest retraction of the v0.67.135 mitigation
