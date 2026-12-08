@@ -1414,3 +1414,21 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 ### Lane-coordination rule (hard-won)
 The lanes share one checkout. Before every push: fetch + ff-merge + tree-health. If a gate fails in
 a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before debugging the fix again.
+
+## [2026-12-08] v0.67.117–118 — type-debt retired (verified), branch reconciliation, audit workaround (pi lane)
+
+- **Type-check debt is RETIRED** (measured, not remembered): `npx tsc --noEmit` exits clean (exit 0)
+  and `next.config` runs `typescript.ignoreBuildErrors: false`. The old "42 errors / 8 files" TODO
+  item was stale — rewritten against measurement. NOTE for future sessions: do not trust remembered
+  debt lists; re-measure before acting (this is the stale-snapshot lesson again).
+- **Branch reconciliation:** `FOOM-AI-CRM` = 0 ahead / 112 behind main, zero unique files — fully
+  redundant, nothing to merge (recorded per executive protocol STEP 2).
+- **CDP audit workaround (durable):** when no user Edge is on :9222, spawn an ISOLATED headless
+  instance: `msedge --headless=new --remote-debugging-port=9222 --user-data-dir=$TMPDIR/edge-audit-profile
+  --no-first-run --disable-extensions about:blank` — own profile dir, user's browser untouched, kill
+  exactly that PID afterward. `cdp-console-audit.mjs` is attach-only (no launcher). This cycle:
+  **18/18 prod pages clean** at v0.67.118.
+- **Shared-checkout stash discipline:** `git stash pop` correctly REFUSED over the parallel lane's
+  uncommitted churn (submodule pointers + dev.db). Recovery: `git checkout stash@{0} -- <my files>`
+  restores exactly my work without touching in-flight lane state; then drop the stash. Never force-pop
+  over another lane's dirty files.
