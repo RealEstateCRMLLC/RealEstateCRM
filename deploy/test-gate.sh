@@ -24,6 +24,16 @@ cd "$(dirname "$0")/.."
 PORT="${TEST_GATE_PORT:-3105}"
 BASE_URL="http://localhost:${PORT}"
 
+# v0.67.113: deterministic test-gate admin creds. The universal dev admin is
+# enabled ONLY when AUTH_UNIVERSAL_ADMIN_PASSWORD is set in the SERVER env
+# (src/lib/auth.ts); the live tests log in as that admin. The gate server also
+# loads .env via Next (already-set shell vars win, .env fills gaps) while the
+# test process never loads .env — so when .env carries a rotated value and the
+# shell has none, the server expects the .env secret and the test sends the
+# 'admin123' fallback: every money-paths live test 401'd (2026-12-08).
+# Pin BOTH processes to one throwaway test-only value right here.
+export AUTH_UNIVERSAL_ADMIN_PASSWORD="test-gate-admin"
+
 step() { echo -e "\033[1;36m== $1\033[0m"; }
 ok()   { echo -e "\033[1;32m✓ $1\033[0m"; }
 fail() { echo -e "\033[1;31m✗ $1\033[0m" >&2; exit 1; }

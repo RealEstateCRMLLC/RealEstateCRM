@@ -66,8 +66,10 @@ evidence. Two rules:
    (production mode = no lazy compilation = deterministic; dev mode is not).
 2. **Deploy chain**: `deploy/test-gate.sh` (runs automatically inside `deploy-all.sh` after the build gate,
    fail-closed) spins up a throwaway production-mode server on `TEST_GATE_PORT` (default 3105), waits for
-   readiness, runs the FULL suite against it, and tears it down. A green deploy therefore proves 288 tests,
-   not just compilation.
+   readiness, runs the FULL suite against it, and tears it down. It exports `AUTH_UNIVERSAL_ADMIN_PASSWORD`
+   to a test-only value FIRST (v0.67.114) so the server and the suite authenticate as the universal admin
+   deterministically, regardless of whatever `.env` carries locally. A green deploy therefore proves the
+   full suite (299 tests as of v0.67.114), not just compilation.
 
 ## Post-deploy verification (never skip)
 

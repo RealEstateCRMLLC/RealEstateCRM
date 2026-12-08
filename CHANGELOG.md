@@ -1,3 +1,18 @@
+## v0.67.114 (2026-12-08)
+
+### Test-gate creds pinned (complements v0.67.113's honest skip)
+
+- **The other half of the 401:** the gate server loads `.env` via Next (already-set shell vars win,
+  `.env` fills gaps) while the test process never loads `.env` — so with a rotated `.env` value and
+  no shell var, the server expected the `.env` secret and the test sent the dead `admin123` fallback.
+  `deploy/test-gate.sh` now exports `AUTH_UNIVERSAL_ADMIN_PASSWORD=test-gate-admin` BEFORE booting
+  the throwaway :3105 server and the suite — one test-only value for BOTH processes, deterministic
+  on every machine regardless of local `.env`. The money-path tests therefore RUN in the gate
+  (v0.67.113's skip guard sees the pinned value and passes through), while a bare `npm test`
+  without the cred still skips honestly.
+- DEPLOY.md's gate section corrected (referenced a nonexistent `deploy/run-live-suite.sh`; the live
+  suite runs inside `deploy/test-gate.sh`) and now documents the creds pin.
+
 ## v0.67.113 (2026-12-08)
 
 ### Deploy test-gate made honest about the owner-credential blocker
