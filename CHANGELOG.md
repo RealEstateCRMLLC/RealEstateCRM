@@ -19,7 +19,7 @@ and uncovered a latent bug in the process:
   `.env`, then `pm2 restart`. Recorded P1 in TODO.md.
 
 Verified: tsc 0, eslint 0, suite 300/0.
-=======
+
 ## v0.67.129 (2026-12-08)
 
 ### P2 dead-declaration burn-down pass 2: 50 → 31 (semantic orphans classified; phantom lens blocker settled)
