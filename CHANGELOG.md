@@ -11,7 +11,7 @@
   `updateMany`; `newLastID` was a dead leftover from an earlier per-listing cursor design. Deleted,
   no behavior change.
 - **One self-inflicted breakage caught and repaired in-cycle:** the first blanket `request →
-  _request` regex also renamed USED params in 4 files (esign had 7 live references — it declares
+_request` regex also renamed USED params in 4 files (esign had 7 live references — it declares
   `request` in multiple helpers). Repaired by reverting the blanket rename and re-applying it only
   at the exact flagged lines. Lesson recorded: line-targeted renames only, never file-global.
 - `esign` `hashDocument(payload: object)` → `Record<string, unknown>` (ast-grep no-bare-object).
@@ -19,6 +19,7 @@
   `handlePostGeneralNote`, AIChat voice-mode state, AICreatorTab `customBodyScripts`, canva's
   `CANVA_BRAND_ID`/`outputFormat`, myplusleads' `collectPhoneValues`/`serializeAdditionalPhones`)
   need wiring-kit analysis à la LeadTableClient before removal — next pass.
+
 ## v0.67.127 (2026-12-08)
 
 ### Simulation/mock disclosure class — SMS timeline now marks non-delivered sends
