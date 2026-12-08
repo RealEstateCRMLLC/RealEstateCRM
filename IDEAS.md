@@ -43,3 +43,44 @@
 4. **The memory fleet as a sellable "crew."** HyperNexus L2 memory + cross-harness sessions already give
    the lanes shared long-term memory. Package the pattern: small brokerages get a "team of agents" that
    remember every client interaction across channels — the actual product behind the voice/CRM ideas above.
+
+## [2026-12-08] Third tranche (from the E2E/#310 campaign + multi-lane ship work)
+
+1. **"Provably-correct deploy" as the wedge.** The whole chain — MD5-verified tarball → swap-safe
+   zero-downtime swap → automated post-deploy E2E proof ("76/76 authed pages clean, 0 exceptions") — is a
+   *shippable trust artifact*. Every release carries its own E2E certificate. Brokerages hand over their
+   client list; show them the chain of custody. Beats any competitor's "99.9% uptime" sticker.
+2. **Differential-fix verification, generalized.** The A/B probe that pinned React #310 (crash-on-redirect
+   vs clean-direct) is a *pattern*: every bug fix ships with a before/after differential probe that proves
+   the defect existed and is gone. Regression-proof QA as a build step. Productize as a PR bot.
+3. **The false-success detector as a service.** This whole campaign was a hunt for fake-success UI (buttons
+   that lie about sending, phantom bulk actions, undisclosed simulation). Turn the doctrine into a scanner:
+   point it at any SaaS dashboard, it flags every surface that claims work it didn't do. "We find the lies
+   in your dashboard" — sell to compliance-heavy buyers.
+4. **Multi-lane autonomous ship safety.** The merge-guardrails + pre-bump version-lock + co-operative-lane
+   discipline that let two AI agents ship to one repo without trampling each other is itself the hard
+   problem in agentic engineering. Document + package the *process* (not just the code) as a playbook.
+5. **Cold-lead resurrection with reasons.** "Nothing Goes Cold" nags; this *reasons* — read the lead's
+   timeline, infer why it stalled (price, timing, financing, went with a competitor), and draft the
+   specific re-engagement play. The event-sourced timeline (architecture idea #3) is the substrate.
+6. **Field-agent capture (voice + camera).** At a showing, the agent narrates; the phone captures photos +
+   notes + follow-ups hands-free. media-workflow + leadcaller are the seeds. Agents work from cars and
+   doorsteps — the keyboard is the enemy.
+7. **Anti-lock-in data-portability play.** "Your book of business leaves with you, one click" — a public,
+   enforceable export promise. Brokerages have been burned by CRM lock-in; make the exit easy and they'll
+   choose you. Counterintuitive retention.
+8. **License + CE compliance tracker.** Track agent licenses, continuing-education requirements, and
+   expirations per sector (the 17 packs already carry the domain rules). Anxiety-removal for broker-owners
+   who personally vouch for every agent's paperwork.
+9. **Hyperlocal farm-area market reports.** The `market-oracle` lib auto-generates neighborhood market
+   briefs (DOM trends, comps, inventory) agents can send to their farm — a lead-gen engine disguised as
+   market intelligence. MLS feed is the input.
+10. **Book-of-business graph visualizer.** Render leads → deals → referrals → trusts as a living network
+    graph; surface the referral clusters and the at-risk nodes. Makes the flywheel (product idea #3)
+    *visible* to the agent, not just true in the database.
+11. **Architecture: E2E harness shift-left.** Run the CDP audit against every PR *preview*, not just prod.
+    The React #310 class (15 pages silently broken in prod) would've been caught pre-merge. Preview-deploy
+    + audit = the gate.
+12. **Architecture: SQLite → Litestream → Postgres.** Cheap HA now (stream SQLite to object storage, cheap
+    point-in-time recovery) before the full Postgres/multi-region lift — buys reliability without the
+    migration risk while the pilot lands.
