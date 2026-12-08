@@ -2,6 +2,31 @@
 
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
+## Shipped — v0.67.121-123 (2026-12-08): code-quality sweep + deploy-gate self-heal
+
+- [x] **v0.67.123 deploy-gate self-recovery**: the recurring `:3105` stale-gate-server squatter now
+  heals itself — `deploy/test-gate.sh` reclaims the port when (and only when) the squatter verifiably
+  matches its own `next start -p <PORT>`, else still fails closed. Verified live (planted squatter
+  killed → suite 309/309). Previously required a manual PID hunt every time (hit again 2026-12-08).
+- [x] **v0.67.122 collision resolution**: 6th parallel-lane version collision (both lanes shipped
+  0.67.121) — merged both lineages, preserved both changelog entries, re-pinned to 0.67.122.
+- [x] **Code-quality sweep (v0.67.121)**: LeadDetail 5 dead decls + `no-open-redirect`→`router.push`
+  (internal-only by construction), 6 dead imports (incl. string-masked `Save` icons), CampaignEditor
+  catch SAFETY docs. tsc 0, eslint 0, MCP payload probe 9/9.
+
+## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
+
+- [ ] **P2 — partners permission switches don't enforce (honest-UI)**: `src/app/dashboard/partners/
+  page.tsx:278` — the toggle switches render but "gate anything" is a TODO; the enforcing flow is not
+  built. Per the honest-UI doctrine (v0.67.90: controls must work or disclose inability), either wire
+  the enforcement or make the switches disclose they're preview-only. Currently a silent no-op control.
+- [ ] **P2 — dead-declaration tail**: `tsc --noUnusedLocals --noUnusedParameters` reports ~80 unused
+  locals/imports remaining across `src/` (imports cleaned in the touched components; the broader tail
+  is untouched). Safe tree-shaken cleanup; do it incrementally behind the tsc-intersection method
+  (regex alone misses string-masked names).
+- [ ] **P1 — product decision pending**: `src/app/api/idx/search/route.ts:20` — MLS-wide vs per-agent
+  search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
+
 ## Shipped — v0.67.99-102 (2026-12-07/08): Bobbi addendum triage + redirect-loop P0
 
 - [x] **P0 redirect-loop class killed on all 7 mounts (v0.67.101)**: browser-cached bare 308s (no
