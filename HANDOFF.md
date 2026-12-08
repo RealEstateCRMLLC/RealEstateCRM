@@ -1622,3 +1622,41 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   `/sign/*` UNENUMERABLE by design. Timing avg 3.5s/page.
 - Lane merged (v0.67.133 Magnific AI disclosure). Working tree picked up pure-prettier rewraps
   (verified semantic-zero diff). Suite 302/300, isolation 6/6. Live at v0.67.134.
+
+## [2026-12-08] v0.67.138 — React #310 SOLVED (both triggers) + torn-transfer incident + pipeline fix (pi lane)
+
+- **The #310 saga is CLOSED with cross-lane evidence.** Two distinct triggers (the parallel lane's
+  `cdp-probe-tab.mjs` A/B split what single-lane runs couldn't):
+  - **Trigger B (dominant): 15 legacy server `redirect()` stubs** (settings/*, chat,
+    marketing/text-codes, reporting/analytics, websites/builder, workflows/*) — server redirects
+    render through the App Router transition path and re-fire the dispatcher race (3/3 crashes on
+    settings/team + chat). **Fixed at the HTTP layer** (`next.config.ts` `redirects()`): fires
+    before any React render. Verified by curl: 307s live, and wizard redirects preserve
+    leadId/dealId/etc. (`?leadId=QA-PROBE-123` survived into the redirect — `workflowTabHref`
+    semantics intact). Stub pages remain on disk as unreachable fallbacks.
+  - **Trigger A: tab-click race** — `history.replaceState` (no server re-render on tab flip)
+    closes it. **Restored** after my own v0.67.137 retraction (which was based on a contaminated
+    2/10 measurement: the audit URL was itself a stub — trigger B firing — while both lanes hit
+    prod concurrently). Final single-lane verification: **5/5 clean** modals+tabs exercise vs
+    ~33-50% historical throw rate.
+  - DEAD ends recorded in code comments + TODO: startTransition (neutral), router.replace
+    (reopens A), replaceState-retracted-on-bad-data (the misadventure trail is in
+    v0.67.135→138 CHANGELOG entries).
+- **Torn-transfer deploy incident (class reappeared):** first v0.67.138 deploy died mid-ship with
+  `gzip: invalid compressed data / tar: Unexpected EOF` (the historical node_modules-drop
+  signature). Prod was briefly half-swapped (homepage 200, /VERSION.md erroring). The idempotent
+  `deploy-all.sh` re-run **fully healed** it — 43/43 tenant-zero, 6/6 isolation, all smokes green.
+  Note: /VERSION.md 404s by design (falls into the [domain] catch-all — VERSION.md is repo-root,
+  not public/); the "Internal Server Error" seen during the incident was the torn state, not the
+  steady state.
+- **Pipeline defect fixed (it bit me THIS cycle):** `git push | grep | tail` swallowed push
+  failures and the deploy ran after a REJECTED push (prod ahead of origin). Deploy chaining now
+  verifies push success explicitly (HEAD == origin/main) before deploying.
+- **Branch sweep (executive protocol):** `backup/foom-universal-20261208` held 2 unique commits
+  (FOOM WIP: background-check integration + optical theme components + cyberbackgroundchecks libs
+  + foreclosure ISO-datetime fix + 8.8k lines .hypercode memory). Feature freeze honored: NOT
+  shipped to main; instead **reverse-merged** main into it (worktree-isolated, conflicts resolved
+  keeping the BackgroundCheckEnrichment card + unioned .gitignore, tree-health 69/71) and pushed —
+  WIP is now warm and conflict-free for the freeze lift. `FOOM-AI-CRM` = 0-ahead redundant; the
+  bare `origin`-named ref = known refspec artifact (= main).
+- Live at v0.67.138. Suite 302/300. Everything green.
