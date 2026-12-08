@@ -1,3 +1,10 @@
+## v0.67.101 (2026-12-07) — lint warnings ratchet ENFORCED + advisory class retired
+
+- **Lint gate final hardening:** `npx eslint . --max-warnings 0` now enforced in BOTH lint entry points (`deploy/deploy-all.sh` gate + `package.json` lint script) — the "next advisory ratchet" named in the v0.67.84 gate comment is now live. Baseline was already 0 errors / 0 warnings across 485 linted files, so this hardens at zero cost and blocks any future warning drift. Local and deploy lint now agree byte-for-byte.
+- **Advisory class retired in `UniversalProvisioner.tsx`:** dropped the type-only `React` default import (pi-lens: unused) and replaced deprecated `React.FormEvent` (types JSDoc: "probably meant SubmitEvent/ChangeEvent/...") with `SubmitEvent` on both form submit handlers — the correct React 19 types form. tsc 0, eslint 0, universal tests 11/11.
+- **Stale claim corrected:** prior cycle report called lint "the last soft gate" — false since v0.67.84 (lint has been a hard `&&` gate since then). Verified this cycle: `npx eslint .` lints 485 real files (the v0.67.84 fix of the `node_modules.bak*` crawl + plugin rebuild was genuine). The only softness was warnings-pass, now closed.
+- Suite green: 295 tests / 293 pass / 0 fail / 2 skipped (live-server skips run in the deploy gate).
+
 ## v0.67.100 (2026-12-07) — PARALLEL-LANE VERSION COLLISION RESOLVED (2nd)
 
 Both lanes independently bumped to v0.67.99 this cycle (this lane: legacyleads submodule-pin restore + prettier wrap + audit results; parallel lane: /universal add-on count relationship + changelog date repair). Merged both without loss; the merged tip is versioned **0.67.100** per the v0.67.98 collision precedent. No functional overlap between the two sides.

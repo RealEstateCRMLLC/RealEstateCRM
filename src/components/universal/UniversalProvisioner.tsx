@@ -16,7 +16,7 @@
  *      and saves updates directly via `PUT /api/universal/tenant`.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { type SubmitEvent, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { SECTOR_PACKS, getSectorPack } from '@/lib/universal/sectors';
 import {
@@ -174,7 +174,7 @@ export default function UniversalProvisioner({
     );
   }
 
-  async function saveToWorkspace(e: React.FormEvent) {
+  async function saveToWorkspace(e: SubmitEvent) {
     e.preventDefault();
     if (!canManage) {
       toast.error('Owner, Broker, or Admin role required to update workspace provisioning.');
@@ -214,7 +214,7 @@ export default function UniversalProvisioner({
     }
   }
 
-  async function submitPilotRequest(e: React.FormEvent) {
+  async function submitPilotRequest(e: SubmitEvent) {
     e.preventDefault();
     if (!contactName.trim() || !contactEmail.trim()) return;
     setLeadStatus('sending');
