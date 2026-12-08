@@ -41,8 +41,8 @@ export default function LeadAlertListener() {
 
       const now = ctx.currentTime;
       // High-end clear double-ping chime (E5 -> A5)
-      playNote(659.25, now, 0.35);       // E5
-      playNote(880.00, now + 0.12, 0.6);  // A5
+      playNote(659.25, now, 0.35); // E5
+      playNote(880.0, now + 0.12, 0.6); // A5
     } catch (e) {
       console.warn('Audio chime failed:', e);
     }
@@ -72,7 +72,7 @@ export default function LeadAlertListener() {
     const nextState = !alertsKilled;
     localStorage.setItem('lead-alerts-killed', String(nextState));
     setAlertsKilled(nextState);
-    
+
     if (nextState) {
       toast.dismiss();
       toast.error('Lead Notification Alerts completely disabled (Kill Switch Active).', {
@@ -103,7 +103,10 @@ export default function LeadAlertListener() {
       }
 
       try {
-        const res = await fetch(`/api/leads/latest-unread?since=${encodeURIComponent(lastCheckedRef.current)}`, { signal: controller.signal });
+        const res = await fetch(
+          `/api/leads/latest-unread?since=${encodeURIComponent(lastCheckedRef.current)}`,
+          { signal: controller.signal },
+        );
         if (!res.ok) return;
 
         const data = await res.json();
@@ -114,8 +117,10 @@ export default function LeadAlertListener() {
           if (wasMuted) {
             const muteTimeStr = localStorage.getItem('lead-alerts-muted-time');
             const muteTime = muteTimeStr ? new Date(muteTimeStr).getTime() : 0;
-            const hasNewerLeads = newLeads.some((lead: any) => new Date(lead.createdAt).getTime() > muteTime);
-            
+            const hasNewerLeads = newLeads.some(
+              (lead: any) => new Date(lead.createdAt).getTime() > muteTime,
+            );
+
             if (hasNewerLeads) {
               localStorage.removeItem('lead-alerts-muted');
               localStorage.removeItem('lead-alerts-muted-time');
@@ -173,7 +178,8 @@ export default function LeadAlertListener() {
                       >
                         View Detail
                       </a>
-                      <button type="button"
+                      <button
+                        type="button"
                         onClick={() => dismissLeadAlert(lead.id, t.id)}
                         className="flex-1 border border-transparent rounded-none rounded-br-2xl px-4 py-2 flex items-center justify-center text-xs font-black text-rose-500 hover:text-rose-600 focus:outline-hidden hover:bg-muted/30 select-none uppercase tracking-wider cursor-pointer text-center"
                         title="Clear Alert & Mark Read"
@@ -182,17 +188,20 @@ export default function LeadAlertListener() {
                       </button>
                     </div>
                   </div>
-                  
-                  <button type="button"
+
+                  <button
+                    type="button"
                     onClick={handleMuteUntilNewBatch}
                     className="w-full py-3 bg-gradient-to-r from-rose-500/10 via-indigo-500/5 to-rose-500/10 hover:from-rose-500/20 hover:to-indigo-500/15 border-t border-border/80 text-[10px] font-black text-rose-500 dark:text-rose-400 hover:text-indigo-600 dark:hover:text-indigo-400 uppercase tracking-widest text-center cursor-pointer transition-all duration-300 flex items-center justify-center gap-1.5 group hover:shadow-[inset_0_1px_12px_rgba(244,63,94,0.15)]"
                   >
-                    <span className="text-xs transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12">🔇</span>
+                    <span className="text-xs transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12">
+                      🔇
+                    </span>
                     <span>Mute Alerts Until Next Batch</span>
                   </button>
                 </div>
               ),
-              { duration: 15000 }
+              { duration: 15000 },
             );
           });
         }
@@ -208,7 +217,7 @@ export default function LeadAlertListener() {
 
     // Poll every 10 minutes (6x per hour)
     const interval = setInterval(pollForNewLeads, 10 * 60 * 1000);
-    
+
     // Perform initial check after a small delay to catch new leads on page load
     const initialTimeout = setTimeout(pollForNewLeads, 2000);
 
@@ -223,20 +232,31 @@ export default function LeadAlertListener() {
   return (
     <div className="fixed bottom-4 right-4 z-[9999] flex items-center gap-2 bg-background/80 backdrop-blur-md border border-border/60 p-2.5 rounded-2xl shadow-xl select-none transition-all hover:border-border">
       <div className="flex items-center gap-1.5 px-1.5">
-        <div className={`w-2 h-2 rounded-full ${alertsKilled ? 'bg-rose-500 animate-pulse' : alertsMutedUntilBatch ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'}`} />
+        <div
+          className={`w-2 h-2 rounded-full ${alertsKilled ? 'bg-rose-500 animate-pulse' : alertsMutedUntilBatch ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'}`}
+        />
         <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-          {alertsKilled ? 'Alerts Killed' : alertsMutedUntilBatch ? 'Alerts Muted' : 'Alerts Active'}
+          {alertsKilled
+            ? 'Alerts Killed'
+            : alertsMutedUntilBatch
+              ? 'Alerts Muted'
+              : 'Alerts Active'}
         </span>
       </div>
-      
-      <button type="button"
+
+      <button
+        type="button"
         onClick={toggleKillSwitch}
         className={`p-1.5 rounded-lg transition-all flex items-center justify-center cursor-pointer ${
-          alertsKilled 
-            ? 'bg-rose-500/10 text-rose-500 hover:bg-rose-500/25' 
+          alertsKilled
+            ? 'bg-rose-500/10 text-rose-500 hover:bg-rose-500/25'
             : 'bg-muted/80 text-muted-foreground hover:text-foreground hover:bg-muted'
         }`}
-        title={alertsKilled ? "Enable Notification Popups" : "Disable Notifications Completely (Kill Switch)"}
+        title={
+          alertsKilled
+            ? 'Enable Notification Popups'
+            : 'Disable Notifications Completely (Kill Switch)'
+        }
       >
         {alertsKilled ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
       </button>

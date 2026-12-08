@@ -1,10 +1,27 @@
+## v0.67.140 (2026-12-08)
+
+### Verification record: console sweep 69/69 clean — the full audit surface is now green end to end
+
+- **Full-surface console re-sweep against the accumulated releases** (v0.67.135-139: both #310
+  trigger fixes + the lead-poller abort fix): **69/69 pages clean** — zero console errors,
+  exceptions, or failed fetches across public + authed surfaces. Combined with yesterday's
+  interact sweep (66/66 effective: branding + chat clean after their fixes), the entire
+  audit surface is green for the first time: console 69/69, interact 66/66, tenant-zero 43/43,
+  isolation 6/6.
+- Dynamic-route instance coverage unchanged and honest: `/site/*` 3/4 + root 1/6 (empty-workspace
+  DB rows), deals/leads detail GAPs are legitimate sitemap silence, `/sign/*` UNENUMERABLE by
+  design. Timing healthy (avg ~3.5s/page).
+- **Docs/results-only release — no runtime code changed since v0.67.139, so no redeploy**: prod
+  already runs the exact bytes this sweep validated. Recorded instead of burning a deploy cycle
+  (and the results JSON artifact is updated in-tree for trend comparison).
+
 ## v0.67.139 (2026-12-08)
 
 ### Interact-audit finding: lead-poller noise on /dashboard/chat — navigation-cancelled fetches now abort cleanly
 
 - **The 66-page interact sweep post-#310-fix is branding-clean** (both triggers closed, as
   promised) — the sole dirty page was `/dashboard/chat` with `Error polling for new leads:
-  TypeError: Failed to fetch`. Root-caused, not papered over: the endpoint is HEALTHY (401
+TypeError: Failed to fetch`. Root-caused, not papered over: the endpoint is HEALTHY (401
   unauthenticated, by design) and the poller uses a relative URL — the failure is the page
   unmounting while the 2s initial poll is in flight (auditor or real user navigating away).
   Nothing aborted the fetch, so the browser killed it raw and the catch logged it as an error.
