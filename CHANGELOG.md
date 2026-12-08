@@ -17,6 +17,11 @@
   inline expression now has a named source of truth).
 - Blog surfaces gain real titles/descriptions too (per-post `title — tenant`, content-derived
   description; per-tenant index and root titles) instead of the root layout's generic tags.
+- **og:image (amendment):** the surfaces declared `twitter.card: summary_large_image` but shipped
+  ZERO og:image — an invalid combo (platforms fall back to whatever they scrape). All four builders
+  now set a default branded social image (`src/lib/site-url.ts` DEFAULT_OG_IMAGE = /brand/excel-legacy-header.jpg);
+  blog posts prefer their own `imageUrl` when set. Fixed the metadata select to include imageUrl
+  (caught by tsc).
 - New source-assertion pin `tests/seo-metadata.test.mts` (prettier-resilient squash matching):
   all four surfaces must set canonical + openGraph from SITE_URL; the helper's env override and
   fallback are locked.

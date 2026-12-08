@@ -12,3 +12,12 @@
  * origin ever changes, change it HERE (or set NEXT_PUBLIC_APP_URL in the deploy env).
  */
 export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://excellegacyrealtygroup.site';
+
+/**
+ * Default social-preview image (v0.67.109). The public surfaces declare
+ * `twitter.card: summary_large_image` but shipped ZERO og:image (an invalid
+ * combination — platforms fall back to whatever they scrape). The branded
+ * header is the closest available asset to the 2:1 social ratio; per-page
+ * images can override it later (blog post imageUrl already exists in schema).
+ */
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/brand/excel-legacy-header.jpg`;

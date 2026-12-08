@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
-import { SITE_URL } from '@/lib/site-url';
+import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import { AgentSiteChatWidget } from '@/components/websites/AgentSiteChatWidget';
 import { LeadCaptureModal } from '@/components/websites/LeadCaptureModal';
 import { PhotoGalleryWithIntent } from '@/components/websites/PhotoGalleryWithIntent';
@@ -28,7 +28,7 @@ export async function generateMetadata({
   return {
     title: tenantSite.title,
     alternates: { canonical: url },
-    openGraph: { title: tenantSite.title, type: 'website', url },
+    openGraph: { title: tenantSite.title, type: 'website', url, images: [DEFAULT_OG_IMAGE] },
   };
 }
 

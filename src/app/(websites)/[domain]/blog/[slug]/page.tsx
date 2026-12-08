@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
-import { SITE_URL } from '@/lib/site-url';
+import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -23,7 +23,7 @@ export async function generateMetadata({
   if (!tenantSite) return {};
   const post = await prisma.blogPost.findFirst({
     where: { slug, workspaceId: tenantSite.workspaceId, isPublished: true },
-    select: { title: true, content: true },
+    select: { title: true, content: true, imageUrl: true },
   });
   if (!post) return {};
   const url = `${SITE_URL}/${domain}/blog/${slug}`;
@@ -38,6 +38,9 @@ export async function generateMetadata({
       description,
       type: 'article',
       url,
+      // Prefer the post's own image when it has one (schema: imageUrl); the
+      // branded default keeps summary_large_image cards valid otherwise.
+      images: [post.imageUrl || DEFAULT_OG_IMAGE],
     },
   };
 }
