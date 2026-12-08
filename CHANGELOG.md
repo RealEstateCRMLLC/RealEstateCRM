@@ -1,3 +1,23 @@
+## v0.67.124 (2026-12-08)
+
+### Executive protocol catch: aicrm work line absorbed + three structural maps consolidated to one
+
+- **Branch sweep completed properly (my v0.67.119 sweep was incomplete — it missed 4 of 8
+  submodules):** `apps/aicrm` carried a work line 12 commits ahead of its main — real 2026-12-04
+  work (demo-screenshots CDP capture rebuild, seed-demo purge, deploy reality docs, T-60 prewarm,
+  and a genuine bugfix: `fix(middleware): login redirect carried the /aicrm basePath` — logged-out
+  pages 404'd). Fast-forwarded into aicrm main; the remote had already absorbed the same line plus
+  21 newer commits (tenant-auth work from the parallel lane) — merged cleanly to `ff4ee42e`,
+  nothing lost, gitlink bumped with the rev-parse verification rule. The other 6 submodules: zero
+  unmerged work.
+- **Branch hygiene warning recorded:** `apps/aicrm` has LOCAL branches literally named `legacy` and
+  `origin` (botched refspec mirror artifact) plus `*/jules-*` copies — the pair pointed at the same
+  absorbed work line. Left in place (nondestructive); delete on owner confirmation.
+- **Three structural maps → one:** root `SUBMODULE_MAP.md` and `docs/SUBMODULE_MAP.md` were
+  2026-11-12 (v0.63.7) snapshots with long-stale SHAs (actively dangerous — a reader could trust a
+  wrong pin). Both are now redirect stubs; `docs/SUBMODULES.md` is the single canonical map
+  (SHA column refreshed, provenance preserved, aicrm pin updated to `ff4ee42e`).
+
 ## v0.67.122 (2026-12-08)
 
 ### Collision resolution — dual v0.67.121 reconciled
@@ -42,7 +62,7 @@ established precedent (preserve both, tag, bump).
   VISION.md claims. No truth-fix needed this pass.
 - **Instruction-chain repair (Section 4's master-file ask):** AGENTS.md linked a bare-root
   `UNIVERSAL_INSTRUCTIONS.md` that does not exist — the real master is `docs/agents/
-  UNIVERSAL_INSTRUCTIONS.md` (the same file CLAUDE.md/GEMINI.md/GPT.md reference). Link fixed;
+UNIVERSAL_INSTRUCTIONS.md` (the same file CLAUDE.md/GEMINI.md/GPT.md reference). Link fixed;
   the override chain (AGENTS → master → model-specific files) is now fully resolvable.
 - IDEAS.md reviewed and left alone — dense and healthy ("go nuts" mandate already satisfied);
   bloat would dilute it.

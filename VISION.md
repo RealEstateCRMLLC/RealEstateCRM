@@ -1,10 +1,10 @@
 # VISION.md — RealEstateCRM (Excel Legacy Realty Group)
 
-*The single source of why this product exists. Read this before building anything.*
+_The single source of why this product exists. Read this before building anything._
 
 ## The promise in one line
 
-**Nothing goes cold.** Every lead, every follow-up, every contract on one screen — and the system nags *you* before things fall through.
+**Nothing goes cold.** Every lead, every follow-up, every contract on one screen — and the system nags _you_ before things fall through.
 
 That is the entire product to the buyer. Everything else (17 sector packs, 16 languages, trust funnels, AI) is capability behind that promise, not the pitch. Demos follow `docs/DEMO_KIT.md`: one hook, one path, no tours.
 
