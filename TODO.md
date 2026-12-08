@@ -195,14 +195,12 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 - [ ] Per-tenant / per-viewer timezone display is an owner decision; until then DISPLAY_TZ is pinned
       (America/Detroit) so every viewer sees identical, broker-office-local time and hydration always matches.
 
-## Type-check debt (found v0.67.75, pre-existing)
+## Type-check debt (found v0.67.75 — RETIRED, verified 2026-12-08)
 
-- [ ] next.config sets `typescript.ignoreBuildErrors: true`, so `next build` never fails on type errors —
-      `npx tsc --noEmit` is the only real gate and it reports **42 errors across 8 files** (CORRECTED
-      v0.67.76 — the earlier "2 errors" note was a truncated-output artifact). Distribution:
-      media-pipeline/image-workflow.tsx (16), api/imports/route.ts (5), lib/actions/imports.ts (2),
-      LeadTableClient.tsx (2), lib/voice.ts (1), workflows/workflow-screen.tsx (1),
-      settings/BrandingSettings.tsx (1), \_archive/LeadQuickActions.tsx (1), + api/agentcore:39 and
-      api/ai/memory-settings:53 seen earlier. Work them top-down; then consider flipping
-      ignoreBuildErrors off (owner decision).
+- [x] **RETIRED**: `typescript.ignoreBuildErrors` is `false` (flipped v0.67.83) and `npx tsc --noEmit`
+      now exits **clean (exit 0, zero errors)** as of 2026-12-08 — the whole 42-error distribution
+      (image-workflow.tsx 16, api/imports 5, lib/actions/imports 2, LeadTableClient 2, voice.ts 1,
+      workflow-screen 1, BrandingSettings 1, _archive/LeadQuickActions 1, + the api/agentcore and
+      api/ai/memory-settings counts) has been worked off and the build gate enforces zero type errors.
+      Historical distribution kept for provenance only.
 - [x] tsconfig now excludes `node_modules.bak*` (nondestructive backup trees were being typechecked).
