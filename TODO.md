@@ -19,6 +19,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       6 read-only tools, clean negative case). Probe lesson: assert-message template literals are
       EAGER — `JSON.stringify(undefined).slice()` faked 6 failures; and `node missing | tail` masks
       MODULE_NOT_FOUND behind tail's exit 0 (the version-truth gate is inline in deploy-all.sh).
+- [x] SEO metadata COMPLETE (v0.67.109, deployed live): self-referential canonical + og:url on all
+      four sitemap-exposed surfaces (seat pages, tenant root, blog index, blog post) via the shared
+      SITE_URL helper; per-post/tenant titles replace the root layout's generic tags. Source-pinned
+      (tests/seo-metadata.test.mts, prettier-resilient). The old "OG/canonical metadata dedupe"
+      note was a mis-description — live measurement showed the tags were MISSING entirely, not duplicated.
 - [ ] Main-app root routes (/site/*, /dashboard, /portal) still emit the trailing-slash 308 —
       BENIGN BY CONSTRUCTION (one-directional: Next never slash-adds, so no loop can form; the
       mount loop needed the old nginx slash-add for its reverse direction). Extend the transparency
