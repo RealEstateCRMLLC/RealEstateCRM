@@ -1,5 +1,18 @@
 ## v0.67.118 (2026-12-08)
 
+### Docs truth-sync: type-check debt is RETIRED (measured, not remembered)
+
+- **Verified state:** `npx tsc --noEmit` exits **clean (exit 0)** and `next.config` has
+  `typescript.ignoreBuildErrors: false` — the 42-error distribution (image-workflow.tsx 16,
+  api/imports 5, et al.) has been fully worked off and the build gate enforces zero type errors.
+  TODO.md carried a stale open item claiming enforcement was still ON with 42 masked errors;
+  rewritten against today's measurement (the old distribution kept as provenance).
+- **Branch reconciliation (executive protocol STEP 2):** `FOOM-AI-CRM` is fully redundant —
+  0 commits ahead of main, 112 behind, zero unique files. Nothing to forward-merge; recorded.
+  Reverse-merge declined (nothing on the branch to protect).
+- **Edge CDP :9222 not listening** this cycle — the dual-agent Muse.ai audit remains environment-
+  blocked (browser debug port closed); local CDP tooling unaffected.
+
 ## v0.67.117 (2026-12-08)
 
 ### Collision resolution: two v0.67.116 lanes merged
