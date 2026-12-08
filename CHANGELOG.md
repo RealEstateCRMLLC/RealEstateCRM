@@ -16,6 +16,7 @@ Verified: tsc 0, eslint 0, suite 300/0.
 
 Following the SMS disclosure (v0.67.127), fixed the email side of the same false-success class —
 and uncovered a latent bug in the process:
+
 - **Masked send-failure (bug):** `sendEmailAction` `await`ed `sendMail` but ignored its return.
   `sendMail` **returns** `{success:false, error}` on provider failure (missing key, SES/Resend error)
   rather than throwing — so a failed send fell through and the CRM logged "Sent Email" + returned
