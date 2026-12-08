@@ -17,6 +17,19 @@
   2026-11-12 (v0.63.7) snapshots with long-stale SHAs (actively dangerous — a reader could trust a
   wrong pin). Both are now redirect stubs; `docs/SUBMODULES.md` is the single canonical map
   (SHA column refreshed, provenance preserved, aicrm pin updated to `ff4ee42e`).
+## v0.67.123 (2026-12-08)
+
+### Deploy-gate self-recovery — the recurring `:3105` squatter now heals itself
+
+`deploy/test-gate.sh` gained a strictly-verified reclaim step ahead of its fail-closed port check.
+The stale-gate-server squatter kept coming back (a hard-killed run orphans its `next start -p 3105`
+child, which holds the port and fails every later deploy with EADDRINUSE-that-looked-like-env-bug;
+v0.67.115 only *detected* it and made a human kill it by hand — hit again on 2026-12-08 as PID 48520).
+Now the gate reclaims the port automatically, but **only** when the squatter's command line verifiably
+matches this gate's own `next start -p <PORT>`; anything else on the port is unknown and still fails
+closed (never kills a process it can't identify as its own). Verified by planting a live
+`next start -p 3105` and running the gate: it killed the squatter (PID 49156), started a fresh server,
+and passed the full suite 309/309.
 
 ## v0.67.122 (2026-12-08)
 
