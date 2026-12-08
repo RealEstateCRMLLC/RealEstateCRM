@@ -16,14 +16,14 @@
     {
       "id": "2",
       "subject": "Authenticated QA sweep (52 dashboard pages + functional smokes)",
-      "description": "Local leg COMPLETE (v0.67.99): CDP interact audit 62/66 pages clean (4 = known React #310 framework race only, no functional defects in modals/tabs/search); cloud-fn smoke PASS (labeled [QA-AUDIT-TEST] + cleanup); MCP payload pass 9/9 (promoted to scripts/mcp-payload-pass.mjs); verify-live-prod ALL PASSED. REMOTE/Bobbi leg: her public cross-check done (all 4 prior fixes verified, DOM-truth corrections recorded); remaining authenticated sweep still blocked on admin password arriving via muse.ai vault secure card (saved entry rejected).",
+      "description": "Bobbi's public cross-check DONE (all fixes verified). Remaining: her authenticated sweep + our 52-page authenticated QA — both blocked on the admin password arriving via muse.ai vault secure card (saved entry was rejected). Meanwhile the LOCAL interact leg is complete (62/66 clean, 4 = known React #310 race). Her addendum findings are ALL resolved: redirect-loop P0 (flaky lead queue root cause), /universal count drift, CP stuck spinners, silent no-ops — each deployed live and verified; CP auth exposure + map token are owner-queue items.",
       "status": "pending",
       "activeForm": "Running authenticated QA sweep",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796611851374,
-      "updatedAt": 1796688976487
+      "updatedAt": 1796706054808
     },
     {
       "id": "3",
@@ -41,13 +41,13 @@
       "id": "4",
       "subject": "Docs accuracy pass + version bump + push",
       "description": "Section 4: verify counts in README/TODO/CHANGELOG against data (numbers discipline), update CHANGELOG.md newest-first with VERSION.md string, bump VERSION.md + package.json version, commit with version in message, push all submodules.",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "Updating docs and version",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796611851443,
-      "updatedAt": 1796611851443
+      "updatedAt": 1796706054793
     }
   ]
 }

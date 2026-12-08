@@ -1,7 +1,46 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
+import { SITE_URL } from '@/lib/site-url';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+
+// v0.67.108: per-post metadata + self-canonical (live-measured gap — the blog
+// surfaces shipped the root layout's generic tags and zero canonical/og:url).
+// Mirrors the page's own lookup; Next runs metadata and body as separate renders,
+// so this is one extra cheap findFirst per view — accepted over a caching layer.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ domain: string; slug: string }>;
+}): Promise<Metadata> {
+  const { domain, slug } = await params;
+  const tenantSite = await prisma.landingPage.findFirst({
+    where: {
+      OR: [{ customDomain: domain }, { subdomain: domain }, { slug: domain }],
+    },
+  });
+  if (!tenantSite) return {};
+  const post = await prisma.blogPost.findFirst({
+    where: { slug, workspaceId: tenantSite.workspaceId, isPublished: true },
+    select: { title: true, content: true },
+  });
+  if (!post) return {};
+  const url = `${SITE_URL}/${domain}/blog/${slug}`;
+  // No excerpt field in the schema — derive a plain-text description from content.
+  const description = post.content.replace(/\s+/g, ' ').trim().slice(0, 160);
+  return {
+    title: `${post.title} — ${tenantSite.title}`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: post.title,
+      description,
+      type: 'article',
+      url,
+    },
+  };
+}
 
 export default async function TenantBlogPostPage({
   params,

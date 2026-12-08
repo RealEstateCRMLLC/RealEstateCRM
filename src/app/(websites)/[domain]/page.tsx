@@ -1,11 +1,36 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import prisma from '@/lib/prisma';
+import { SITE_URL } from '@/lib/site-url';
 import { AgentSiteChatWidget } from '@/components/websites/AgentSiteChatWidget';
 import { LeadCaptureModal } from '@/components/websites/LeadCaptureModal';
 import { PhotoGalleryWithIntent } from '@/components/websites/PhotoGalleryWithIntent';
 import InvestmentCalculators from '@/components/calculators/InvestmentCalculators';
 // Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
 import { fmtNum } from '@/lib/format-display';
+
+// v0.67.108: per-tenant root metadata + self-canonical (the tenant home was the
+// last public surface shipping only the root layout's generic tags).
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ domain: string }>;
+}): Promise<Metadata> {
+  const { domain } = await params;
+  const tenantSite = await prisma.landingPage.findFirst({
+    where: {
+      OR: [{ customDomain: domain }, { subdomain: domain }, { slug: domain }],
+    },
+    select: { title: true },
+  });
+  if (!tenantSite) return {};
+  const url = `${SITE_URL}/${domain}`;
+  return {
+    title: tenantSite.title,
+    alternates: { canonical: url },
+    openGraph: { title: tenantSite.title, type: 'website', url },
+  };
+}
 
 export default async function TenantWebsitePage({
   params,
