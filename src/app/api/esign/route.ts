@@ -24,7 +24,13 @@ import crypto from 'crypto';
  * changing this data model (signatures keep provider refs in signatureText).
  */
 
-const VALID_TYPES = ['PURCHASE_AGREEMENT', 'LISTING_AGREEMENT', 'LEASE', 'EARNEST_MONEY', 'ADDENDUM'];
+const VALID_TYPES = [
+  'PURCHASE_AGREEMENT',
+  'LISTING_AGREEMENT',
+  'LEASE',
+  'EARNEST_MONEY',
+  'ADDENDUM',
+];
 const VALID_ROLES = ['BUYER', 'SELLER', 'AGENT', 'CO_AGENT', 'WITNESS'];
 
 function hashDocument(payload: object): string {
@@ -68,7 +74,10 @@ export async function POST(request: NextRequest) {
     const { title, contractType, terms, dealId, parties } = body;
 
     if (!title || !Array.isArray(parties) || parties.length === 0) {
-      return NextResponse.json({ error: 'title and at least one party are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'title and at least one party are required' },
+        { status: 400 },
+      );
     }
     if (contractType && !VALID_TYPES.includes(contractType)) {
       return NextResponse.json({ error: 'Invalid contractType' }, { status: 400 });
@@ -83,8 +92,12 @@ export async function POST(request: NextRequest) {
     }
 
     if (dealId) {
-      const deal = await prisma.deal.findFirst({ where: { id: dealId, workspaceId: access.workspaceId }, select: { id: true } });
-      if (!deal) return NextResponse.json({ error: 'Deal not found in this workspace' }, { status: 404 });
+      const deal = await prisma.deal.findFirst({
+        where: { id: dealId, workspaceId: access.workspaceId },
+        select: { id: true },
+      });
+      if (!deal)
+        return NextResponse.json({ error: 'Deal not found in this workspace' }, { status: 404 });
     }
 
     const contract = await prisma.contract.create({
@@ -135,14 +148,21 @@ export async function PATCH(request: NextRequest) {
 
     if (action === 'send') {
       if (contract.status !== 'DRAFT') {
-        return NextResponse.json({ error: `Only DRAFT contracts can be sent (current: ${contract.status})` }, { status: 400 });
+        return NextResponse.json(
+          { error: `Only DRAFT contracts can be sent (current: ${contract.status})` },
+          { status: 400 },
+        );
       }
       // Integrity anchor: hash the exact content parties are agreeing to.
       const documentHash = hashDocument({
         title: contract.title,
         contractType: contract.contractType,
         terms: contract.terms,
-        parties: contract.signatures.map(s => ({ name: s.partyName, email: s.partyEmail, role: s.role })),
+        parties: contract.signatures.map((s) => ({
+          name: s.partyName,
+          email: s.partyEmail,
+          role: s.role,
+        })),
       });
       const updated = await prisma.contract.update({
         where: { id },
@@ -154,7 +174,10 @@ export async function PATCH(request: NextRequest) {
 
     if (action === 'void') {
       if (contract.status === 'COMPLETED') {
-        return NextResponse.json({ error: 'Completed contracts cannot be voided' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Completed contracts cannot be voided' },
+          { status: 400 },
+        );
       }
       const updated = await prisma.contract.update({
         where: { id },
@@ -166,7 +189,10 @@ export async function PATCH(request: NextRequest) {
 
     if (action === 'update') {
       if (contract.status !== 'DRAFT') {
-        return NextResponse.json({ error: 'Only DRAFT contracts can be edited — sending locks the content' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Only DRAFT contracts can be edited — sending locks the content' },
+          { status: 400 },
+        );
       }
       const updated = await prisma.contract.update({
         where: { id },
@@ -199,9 +225,14 @@ export async function DELETE(request: NextRequest) {
   if (!id) return NextResponse.json({ error: 'id is required' }, { status: 400 });
 
   try {
-    const result = await prisma.contract.deleteMany({ where: { id, workspaceId: access.workspaceId, status: 'DRAFT' } });
+    const result = await prisma.contract.deleteMany({
+      where: { id, workspaceId: access.workspaceId, status: 'DRAFT' },
+    });
     if (result.count === 0) {
-      return NextResponse.json({ error: 'Only DRAFT contracts can be deleted (or not found)' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Only DRAFT contracts can be deleted (or not found)' },
+        { status: 400 },
+      );
     }
     return NextResponse.json({ success: true });
   } catch (error: any) {

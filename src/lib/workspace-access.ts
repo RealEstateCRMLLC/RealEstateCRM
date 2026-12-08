@@ -45,9 +45,10 @@ export function isWorkspaceAccessError(err: unknown): err is WorkspaceAccessErro
  * and always survives serialization boundaries.
  */
 export function workspaceErrorResponse(err: unknown): NextResponse | null {
-  const statusCode = typeof err === 'object' && err !== null
-    ? (err as { statusCode?: unknown }).statusCode
-    : undefined;
+  const statusCode =
+    typeof err === 'object' && err !== null
+      ? (err as { statusCode?: unknown }).statusCode
+      : undefined;
   if (typeof statusCode === 'number') {
     const msg = err instanceof Error ? err.message : 'Workspace access denied.';
     return NextResponse.json({ error: msg }, { status: statusCode });
@@ -72,7 +73,9 @@ function isDemoIdentity(session?: Session | null) {
   );
 }
 
-export async function resolveWorkspaceAccess(session?: Session | null): Promise<WorkspaceAccess | null> {
+export async function resolveWorkspaceAccess(
+  session?: Session | null,
+): Promise<WorkspaceAccess | null> {
   const user = session?.user;
 
   if (!user?.id) {
@@ -111,8 +114,8 @@ export async function resolveWorkspaceAccess(session?: Session | null): Promise<
     }
 
     // Check if user has access to the active slug
-    const membership = dbUser.workspaces.find(w => w.workspaceId === activeSlug) 
-      || dbUser.workspaces[0];
+    const membership =
+      dbUser.workspaces.find((w) => w.workspaceId === activeSlug) || dbUser.workspaces[0];
 
     return {
       userId: dbUser.id,
@@ -140,7 +143,10 @@ export async function requireWorkspaceAccess(session?: Session | null) {
   return access;
 }
 
-export async function requireWorkspaceRole(session: Session | null | undefined, requiredRole: AppRole) {
+export async function requireWorkspaceRole(
+  session: Session | null | undefined,
+  requiredRole: AppRole,
+) {
   const access = await requireWorkspaceAccess(session);
 
   if (!isAtLeastRole(access.workspaceRole, requiredRole)) {

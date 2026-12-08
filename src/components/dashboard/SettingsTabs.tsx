@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * SettingsTabs — true single-page inline settings console.
@@ -24,12 +24,7 @@ import MCPSettingsClient from '@/components/MCPSettingsClient';
 import UniversalProvisioner from '@/components/universal/UniversalProvisioner';
 import type { EmailConfig } from '@/lib/email-config';
 import type { VoiceConfig } from '@/lib/voice-config';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SettingsTab {
   id: string;
@@ -45,7 +40,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'integrations',
     label: 'Lead & MLS Integrations',
-    description: 'MyPlusLeads hourly sync, RESO MLS credentials, partner connectors, and relist alerts.',
+    description:
+      'MyPlusLeads hourly sync, RESO MLS credentials, partner connectors, and relist alerts.',
     tooltip:
       'Wire external lead and MLS feeds into the CRM. MyPlusLeads runs an hourly cron with a high-frequency morning window; RESO MLS powers property search and comps.',
     href: '/dashboard/settings/integrations',
@@ -65,7 +61,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'voice',
     label: 'Voice & Speech',
-    description: 'Speech provider (OpenAI / ElevenLabs), regional accent morphing, and call recording.',
+    description:
+      'Speech provider (OpenAI / ElevenLabs), regional accent morphing, and call recording.',
     tooltip:
       'Pick TTS/STT providers and test area-code accent morphing for outbound calls. Voice sessions log transcripts back to the lead timeline.',
     href: '/dashboard/settings/voice',
@@ -95,7 +92,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'sector-pack',
     label: 'Universal Sector & Language',
-    description: 'Provision industry sector pack (8 sectors), primary UI locale (16 languages incl. RTL), generation UX, and United Beats add-ons.',
+    description:
+      'Provision industry sector pack (8 sectors), primary UI locale (16 languages incl. RTL), generation UX, and United Beats add-ons.',
     tooltip:
       'Universal CRM tenant provisioning: switch vocabulary, pipeline stages, compliance guardrails, and primary language across Real Estate, Healthcare, Legal, Finance, Construction, Retail, Hospitality, and Home Services.',
     href: '/universal',
@@ -125,7 +123,8 @@ const TABS: SettingsTab[] = [
   {
     id: 'ai-memory',
     label: 'AI Memory',
-    description: 'Control what the AI co-pilot remembers, custom instructions, and retention windows.',
+    description:
+      'Control what the AI co-pilot remembers, custom instructions, and retention windows.',
     tooltip:
       'Manage conversation memory retention, toggle AI personalization, set persistent brokerage instructions, and export or clear stored AI context.',
     href: '/dashboard/settings/ai-memory',
@@ -174,7 +173,9 @@ function InfoBadge({ text }: { text: string }) {
 }
 
 function FolderMonitoringPanel() {
-  const [folders, setFolders] = useState<{ id: string; label: string; path: string; enabled: boolean }[]>([]);
+  const [folders, setFolders] = useState<
+    { id: string; label: string; path: string; enabled: boolean }[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -186,7 +187,8 @@ function FolderMonitoringPanel() {
   }, []);
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading watch folders...</p>;
-  if (folders.length === 0) return <p className="text-sm text-muted-foreground">No watch folders configured.</p>;
+  if (folders.length === 0)
+    return <p className="text-sm text-muted-foreground">No watch folders configured.</p>;
 
   return (
     <div className="space-y-3">
@@ -202,7 +204,9 @@ function FolderMonitoringPanel() {
           <span
             className={
               'text-xs font-semibold px-2 py-1 rounded ' +
-              (f.enabled ? 'bg-green-500/15 text-green-600 dark:text-green-400' : 'bg-muted text-muted-foreground')
+              (f.enabled
+                ? 'bg-green-500/15 text-green-600 dark:text-green-400'
+                : 'bg-muted text-muted-foreground')
             }
           >
             {f.enabled ? 'Active' : 'Inactive'}
@@ -284,7 +288,11 @@ export default function SettingsTabs({
         </div>
 
         {/* Value-ordered tab rail */}
-        <div className="flex flex-wrap gap-1.5 border-b border-border pb-3" role="tablist" aria-label="Settings domains">
+        <div
+          className="flex flex-wrap gap-1.5 border-b border-border pb-3"
+          role="tablist"
+          aria-label="Settings domains"
+        >
           {TABS.map((tab) => {
             const isActive = tab.id === active;
             return (

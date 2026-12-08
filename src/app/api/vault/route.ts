@@ -42,13 +42,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ provider, exists: !!apiKey });
   }
 
-  const allKeys = await prisma.apiKey.findMany({ select: { provider: true, createdAt: true, updatedAt: true } });
+  const allKeys = await prisma.apiKey.findMany({
+    select: { provider: true, createdAt: true, updatedAt: true },
+  });
   return NextResponse.json({ configuredProviders: allKeys });
 }
 
 export async function POST(request: NextRequest) {
   const session = await requireKeyManager();
-  if (session === 'forbidden') return NextResponse.json({ error: 'Owner, Broker, or Admin role required to manage API keys.' }, { status: 403 });
+  if (session === 'forbidden')
+    return NextResponse.json(
+      { error: 'Owner, Broker, or Admin role required to manage API keys.' },
+      { status: 403 },
+    );
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
@@ -56,10 +62,11 @@ export async function POST(request: NextRequest) {
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
     const { provider, key } = body;
-    if (!provider || !key) return NextResponse.json({ error: 'Provider and key are required' }, { status: 400 });
+    if (!provider || !key)
+      return NextResponse.json({ error: 'Provider and key are required' }, { status: 400 });
 
     const encryptedKey = encrypt(key);
     const savedKey = await prisma.apiKey.upsert({
@@ -68,7 +75,14 @@ export async function POST(request: NextRequest) {
       create: { provider, key: encryptedKey },
     });
 
-    return NextResponse.json({ success: true, message: `Key for ${provider} securely stored`, provider: savedKey.provider }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        message: `Key for ${provider} securely stored`,
+        provider: savedKey.provider,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error('Error storing API key:', error);
     return NextResponse.json({ error: 'Failed to securely store API key' }, { status: 500 });
@@ -77,7 +91,11 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   const session = await requireKeyManager();
-  if (session === 'forbidden') return NextResponse.json({ error: 'Owner, Broker, or Admin role required to manage API keys.' }, { status: 403 });
+  if (session === 'forbidden')
+    return NextResponse.json(
+      { error: 'Owner, Broker, or Admin role required to manage API keys.' },
+      { status: 403 },
+    );
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const url = new URL(request.url);
