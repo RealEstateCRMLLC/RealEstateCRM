@@ -1510,3 +1510,26 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   always re-check `git status` for UU and json.load any JSON you resolved before committing.
 - The parallel lane's v0.67.123 landed in this merge: deploy-gate SELF-RECOVERY (strictly-verified
   reclaim of the :3105 squatter — builds on my v0.67.115 guard). Full suite now 309/309 in the gate.
+
+## [2026-12-08] v0.67.126 — P1 honest-UI repair (bulk toolbar was LYING) + LeadTableClient dead-tail 33→0 (pi lane)
+
+- **The find:** the leads-table selection toolbar (👤 Assign / 🏷️ Tags / 🤖 Smart Plan / 🗑️ Delete)
+  faked EVERY bulk action — 1.5s timer, green "Successfully triggered!", zero backend calls. Bulk
+  delete told users leads were deleted. The parallel lane fixed the same lie independently in
+  v0.67.125 (merge conflict on the file — resolved by taking my fuller version: theirs kept the
+  dead modal branches + dead code; mine is honest for ALL actions AND retires 33 dead declarations).
+  Per the executive protocol: superior implementation kept, their comments/CHANGELOG entry preserved.
+- **Why not wire real bulk actions:** complete orphaned implementations exist (bulkAssignLeadAction,
+  bulkUpdateLeadTagsAction, bulkEnrollLeadsInCampaignAction, addLeadsToSegmentBulkAction — real,
+  tested server actions; handlers + panel state lost in a UI refactor). Wiring picker UI = feature
+  work = owner's feature freeze holds. The full wiring kit is in git history (pre-v0.67.126) and
+  TODO.md has the freeze-lift checklist.
+- **P2 dead-declaration tail:** measured total is 100 (TODO said "~80" — corrected). LeadTableClient
+  33→0 via two passes (dead handlers first, then imports/setters their excision orphaned — that
+  second-pass pattern is the reliable way; tsc's syntactic "usage" keeps setters alive inside dead
+  handlers). ~67 remain across ~29 files.
+- **Merge tooling (repeat class):** lane edited the same file independently — `git diff --stat
+  <merge-base> origin/main -- <file>` scoped their change to one region before choosing sides. Also:
+  `checkout --ours` + `git add` clears the file, but the OTHER conflicted files still need explicit
+  staging before `git commit` (the lens caught that gap).
+- Deployed: full suite green (302/300, 0 fail), isolation 6/6 HOLD. Live at v0.67.126.
