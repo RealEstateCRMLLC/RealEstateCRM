@@ -1,3 +1,13 @@
+## v0.67.122 (2026-12-08)
+
+### Collision resolution — dual v0.67.121 reconciled
+
+Both parallel lanes independently released as 0.67.121 (code-quality lane: LeadDetail/dead-imports/
+CampaignEditor/MCP-probe; docs lane: VISION deepening + AGENTS.md instruction-chain repair). This
+build merges both lineages under one version — both CHANGELOG entries preserved and tagged under
+v0.67.121 — and re-pins the trio to 0.67.122 as the single collision-resolution version. Follows the
+established precedent (preserve both, tag, bump).
+
 ## v0.67.121 (2026-12-08)
 
 **Dual-lane release (parallel-lane collision, both landed as 0.67.121):** code-quality lane + docs-governance lane. Resolved in v0.67.122.
