@@ -1376,3 +1376,41 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - PROCESS LESSON: never run a verify in parallel with the write it verifies — the check raced my own
   restore and reproduced a bug I had already fixed. And when an edit's oldText spans a statement, the
   newText must RE-EMIT it: the dropped `return` was the regression.
+
+## [2026-12-08] v0.67.112–116 — the 401 saga: zombie gate server + creds pinning + torn-build guard (pi lane)
+
+**Deployed through v0.67.116 (live, isolation 6/6 HOLD).**
+
+### What happened (three-layer root cause, each layer masked the next)
+
+1. **Deploy gate hard-failed** on `admin login failed: 401` (money-paths suite). The lane landed
+   v0.67.113 (honest skip when cred absent); I landed the gate-side creds pin (v0.67.114): the
+   universal admin in `auth.ts` is env-gated and `.env` carries real values the test process never
+   sees — pin `AUTH_UNIVERSAL_ADMIN_EMAIL` + `AUTH_UNIVERSAL_ADMIN_PASSWORD` (email mismatches 401
+   exactly like wrong passwords!) to test-only values exported in `test-gate.sh` before both the
+   server and the suite.
+2. **Still 401 after the pin.** Empirical probe against a fresh port (:3106) proved the pinned combo
+   returns 200 — yet the gate kept failing. That contradiction exposed the real bug: **a stale gate
+   server from an earlier killed run squatted :3105**. Every gate's fresh `next start` died EADDRINUSE
+   while the readiness probe passed against the ZOMBIE — the suite tested a process booted without
+   the pins. All "fixes" were fine; the gate wasn't testing what it started.
+3. **The zombie factory:** `test-gate.sh` used `npx next start &` + `trap kill $PID` — npx is a shim;
+   killing it orphans the real node server. Every gate run LEAKED a squatter. Now runs
+   `node node_modules/next/dist/bin/next start` directly (verified: 0 listeners after teardown).
+
+### Defenses now in the gate
+- Fail-closed **port-squatter precondition** ("this gate only trusts a server it starts itself").
+- **Deterministic creds pinning** (email+password) for server+suite — independent of local `.env`.
+- **Torn-build guard** (v0.67.112): tree-identity snapshot around the build — the parallel lane's
+  bump landed MID-BUILD once (gate passed at .110, build log ran .111); "torn build, NOT shipping".
+- Suite: **306 tests / 306 pass / 0 fail** with money-paths RUNNING (not skipping) for the first time.
+
+### Also this arc
+- v0.67.110: dynamic-route instance manifest (`scripts/cdp-dynamic-instances.json`) + drift pins;
+  P2 retired. v0.67.111: submodule gitlink near-miss — `git update-index --cacheinfo` accepts
+  FABRICATED gitlink SHAs without validating the object; always `git rev-parse` and compare staged
+  before commit.
+
+### Lane-coordination rule (hard-won)
+The lanes share one checkout. Before every push: fetch + ff-merge + tree-health. If a gate fails in
+a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before debugging the fix again.
