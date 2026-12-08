@@ -54,6 +54,12 @@ npx eslint . --max-warnings 0 && ok "lint"
 	# The build must HARD-FAIL the gate: v0.67.55 shipped a tarball with zero
 	# node_modules because this line silenced a broken build to /dev/null and
 	# kept going. Log to a file (the output is huge) but never swallow the exit.
+	# v0.67.112: torn-build guard. The parallel lane SHARES this checkout — one
+	# deploy passed its gates at v0.67.110 while the lane's bump landed mid-build
+	# (the build log showed 0.67.111 and truncated output: a torn build). Snapshot
+	# the tree identity (HEAD + worktree state) around the build and refuse to
+	# ship if anything moved under us. md5sum of porcelain = dirty-file state.
+	TREE0="$(git rev-parse HEAD) $(git status --porcelain | md5sum | cut -d' ' -f1)"
 	if npm run build >"${TMPDIR:-/tmp}/build-gate.log" 2>&1; then ok "build"
 	# v0.67.108: one-shot RETRY for the known Turbopack PostCSS loader-timeout
 	# class ("PostCssTransformedAsset::process -> timeout while receiving message
@@ -75,6 +81,12 @@ npx eslint . --max-warnings 0 && ok "lint"
 		tail -20 "${TMPDIR:-/tmp}/build-gate.log" >&2
 		exit 1
 	fi
+	TREE1="$(git rev-parse HEAD) $(git status --porcelain | md5sum | cut -d' ' -f1)"
+	if [ "$TREE0" != "$TREE1" ]; then
+		echo "ERROR: tree moved mid-build (concurrent checkout activity) — torn build, NOT shipping. Re-run deploy on a stable tree." >&2
+		exit 1
+	fi
+	ok "build tree-stable"
 	# v0.67.87: formalized TEST GATE — the full live suite against a deterministic
 	# production-mode server (see deploy/test-gate.sh). Previously `npm test` silently
 	# SKIPPED the live tests when no app was running; now they are mandatory pre-ship.

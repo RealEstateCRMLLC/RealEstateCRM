@@ -1,3 +1,9 @@
+## v0.67.112 (2026-12-08)
+
+- **Torn-build guard in the deploy gate:** a deploy passed its gates at v0.67.110 while the parallel lane's v0.67.111 bump landed MID-BUILD (the build log ran `real-estate-crm@0.67.111` and output truncated — a torn build against a mutating shared checkout). `deploy/deploy-all.sh` now snapshots tree identity (HEAD + `git status --porcelain` md5) around the build and refuses to ship if anything moved under it: "torn build, NOT shipping". The gate's earlier `WARN`/retry class covers environmental flakes; this covers CONCURRENT-CHECKOUT corruption — two different failure families, two different defenses.
+- **Submodule gitlink near-miss (verified catch):** resolving the `apps/legacyleads` gitlink conflict, a `git add apps/legacyleads` re-staged the stale working-tree HEAD and silently reverted the lane's `4bc2b8c` bump; and `git update-index --cacheinfo` ACCEPTED a fabricated full SHA (`4bc2b8c1d3b2...`) without validating the object exists — the real SHA is `4bc2b8c38782...`. Caught both by asserting staged == `git rev-parse` of the short SHA before committing. Rule recorded: **never hand-type a gitlink SHA; always `git rev-parse` it and compare before commit** — `cacheinfo` will happily stage a dangling object id.
+- Bump tool landed cleanly on 0.67.112 (origin at 0.67.111).
+
 ## v0.67.111 (2026-12-08)
 
 ### Hygiene: dead-import cleanup + submodule lock sanitation
