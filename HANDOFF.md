@@ -13,6 +13,27 @@
 - **DEPLOY.md** documents the flow under "Version bumps (v0.67.103+)".
 - Deploy: v0.67.103 live, gate 302/302 (live production-mode suite), smoke-auth OK, isolation probe 6/6 HOLD.
 
+## v0.67.108-109 — SEO canonicals + the bump tool's second live save (2026-12-08, pi lane)
+
+- **SEO metadata gap closed (v0.67.109):** live measurement beat the old TODO note again — the
+  "OG/canonical dedupe" item described duplication that didn't exist; the real gap was ZERO
+  canonical/og:url tags on every sitemap-exposed surface. All four (seat pages, tenant root, blog
+  index, blog post) now build self-canferential canonicals + og:url from `src/lib/site-url.ts`
+  (NEXT_PUBLIC_APP_URL override + live-origin fallback), with real per-post/per-tenant titles.
+  Prettier-resilient source pin in tests/seo-metadata.test.mts. Verified live: canonical + og:url
+  render on /site/agent-hank-mendez, /test, /test/blog with correct per-page titles.
+- **Bump tool saved a collision AGAIN (2nd time):** it saw upstream at 0.67.108 mid-session and
+  jumped to 0.67.109 automatically. The class stays retired. (Parallel lane's 0.67.108: a
+  prettier-resilience audit — 21 pinned files formatted, 0 pins broken — the squash-matching class
+  proven resilient across the suite.)
+- **CDP tab-state churn continues:** tab IDs get reused AND the muse thread tabs alternate between
+  empty renders and full feeds; always resolve the tab + verify thread context immediately before
+  use. One accidental read hit the user's in-progress password-card session — treated as private,
+  nothing echoed or acted on (discretion rule: incidental reads of the user's credential workflow
+  are not task input). The muse multi-model consensus dispatch is parked until the thread is clear.
+- Gates: seo pin 2/2, tsc exit 0 (unmasked), strict lint exit 0, suite 297/0 fail, deploy chain
+  green (isolation 6/6 HOLD), live canonical verification passed.
+
 ## v0.67.101-102 — Mount redirect-loop P0 (the "flaky lead queue" root cause) + Bobbi addendum triage (2026-12-08, pi lane)
 
 - **THE P0 THAT WASN'T A RENDER BUG:** Bobbi's "genuinely concerning" find — /legacyleads lead-queue
