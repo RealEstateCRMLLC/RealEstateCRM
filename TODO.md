@@ -37,7 +37,9 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
   in `/var/www/excellegacyrealtygroup/.env`, then `pm2 restart excellegacyrealtygroup`. Until then the
   CRM must show sends as simulated (SMS disclosure shipped v0.67.127; email disclosure v0.67.129).
 
-- [ ] **P1 — bulk-action wiring gap (LeadTableClient)**: the bulk-action buttons (Assign / Tags /
+- [x] **P1 — bulk-action wiring gap (LeadTableClient)** WIRED 2026-12-08 (Assign/Tags/Delete real; Smart Plan honest holdout): see the collapsed record below. Original item:
+- [ ] **P1 (residual) — Smart Plan bulk enroll**: the "🤖 Smart Plan" button keeps the honest disclosure because there is NO smart-plans registry/list server action to source a plan id from (`enrollLeadInSmartPlanAction(leadId, smartPlanId)` exists but nothing lists plans). Fix = add a plans list action + pass `smartPlans` to LeadTableClient + render the picker, then loop enroll. The three other buttons are fully wired.
+- [ ] **P1 — bulk-action wiring gap (was: LeadTableClient)** (RESOLVED — record kept for history): the bulk-action buttons (Assign / Tags /
       Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
       processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing
       nothing. v0.67.125 replaced the false success with an honest "not wired yet" disclosure. The real
