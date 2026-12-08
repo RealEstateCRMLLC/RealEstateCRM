@@ -19,6 +19,22 @@
   `handlePostGeneralNote`, AIChat voice-mode state, AICreatorTab `customBodyScripts`, canva's
   `CANVA_BRAND_ID`/`outputFormat`, myplusleads' `collectPhoneValues`/`serializeAdditionalPhones`)
   need wiring-kit analysis à la LeadTableClient before removal — next pass.
+## v0.67.127 (2026-12-08)
+
+### Simulation/mock disclosure class — SMS timeline now marks non-delivered sends
+
+Chasing the write-only-state class that surfaced the bulk-toolbar false-success (v0.67.125/126), a
+codebase scan found a coherent honest-UI gap: several paths simulate or mock real behavior without
+saying so in the UI. Fixed the clearest data-honesty case — `src/lib/actions/sms.ts` logged
+`"Sent SMS to …"` to the CRM timeline even when Twilio creds were absent and the send was only
+**simulated** (the `setTimeout` dev fallback). It now logs `[SIMULATED — NOT DELIVERED, no Twilio
+credentials]` so an agent never reads "Sent" for an undelivered message. Verified tsc 0, eslint 0.
+
+Remaining in the class, documented as P2 in TODO.md: `sendEmailAction` swallows
+`mode:'SIMULATION'` so the email toast shows "sent" even when simulated; LeadAutomationsWidget's
+"my" filter is a mock; image-workflow/AgentProfileModal mocks. Plus a P1 owner-config check: if
+Twilio/SES creds are unset in prod (Stripe already is), every send is simulated — configure creds
+or adopt the disclosure.
 
 ## v0.67.126 (2026-12-08)
 
