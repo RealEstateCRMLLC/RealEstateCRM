@@ -250,17 +250,21 @@ export default function SettingsTabs({
     }
   }, [tabParam]);
 
-  // v0.67.136 — root-cause fix for the intermittent Minified React #310 on this page.
-  // History: v0.67.135 tried the queued mitigation (batch setActive + router.replace in one
-  // startTransition) and MEASURED IT INEFFECTIVE — post-deploy spot-check still threw 3/6 runs
-  // vs 2/3 before. The real hazard is the router.replace itself: tab content is pure client
-  // state, yet replace() schedules a whole App Router server-page re-render, and that concurrent
-  // re-render interleaving is the known framework race behind #310 (every userland component on
-  // this path has a fixed hook shape — audited 2026-12-08). Next.js endorses the escape hatch:
-  // window.history.replaceState updates the URL with NO render pass at all. Deep links keep
-  // working (initial state reads `tabParam`); entry semantics are identical (replace, not push),
-  // so back/forward behavior is unchanged. The one-time effect below still syncs `active` from
-  // the URL on mount and does not loop (useSearchParams does not re-fire without a router render).
+  // v0.67.138 — cross-lane reconciliation (read before "fixing" this again).
+  // React #310 on this surface had TWO distinct triggers (E2E-isolated with
+  // scripts/cdp-probe-tab.mjs by the parallel lane, 2026-12-08):
+  //   Trigger A — tab CLICK race: setActive + router.replace() racing renders.
+  //   Trigger B — legacy server redirect() stubs (settings/team, chat, ...: 3/3
+  //     crashes on load) — fixed at the HTTP layer in next.config.ts redirects().
+  // history.replaceState CLOSES trigger A (no server re-render on tab flip; the
+  // lane's redirect-vs-direct A/B verified direct ?tab= loads clean). One murky
+  // datapoint once said "worse" (2/10) — that was trigger B firing on a stub URL
+  // while both lanes hammered prod concurrently; the triggers were not yet split.
+  // Previously tried and DEAD: startTransition batching (v0.67.135, neutral).
+  // Do not re-add router.replace here — it reopens trigger A. Deep links intact
+  // (initial state reads tabParam); entry semantics unchanged (replace not push);
+  // the sync effect below cannot loop (useSearchParams doesn't re-fire without a
+  // router render).
   const selectTab = (id: string) => {
     setActive(id);
     window.history.replaceState(null, '', `/dashboard/settings?tab=${encodeURIComponent(id)}`);

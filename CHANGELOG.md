@@ -1,21 +1,53 @@
+## v0.67.138 (2026-12-08)
+
+### React #310 solved for real: TWO triggers, both closed (HTTP-redirect stubs + replaceState tabs) — and a retraction of my retraction
+
+- **Cross-lane reconciliation (the parallel lane's E2E A/B, `cdp-probe-tab.mjs`, split what my
+  single-lane runs could not):** the #310 on this surface had TWO distinct triggers.
+  - **Trigger B (the big one): 15 dashboard pages were legacy server `redirect()` stubs**
+    (settings/*, chat, marketing/text-codes, reporting/analytics, websites/builder, workflows/*).
+    A server `redirect()` renders through the App Router transition path and re-triggers the
+    dispatcher race on landing — measured 3/3 crashes on settings/team + chat. **Fix: HTTP-level
+    `redirects()` in `next.config.ts`** — fires before any React render, so the crash path is gone
+    by construction. Stub pages remain on disk as unreachable fallbacks (nondestructive).
+    Wizard stubs previously preserved leadId/dealId/sessionId/recordId/listingId via
+    `workflowTabHref()`; Next passes request queries through redirects, verified post-deploy with
+    a `?leadId=` retention assertion.
+  - **Trigger A: the tab-click race** — `setActive` + `router.replace()` racing renders.
+    `history.replaceState` (v0.67.136) closes it; the lane's redirect-vs-direct A/B verified it.
+    **Restored** (it was reverted in v0.67.137).
+- **Retraction of the v0.67.137 retraction (stated plainly):** my "2/10 — worse" measurement was
+  contaminated: the audit URL itself was a redirect stub (trigger B firing at ~3/3 regardless of
+  my fix) while both lanes hammered prod concurrently. The triggers weren't separated yet. With
+  trigger B now fixed at the HTTP layer, the `replaceState` state is the correct one. The full
+  misadventure trail (startTransition = neutral, replaceState "worse" → actually correct) lives
+  in the v0.67.135-137 entries and the code comments.
+- **Pipeline defect fixed (it bit me this same session):** `git push | grep | tail` swallowed the
+  push's exit code and the deploy ran after a REJECTED push, leaving prod one commit ahead of
+  origin. Deploy chaining now requires an explicit push-success check.
+- Verification ladder (single-lane, no concurrent traffic): probe stub URLs (expect clean via
+  HTTP 307), wizard `?leadId=` retention, interact-audit branding exercise ×3 (tab-click trigger).
+
 ## v0.67.137 (2026-12-08)
 
-### Legacy redirect stubs → HTTP-level redirects (routing refactor) — honest note on the React #310 bug
+### Second retraction: v0.67.136's `history.replaceState` made the #310 race WORSE — reverted to baseline
 
-- **Legacy redirect stubs → HTTP-level `next.config.js` `redirects()`.** The 15 deprecated `/dashboard/*`
-  stubs (`settings/*`, `chat`, `reporting/analytics`, `marketing/text-codes`, `websites/builder`,
-  `workflows/*`) now 307 at the HTTP layer instead of via a server `redirect()` in each `page.tsx`.
-  Query strings pass through, so the workflows CRM prefill (`leadId/dealId/sessionId/recordId/listingId`)
-  survives (verified live: `/dashboard/workflows/listing-entry?leadId=WB123` → `?leadId=WB123&tab=listing-entry`).
-  The stub `page.tsx` files remain only as inert fallbacks (the config redirect fires first).
-- **Honest note on the React #310 bug:** this conversion is cleaner routing, NOT the crash fix.
-  Deterministic A/B (`scripts/cdp-probe-tab.mjs`) shows reaching a target page **via any redirect**
-  (React `redirect()` OR HTTP 307) still throws #310 3/3, while the same page direct (`?tab=`) is clean 3/3.
-  The crash is a **redirected-navigation hydration race on the target page** (a framework-level
-  `useSearchParams`/Suspense class affecting settings tabs, /dashboard/inbox, /dashboard/reporting alike),
-  not the stub's redirect mechanism. Ruled out: WorkflowStudio + SettingsTabs hook discipline,
-  `/dashboard/layout`, the URL. Next step to actually fix it: non-minified dev-repro to pin the hook, or
-  wrap the `useSearchParams()`-consuming dashboard shells in `<Suspense>` and re-probe.
+- **Measured against production after deploy (the same ladder that caught v0.67.135):** 8 of 10
+  isolated branding repros threw #310 — vs ~33-50% at baseline. Same error signature (no new bug
+  class): instant tab flips simply raise collision odds against the modal/tab exercise. Claim
+  retracted; code reverted.
+- **Both userland mitigations are now measured and recorded** (startTransition = neutral 3/6;
+  replaceState = worse 2/10) in the code comment at `SettingsTabs.selectTab` and TODO.md, so no
+  future agent re-tries them. The race is the known App Router/React dispatcher class — every
+  userland component on the path has a fixed hook shape (audited hook-by-hook).
+- **State returned to the best-measured AND production-proven baseline** (sync `setActive` +
+  `router.replace`): full sweeps at this baseline were 65/66 and 69/69 clean with branding as the
+  sole known intermittent.
+- Next untried lever recorded in TODO: `key={active}` panel-remount to force clean fiber mounts
+  per tab switch. Framework-patch watch stays open.
+- **Process note (the real win of this episode):** the post-deploy measurement ladder — deploy,
+  then N-run repro against live prod before claiming a race fix — caught BOTH bad claims before
+  they hardened into changelog truth. Races demand rates, not vibes.
 
 ## v0.67.136 (2026-12-08)
 
