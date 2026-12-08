@@ -112,7 +112,13 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
             Image Generation
           </h3>
           <p className="text-sm text-muted-foreground">
-            Select a source photo and generate branded Day/Night variants via Magnific AI.
+            Select a source photo and generate branded Day/Night variants via Magnific AI.{' '}
+            <span
+              className="text-amber-500/80"
+              title="Magnific AI is not wired yet — this returns placeholder demo variants after a simulated delay, not real generated images. Real generation is feature work (frozen), tracked in TODO.md."
+            >
+              (Demo — placeholder variants.)
+            </span>
           </p>
         </div>
         <button

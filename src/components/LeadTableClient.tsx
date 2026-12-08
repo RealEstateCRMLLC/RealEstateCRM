@@ -8,7 +8,20 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 import AddLeadModal from './AddLeadModal';
-import { deleteLeadAction, assignLeadAction, enrollLeadInSmartPlanAction, updateLeadTagsAction, importLeadsBulkAction } from '@/lib/actions/lead';
+import {
+  deleteLeadAction,
+  assignLeadAction,
+  enrollLeadInSmartPlanAction,
+  updateLeadTagsAction,
+  importLeadsBulkAction,
+  // Bulk actions (P1 wiring gap, closed 2026-12-08): the server side always
+  // existed (bulkUpdateLeadTagsAction/bulkAssignLeadAction/bulkDeleteLeadAction)
+  // but no button ever called them - the old handlers were orphaned and later
+  // removed, leaving an honest "not wired" toast in their place.
+  bulkAssignLeadAction,
+  bulkUpdateLeadTagsAction,
+  bulkDeleteLeadAction,
+} from '@/lib/actions/lead';
 
 type LeadRow = {
   id: string;
@@ -1136,17 +1149,71 @@ export function LeadTableClient({
   // full wiring kit (handlers + panel state + props) is preserved in git
   // history before this commit and tracked in TODO.md for the freeze lift.
   // Until then every bulk action says plainly what it WOULD do.
+  // Bulk-action panels (P1 wiring gap, closed 2026-12-08): Assign / Tags /
+  // Delete now run their REAL server actions. "Enroll Smart Plan" is the one
+  // honest holdout - there is no smart-plans registry/list action to source a
+  // plan id from, so it keeps the disclosure until that exists (see TODO.md).
+  const [bulkPanel, setBulkPanel] = useState<'none' | 'assign' | 'tags' | 'delete'>('none');
+  const [bulkAssignTo, setBulkAssignTo] = useState('');
+  const [bulkTagInput, setBulkTagInput] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  const selectedIdsArray = () => [...selectedIds];
+
+  const runBulkAssign = async () => {
+    if (!bulkAssignTo) return;
+    setBulkBusy(true);
+    try {
+      const res = await bulkAssignLeadAction(selectedIdsArray(), bulkAssignTo);
+      if (res?.error) toast.error(res.error);
+      else {
+        toast.success(`Assigned ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
+        setSelectedIds(new Set());
+        setBulkPanel('none');
+        router.refresh();
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const runBulkTags = async () => {
+    setBulkBusy(true);
+    try {
+      const res = await bulkUpdateLeadTagsAction(selectedIdsArray(), bulkTagInput);
+      if (res?.error) toast.error(res.error);
+      else {
+        toast.success(`Tags updated on ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
+        setSelectedIds(new Set());
+        setBulkPanel('none');
+        router.refresh();
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const runBulkDelete = async () => {
+    setBulkBusy(true);
+    try {
+      const res = await bulkDeleteLeadAction(selectedIdsArray());
+      if (res?.error) toast.error(res.error);
+      else {
+        toast.success(`Deleted ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
+        setSelectedIds(new Set());
+        setBulkPanel('none');
+        router.refresh();
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
   const bulkAction = async (action: string) => {
-    const would: Record<string, string> = {
-      Assign: 'assign the selected leads to a team member',
-      Tags: 'bulk-edit tags on the selected leads',
-      'Enroll Smart Plan': 'enroll the selected leads in a Smart Plan',
-      'Add to Workflow': 'start a workflow for exactly one selected lead',
-      'Add to Segment': 'add the selected leads to a segment',
-      'Add to Smart Plan': 'enroll the selected leads in a Smart Plan',
-      Delete: 'bulk-delete the selected leads',
-    };
-    toast(`Bulk ${action} is not connected yet — it would ${would[action] ?? action} (${selectedIds.size} selected). Tracked in TODO.md; your selection is untouched.`, {
+    // Only the Smart Plan path lands here now; every other button opens its
+    // real panel directly. Kept as one function so the honest-disclosure
+    // wording stays in one place as more bulk actions get wired.
+    toast(`Bulk ${action} is not connected yet — it would enroll the selected leads in a Smart Plan (${selectedIds.size} selected), but no smart-plans registry exists to pick one from yet. Tracked in TODO.md; your selection is untouched.`, {
       icon: 'ℹ️',
     });
   };
@@ -1412,14 +1479,14 @@ export function LeadTableClient({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => bulkAction('Assign')}
+                onClick={() => setBulkPanel('assign')}
                 className="px-3 py-1.5 bg-background border border-border hover:bg-muted rounded-xl transition-all cursor-pointer"
               >
                 👤 Assign
               </button>
               <button
                 type="button"
-                onClick={() => bulkAction('Tags')}
+                onClick={() => setBulkPanel('tags')}
                 className="px-3 py-1.5 bg-background border border-border hover:bg-muted rounded-xl transition-all cursor-pointer"
               >
                 🏷️ Tags
@@ -1433,12 +1500,69 @@ export function LeadTableClient({
               </button>
               <button
                 type="button"
-                onClick={() => bulkAction('Delete')}
+                onClick={() => setBulkPanel('delete')}
                 className="px-3 py-1.5 bg-red-500/10 text-red-500 hover:bg-red-500/15 rounded-xl transition-all cursor-pointer border border-red-500/20"
               >
                 🗑️ Delete
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Bulk-action panel: rendered only when opened from the selection bar.
+            Inline (not a modal) so the selected rows stay visible behind the
+            action - the user can see exactly what they are about to change. */}
+        {bulkPanel !== 'none' && (
+          <div className="p-3 border border-border bg-muted/30 rounded-2xl text-xs animate-fadeIn">
+            {bulkPanel === 'assign' && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Assign {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} to:</span>
+                <select
+                  value={bulkAssignTo}
+                  onChange={(e) => setBulkAssignTo(e.target.value)}
+                  className="px-2 py-1.5 bg-background border border-border rounded-lg"
+                >
+                  <option value="">Choose a team member…</option>
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name || u.email || u.id}</option>
+                  ))}
+                </select>
+                <button type="button" onClick={runBulkAssign} disabled={!bulkAssignTo || bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Assigning…' : 'Assign'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+              </div>
+            )}
+            {bulkPanel === 'tags' && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Set tags on {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}:</span>
+                <input
+                  value={bulkTagInput}
+                  onChange={(e) => setBulkTagInput(e.target.value)}
+                  placeholder="comma, separated, tags"
+                  className="px-2 py-1.5 bg-background border border-border rounded-lg min-w-48"
+                />
+                <button type="button" onClick={runBulkTags} disabled={bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Saving…' : 'Save tags'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+              </div>
+            )}
+            {bulkPanel === 'delete' && (
+              <div className="flex items-center gap-2 flex-wrap text-red-500">
+                <span className="font-bold">Permanently delete {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}? This cannot be undone.</span>
+                <button type="button" onClick={runBulkDelete} disabled={bulkBusy}
+                  className="px-3 py-1.5 bg-red-500 text-white rounded-lg disabled:opacity-50">
+                  {bulkBusy ? 'Deleting…' : 'Yes, delete'}
+                </button>
+                <button type="button" onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg text-foreground">Cancel</button>
+              </div>
+            )}
           </div>
         )}
 
