@@ -1,4 +1,24 @@
-## v0.67.116 (2026-12-08)
+## v0.67.117 (2026-12-08)
+
+### Collision resolution: two v0.67.116 lanes merged
+
+Per the established precedent: both lanes independently shipped v0.67.116 and the collision-proof
+bumper jumped this lane to v0.67.117. This release merges the parallel lane's v0.67.114-116 test-gate
+ROOT-CAUSE fixes (stale gate-server squatter + npx-shim zombie factory) with this lane's v0.67.116
+code-quality work. Both v0.67.116 changelog entries are preserved below, tagged by lane. Version
+trio resolves to 0.67.117.
+
+## v0.67.116 (2026-12-08) — parallel lane: test-gate zombie factory & port-squatter root cause
+
+- **The zombie factory itself fixed:** `deploy/test-gate.sh` started its throwaway server via
+  `npx next start` — an npx shim wrapping the real node process. The `trap ... kill $SERVER_PID`
+  teardown killed the SHIM and orphaned the grandchild, which kept squatting :3105 invisibly —
+  the machine that manufactured the v0.67.115 squatter in the first place. Now the gate runs
+  `node node_modules/next/dist/bin/next start` as a direct child: the trap kills the actual server.
+  Verified: suite green AND **0 listeners on :3105 after teardown** (previously every run leaked one).
+- The v0.67.115 squatter guard stays as the tripwire; this release removes the source.
+
+## v0.67.116 (2026-12-08) — pi lane: code-quality, silent-failure & unsafe-type cleanup
 
 ### Code-quality: dead-code + silent-failure + unsafe-type cleanup
 
@@ -21,6 +41,43 @@
   filter; a pure scan over-removes, a pure tsc pass misses string-masked names.
 - Gates: tsc exit 0, eslint --max-warnings 0 exit 0.
 
+## v0.67.115 (2026-12-08)
+
+### The 401 saga: stale gate server squatted the port (three-layer root cause)
+
+- **Layer 1 (v0.67.113, lane):** `admin login failed: 401` hard-failed every deploy; money-paths now
+  skips honestly when the cred is absent instead of fake-failing.
+- **Layer 2 (v0.67.114, this lane):** the gate server loads `.env` while the test process doesn't —
+  pinned `AUTH_UNIVERSAL_ADMIN_PASSWORD` (and, found next, `AUTH_UNIVERSAL_ADMIN_EMAIL` — an
+  identifier mismatch 401s exactly like a wrong password) in `deploy/test-gate.sh` for both processes.
+- **Layer 3 (this release — the real bug):** a STALE gate server from an earlier killed run still held
+  :3105. Every gate's fresh `next start` died on EADDRINUSE while the readiness probe passed against
+  the ZOMBIE — so the suite tested a process booted WITHOUT the pins, and every "fix" looked broken.
+  Empirical probe on a fresh port (:3106) proved the pinned combo returns 200 while the gate kept
+  401ing — that contradiction is what exposed the squatter.
+- **Defenses added:** (1) fail-closed port-squatter precondition in `test-gate.sh` — refuses to run if
+  anything already answers on the gate port ("this gate only trusts a server it starts itself");
+  (2) the email+password pins from layer 2 remain (they make the gate deterministic regardless of
+  `.env`). Result: **306 tests / 306 pass / 0 fail** with the full authenticated money-paths suite
+  RUNNING (not skipping) for the first time.
+- **Durable lesson (banked):** when a gate "fix" provably works in isolation but the gate still fails
+  identically, suspect the gate is not testing what it started. Verify the process under test is the
+  one you booted (port ownership, PID, startup log) before touching the fix again.
+
+## v0.67.114 (2026-12-08)
+
+### Test-gate creds pinned (complements v0.67.113's honest skip)
+
+- **The other half of the 401:** the gate server loads `.env` via Next (already-set shell vars win,
+  `.env` fills gaps) while the test process never loads `.env` — so with a rotated `.env` value and
+  no shell var, the server expected the `.env` secret and the test sent the dead `admin123` fallback.
+  `deploy/test-gate.sh` now exports `AUTH_UNIVERSAL_ADMIN_PASSWORD=test-gate-admin` BEFORE booting
+  the throwaway :3105 server and the suite — one test-only value for BOTH processes, deterministic
+  on every machine regardless of local `.env`. The money-path tests therefore RUN in the gate
+  (v0.67.113's skip guard sees the pinned value and passes through), while a bare `npm test`
+  without the cred still skips honestly.
+- DEPLOY.md's gate section corrected (referenced a nonexistent `deploy/run-live-suite.sh`; the live
+  suite runs inside `deploy/test-gate.sh`) and now documents the creds pin.
 
 ## v0.67.113 (2026-12-08)
 

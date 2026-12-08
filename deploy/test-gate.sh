@@ -24,6 +24,22 @@ cd "$(dirname "$0")/.."
 PORT="${TEST_GATE_PORT:-3105}"
 BASE_URL="http://localhost:${PORT}"
 
+# v0.67.113: deterministic test-gate admin creds. The universal dev admin is
+# enabled ONLY when AUTH_UNIVERSAL_ADMIN_PASSWORD is set in the SERVER env
+# (src/lib/auth.ts); the live tests log in as that admin. The gate server also
+# loads .env via Next (already-set shell vars win, .env fills gaps) while the
+# test process never loads .env — so when .env carries a rotated value and the
+# shell has none, the server expects the .env secret and the test sends the
+# 'admin123' fallback: every money-paths live test 401'd (2026-12-08).
+# Pin BOTH processes to one throwaway test-only value right here.
+# BOTH fields matter: .env also carries AUTH_UNIVERSAL_ADMIN_EMAIL, and the
+# suite logs in as the hardcoded admin@excellegacyrealtygroup.site — an
+# identifier mismatch 401s just like a wrong password (2026-12-08, second
+# failure after the password pin: .env's email overrode the default in
+# auth.ts). Pin the email to the exact address the suite sends.
+export AUTH_UNIVERSAL_ADMIN_EMAIL="admin@excellegacyrealtygroup.site"
+export AUTH_UNIVERSAL_ADMIN_PASSWORD="test-gate-admin"
+
 step() { echo -e "\033[1;36m== $1\033[0m"; }
 ok()   { echo -e "\033[1;32m✓ $1\033[0m"; }
 fail() { echo -e "\033[1;31m✗ $1\033[0m" >&2; exit 1; }
@@ -31,12 +47,24 @@ fail() { echo -e "\033[1;31m✗ $1\033[0m" >&2; exit 1; }
 # Fail-closed preconditions.
 [ -f .next/BUILD_ID ] || fail "no .next build found — run 'npm run build' first (test gate runs post-build)"
 command -v node >/dev/null || fail "node not found"
+# v0.67.115: port-squatter check. A stale gate server (from a killed run) kept
+# :3105 occupied; the fresh `next start` died on EADDRINUSE while readiness
+# passed against the ZOMBIE — and the suite tested a process booted without
+# this script's pinned creds (admin login 401s that looked like env bugs).
+# Refuse to run against anything already listening on the gate port.
+if curl -s -o /dev/null --max-time 3 "${BASE_URL}/api/auth/providers" 2>/dev/null; then
+	fail "something is ALREADY LISTENING on :${PORT} (stale gate server?) — kill it first: this gate only trusts a server it starts itself"
+fi
 
 step "test-gate: production-mode server on :${PORT}"
 
 # Throwaway production server (its own port so it never fights the :3000 dev harness).
+# v0.67.116: run next as a DIRECT node child — `npx next start` wraps the real
+# server in an npx shim, and killing the shim orphans the grandchild, which then
+# squats :3105 as an invisible zombie that later gates happily tested instead
+# of their own server (the real root cause of the 401 saga, v0.67.115).
 SERVER_LOG="${TMPDIR:-/tmp}/test-gate-server.log"
-npx next start -p "${PORT}" >"${SERVER_LOG}" 2>&1 &
+node node_modules/next/dist/bin/next start -p "${PORT}" >"${SERVER_LOG}" 2>&1 &
 SERVER_PID=$!
 # Always tear the server down, pass or fail — nothing durable lives on :${PORT}.
 trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
