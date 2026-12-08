@@ -1529,7 +1529,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   second-pass pattern is the reliable way; tsc's syntactic "usage" keeps setters alive inside dead
   handlers). ~67 remain across ~29 files.
 - **Merge tooling (repeat class):** lane edited the same file independently — `git diff --stat
-  <merge-base> origin/main -- <file>` scoped their change to one region before choosing sides. Also:
+<merge-base> origin/main -- <file>` scoped their change to one region before choosing sides. Also:
   `checkout --ours` + `git add` clears the file, but the OTHER conflicted files still need explicit
   staging before `git commit` (the lens caught that gap).
 - Deployed: full suite green (302/300, 0 fail), isolation 6/6 HOLD. Live at v0.67.126.

@@ -5,39 +5,39 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 ## Shipped — v0.67.121-123 (2026-12-08): code-quality sweep + deploy-gate self-heal
 
 - [x] **v0.67.123 deploy-gate self-recovery**: the recurring `:3105` stale-gate-server squatter now
-  heals itself — `deploy/test-gate.sh` reclaims the port when (and only when) the squatter verifiably
-  matches its own `next start -p <PORT>`, else still fails closed. Verified live (planted squatter
-  killed → suite 309/309). Previously required a manual PID hunt every time (hit again 2026-12-08).
+      heals itself — `deploy/test-gate.sh` reclaims the port when (and only when) the squatter verifiably
+      matches its own `next start -p <PORT>`, else still fails closed. Verified live (planted squatter
+      killed → suite 309/309). Previously required a manual PID hunt every time (hit again 2026-12-08).
 - [x] **v0.67.122 collision resolution**: 6th parallel-lane version collision (both lanes shipped
-  0.67.121) — merged both lineages, preserved both changelog entries, re-pinned to 0.67.122.
+      0.67.121) — merged both lineages, preserved both changelog entries, re-pinned to 0.67.122.
 - [x] **Code-quality sweep (v0.67.121)**: LeadDetail 5 dead decls + `no-open-redirect`→`router.push`
-  (internal-only by construction), 6 dead imports (incl. string-masked `Save` icons), CampaignEditor
-  catch SAFETY docs. tsc 0, eslint 0, MCP payload probe 9/9.
+      (internal-only by construction), 6 dead imports (incl. string-masked `Save` icons), CampaignEditor
+      catch SAFETY docs. tsc 0, eslint 0, MCP payload probe 9/9.
 
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
 
 - [ ] **P1 — bulk-action wiring gap (LeadTableClient)**: the bulk-action buttons (Assign / Tags /
-  Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
-  processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing
-  nothing. v0.67.125 replaced the false success with an honest "not wired yet" disclosure. The real
-  building blocks are present but unconnected: `handleBulkAssign`/`handleBulkChangeTags`/
-  `handleEnrollCampaignBulk` (→ `bulkAssignLeadAction`/`bulkUpdateLeadTagsAction`/
-  `enrollLeadInSmartPlanAction`) and their panels (`showBulkAssignPanel`/`showBulkTagPanel`) are
-  dead; the `showWorkflowModal`/`showSegmentModal`/`showCampaignModal` states are write-only (no
-  modal component renders on them), and the `bulkAction` branches that set them ('Add to Workflow/
-  Segment/Smart Plan') aren't even the labels the buttons use. Fix = wire each button to its real
-  handler + render the assign/tags/campaign panels and the three modals (or remove the dead branch).
-  Also add a real bulk **delete** (loop `deleteLeadAction`) since none exists.
+      Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
+      processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing
+      nothing. v0.67.125 replaced the false success with an honest "not wired yet" disclosure. The real
+      building blocks are present but unconnected: `handleBulkAssign`/`handleBulkChangeTags`/
+      `handleEnrollCampaignBulk` (→ `bulkAssignLeadAction`/`bulkUpdateLeadTagsAction`/
+      `enrollLeadInSmartPlanAction`) and their panels (`showBulkAssignPanel`/`showBulkTagPanel`) are
+      dead; the `showWorkflowModal`/`showSegmentModal`/`showCampaignModal` states are write-only (no
+      modal component renders on them), and the `bulkAction` branches that set them ('Add to Workflow/
+      Segment/Smart Plan') aren't even the labels the buttons use. Fix = wire each button to its real
+      handler + render the assign/tags/campaign panels and the three modals (or remove the dead branch).
+      Also add a real bulk **delete** (loop `deleteLeadAction`) since none exists.
 
 - [ ] **P2 — partners permission enforcement flow (partner-portal scope)**: `src/app/dashboard/
-  partners/page.tsx` — the permission toggles persist real `PartnerPermission` rows and **already carry
-  an honest "saved but not enforced yet" disclosure** (honest-UI doctrine v0.67.90 satisfied — verified
-  against the rendered panel; not a silent no-op). The remaining work is building the partner-facing
-  flow that actually *reads* these flags (ships post-pilot). This is a feature-build item, not an
-  honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
-  silent no-op; the visible disclosure is present.)
+partners/page.tsx` — the permission toggles persist real `PartnerPermission` rows and **already carry
+      an honest "saved but not enforced yet" disclosure** (honest-UI doctrine v0.67.90 satisfied — verified
+      against the rendered panel; not a silent no-op). The remaining work is building the partner-facing
+      flow that actually _reads_ these flags (ships post-pilot). This is a feature-build item, not an
+      honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
+      silent no-op; the visible disclosure is present.)
 - [ ] **P2 — dead-declaration tail** (MEASURED 2026-12-08: `tsc --noEmit --noUnusedLocals
-      --noUnusedParameters` reports **100** unused declarations across ~30 files — the old "~80"
+    --noUnusedParameters` reports **100** unused declarations across ~30 files — the old "~80"
       was an estimate). **LeadTableClient.tsx retired from the tail in v0.67.125 (33 → 0)**: its dead
       cluster was an orphaned bulk-actions feature (real server actions + handlers + panel state
       disconnected by a UI refactor) — AND the live toolbar was LYING (1.5s timer then a green
@@ -49,11 +49,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       bulkAssignLeadAction / bulkUpdateLeadTagsAction / bulkEnrollLeadsInCampaignAction /
       addLeadsToSegmentBulkAction (all live server actions) — the pre-v0.67.125 git state has
       complete handlers ready.
-  locals/imports remaining across `src/` (imports cleaned in the touched components; the broader tail
-  is untouched). Safe tree-shaken cleanup; do it incrementally behind the tsc-intersection method
-  (regex alone misses string-masked names).
+      locals/imports remaining across `src/` (imports cleaned in the touched components; the broader tail
+      is untouched). Safe tree-shaken cleanup; do it incrementally behind the tsc-intersection method
+      (regex alone misses string-masked names).
 - [ ] **P1 — product decision pending**: `src/app/api/idx/search/route.ts:20` — MLS-wide vs per-agent
-  search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
+      search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
 
 ## Shipped — v0.67.99-102 (2026-12-07/08): Bobbi addendum triage + redirect-loop P0
 
