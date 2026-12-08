@@ -51,9 +51,32 @@ command -v node >/dev/null || fail "node not found"
 # :3105 occupied; the fresh `next start` died on EADDRINUSE while readiness
 # passed against the ZOMBIE — and the suite tested a process booted without
 # this script's pinned creds (admin login 401s that looked like env bugs).
-# Refuse to run against anything already listening on the gate port.
+# v0.67.123: self-recovery for the recurring stale gate server. v0.67.115 DETECTED
+# the squatter but left a human to kill it by hand — it kept coming back (a hard-killed
+# run orphans its `next start` child, which then holds the port and fails every later
+# deploy with EADDRINUSE-that-looks-like-an-env-bug). So: if the gate port is busy,
+# try to reclaim it — but ONLY when the squatter is verifiably OUR OWN gate server
+# (command line is `next start -p <PORT>`). Anything else on the port is unknown and we
+# still fail closed below; we never kill a process we can't identify as our own.
 if curl -s -o /dev/null --max-time 3 "${BASE_URL}/api/auth/providers" 2>/dev/null; then
-	fail "something is ALREADY LISTENING on :${PORT} (stale gate server?) — kill it first: this gate only trusts a server it starts itself"
+	reclaimed=0
+	for pid in $(netstat -ano 2>/dev/null | grep ":${PORT}[[:space:]]" | grep LISTENING | awk '{print $NF}' | sort -u); do
+		# Resolve the pid's command line (Windows: CIM; POSIX: ps). Empty if unknown.
+		cmd=$(powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter \"ProcessId=$pid\").CommandLine" 2>/dev/null || ps -p "$pid" -o args= 2>/dev/null)
+		case "$cmd" in
+			*"next"*"start"*" -p ${PORT}"*|*"next"*"start"*"-p ${PORT}"*|*"next"*"start"*"-p${PORT}"*)
+				echo "  reclaiming gate port :${PORT} — killed stale gate server PID $pid"
+				powershell -NoProfile -Command "Stop-Process -Id $pid -Force" 2>/dev/null || kill -9 "$pid" 2>/dev/null || true
+				reclaimed=1
+				sleep 1
+				;;
+		esac
+	done
+	[ "$reclaimed" = 1 ] && ok "reclaimed stale gate server on :${PORT}"
+fi
+# Fail-closed terminal check: after any recovery attempt the port must be free.
+if curl -s -o /dev/null --max-time 3 "${BASE_URL}/api/auth/providers" 2>/dev/null; then
+	fail "something is ALREADY LISTENING on :${PORT} (not a recognisable stale gate server) — kill it first: this gate only trusts a server it starts itself"
 fi
 
 step "test-gate: production-mode server on :${PORT}"
