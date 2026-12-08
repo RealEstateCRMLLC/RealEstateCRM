@@ -1432,3 +1432,28 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   uncommitted churn (submodule pointers + dev.db). Recovery: `git checkout stash@{0} -- <my files>`
   restores exactly my work without touching in-flight lane state; then drop the stash. Never force-pop
   over another lane's dirty files.
+
+## [2026-12-08] v0.67.119 — ContentPlanner exposure: measured, documented, provider-gated wall (pi lane)
+
+- **Exposure measured (the TODO's interim ask):** /contentplanner/* served its full UI shell
+  anonymously — but it is a SHELL ONLY. The CP app has zero data API routes (only the next-auth
+  handler); guessed API paths 404; all real data sits behind the main CRM's session +
+  requireWorkspaceAccess walls. Anonymous visitors see the 36KB shell + honest "Sign-in is not
+  configured…" state.
+- **Root cause of the dead wall:** the CP middleware matcher listed only BARE paths
+  (`/dashboard/:path*`) while the app serves under basePath '/contentplanner' — every matched path
+  (dashboard/finance/settings/campaigns/ai-studio) returned 200 anonymously. Middleware WAS compiled
+  into the standalone build (verified via middleware-manifest.json on Hetzner) — the matcher just
+  never saw the mounted form.
+- **Fix (apps/contentplanner submodule):** matcher now lists BOTH bare and /contentplanner/-prefixed
+  forms (fail-closed under either prefix-stripping model), and the wall is PROVIDER-GATED on the same
+  sentinel as the CP auth.ts (GITHUB_ID+GITHUB_SECRET) — the wall activates exactly when CP sign-in
+  becomes possible, instead of bricking the UI for everyone while owner decision #4 is open.
+  Pinned by tests/cp-auth-wall.test.mts (3 source pins). ⚠ On decision #4: verify anonymous
+  GET /contentplanner/dashboard redirects to mount-prefixed /contentplanner/login AND update
+  deploy/verify-live-prod.mjs's CP probe (expects 200 while disarmed).
+- **Recursive branch reconciliation:** 3 AI-generated submodule branches (contentplanner/
+  foundation-build-*, leadg/main-*, prototype/jules-*) — all fully redundant (0 ahead; 8/5/2 behind).
+- **Two-repo commit discipline reminder:** the CP fix needed a SUBMODULE commit+push first (it has its
+  own origin), then the main-repo gitlink bump. A submodule push rejection (origin moved) resolved by
+  fetch+merge inside the submodule, same as the main repo.
