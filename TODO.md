@@ -324,3 +324,28 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       api/ai/memory-settings counts) has been worked off and the build gate enforces zero type errors.
       Historical distribution kept for provenance only.
 - [x] tsconfig now excludes `node_modules.bak*` (nondestructive backup trees were being typechecked).
+
+---
+
+## Code-marker audit (2026-12-08, v0.67.142) — code ↔ TODO.md in full sync
+
+Ran the first full `TODO|FIXME|HACK` sweep across `src/`, `scripts/`, `deploy/` to reconcile
+code markers against this file (stale-snapshot discipline: verified against the live tree, not notes).
+
+**Result: zero unknown/undocumented markers.** All 7 real markers map to items already tracked here:
+
+| Marker | Tracked as |
+|---|---|
+| `api/cron/myplusleads/route.ts:116` | MyPlusLeads existing-contact policy (user edits win) |
+| `api/idx/search/route.ts:20` | IDX MLS-wide vs per-agent product call (pending) |
+| `dashboard/partners/page.tsx:278` | Partner permission enforcement (P2) |
+| `components/LeadAutomationsWidget.tsx:79` | Automation wiring (feature freeze) |
+| `components/LeadTableClient.tsx:1150/1155/1216` | Bulk-action freeze-lift kit disclosures |
+| `media-pipeline/image-workflow.tsx:118` | Magnific AI mock-generation disclosure (see item at line 38) |
+| `lib/format-display.ts:13` | Per-viewer timezone display policy (owner decision) |
+
+**Sweep gotcha (don't re-chase):** 22 of the 29 grep hits are FALSE POSITIVES — the task workflow
+uses `'TODO'` as a literal status enum (`TaskStatus = TODO | IN_PROGRESS | DONE`), so every
+`status: 'TODO'` default in `lib/actions/task.ts`, `lib/campaign-processor.ts`, `lib/actions/showing.ts`,
+`lib/actions/campaign.ts`, `lib/validations/task.ts`, and the task UI components grep-matches "TODO".
+Exclude the bare-enum hits (quoted `'TODO'`/`"TODO"` as a value) when running future marker sweeps.
