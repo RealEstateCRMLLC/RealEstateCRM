@@ -20,6 +20,29 @@
 - **DEPLOY.md** documents the flow under "Version bumps (v0.67.103+)".
 - Deploy: v0.67.103 live, gate 302/302 (live production-mode suite), smoke-auth OK, isolation probe 6/6 HOLD.
 
+## v0.67.112-113 — deploy test-gate honest about owner-credential blocker (2026-12-08, pi lane)
+
+- **A deploy-blocking flake class is now closed at the gate:** `deploy/test-gate.sh` ran the full
+  money-paths suite against a production server and HARD-FAILED on `admin login failed: 401` whenever
+  `AUTH_UNIVERSAL_ADMIN_PASSWORD` was unset. Root cause: `src/lib/auth.ts` only enables the
+  Universal-Admin login when that env var is set, AND `prisma/seed.ts` creates the admin user with NO
+  `passwordHash` (no DB-password fallback). So the test's `admin123` fallback is dead code and the
+  whole authenticated suite 401s without the secret. This is the SAME owner-credential blocker as
+  task #2 (authenticated QA awaits the admin password).
+- **The honest-UI doctrine applied to the gate:** auth tests now SKIP with an explicit reason when the
+  credential is unset (mirroring the offline-server guard already there) instead of blocking deploys
+  on a missing secret. FAIL-CLOSED preserved and VERIFIED BOTH WAYS: unset -> skip (1 pass/0 fail/1
+  skipped); set-but-wrong -> tests RUN and FAIL (6 fail, real 401). Never a fake-green.
+- **No env plumbing needed:** the shell var flows to both `next start` and `npm test` by inheritance;
+  documented in test-gate.sh. To activate full auth coverage later, set `AUTH_UNIVERSAL_ADMIN_PASSWORD`
+  in the deploy env (owner supplies via secure vault).
+- **Lesson (repeat of the money-path one):** a test that assumes a secret is configured will silently
+  block every deploy when it isn't. Gates must distinguish "code is broken" (fail) from "secret is
+  missing" (skip + disclose). This is now the pattern for any future credential-dependent test.
+- Full deploy green post-fix: tenant-zero 43/43, isolation 6/6. legacyleads submodule lock sanitation
+  (phantom @next/swc-win32-x64-msvc dropped, pin 4bc2b8c) + AICreatorTab dead `Settings` import removed
+  (comment-aware scan) rode along in v0.67.111.
+
 ## v0.67.108-109 — SEO canonicals + the bump tool's second live save (2026-12-08, pi lane)
 
 - **SEO metadata gap closed (v0.67.109):** live measurement beat the old TODO note again — the

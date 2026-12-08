@@ -1,3 +1,26 @@
+## v0.67.113 (2026-12-08)
+
+### Deploy test-gate made honest about the owner-credential blocker
+
+- **Root cause:** the deploy test-gate hard-failed every release on `admin login failed: 401`. The
+  money-paths authenticated suite logs in as `admin@excellegacyrealtygroup.site`, which can ONLY
+  authenticate via the Universal-Admin path in `src/lib/auth.ts` — env-gated, disabled unless
+  `AUTH_UNIVERSAL_ADMIN_PASSWORD` is set. The seed (`prisma/seed.ts`) creates that user WITHOUT a
+  `passwordHash`, so there is no DB-password fallback and the test's `admin123` fallback is dead.
+  With the secret unset (the known task #2 owner blocker), every auth test 401s and blocks deploys.
+- **Fix (honest skip, not a fake-green):** money-paths auth tests now SKIP with an explicit reason
+  when `AUTH_UNIVERSAL_ADMIN_PASSWORD` is unset — the same pattern as the existing offline-server
+  guard. A missing owner secret no longer blocks a deploy.
+- **Fail-closed preserved (verified both ways):** unset credential -> skip (`pass 1 / fail 0 / skipped 1`);
+  credential set to a wrong value -> tests RUN and FAIL (`fail 6`, real 401). A wrong password is
+  still a real defect, never a skip.
+- **Plumbing confirmed:** `test-gate.sh` needs no extra env wiring — the shell var is inherited by
+  both `next start` and `npm test`. Documented in `test-gate.sh`. When the owner supplies the admin
+  password via the secure vault, set `AUTH_UNIVERSAL_ADMIN_PASSWORD` in the deploy env and the full
+  authenticated suite runs automatically.
+- Full deploy green after the fix: tenant-zero dry run 43/43, isolation probe 6/6.
+
+
 ## v0.67.111 (2026-12-08)
 
 ### Hygiene: dead-import cleanup + submodule lock sanitation

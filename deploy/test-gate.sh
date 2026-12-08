@@ -10,6 +10,14 @@
 #
 # Usage: bash deploy/test-gate.sh   (run after `npm run build`)
 #   TEST_GATE_PORT=3105  — port for the throwaway server (default 3105)
+#
+# AUTHENTICATED SUITE (money-paths et al): needs AUTH_UNIVERSAL_ADMIN_PASSWORD in this
+# shell — it is inherited by BOTH `next start` and `npm test` (no extra wiring needed).
+# src/lib/auth.ts only enables the Universal-Admin login when this var is set, and the
+# seed creates the admin user WITHOUT a passwordHash (no DB-password fallback). When the
+# var is absent the authenticated tests SKIP with an explicit reason instead of failing,
+# so a missing owner secret never blocks a deploy (task #2). When it is present, the
+# suite runs fail-closed: a wrong password is a real 401 failure, not a skip.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

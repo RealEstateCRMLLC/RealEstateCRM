@@ -43,6 +43,13 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       More" were dead buttons (confirmed) — both now open honest disclosures (v0.67.90 doctrine);
       the decorative search input carries an honest label. /universal ⓘ "More information" is NOT a
       no-op — it wraps a real tooltip (hover-by-design); no change made.
+- [x] Deploy test-gate made honest about the owner-credential blocker (v0.67.112): money-paths auth
+      tests now SKIP with an explicit reason when AUTH_UNIVERSAL_ADMIN_PASSWORD is unset (the
+      Universal-Admin login is env-gated in src/lib/auth.ts and the seed sets no passwordHash), so a
+      missing owner secret no longer hard-fails every deploy. Fail-closed preserved: with the var set,
+      a wrong password is a real 401 failure (verified both ways). When the owner supplies the admin
+      password via the secure vault, set AUTH_UNIVERSAL_ADMIN_PASSWORD in the deploy env and the full
+      authenticated suite runs automatically (task #2 still blocked on that credential).
 - [ ] /contentplanner/dashboard serves full dashboard content UNAUTHENTICATED (while /dashboard,
       /portal etc. wall to sign-in) — owner decision #4 (CP login) gains urgency; document exposure
       scope in the interim.
