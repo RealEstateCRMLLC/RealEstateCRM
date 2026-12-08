@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 // Deterministic SSR-safe formatters — bare toLocale*() caused React #418 hydration
 // mismatches on every lead detail page (caught by the instance registry, v0.67.73).
 import { fmtDate, fmtDateTime, fmtNum, fmtMoney } from '@/lib/format-display';
@@ -89,8 +89,6 @@ export default function LeadDetailLayoutClient({
   prevLeadId,
   nextLeadId,
   allSegments,
-  users,
-  workspaces,
   addActivityAction,
 }: {
   lead: LeadData;
@@ -105,7 +103,6 @@ export default function LeadDetailLayoutClient({
   addActivityAction: (formData: FormData) => Promise<any>;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
 
   // Tab State
   // Owned Properties tab state (real persistence via /api/owned-properties)
@@ -862,7 +859,7 @@ export default function LeadDetailLayoutClient({
           toast.error(res.error);
         } else {
           toast.success('Lead deleted successfully.');
-          window.location.href = '/dashboard/leads';
+          router.push('/dashboard/leads');
         }
       } catch {
         toast.error('Delete failed.');
