@@ -1533,3 +1533,24 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   `checkout --ours` + `git add` clears the file, but the OTHER conflicted files still need explicit
   staging before `git commit` (the lens caught that gap).
 - Deployed: full suite green (302/300, 0 fail), isolation 6/6 HOLD. Live at v0.67.126.
+
+## [2026-12-08] v0.67.128 — dead-declaration burn-down 67→50 (pi lane)
+
+- **Pass 1 of the P2 tail (measured 100 → 67 after LeadTableClient's 33, now 50):** cleared the
+  mechanical classes — 4 × `dataLoading` copy-paste pairs (the LeadQuickMenu pattern in
+  WebsiteBuilder, LeadAlertListener, image-workflow, workflow-studio), 8 unused `request` params on
+  API routes, myplusleads' `newLastID`, esign's bare `object` param typed.
+- **`newLastID` investigated as a possible cursor bug and EXONERATED:** the real cursor advance is
+  `res.result.lastID → returnedLastID → updateMany` (correct); `newLastID` was a dead per-listing-era
+  leftover. Worth knowing before someone "fixes" it wrongly.
+- **Self-inflicted breakage caught in-cycle (lesson worth inheriting):** the first blanket
+  `request → _request` regex also renamed USED params in 4 files (esign had 7 live `request`
+  references across helpers). tsc caught it immediately; repaired by reverting the blanket rename
+  and re-applying at the exact flagged lines only. **Rule: line-targeted renames, never
+  file-global regex** when the identifier may be multi-bound in one file.
+- Remaining tail: **50** declarations. The next batch is the SEMANTIC orphans needing wiring-kit
+  analysis (DealDetailLayoutClient `handlePostGeneralNote`, AIChat `isVoiceMode`, AICreatorTab
+  `customBodyScripts`, canva `CANVA_BRAND_ID`/`outputFormat`, myplusleads
+  `collectPhoneValues`/`serializeAdditionalPhones` — check each for orphaned-feature intent before
+  deleting, per the v0.67.126 precedent).
+- Parallel lane merged (v0.67.127 simulation/mock disclosure class). Deploy green, 302/300, 6/6.
