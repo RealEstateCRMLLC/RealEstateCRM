@@ -16,7 +16,7 @@
  *      nginx `/leadg/`..`/prototype/` paths in production) + 12-Service Health.
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';

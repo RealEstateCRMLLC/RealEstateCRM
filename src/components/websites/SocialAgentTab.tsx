@@ -2,9 +2,7 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { 
-  Globe, CheckCircle, Plus, Eye, MessageSquare, UserCheck, Trash2, Megaphone, Calendar, Rss, List, PlusCircle
-} from 'lucide-react';
+import { Plus, Eye, MessageSquare, UserCheck, Trash2, Megaphone, Calendar, Rss, List, PlusCircle } from 'lucide-react';
 
 type SocialPost = {
   id: string;

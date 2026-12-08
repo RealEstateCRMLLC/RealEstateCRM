@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, isWorkspaceAccessError } from '@/lib/workspace-access';
-import { AppRole, ROLE_HIERARCHY, hasPermission, isAtLeastRole } from '@/lib/permissions';
+import { AppRole, ROLE_HIERARCHY, hasPermission } from '@/lib/permissions';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import prisma from '@/lib/prisma';
 import crypto from 'crypto';

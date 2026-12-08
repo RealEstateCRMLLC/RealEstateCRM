@@ -6,9 +6,7 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import {
-  MessageSquare, Plus, Search, Trash2, Globe, Copy, Check, Info, ToggleLeft, ToggleRight
-} from 'lucide-react';
+import { Plus, Search, Trash2, Copy, Check, Info, ToggleLeft, ToggleRight } from 'lucide-react';
 
 type TextCode = {
   id: string;

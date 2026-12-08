@@ -8,34 +8,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import {
-  Phone,
-  Mail,
-  MessageSquare,
-  Plus,
-  Trash2,
-  Edit2,
-  Sparkles,
-  Check,
-  Settings,
-  User,
-  Clock,
-  ArrowLeft,
-  Calendar,
-  MapPin,
-  UserPlus,
-  FileText,
-  ChevronRight,
-  X,
-  Briefcase,
-  Info,
-  Bold,
-  Italic,
-  List,
-  Pin,
-  PinOff,
-  Trash,
-} from 'lucide-react';
+import { Phone, Mail, MessageSquare, Plus, Trash2, Edit2, Sparkles, Check, Clock, ArrowLeft, Calendar, MapPin, UserPlus, X, Briefcase, Bold, Italic, List, Pin, PinOff, Trash } from 'lucide-react';
 
 import LeadStatusSelector from './LeadStatusSelector';
 import LeadTagsEditor from './LeadTagsEditor';
@@ -47,12 +20,7 @@ import CommunicationsHub from './CommunicationsHub';
 import { createDealAction } from '@/lib/actions/deal';
 import { deleteLeadAction, updateLeadContactDetailsAction } from '@/lib/actions/lead';
 import { addLeadToSegmentAction } from '@/lib/actions/segment';
-import {
-  addTaskAction,
-  updateTaskAction,
-  deleteTaskAction,
-  toggleTaskStatusAction,
-} from '@/lib/actions/task';
+import { addTaskAction, updateTaskAction, deleteTaskAction, toggleTaskStatusAction } from '@/lib/actions/task';
 import { scheduleShowingAction } from '@/lib/actions/showing';
 import { deleteActivityAction, togglePinActivityAction } from '@/lib/actions/activity';
 

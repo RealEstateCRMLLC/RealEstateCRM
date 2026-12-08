@@ -10,7 +10,7 @@
  * directly to the right tool.
  */
 
-import React, { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import MarketingStudioPage from '@/app/dashboard/marketing-studio/page';

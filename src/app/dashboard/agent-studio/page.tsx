@@ -2,12 +2,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
-import {
-  createAgentWorkflowAction,
-  toggleAgentWorkflowAction,
-  seedAgentWorkflowsIfEmpty,
-} from '@/lib/actions/agent';
-import toast from 'react-hot-toast';
+import { createAgentWorkflowAction, toggleAgentWorkflowAction, seedAgentWorkflowsIfEmpty } from '@/lib/actions/agent';
+
 import { revalidatePath } from 'next/cache';
 
 export default async function AgentStudioPage() {

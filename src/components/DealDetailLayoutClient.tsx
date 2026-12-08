@@ -5,19 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { DEAL_STAGES } from '@/lib/deal-stages';
-import { 
-  ArrowLeft, CheckCircle2, Circle, DollarSign, Calculator, Briefcase, Plus,
-  Trash2, FileText, Send, User, ShieldAlert, Sparkles, Building, Key, MapPin, Check
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, Calculator, Briefcase, Trash2, FileText, Send, Check } from 'lucide-react';
 
-import { 
-  updateDealStageAction, 
-  addDealExpenseAction, 
-  deleteDealExpenseAction,
-  addDealDocumentRequestAction,
-  updateDealDocumentStatusAction,
-  addDealMessageAction 
-} from '@/lib/actions/deal-actions';
+import { updateDealStageAction, addDealExpenseAction, deleteDealExpenseAction, addDealDocumentRequestAction, updateDealDocumentStatusAction, addDealMessageAction } from '@/lib/actions/deal-actions';
 
 type ContactData = {
   id: string;

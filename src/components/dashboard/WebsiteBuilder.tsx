@@ -4,7 +4,7 @@
 // consolidation. Parent /dashboard/websites renders this directly; the
 // /dashboard/websites/builder route redirects here for bookmarks.
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';
 import { Globe, Eye, Edit3, Save, ArrowUp, ArrowDown, X } from 'lucide-react';
 

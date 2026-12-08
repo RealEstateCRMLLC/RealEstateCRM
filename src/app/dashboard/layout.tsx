@@ -3,7 +3,7 @@ import AIChat from '@/components/AIChat';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import SignOutButton from '@/components/SignOutButton';
+
 import { getProjectVersion } from '@/lib/version';
 import UserProfileDropdown from '@/components/UserProfileDropdown';
 import { CommandPalette } from '@/components/CommandPalette';

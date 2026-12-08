@@ -3,29 +3,9 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import {
-  Pin,
-  PinOff,
-  Trash2,
-  Mail,
-  MessageSquare,
-  Sparkles,
-  ArrowLeft,
-  Search,
-  UserPlus,
-  UserMinus,
-  X,
-  Volume2,
-  Bookmark,
-  ChevronRight
-} from 'lucide-react';
+import { Pin, PinOff, Trash2, MessageSquare, Sparkles, ArrowLeft, Search, UserPlus, UserMinus, X, Bookmark, ChevronRight } from 'lucide-react';
 import MassOutreachModal from './MassOutreachModal';
-import {
-  toggleSegmentPinAction,
-  deleteSegmentAction,
-  addLeadToSegmentAction,
-  removeLeadFromSegmentAction
-} from '@/lib/actions/segment';
+import { toggleSegmentPinAction, deleteSegmentAction, addLeadToSegmentAction, removeLeadFromSegmentAction } from '@/lib/actions/segment';
 import CreateSegmentModal from './CreateSegmentModal';
 
 interface Contact {

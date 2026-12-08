@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, isWorkspaceAccessError } from '@/lib/workspace-access';
 import { hasPermission } from '@/lib/permissions';
-import { getWorkspaceBranding, sanitizeColor, DEFAULT_BRANDING } from '@/lib/branding';
+import { getWorkspaceBranding } from '@/lib/branding';
 import prisma from '@/lib/prisma';
 
 /**

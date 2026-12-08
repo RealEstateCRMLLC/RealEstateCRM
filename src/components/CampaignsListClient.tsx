@@ -3,33 +3,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { DEFAULT_CAMPAIGNS } from '@/lib/default-campaigns';
 import CampaignEditor from './CampaignEditor';
-import {
-  importCampaignTemplateAction,
-  toggleCampaignStatusAction,
-  toggleCampaignAutoApplyAction,
-  deleteCampaignAction,
-  createCampaignAction
-} from '@/lib/actions/campaign';
+import { importCampaignTemplateAction, toggleCampaignAutoApplyAction, deleteCampaignAction, createCampaignAction } from '@/lib/actions/campaign';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
-import {
-  FolderPlus,
-  Search,
-  Eye,
-  Settings,
-  Trash2,
-  Sparkles,
-  Layers,
-  Clock,
-  Compass,
-  FileText,
-  Bookmark,
-  Share2,
-  Mail,
-  MessageSquare,
-  PhoneCall,
-  Activity
-} from 'lucide-react';
+import { FolderPlus, Search, Eye, Settings, Trash2, Clock, Mail, MessageSquare, PhoneCall, Activity } from 'lucide-react';
 
 type SegmentOption = {
   id: string;

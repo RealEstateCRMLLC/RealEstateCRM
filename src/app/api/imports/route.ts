@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
-import prisma from '@/lib/prisma';
+
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
