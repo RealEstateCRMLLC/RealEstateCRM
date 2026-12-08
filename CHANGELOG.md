@@ -4,9 +4,52 @@
 - **Docs truth sweep (counts re-measured):** `ROADMAP.md` "70 pages" → **69 pages** (was drifting), `VISION.md` "63/63 pages" → **69/69** (stale since the portal/website surface growth). API routes re-verified at **90** (unchanged, claim already correct). Counts now cite their measurement method inline (`git ls-files src/app/**/page.tsx` + `src/app/api/**/route.ts`).
 - **`deploy/verify-live-prod.mjs` version-truth banner:** the success banner hardcoded "v0.66.2" for 40+ releases; it now reads `VERSION.md` at runtime (verified live: prints `v0.67.103` on the run before this bump). Also added the missing `node:fs` import — the first attempt printed `vunknown` because the catch swallowed a ReferenceError (lesson: a banner-only try/catch can hide a missing import; verify the banner text, not just the exit code).
 
+## v0.67.104 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (4th) + bump tool hardened
+
+- Both lanes shipped a v0.67.103 independently (this lane: ContentPlanner stuck-state fixes deployed
+  live — Topbar honest Guest/Loading/workspace label + login providers fetch basePath-absolute, plus
+  the fresh-checkout build gaps; parallel lane: the origin-aware `deploy/bump-version.mjs` collision
+  cure + DEPLOY.md flow docs). Both entries preserved verbatim below, relabelled by lane.
+- Resolved WITH the new tool: `node deploy/bump-version.mjs` computed max(all visible)+1 = 0.67.104.
+- **Tool hardened:** it consulted `origin` only — this fork's lanes push to TWO remotes
+  (origin + upstream parent), which is exactly how the collisions kept hiding. It now also reads
+  `upstream/main` versions before computing the floor.
+- With the tool in place (and both lanes using it), this collision class should be DONE: the second
+  lane to bump always lands above the first.
+
+
 ## v0.67.103 (2026-12-08)
 
-- **Parallel-lane collision mitigation:** new `deploy/bump-version.mjs` makes every version bump origin-aware — next = max(local VERSION.md, local package.json, origin/main both) + 1, so the second lane to bump automatically lands above the first. Kills the 3-cycles-running collision class (v0.67.99 x2, v0.67.101 x2) that cost a merge + resolution each time. Offline fallback bumps from local only with a loud warning. Verified against the version-truth gate's own extraction (MD=PKG=LOG=0.67.103).
+### ContentPlanner stuck-state fixes (Bobbi addendum items 1-2) — deployed live
+
+[0.67.103, this lane]
+
+- **"Workspace: Loading..." eternal spinner FIXED** (`Topbar.tsx`): the label ternary only resolved
+  when a session existed, so every anonymous visitor spun forever. `useSession().status` now
+  separates the real loading window from the settled no-session state: `Loading...` only while the
+  session fetch is in flight, then an honest `Guest (no workspace)` (or the workspace name).
+  Verified live both ways: anonymous browser reads "Workspace: Guest (no workspace)"; sessioned
+  browser reads the workspace name.
+- **"Checking available sign-in methods…" spinner FIXED** (`login/page.tsx`): the bounded-wait
+  fetch already existed but used a RELATIVE URL (`api/auth/providers`) that resolves against the
+  page directory — correct at `/contentplanner/login`, broken at the trailing-slash form
+  `/contentplanner/login/` (now served transparently since the v0.67.101 loop fix) where it 404'd
+  into `/contentplanner/login/api/...`. Made basePath-absolute (matches the file's own callbackUrl
+  convention). Verified live: resolves within the 6s bound to the honest "Sign-in is not
+  configured for ContentPlanner yet…" state, no GitHub button offered when unconfigured.
+- **Fresh-checkout build gaps closed** (the CP monorepo had never been installed in this checkout):
+  `npm install` at the monorepo root (tailwindcss-animate was declared but uninstalled — the build
+  resolver walked up to unrelated user-profile node_modules) + `prisma generate` in
+  `packages/database` (@prisma/client init). Lockfile committed. Standalone build green, packaged
+  and deployed via the repo's package/deploy scripts (PM2 `contentplanner` online, old build backed
+  up nondestructively).
+- Lint-probe note: the `store.ts` "imports outside module boundary (../../../node_modules/zustand/vanilla)"
+  finding is a RESOLUTION artifact — the source imports `'zustand'` normally; the probe printed the
+  hoisted workspace path. No source violation; nothing to fix (info tier, recorded to prevent a
+  non-bug "fix").
+
+[0.67.103, parallel lane]
+- **Parallel-lane collision mitigation:**- **Parallel-lane collision mitigation:** new `deploy/bump-version.mjs` makes every version bump origin-aware — next = max(local VERSION.md, local package.json, origin/main both) + 1, so the second lane to bump automatically lands above the first. Kills the 3-cycles-running collision class (v0.67.99 x2, v0.67.101 x2) that cost a merge + resolution each time. Offline fallback bumps from local only with a loud warning. Verified against the version-truth gate's own extraction (MD=PKG=LOG=0.67.103).
 - **Convention recorded in DEPLOY.md:** version bumps run through the tool (it also prepends the CHANGELOG heading in newest-first order — entries at TOP of CHANGELOG.md/HANDOFF.md, the v0.67.100 lesson).
 
 ## v0.67.102 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (3rd)

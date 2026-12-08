@@ -47,20 +47,21 @@ const verMd = readFileSync(path.join(ROOT, 'VERSION.md'), 'utf8').trim();
 add('VERSION.md (local)', verMd);
 add('package.json (local)', JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version);
 
-// Fetch origin; tolerate offline but never hide it.
-let originSeen = false;
-try {
-  sh('git fetch origin main --quiet');
-  originSeen = true;
-} catch {
-  console.warn('⚠ git fetch failed — bumping from LOCAL versions only (offline fallback)');
-}
-if (originSeen) {
-  try { add('VERSION.md (origin/main)', sh('git show origin/main:VERSION.md')); } catch { /* not fatal */ }
+// Fetch origin (and the upstream parent fork — the collision class survived
+// THREE resolutions because this repo's lanes push to TWO remotes and the tool
+// only consulted one; v0.67.104 hardening); tolerate offline but never hide it.
+for (const remote of ['origin', 'upstream']) {
   try {
-    add('package.json (origin/main)', JSON.parse(sh('git show origin/main:package.json')).version);
+    sh(`git fetch ${remote} main --quiet`);
+  } catch {
+    console.warn(`⚠ git fetch ${remote} failed — its versions not seen (offline fallback)`);
+  }
+  try { add(`VERSION.md (${remote}/main)`, sh(`git show ${remote}/main:VERSION.md`)); } catch { /* not fatal */ }
+  try {
+    add(`package.json (${remote}/main)`, JSON.parse(sh(`git show ${remote}/main:package.json`)).version);
   } catch { /* not fatal */ }
 }
+
 
 // ---- compute next -----------------------------------------------------------
 const explicit = process.argv[2];
