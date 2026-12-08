@@ -1,3 +1,26 @@
+## v0.67.115 (2026-12-08)
+
+### The 401 saga: stale gate server squatted the port (three-layer root cause)
+
+- **Layer 1 (v0.67.113, lane):** `admin login failed: 401` hard-failed every deploy; money-paths now
+  skips honestly when the cred is absent instead of fake-failing.
+- **Layer 2 (v0.67.114, this lane):** the gate server loads `.env` while the test process doesn't —
+  pinned `AUTH_UNIVERSAL_ADMIN_PASSWORD` (and, found next, `AUTH_UNIVERSAL_ADMIN_EMAIL` — an
+  identifier mismatch 401s exactly like a wrong password) in `deploy/test-gate.sh` for both processes.
+- **Layer 3 (this release — the real bug):** a STALE gate server from an earlier killed run still held
+  :3105. Every gate's fresh `next start` died on EADDRINUSE while the readiness probe passed against
+  the ZOMBIE — so the suite tested a process booted WITHOUT the pins, and every "fix" looked broken.
+  Empirical probe on a fresh port (:3106) proved the pinned combo returns 200 while the gate kept
+  401ing — that contradiction is what exposed the squatter.
+- **Defenses added:** (1) fail-closed port-squatter precondition in `test-gate.sh` — refuses to run if
+  anything already answers on the gate port ("this gate only trusts a server it starts itself");
+  (2) the email+password pins from layer 2 remain (they make the gate deterministic regardless of
+  `.env`). Result: **306 tests / 306 pass / 0 fail** with the full authenticated money-paths suite
+  RUNNING (not skipping) for the first time.
+- **Durable lesson (banked):** when a gate "fix" provably works in isolation but the gate still fails
+  identically, suspect the gate is not testing what it started. Verify the process under test is the
+  one you booted (port ownership, PID, startup log) before touching the fix again.
+
 ## v0.67.114 (2026-12-08)
 
 ### Test-gate creds pinned (complements v0.67.113's honest skip)

@@ -32,6 +32,12 @@ BASE_URL="http://localhost:${PORT}"
 # shell has none, the server expects the .env secret and the test sends the
 # 'admin123' fallback: every money-paths live test 401'd (2026-12-08).
 # Pin BOTH processes to one throwaway test-only value right here.
+# BOTH fields matter: .env also carries AUTH_UNIVERSAL_ADMIN_EMAIL, and the
+# suite logs in as the hardcoded admin@excellegacyrealtygroup.site — an
+# identifier mismatch 401s just like a wrong password (2026-12-08, second
+# failure after the password pin: .env's email overrode the default in
+# auth.ts). Pin the email to the exact address the suite sends.
+export AUTH_UNIVERSAL_ADMIN_EMAIL="admin@excellegacyrealtygroup.site"
 export AUTH_UNIVERSAL_ADMIN_PASSWORD="test-gate-admin"
 
 step() { echo -e "\033[1;36m== $1\033[0m"; }
@@ -41,6 +47,14 @@ fail() { echo -e "\033[1;31m✗ $1\033[0m" >&2; exit 1; }
 # Fail-closed preconditions.
 [ -f .next/BUILD_ID ] || fail "no .next build found — run 'npm run build' first (test gate runs post-build)"
 command -v node >/dev/null || fail "node not found"
+# v0.67.115: port-squatter check. A stale gate server (from a killed run) kept
+# :3105 occupied; the fresh `next start` died on EADDRINUSE while readiness
+# passed against the ZOMBIE — and the suite tested a process booted without
+# this script's pinned creds (admin login 401s that looked like env bugs).
+# Refuse to run against anything already listening on the gate port.
+if curl -s -o /dev/null --max-time 3 "${BASE_URL}/api/auth/providers" 2>/dev/null; then
+	fail "something is ALREADY LISTENING on :${PORT} (stale gate server?) — kill it first: this gate only trusts a server it starts itself"
+fi
 
 step "test-gate: production-mode server on :${PORT}"
 

@@ -1,6 +1,6 @@
 {
   "name": "real-estate-crm",
-  "version": "0.67.114",
+  "version": "0.67.115",
   "private": true,
   "scripts": {
     "predev": "node scripts/kill-port.js 3000",
