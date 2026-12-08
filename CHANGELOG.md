@@ -1,3 +1,25 @@
+## v0.67.99 (2026-12-07)
+### /universal add-on count presentation (Bobbi finding triage)
+
+- **Count relationship made explicit** — the configurator's step-3 heading now reads "N of M compatible"
+  and the lower catalog section is labelled "full catalog (M)" with a clarifying line. Two TRUE numbers
+  (sector-filtered 5 vs catalog 8) previously read as a contradiction.
+- **DOM-truth correction (recorded to prevent chasing non-bugs):** Bobbi's "(6COMPATIBLE)" finding was
+  itself an extraction artifact on BOTH axes — CDP `textContent` proves the heading renders
+  "(5 Compatible)" with the space (her extractor ate the JSX text-node boundary again, same class as
+  the retracted `fromtest.` finding) and the count is 5, not 6. The real underlying drift (filtered vs
+  catalog totals) is what this release fixes. Lesson reinforced: settle render questions via DOM
+  `textContent`, never text extraction.
+- New source-assertion pin: `tests/universal.test.mts` — relationship phrasing + "full catalog" label
+  locked, bare-count form locked out.
+- Prior-art note: TODO's "8 launch packs vs 17 sectors" copy drift is already resolved (the page reads
+  "17 launch packs").
+- Also in this release's commit: `scripts/mcp-payload-pass.mjs` promoted from %TEMP% into the tracked
+  suite (9/9 PASS live: envelope, schema completeness, 6 read-only tool payloads, clean negative case).
+  Gate lesson: `node <missing-script> | tail` masks MODULE_NOT_FOUND behind tail's exit 0 — the
+  version-truth gate is inline in `deploy/deploy-all.sh`, not a standalone script.
+- Gates: universal test 0 fail, tsc 0, eslint 0.
+
 ## v0.67.98 (2026-12-07)
 
 ### Parallel-lane version collision resolved (merge of the docs lane into the code lane's line)
