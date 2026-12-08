@@ -1,3 +1,31 @@
+## v0.67.103 (2026-12-08)
+
+### ContentPlanner stuck-state fixes (Bobbi addendum items 1-2) — deployed live
+
+- **"Workspace: Loading..." eternal spinner FIXED** (`Topbar.tsx`): the label ternary only resolved
+  when a session existed, so every anonymous visitor spun forever. `useSession().status` now
+  separates the real loading window from the settled no-session state: `Loading...` only while the
+  session fetch is in flight, then an honest `Guest (no workspace)` (or the workspace name).
+  Verified live both ways: anonymous browser reads "Workspace: Guest (no workspace)"; sessioned
+  browser reads the workspace name.
+- **"Checking available sign-in methods…" spinner FIXED** (`login/page.tsx`): the bounded-wait
+  fetch already existed but used a RELATIVE URL (`api/auth/providers`) that resolves against the
+  page directory — correct at `/contentplanner/login`, broken at the trailing-slash form
+  `/contentplanner/login/` (now served transparently since the v0.67.101 loop fix) where it 404'd
+  into `/contentplanner/login/api/...`. Made basePath-absolute (matches the file's own callbackUrl
+  convention). Verified live: resolves within the 6s bound to the honest "Sign-in is not
+  configured for ContentPlanner yet…" state, no GitHub button offered when unconfigured.
+- **Fresh-checkout build gaps closed** (the CP monorepo had never been installed in this checkout):
+  `npm install` at the monorepo root (tailwindcss-animate was declared but uninstalled — the build
+  resolver walked up to unrelated user-profile node_modules) + `prisma generate` in
+  `packages/database` (@prisma/client init). Lockfile committed. Standalone build green, packaged
+  and deployed via the repo's package/deploy scripts (PM2 `contentplanner` online, old build backed
+  up nondestructively).
+- Lint-probe note: the `store.ts` "imports outside module boundary (../../../node_modules/zustand/vanilla)"
+  finding is a RESOLUTION artifact — the source imports `'zustand'` normally; the probe printed the
+  hoisted workspace path. No source violation; nothing to fix (info tier, recorded to prevent a
+  non-bug "fix").
+
 ## v0.67.102 (2026-12-08) — PARALLEL-LANE VERSION COLLISION RESOLVED (3rd)
 
 Both lanes bumped to v0.67.101 again this cycle (this lane: the mount trailing-slash redirect-loop

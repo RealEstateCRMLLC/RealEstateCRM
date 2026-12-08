@@ -28,9 +28,10 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## P0 — Bobbi addendum REMAINING (her 2026-12-07 first-pass list)
 
-- [ ] /contentplanner stuck states: "Workspace: Loading..." never resolves on all 3 CP pages;
-      "Checking available sign-in methods…" persists >8s on /login. Likely fetches that never
-      resolve in the no-auth state — honest-UI fix: resolve to the known state instead of spinning.
+- [x] /contentplanner stuck states FIXED (v0.67.103, deployed live): "Workspace: Loading..." now
+      resolves to Guest/workspace-name via useSession().status; the login providers fetch is
+      basePath-absolute and lands on the honest "Sign-in is not configured…" state within its 6s
+      bound. Fresh-checkout build gaps recorded (npm install + prisma generate) with lockfile.
 - [ ] Suspected silent no-ops (verify then wire or label — the v0.67.90 silent-failure class):
       "AI Recommendations" on /legacyleads/contacts; the ⓘ "More information" buttons on /universal.
 - [ ] /contentplanner/dashboard serves full dashboard content UNAUTHENTICATED (while /dashboard,
