@@ -1,3 +1,10 @@
+## v0.67.103 — Origin-aware version bump: the collision class is dead (2026-12-08, pi lane)
+
+- **`deploy/bump-version.mjs` (new):** every version bump now consults origin first — next = max(local VERSION.md, local package.json, origin/main both) + 1. The parallel lanes collided on the same target number three cycles running (v0.67.99 x2, v0.67.101 x2), each costing a merge + collision-resolution. With the tool, whichever lane bumps second lands above the first automatically. Explicit versions allowed (`node deploy/bump-version.mjs 0.68.0`); offline falls back to local-only with a loud warning (never pretends it saw origin). It also prepends the CHANGELOG heading in newest-first order, encoding the v0.67.100 "entries at TOP" lesson at the point of use.
+- **Verified against the gate's own extraction** (the tool's output parsed by the exact version-truth grep: MD=PKG=LOG=0.67.103). Rule for successor lanes: never hand-edit VERSION.md/package.json version fields again — run the tool, then fill the CHANGELOG body.
+- **DEPLOY.md** documents the flow under "Version bumps (v0.67.103+)".
+- Deploy: v0.67.103 live, gate 302/302 (live production-mode suite), smoke-auth OK, isolation probe 6/6 HOLD.
+
 ## v0.67.101-102 — Mount redirect-loop P0 (the "flaky lead queue" root cause) + Bobbi addendum triage (2026-12-08, pi lane)
 
 - **THE P0 THAT WASN'T A RENDER BUG:** Bobbi's "genuinely concerning" find — /legacyleads lead-queue
