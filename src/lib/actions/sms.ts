@@ -22,6 +22,10 @@ export async function sendSmsAction(formData: FormData) {
   const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
   const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
   const fromPhone = process.env.TWILIO_PHONE_NUMBER?.trim();
+  // Honest timeline: with no Twilio creds we only SIMULATE the send (see else branch below).
+  // The CRM activity log must say so — otherwise an agent reads "Sent SMS" for a message that
+  // was never delivered (the same false-success class we removed from the lead bulk toolbar).
+  const simulated = !(accountSid && authToken && fromPhone);
 
   if (accountSid && authToken && fromPhone) {
     try {
@@ -64,7 +68,9 @@ export async function sendSmsAction(formData: FormData) {
     await prisma.activity.create({
       data: {
         type: 'SMS',
-        content: `Sent SMS to ${phone}:\n"${message}"`,
+        content: simulated
+          ? `[SIMULATED — NOT DELIVERED, no Twilio credentials] SMS to ${phone}:\n"${message}"`
+          : `Sent SMS to ${phone}:\n"${message}"`,
         workspaceId: access.workspaceId,
         userId: access.userId,
         leadId: leadId,

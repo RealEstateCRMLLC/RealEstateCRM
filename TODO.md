@@ -16,6 +16,22 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
 
+- [ ] **P2 — simulation/mock disclosure class (honest-UI)**: several paths simulate or mock real
+  behavior but don't say so in the UI — the same gap class as the bulk-toolbar false-success (fixed
+  v0.67.125/126). SMS timeline marking is FIXED (v0.67.127): `src/lib/actions/sms.ts` now logs
+  `[SIMULATED — NOT DELIVERED …]` when Twilio creds are absent. Remaining in the class:
+  (a) **email**: `sendEmailAction` (`src/lib/actions/email.ts`) resolves `{success:true}` and
+  **swallows** the `mode:'SIMULATION'` from `sendEmail`, so `EmailForm`'s `toast.promise` shows
+  "Email sent successfully!" even when simulated — thread `mode` through the action and surface it.
+  (b) **LeadAutomationsWidget** "my" filter is a mock (`matches name 'elrt'/'gpt'`, not real
+  ownership) — label it or wire real ownership.
+  (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
+  pre-fill — verify they disclose they're non-production.
+- [ ] **P1 — owner config check (prod SMS/email delivery)**: verify-live-prod reports
+  `stripeConfigured=false`; if `TWILIO_*` / SES/Resend creds are also unset in prod, every "send"
+  runs the SIMULATION fallback and logs as sent. Either configure the provider creds or make the
+  simulated-send disclosure (above) the default everywhere. Owner decision.
+
 - [ ] **P1 — bulk-action wiring gap (LeadTableClient)**: the bulk-action buttons (Assign / Tags /
   Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
   processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing
