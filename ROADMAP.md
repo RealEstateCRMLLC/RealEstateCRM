@@ -1,6 +1,6 @@
 # ROADMAP.md — Structural Milestones (2026-12-02)
 
-*Major, long-term direction. Granular work: `TODO.md`. Owner gates: `docs/OWNER_DECISIONS.md`. Historical roadmap detail: `docs/ROADMAP.md`.*
+_Major, long-term direction. Granular work: `TODO.md`. Owner gates: `docs/OWNER_DECISIONS.md`. Historical roadmap detail: `docs/ROADMAP.md`._
 
 ## Now — Pilot Activation (feature freeze)
 
