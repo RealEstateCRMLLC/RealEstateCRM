@@ -1,3 +1,19 @@
+## v0.67.142 (2026-12-08)
+
+### Roadmap gap pass: code-marker audit — code and TODO.md in full sync
+
+- **First full `TODO|FIXME|HACK` sweep** across `src/`, `scripts/`, `deploy/` reconciled against
+  `TODO.md` (verified against the live tree, per the stale-snapshot discipline). **Result: zero
+  unknown/undocumented markers** — all 7 real markers map to items already tracked (MyPlusLeads
+  edit policy, IDX product call, partner enforcement, automation wiring, freeze-lift kit,
+  Magnific disclosure, timezone policy). The audit table + findings now live at the end of
+  `TODO.md` for future reconciliation passes.
+- **Sweep gotcha recorded (don't re-chase):** 22 of 29 grep hits are false positives — the task
+  workflow's `TaskStatus` enum literally contains `'TODO'`, so every status default greps as a
+  marker. Future sweeps should exclude quoted-enum hits.
+- Also absorbed the lane's interact-audit tab-test fix (navigation-tab false positive) from the
+  mid-cycle merge. Parent tsc green.
+
 ## v0.67.141 (2026-12-08)
 
 ### Submodule reconciliation sweep: absorbed aicrm security hardening + memory-retention work
