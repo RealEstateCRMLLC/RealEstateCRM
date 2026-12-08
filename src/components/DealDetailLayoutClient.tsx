@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -47,7 +47,6 @@ type DealData = {
 
 export default function DealDetailLayoutClient({
   deal,
-  userRole,
   addActivityAction,
 }: {
   deal: DealData;
@@ -55,8 +54,8 @@ export default function DealDetailLayoutClient({
   addActivityAction: (formData: FormData) => Promise<any>;
 }) {
   const router = useRouter();
-  const [dataLoading, setDataLoading] = useState(true);
-  const [isPending, startTransition] = useTransition();
+  // dataLoading's value is never read (verified: 1 raw occurrence = the binding); setDataLoading is used.
+  const [, setDataLoading] = useState(true);
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<'roadmap' | 'vault' | 'messages' | 'tasks' | 'requirements' | 'stakeholders'>('roadmap');
