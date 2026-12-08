@@ -3,6 +3,27 @@
 - **Prettier-resilience audit of source-text pins — class proven healthy by provocation:** the pin class (tests regex-matching source files) was suspected of fragility after the lane's `universal.test.mts` rewrap incident. Rather than guess at regex brittleness, ran the real failure mode deliberately: identified 24 pinned formattable files where prettier would rewrap, formatted all 21 changed ones (489/231 lines of pure rewrap), and re-ran the full suite. **0 failures — no pin broke.** The `\s*`-tolerant regex style (e.g. `basePath:\s*['"]...`) plus the earlier pin hardening covers the rewrap class. tsc 0, lint 0 confirm the format pass is semantically neutral. The 21 files are now uniformly prettier-formatted (aligning with the lanes' format-pass practice), so future format passes won't accumulate drift against pinned text.
 - **Bump tool third save:** origin had advanced to v0.67.107 mid-cycle; the tool stepped over it to v0.67.108 automatically. (Note: the lane extended the tool to also fetch `upstream` fork-parent versions — its warning "git fetch upstream failed" appeared this run; origin was seen fine, so the floor was correct.)
 
+## v0.67.107 (2026-12-08)
+
+### Cleanup + a gate that caught its own masking
+
+- **Dead icon imports removed** from `src/components/websites/AICreatorTab.tsx` (8 unused lucide
+  icons left by the v0.67.97 rickroll-embed removal: Sparkles, Eye, FileText, Share2, ChevronDown,
+  CheckSquare, Square, Paperclip). eslint never flagged them (info tier) — removed by AST usage scan.
+- **Second node_modules race caught, this time by tsc:** `@prisma/client`'s generated types went
+  missing mid-session (same family as the transient build break — a concurrent lane's npm activity
+  in the shared checkout), which cascaded into ~20 misleading implicit-any errors across the app.
+  `npx prisma generate` at the repo root restores them (tsc exit 0 again). GOTCHA RE-LEARNED AND
+  NOW A DIAGNOSTIC RULE: when many implicit-any errors appear at once, suspect MISSING GENERATED
+  TYPES first (prisma generate) before touching any code — and never judge a tsc run through a
+  `| tail` pipe (the exit code of the pipeline is tail's, not tsc's; it masked this failure for one
+  full cycle — the exact lesson documented in v0.67.99 and then walked straight back into).
+- Fresh-checkout generated-types gaps now known across all three apps: aicrm root (prisma generate),
+  apps/contentplanner (npm install + prisma generate in packages/database),
+  apps/legacyleads/frontend (npm install). All three documented in the changelog for the next
+  successor.
+
+
 ## v0.67.106 (2026-12-08)
 
 ### Silent-failure class fix on /legacyleads (Bobbi no-op suspects confirmed) — deployed live
