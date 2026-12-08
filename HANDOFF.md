@@ -1693,3 +1693,20 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   merged, retried).
 - Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
   Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
+
+## [2026-12-08] v0.67.141 — submodule reconciliation sweep (pi lane)
+
+- **Recursive submodule sync per the executive protocol:** 3 of 8 submodules were behind their
+  remotes and were fast-forwarded —
+  - **apps/aicrm +15 (v0.14.21-23):** the parallel lane's brokerage-layer security hardening —
+    cross-tenant IDOR closed on secrets/properties, 5 more handlers migrated to
+    `requireBrokerageSession`, `sessionTenantId` deduped to one canonical impl. (The subproject's
+    security posture keeps improving; parent unaffected — submodules build independently.)
+  - **apps/leadcaller +1** and **apps/prototype +1:** agent memory/session stores retained
+    (non-sensitive only) — matches the workspace's tracked-memory policy.
+  - Other five (contentplanner, foreclosureworkflow, leadg, legacyleads, media-workflow) verified
+    0/0 in sync. media-workflow remains pinned on its feature branch by design.
+- Parent gitlink pointers bumped, parent tsc green. One lane race during the push (merge +
+  verified retry; the chain caught it — third real catch for the pipeline fix).
+- Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
+  Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
