@@ -1489,3 +1489,24 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - IDEAS.md reviewed, left alone deliberately (dense + healthy; bloat would dilute the "go nuts"
   mandate). Stash-dance recovery again: a stale pre-format SUBMODULES.md snapshot was dropped after
   confirming the lint-clean table was already in HEAD.
+
+## [2026-12-08] v0.67.124 — aicrm work line absorbed + 3 structural maps consolidated (pi lane)
+
+- **Executive-protocol branch sweep done RIGHT this time** (my v0.67.119 sweep silently covered only
+  4 of 8 submodules — always sweep ALL of them): `apps/aicrm` had a 12-commit work line (2026-12-04:
+  demo-screenshots CDP rebuild, seed-demo purge, deploy reality docs, T-60 prewarm, and a real bugfix
+  — `fix(middleware): login redirect carried the /aicrm basePath`, logged-out pages 404'd).
+  Fast-forwarded into aicrm main; remote had already absorbed it + 21 newer tenant-auth commits →
+  merged to `ff4ee42e` (gitlink bumped with the rev-parse verification rule). Other 6 submodules clean.
+- **Branch hygiene warning:** `apps/aicrm` has LOCAL branches literally named `legacy` and `origin`
+  (botched refspec artifact) + `*/jules-*` copies — all pointing at absorbed work. Left in place
+  (nondestructive); delete on owner confirmation. SEE ALSO docs/SUBMODULES.md Provenance.
+- **Three structural maps → one:** root SUBMODULE_MAP.md + docs/SUBMODULE_MAP.md were stale v0.63.7
+  snapshots with WRONG SHAs (dangerous). Both are now redirect stubs; docs/SUBMODULES.md is canonical.
+- **Merge-conflict tooling notes (recurring classes):** (1) a binary churn file (prisma/dev.db) can
+  fail `git checkout --theirs` with a Windows file lock ("unable to unlink") — resolve it
+  index-only: `git update-index --cacheinfo 100644,$(git rev-parse MERGE_HEAD:<path>),<path>`;
+  (2) after editing conflict-marker text in the worktree, git still counts UU until you `git add` —
+  always re-check `git status` for UU and json.load any JSON you resolved before committing.
+- The parallel lane's v0.67.123 landed in this merge: deploy-gate SELF-RECOVERY (strictly-verified
+  reclaim of the :3105 squatter — builds on my v0.67.115 guard). Full suite now 309/309 in the gate.
