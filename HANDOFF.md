@@ -86,7 +86,7 @@
   Dry-run F3 pin: slashed forms must never 308 (43/43).
 - **Known limitation (documented):** clients that already cached both 308s loop until their
   redirect-cache entries expire or they hard-refresh. New visitors can no longer be poisoned.
-  Main-app root routes (/site/*, /dashboard, /portal) still emit the one-directional slash-remove
+  Main-app root routes (/site/\*, /dashboard, /portal) still emit the one-directional slash-remove
   308 — benign by construction (Next never slash-adds; the loop's reverse direction came from the
   pre-fix nginx), left unpinned deliberately to keep blast radius small pre-pilot.
 - **Repo nginx script drift reconciled** (`deploy/add-all-subservices-nginx.sh`): heredoc still had
@@ -98,7 +98,7 @@
   COMMIT (now a protocol rule, not a courtesy).
 - **Probe lessons banked:** (1) assert-message template literals are EAGER — `String(JSON.stringify(x)).slice()`
   guard needed or undefined crashes fake 6 FAILs in a payload pass; (2) `node missing-script.mjs |
-  tail` masks MODULE_NOT_FOUND behind tail's exit 0 (pipe exit-code masking) — the version-truth gate
+tail` masks MODULE_NOT_FOUND behind tail's exit 0 (pipe exit-code masking) — the version-truth gate
   is INLINE in deploy-all.sh, not a standalone script; (3) source-assertion pins must be
   PRETTIER-RESILIENT (squash whitespace + `{' '}` markers) — exact strings broke when the chain's
   format pass rewrapped JSX; (4) settle render questions via DOM `textContent`, never text extraction
@@ -116,7 +116,6 @@
 - **pi-lens advisory class retired:** `UniversalProvisioner.tsx` dropped its type-only `React` default import and moved both form submit handlers from deprecated `React.FormEvent` (types JSDoc points to `SubmitEvent`) to `SubmitEvent`. Lesson: when a deprecation advisory survives a form-of-use change (default import -> named type import), the TYPE itself is deprecated — read the @types JSDoc for the replacement before assuming the analyzer is wrong.
 - **eslint false-green check (do this whenever 0/0 looks too clean):** confirmed `npx eslint src --format json` actually lints 485 files — a bare `npx eslint .` empty output can also mean "matched nothing". Count files before trusting a green lint.
 - Deploy: v0.67.101 live, gate 302/302 (live production-mode suite), smoke-auth OK, isolation probe 6/6 HOLD.
-
 
 ## v0.67.97-100 — Gate-failure triage, 2nd parallel-lane collision, CHANGELOG-order lesson (2026-12-07, pi lane)
 
@@ -1399,6 +1398,7 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
    `node node_modules/next/dist/bin/next start` directly (verified: 0 listeners after teardown).
 
 ### Defenses now in the gate
+
 - Fail-closed **port-squatter precondition** ("this gate only trusts a server it starts itself").
 - **Deterministic creds pinning** (email+password) for server+suite — independent of local `.env`.
 - **Torn-build guard** (v0.67.112): tree-identity snapshot around the build — the parallel lane's
@@ -1406,12 +1406,14 @@ record. DURABLE LESSON: assert doc anchors (`assert s.count(old) == 1`) on every
 - Suite: **306 tests / 306 pass / 0 fail** with money-paths RUNNING (not skipping) for the first time.
 
 ### Also this arc
+
 - v0.67.110: dynamic-route instance manifest (`scripts/cdp-dynamic-instances.json`) + drift pins;
   P2 retired. v0.67.111: submodule gitlink near-miss — `git update-index --cacheinfo` accepts
   FABRICATED gitlink SHAs without validating the object; always `git rev-parse` and compare staged
   before commit.
 
 ### Lane-coordination rule (hard-won)
+
 The lanes share one checkout. Before every push: fetch + ff-merge + tree-health. If a gate fails in
 a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before debugging the fix again.
 
@@ -1425,7 +1427,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   redundant, nothing to merge (recorded per executive protocol STEP 2).
 - **CDP audit workaround (durable):** when no user Edge is on :9222, spawn an ISOLATED headless
   instance: `msedge --headless=new --remote-debugging-port=9222 --user-data-dir=$TMPDIR/edge-audit-profile
-  --no-first-run --disable-extensions about:blank` — own profile dir, user's browser untouched, kill
+--no-first-run --disable-extensions about:blank` — own profile dir, user's browser untouched, kill
   exactly that PID afterward. `cdp-console-audit.mjs` is attach-only (no launcher). This cycle:
   **18/18 prod pages clean** at v0.67.118.
 - **Shared-checkout stash discipline:** `git stash pop` correctly REFUSED over the parallel lane's
@@ -1435,7 +1437,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 
 ## [2026-12-08] v0.67.119 — ContentPlanner exposure: measured, documented, provider-gated wall (pi lane)
 
-- **Exposure measured (the TODO's interim ask):** /contentplanner/* served its full UI shell
+- **Exposure measured (the TODO's interim ask):** /contentplanner/\* served its full UI shell
   anonymously — but it is a SHELL ONLY. The CP app has zero data API routes (only the next-auth
   handler); guessed API paths 404; all real data sits behind the main CRM's session +
   requireWorkspaceAccess walls. Anonymous visitors see the 36KB shell + honest "Sign-in is not
@@ -1453,7 +1455,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   GET /contentplanner/dashboard redirects to mount-prefixed /contentplanner/login AND update
   deploy/verify-live-prod.mjs's CP probe (expects 200 while disarmed).
 - **Recursive branch reconciliation:** 3 AI-generated submodule branches (contentplanner/
-  foundation-build-*, leadg/main-*, prototype/jules-*) — all fully redundant (0 ahead; 8/5/2 behind).
+  foundation-build-_, leadg/main-_, prototype/jules-\*) — all fully redundant (0 ahead; 8/5/2 behind).
 - **Two-repo commit discipline reminder:** the CP fix needed a SUBMODULE commit+push first (it has its
   own origin), then the main-repo gitlink bump. A submodule push rejection (origin moved) resolved by
   fetch+merge inside the submodule, same as the main repo.
