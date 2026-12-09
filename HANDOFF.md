@@ -1764,3 +1764,22 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   check-list harness, not product branching.
 - Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
   Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
+
+## [2026-12-09] v0.67.145 — root-script audit (exec protocol Step 3.1) (pi lane)
+
+- **All 6 root scripts audited against current structure:** start-all.bat/ps1 cover all 12
+  services (3000-3009 + 3031 + 8090), check-status knows every port, all referenced paths
+  exist (submodule dirs, start-3002.js, start-api.bat, live-audio-server.mjs, legacyleads
+  frontend/backend, contentplanner monorepo paths). build-all covers all 8 submodules.
+- **One real gap fixed:** build-all.ps1 lacked a **Prototype Client** build — but the prototype
+  server serves `client-next/out` as static files (apps/prototype/server/src/index.ts ~462),
+  so fresh-machine builds left port 3009 serving a missing UI export. Build line + inline WHY
+  added (now 11 components: ...Lead Caller, Prototype Client, Prototype Server).
+- **TRUTH-DISCIPLINE LESSON (keep this):** the audit's first pass "found" leadcaller + prototype
+  missing from build-all — that was a truncated `head -12` grep artifact, NOT the script. I
+  re-verified the full file before editing and caught my own false finding. The fix that landed
+  is evidence-backed (the static-serve line cited). Audit findings need claim-vs-act discipline
+  just like deploy claims — verify against the untruncated source before "fixing".
+- Workstation-scripts-only release — no redeploy. Lane merged clean (SEOBlogTab/formatting churn).
+- Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
+  Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
