@@ -111,12 +111,12 @@ implementation compares).
 | Element | Meaning | Purpose | Appearance | Function | Our status |
 |---|---|---|---|---|---|
 | Left sidebar nav | primary section switcher | reach any module in 1 click | fixed left, icons + labels | expands/collapses; highlights active | DONE (dashboard layout) |
-| Top search bar | global search | find leads/contacts fast | top-center, ⌘K style | instant results dropdown | DRAFT-UNVERIFIED |
-| Notifications bell | activity alerts | never miss follow-ups | top-right, badge count | dropdown recent items | DRAFT-UNVERIFIED |
+| Top search bar | global search | find leads/contacts fast | top-center, ⌘K style | instant results dropdown | DONE (CommandPalette.tsx, code-verified) |
+| Notifications bell | activity alerts | never miss follow-ups | top-right, badge count | dropdown recent items | DONE (NotificationDropdown.tsx + LeadAlertListener.tsx) |
 | User/avatar menu | account + team | profile, seat, logout | top-right avatar | dropdown | DONE (seat label + logout) |
 | Quick-add "+" | create anything fast | lead/deal/task create | top-right button | menu of create actions | DONE (New Deal etc.) |
-| Pipeline board | deal stages | visual conversion flow | kanban columns | drag-drop between stages | DRAFT-UNVERIFIED |
-| Task list | daily follow-ups | agent's action queue | list + due badges | complete/snooze | DRAFT-UNVERIFIED |
+| Pipeline board | deal stages | visual conversion flow | kanban columns | drag-drop between stages | GAP - no kanban board or dnd code (verified 2026-12-09) |
+| Task list | daily follow-ups | agent's action queue | list + due badges | complete/snooze | PARTIAL - /dashboard/tasks exists; snooze missing (verified 2026-12-09) |
 | Settings area | configuration | workspace control | sidebar section | tabbed sub-pages | DONE (15 settings controls) |
 
 ## Matrix: Leads surface
@@ -124,10 +124,10 @@ implementation compares).
 | Element | Meaning | Purpose | Appearance | Function | Our status |
 |---|---|---|---|---|---|
 | Lead table | contact/lead list | see the pipeline at a glance | sortable columns, row density toggle | sort/filter/paginate; row click -> detail | DONE (LeadTableClient + bulk bar) |
-| Quick filters (stage/source/agent) | list segmentation | focus on a slice | pill row above table | multi-select filters | DRAFT-UNVERIFIED |
+| Quick filters (stage/source/agent) | list segmentation | focus on a slice | pill row above table | multi-select filters | GAP - no quick-filter code (verified 2026-12-09) |
 | Bulk select + action bar | mass operations | act on many leads at once | checkbox column + sticky bar | assign/tags/plan/delete | DONE (4 bulk actions) |
-| Lead detail header | person overview | who is this, at a glance | name + stage + contact buttons | call/email/SMS shortcuts | DRAFT-UNVERIFIED |
-| Activity timeline | history | know the full story | chronological feed | filterable, add-note inline | DRAFT-UNVERIFIED |
+| Lead detail header | person overview | who is this, at a glance | name + stage + contact buttons | call/email/SMS shortcuts | DONE (LeadDetailLayoutClient: 35 contact-action refs) |
+| Activity timeline | history | know the full story | chronological feed | filterable, add-note inline | DONE (timeline events + filter logic, code-verified) |
 | Smart-plan enrollment | automation attach | put lead on a cadence | dropdown in detail | enroll/unenroll | DONE (bulk + single) |
 | AI parse / enrichment | auto-fill | less typing | parse button + suggestions | accept suggestions | DONE (ai-parse route) |
 
@@ -135,10 +135,10 @@ implementation compares).
 
 | Element | Meaning | Purpose | Appearance | Function | Our status |
 |---|---|---|---|---|---|
-| Kanban board | stage visualization | see conversion flow | columns = stages, cards = deals | drag-drop moves stage | DRAFT-UNVERIFIED |
-| Deal cards | opportunity summary | scan value + next step | value, contact, age badge | click -> detail | DRAFT-UNVERIFIED |
+| Kanban board | stage visualization | see conversion flow | columns = stages, cards = deals | drag-drop moves stage | GAP - no board view (verified 2026-12-09) |
+| Deal cards | opportunity summary | scan value + next step | value, contact, age badge | click -> detail | GAP - no card representation (ships with the board) |
 | Deal detail | full context | close the deal | tabs: overview/docs/requirements | edit, add stakeholders | DONE (deal-requirements + stakeholders routes) |
-| Stage probabilities | forecasting | revenue projection | % per stage | editable by admin | DRAFT-UNVERIFIED |
+| Stage probabilities | forecasting | revenue projection | % per stage | editable by admin | GAP - lead scoring exists; deal-stage % does not |
 | Offer drafting | paperwork speed | draft offers fast | offer-draft workflow entry | guided flow | DONE (workflows/offer-draft) |
 
 ## Matrix: Campaigns / marketing surface
@@ -146,7 +146,7 @@ implementation compares).
 | Element | Meaning | Purpose | Appearance | Function | Our status |
 |---|---|---|---|---|---|
 | Campaign list | automation inventory | manage cadences | list + status badges | pause/edit/duplicate | DONE (campaigns = SmartPlans) |
-| Campaign builder | sequence design | create touch cadence | step list + delay controls | add/remove/reorder steps | DRAFT-UNVERIFIED |
+| Campaign builder | sequence design | create touch cadence | step list + delay controls | add/remove/reorder steps | PARTIAL - steps + SIMULATION sends exist; reorder missing |
 | Send simulation | safety | preview before blast | simulate mode banner | dry-run sends | DONE (SIMULATION mode, fails loud) |
 | Text codes / links | attribution | track source response | code manager | create/assign codes | DONE (marketing/text-codes) |
 | Segments | audience targeting | who gets what | segment builder | rule-based lists | DONE (segments route) |
@@ -157,8 +157,8 @@ competitor accounts before marking done. Next passes: Inbox, Transactions,
 Marketing studio, Reporting/Analytics, white-label pages.
 
 ## Matrix v3: Inbox surface
-| * | inbox thread list + reply composer | unified communication channel | multi-pane email client | reply, forward, attach | 2-way email sync is the parity bar; ours routes messages to agent handoffs (hidden tier) | DRAFT-UNVERIFIED |
-| * | missed-call / voicemail transcription panel | recover unreturned contact | cards with transcript | play audio, read transcript | transcription is table-stakes in this market | DRAFT-UNVERIFIED |
+| * | inbox thread list + reply composer | unified communication channel | multi-pane email client | reply, forward, attach | PARTIAL - inbox page + Message model verified; composer/reply unverified | PARTIAL |
+| * | missed-call / voicemail transcription panel | recover unreturned contact | cards with transcript | play audio, read transcript | GAP - voice stack is TTS + voice chat; no voicemail/transcription | GAP |
 
 ## Matrix v3: Transactions surface (no dedicated route — deals + contracts compose it)
 | * | contract-to-close checklist | move a deal through escrow | milestone timeline | mark milestones done | deal requirements + contracts status (code-verified v2) | DONE |
@@ -166,14 +166,33 @@ Marketing studio, Reporting/Analytics, white-label pages.
 
 ## Matrix v3: Marketing studio surface
 | * | AI creative studio (image/listing copy) | produce marketing assets | template gallery + generator | prompt -> asset | OUR lead innovation — generator with SIMULATION default; hidden tier | DONE (super-tier) |
-| * | template editor | customize asset layouts | canvas with layers | drag, edit, export | DRAFT-UNVERIFIED | DRAFT-UNVERIFIED |
+| * | template editor | customize asset layouts | canvas with layers | drag, edit, export | GAP - no canvas editor; generator covers creation | GAP |
 
 ## Matrix v3: Reporting surface
 | * | pipeline dashboard (KPIs, funnel) | see business health at a glance | widget grid with charts | filter by period | reporting route exists (code-verified) | DONE |
 | * | agent leaderboard | compare team performance | ranked table | filter by metric | leaderboard route exists (code-verified) | DONE |
-| * | custom report builder | slice data ad hoc | drag fields -> chart | save reports | DRAFT-UNVERIFIED |
+| * | custom report builder | slice data ad hoc | drag fields -> chart | save reports | GAP - reporting has fixed views only | GAP |
 
 ## Matrix v3: White-label / client-facing surfaces
 | * | client portal | give clients their own view | branded portal login | docs, messages, tasks | /client-portal + /portal routes exist (code-verified) | DONE |
 | * | agent websites (IDX-style) | public lead capture | template site + search | publish, capture leads | agent-websites + ai-creator (hidden tier, code-verified) | DONE (super-tier) |
-| * | branded email footer/unsubscribe | compliant outbound identity | fixed footer block | compliance links | DRAFT-UNVERIFIED |
+| * | branded email footer/unsubscribe | compliant outbound identity | fixed footer block | compliance links | PARTIAL - branding API + portal footer exist; CAN-SPAM link unverified | PARTIAL |
+
+## Parity gap list (code-verified 2026-12-09 — the build plan)
+
+First evidence-backed inventory of what competitors have that we do NOT.
+All rows above are now resolved (4 DONE, 5 PARTIAL, 7 GAP). Hidden-tier extras
+stay behind the switch regardless.
+
+| Priority | Gap | Competitor expectation | Notes |
+|---|---|---|---|
+| P1 | kanban board + drag-drop deal cards | every CRM in the set | no board, no dnd code; stage changes are form-based today |
+| P1 | quick filters (stage, source, agent) | every CRM in the set | lead/deal lists need chip filters |
+| P2 | stage probability settings | FUB, kvCORE, HubSpot | forecast credibility |
+| P2 | campaign step reorder | kvCORE, GHL | drag handles in the plan builder |
+| P2 | custom report builder | HubSpot, BoomTown | fixed views exist; ad-hoc slicing does not |
+| P2 | task snooze | FUB, Wise Agent | task list has complete only |
+| P3 | voicemail transcription | FUB, LionDesk | voice stack is TTS-only today |
+| P3 | canvas template editor | GHL, Canva-class | generator exists (super-tier); editing does not |
+| verify | inbox composer/reply send path | all | thread list verified |
+| verify | CAN-SPAM unsubscribe in sent mail | all | branding infra exists |
