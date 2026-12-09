@@ -115,7 +115,7 @@ implementation compares).
 | Notifications bell | activity alerts | never miss follow-ups | top-right, badge count | dropdown recent items | DONE (NotificationDropdown.tsx + LeadAlertListener.tsx) |
 | User/avatar menu | account + team | profile, seat, logout | top-right avatar | dropdown | DONE (seat label + logout) |
 | Quick-add "+" | create anything fast | lead/deal/task create | top-right button | menu of create actions | DONE (New Deal etc.) |
-| Pipeline board | deal stages | visual conversion flow | kanban columns | drag-drop between stages | GAP - no kanban board or dnd code (verified 2026-12-09) |
+| Pipeline board | deal stages | visual conversion flow | kanban columns | drag-drop between stages | DONE - board columns+cards existed inline in deals/page.tsx; drag-drop added 2026-12-09 (see correction note) |
 | Task list | daily follow-ups | agent's action queue | list + due badges | complete/snooze | PARTIAL - /dashboard/tasks exists; snooze missing (verified 2026-12-09) |
 | Settings area | configuration | workspace control | sidebar section | tabbed sub-pages | DONE (15 settings controls) |
 
@@ -135,8 +135,8 @@ implementation compares).
 
 | Element | Meaning | Purpose | Appearance | Function | Our status |
 |---|---|---|---|---|---|
-| Kanban board | stage visualization | see conversion flow | columns = stages, cards = deals | drag-drop moves stage | GAP - no board view (verified 2026-12-09) |
-| Deal cards | opportunity summary | scan value + next step | value, contact, age badge | click -> detail | GAP - no card representation (ships with the board) |
+| Kanban board | stage visualization | see conversion flow | columns = stages, cards = deals | drag-drop moves stage | DONE - board existed inline (grep missed it: no 'kanban' token); drag-drop added |
+| Deal cards | opportunity summary | scan value + next step | value, contact, age badge | click -> detail | DONE - cards existed inline in the board (title/contact/value/date) |
 | Deal detail | full context | close the deal | tabs: overview/docs/requirements | edit, add stakeholders | DONE (deal-requirements + stakeholders routes) |
 | Stage probabilities | forecasting | revenue projection | % per stage | editable by admin | GAP - lead scoring exists; deal-stage % does not |
 | Offer drafting | paperwork speed | draft offers fast | offer-draft workflow entry | guided flow | DONE (workflows/offer-draft) |
@@ -186,7 +186,7 @@ stay behind the switch regardless.
 
 | Priority | Gap | Competitor expectation | Notes |
 |---|---|---|---|
-| P1 | kanban board + drag-drop deal cards | every CRM in the set | no board, no dnd code; stage changes are form-based today |
+| P1 | ~~kanban board + drag-drop~~ SHIPPED 2026-12-09 | every CRM in the set | board+cards pre-existed inline; native HTML5 drag-drop added (DealBoardDnd + deal-drag codec + tests) |
 | P1 | quick filters (stage, source, agent) | every CRM in the set | lead/deal lists need chip filters |
 | P2 | stage probability settings | FUB, kvCORE, HubSpot | forecast credibility |
 | P2 | campaign step reorder | kvCORE, GHL | drag handles in the plan builder |
@@ -196,3 +196,11 @@ stay behind the switch regardless.
 | P3 | canvas template editor | GHL, Canva-class | generator exists (super-tier); editing does not |
 | verify | inbox composer/reply send path | all | thread list verified |
 | verify | CAN-SPAM unsubscribe in sent mail | all | branding infra exists |
+
+### Correction note (2026-12-09)
+
+An earlier sweep claimed "no kanban board or dnd code" — WRONG for the board:
+the deals page renders stage columns + deal cards inline (no 'kanban'/'DealCard'
+tokens, so the grep was pattern-blind). Only the drag-drop was missing. Lesson
+recorded: absence-of-token greps prove nothing about absence-of-feature; read
+the target page before claiming a GAP.
