@@ -1,3 +1,24 @@
+## v0.67.146 (2026-12-09)
+
+### Step 2 branch reconciliation sweep — retention verified; FOOM WIP located exactly
+
+- **Dual-direction merge-engine sweep across all 8 submodules (local + remote branches): zero
+  unmerged progress anywhere.** Every AI-tool branch (`jules-*`, `foundation-build-*`, `feat/*`,
+  `universal-business-tool-ui-*`) has 0 unique commits vs its main — all stale pointers already
+  absorbed by earlier sweeps. Retention protocol satisfied: nothing is being lost.
+- **FOOM standing-ask precision (corrects a fuzzy picture):** `FOOM-AI-CRM` the branch is fully
+  merged into main (red herring). The REAL owner-gated WIP is
+  **`backup/foom-universal-20261208`** — 3 commits, 37 files, +13,551/-489 vs main:
+  background-check integration (`cyberbackgroundchecks.ts` + `-sync`), optical theme components
+  (`optical-sound/types`), `assessor.ts`, integrations actions, and a foreclosure notice
+  pipeline (Macomb notices + ISO-datetime normalization + auto-tag leads). Verified ABSENT from
+  main's tree — correctly held for Robert's freeze-lift decision, NOT merged autonomously
+  (feature freeze + owner gate). The standing ask "freeze-lift for the FOOM WIP merge" = merge
+  THIS branch.
+- Two tooling gotchas recorded in HANDOFF: `git branch` word-splitting on detached-HEAD lines
+  (use `git for-each-ref refs/heads/`), and audit-count commands must count per-BRANCH not per
+  HEAD (my first sweep printed a misleading 0).
+
 ## v0.67.145 (2026-12-09)
 
 ### Root-script consistency audit (exec protocol Step 3.1) — one real gap fixed
