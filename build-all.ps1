@@ -93,6 +93,12 @@ Build-Component "LegacyLeads Frontend" "apps\legacyleads\frontend" "npm install 
 Build-Component "LegacyLeads Backend" "apps\legacyleads\backend" "npm install --legacy-peer-deps" $null "npm run build"
 Build-Component "AI CRM" "apps\aicrm" "npm install --legacy-peer-deps" "npx prisma generate" "npm run build"
 Build-Component "Lead Caller" "apps\leadcaller" "npm install --legacy-peer-deps" "npx prisma generate" "npm run build"
+# WHY the client line is load-bearing (2026-12-09 audit): the prototype server serves
+# client-next/out as static files (apps/prototype/server/src/index.ts ~462), so a build
+# that only compiles the server leaves port 3009 serving an empty/missing UI export.
+# The client build (`npm run build` at apps/prototype root = cd client-next && next build
+# with static export) must run in the same pass.
+Build-Component "Prototype Client" "apps\prototype" "npm install --legacy-peer-deps" $null "npm run build"
 Build-Component "Prototype Server" "apps\prototype\server" "npm install --legacy-peer-deps" $null "npm run build"
 
 Set-Location $Root

@@ -1,3 +1,23 @@
+## v0.67.145 (2026-12-09)
+
+### Root-script consistency audit (exec protocol Step 3.1) — one real gap fixed
+
+- **Audited all 6 root scripts** (build-all.ps1, check-status.ps1, push-all.ps1, start-all.bat,
+  start-all.ps1, start-live-audio-8091.bat) against the current repo structure. Start scripts
+  cover all 12 services (ports 3000-3009 + 3031 + 8090), the status probe knows all of them,
+  and every referenced path exists (submodule dirs, start-3002.js, start-api.bat,
+  live-audio-server.mjs, legacyleads frontend/backend, contentplanner monorepo paths).
+- **Real gap found and fixed:** `build-all.ps1` had no build step for the **prototype client** —
+  but the prototype server serves `client-next/out` as static files (server/src/index.ts ~462),
+  so a fresh-machine build left port 3009 serving a missing UI export. Added the
+  `Prototype Client` build line with the WHY in-line.
+- **Truth-discipline note (worth keeping):** the audit's first pass claimed leadcaller +
+  prototype were missing from build-all entirely — that was an artifact of a truncated
+  `head -12` grep, not the script. Re-verified against the full file before "fixing" anything
+  and caught my own false finding. The fix that DID land is evidence-backed (static-serve line
+  cited). Claim-vs-act discipline applies to audit findings, not just deploy claims.
+- Workstation-scripts-only release — no redeploy (scripts run locally, prod serves nothing new).
+
 ## v0.67.144 (2026-12-09)
 
 ### Version-truth gate is now real: deploy pipeline verifies live vs local automatically
