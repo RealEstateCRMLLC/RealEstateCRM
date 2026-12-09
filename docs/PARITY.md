@@ -88,5 +88,39 @@ implementation compares).
 | Task list | daily follow-ups | agent's action queue | list + due badges | complete/snooze | DRAFT-UNVERIFIED |
 | Settings area | configuration | workspace control | sidebar section | tabbed sub-pages | DONE (15 settings controls) |
 
-(Next passes fill Leads, Deals, Campaigns, Marketing, Reporting, Inbox,
-Transactions, Reports/Analytics per competitor, row by row.)
+## Matrix: Leads surface
+
+| Element | Meaning | Purpose | Appearance | Function | Our status |
+|---|---|---|---|---|---|
+| Lead table | contact/lead list | see the pipeline at a glance | sortable columns, row density toggle | sort/filter/paginate; row click -> detail | DONE (LeadTableClient + bulk bar) |
+| Quick filters (stage/source/agent) | list segmentation | focus on a slice | pill row above table | multi-select filters | DRAFT-UNVERIFIED |
+| Bulk select + action bar | mass operations | act on many leads at once | checkbox column + sticky bar | assign/tags/plan/delete | DONE (4 bulk actions) |
+| Lead detail header | person overview | who is this, at a glance | name + stage + contact buttons | call/email/SMS shortcuts | DRAFT-UNVERIFIED |
+| Activity timeline | history | know the full story | chronological feed | filterable, add-note inline | DRAFT-UNVERIFIED |
+| Smart-plan enrollment | automation attach | put lead on a cadence | dropdown in detail | enroll/unenroll | DONE (bulk + single) |
+| AI parse / enrichment | auto-fill | less typing | parse button + suggestions | accept suggestions | DONE (ai-parse route) |
+
+## Matrix: Deals / pipeline surface
+
+| Element | Meaning | Purpose | Appearance | Function | Our status |
+|---|---|---|---|---|---|
+| Kanban board | stage visualization | see conversion flow | columns = stages, cards = deals | drag-drop moves stage | DRAFT-UNVERIFIED |
+| Deal cards | opportunity summary | scan value + next step | value, contact, age badge | click -> detail | DRAFT-UNVERIFIED |
+| Deal detail | full context | close the deal | tabs: overview/docs/requirements | edit, add stakeholders | DONE (deal-requirements + stakeholders routes) |
+| Stage probabilities | forecasting | revenue projection | % per stage | editable by admin | DRAFT-UNVERIFIED |
+| Offer drafting | paperwork speed | draft offers fast | offer-draft workflow entry | guided flow | DONE (workflows/offer-draft) |
+
+## Matrix: Campaigns / marketing surface
+
+| Element | Meaning | Purpose | Appearance | Function | Our status |
+|---|---|---|---|---|---|
+| Campaign list | automation inventory | manage cadences | list + status badges | pause/edit/duplicate | DONE (campaigns = SmartPlans) |
+| Campaign builder | sequence design | create touch cadence | step list + delay controls | add/remove/reorder steps | DRAFT-UNVERIFIED |
+| Send simulation | safety | preview before blast | simulate mode banner | dry-run sends | DONE (SIMULATION mode, fails loud) |
+| Text codes / links | attribution | track source response | code manager | create/assign codes | DONE (marketing/text-codes) |
+| Segments | audience targeting | who gets what | segment builder | rule-based lists | DONE (segments route) |
+
+Status legend: **DONE** = parity or better, verified in our codebase ·
+**DRAFT-UNVERIFIED** = row from product knowledge; verify against live
+competitor accounts before marking done. Next passes: Inbox, Transactions,
+Marketing studio, Reporting/Analytics, white-label pages.
