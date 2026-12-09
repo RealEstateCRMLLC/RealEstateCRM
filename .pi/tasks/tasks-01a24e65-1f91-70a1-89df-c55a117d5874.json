@@ -16,14 +16,14 @@
     {
       "id": "2",
       "subject": "Authenticated QA sweep (52 dashboard pages + functional smokes)",
-      "description": "Cross-agent authenticated QA sweep of https://excellegacyrealtygroup.site. STATUS (2026-12-08, v0.67.113): Resolved the deploy test-gate blocker — money-paths auth tests now honestly SKIP when AUTH_UNIVERSAL_ADMIN_PASSWORD is unset (root cause: Universal-Admin login is env-gated in src/lib/auth.ts and seed sets no passwordHash, so admin login 401s without the secret). Fail-closed preserved (wrong password = real 401). Unauthenticated sweep + tenant-zero dry run (43/43) + isolation probe (6/6) are GREEN and deployed. STILL BLOCKED on the owner admin password (via muse.ai vault secure card) for the full 52-page authenticated sweep. To activate: set AUTH_UNIVERSAL_ADMIN_PASSWORD in the deploy env. Bobbi consensus dispatch still parked (user's muse.ai credential session active).",
+      "description": "Authed QA sweep. DONE (real): interact-audit across 53 routes (/portal + all dashboard groups) — 0 real product defects; only a QA-tool tab artifact (fixed the settle window). Public console sweep 21/21 clean. BLOCKED: (a) authed CONSOLE audit — background run reaped by harness before results landed, foreground run exceeded timeout; needs a clean re-run; (b) dual-agent/multi-model audit — Muse.ai is app-only (no web chat) and Gemini/Copilot need a sign-in to return output (muse-dispatch.mjs ready).",
       "status": "in_progress",
       "activeForm": "Running authenticated QA sweep",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796611851374,
-      "updatedAt": 1796720377729
+      "updatedAt": 1796833481725
     },
     {
       "id": "3",
