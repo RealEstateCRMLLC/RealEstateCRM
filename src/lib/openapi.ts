@@ -358,19 +358,28 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['partners'],
       summary: 'List partners',
       description: 'Returns partner records (co-brokers, vendors, affiliates) for the workspace.',
-      responses: { '200': { description: 'Partner list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Partner list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['partners'],
       summary: 'Create a partner',
       description: 'Creates a partner record.',
-      responses: { '201': { description: 'Partner created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Partner created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     delete: {
       tags: ['partners'],
       summary: 'Delete a partner',
       description: 'Removes a partner record.',
-      responses: { '200': { description: 'Partner deleted.' }, '404': { description: 'Not found.' } },
+      responses: {
+        '200': { description: 'Partner deleted.' },
+        '404': { description: 'Not found.' },
+      },
     },
   },
   '/api/social': {
@@ -378,13 +387,19 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['social'],
       summary: 'List social posts/accounts',
       description: 'Returns connected social accounts or scheduled posts for the workspace.',
-      responses: { '200': { description: 'Social records.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Social records.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['social'],
       summary: 'Create / schedule a social post',
       description: 'Creates or schedules a social-media post.',
-      responses: { '201': { description: 'Post created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Post created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     delete: {
       tags: ['social'],
@@ -398,15 +413,22 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['reporting'],
       summary: 'Reporting metrics',
       description: 'Returns dashboard/reporting metrics for the workspace.',
-      responses: { '200': { description: 'Reporting payload.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Reporting payload.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
   },
   '/api/data-quality': {
     get: {
       tags: ['data-quality'],
       summary: 'Data-quality signals',
-      description: 'Returns data-quality findings (missing fields, duplicates, stale records) for the workspace.',
-      responses: { '200': { description: 'Data-quality report.' }, '401': { description: 'Unauthenticated.' } },
+      description:
+        'Returns data-quality findings (missing fields, duplicates, stale records) for the workspace.',
+      responses: {
+        '200': { description: 'Data-quality report.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
   },
   '/api/agents/handshake': {
@@ -414,7 +436,110 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['agents'],
       summary: 'Agent handshake',
       description: 'Establishes an agent-to-agent session/handshake for coordinated work.',
-      responses: { '200': { description: 'Handshake accepted.' }, '400': { description: 'Invalid handshake.' } },
+      responses: {
+        '200': { description: 'Handshake accepted.' },
+        '400': { description: 'Invalid handshake.' },
+      },
+    },
+  },
+  '/api/gamification': {
+    get: {
+      tags: ['gamification'],
+      summary: 'Get gamification state',
+      description: 'Returns points/badges/leaderboard stats for the workspace or user.',
+      responses: { '200': { description: 'Gamification state.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['gamification'],
+      summary: 'Award / record a gamification event',
+      description: 'Records an event that updates points or unlocks a badge.',
+      responses: { '201': { description: 'Event recorded.' }, '400': { description: 'Invalid payload.' } },
+    },
+  },
+  '/api/idx': {
+    get: {
+      tags: ['idx'],
+      summary: 'IDX property search',
+      description: 'Public/agent IDX property search feed.',
+      responses: { '200': { description: 'Property results.' }, '400': { description: 'Invalid query.' } },
+    },
+  },
+  '/api/inbox': {
+    get: {
+      tags: ['inbox'],
+      summary: 'List inbox items',
+      description: 'Returns unified inbox messages for the workspace.',
+      responses: { '200': { description: 'Inbox items.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    patch: {
+      tags: ['inbox'],
+      summary: 'Update inbox item state',
+      description: 'Marks an inbox item read/archived/dismissed.',
+      responses: { '200': { description: 'Item updated.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/branding': {
+    get: {
+      tags: ['branding'],
+      summary: 'Get branding config',
+      description: 'Returns the workspace white-label branding (logo, colors, domain).',
+      responses: { '200': { description: 'Branding config.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    put: {
+      tags: ['branding'],
+      summary: 'Update branding config',
+      description: 'Replaces the workspace branding settings.',
+      responses: { '200': { description: 'Branding updated.' }, '400': { description: 'Invalid payload.' } },
+    },
+  },
+  '/api/uploads': {
+    get: {
+      tags: ['uploads'],
+      summary: 'List uploads',
+      description: 'Returns uploaded file records for the workspace.',
+      responses: { '200': { description: 'Upload list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['uploads'],
+      summary: 'Upload a file',
+      description: 'Stores a file and records it (multipart or JSON payload).',
+      responses: { '201': { description: 'Upload stored.' }, '400': { description: 'Invalid or empty file.' } },
+    },
+  },
+  '/api/vault': {
+    get: {
+      tags: ['vault'],
+      summary: 'List vault entries (metadata)',
+      description: 'Returns credential/secret entry METADATA only — never secret values.',
+      responses: { '200': { description: 'Vault entry list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['vault'],
+      summary: 'Store a vault entry',
+      description: 'Stores a secret (encrypted at rest).',
+      responses: { '201': { description: 'Entry stored.' }, '400': { description: 'Invalid payload.' } },
+    },
+    delete: {
+      tags: ['vault'],
+      summary: 'Delete a vault entry',
+      description: 'Removes a secret entry.',
+      responses: { '200': { description: 'Entry deleted.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/integrations/leads': {
+    post: {
+      tags: ['integrations'],
+      summary: 'Ingest leads from an external source',
+      description: 'Webhook/ingestion endpoint that imports leads from an external provider (e.g. MyPlusLeads).',
+      responses: { '200': { description: 'Leads ingested.' }, '400': { description: 'Invalid payload.' } },
+    },
+  },
+  '/api/integrations/content': {
+    post: {
+      tags: ['integrations'],
+      summary: 'Ingest content from an external source',
+      description: 'Webhook/ingestion endpoint that imports content items from an external provider.',
+      responses: { '200': { description: 'Content ingested.' }, '400': { description: 'Invalid payload.' } },
     },
   },
 };
