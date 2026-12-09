@@ -37,7 +37,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       ownership) — label it or wire real ownership.
       (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
       pre-fill — verify they disclose they're non-production.
-- [ ] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs**
+- [x] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs** (RESOLVED v0.67.138 - see the record below; box checked 2026-12-08 when the stale open state was noticed)
       (found by the headless-Edge authed CDP E2E sweep, 2026-12-08; 61/76 clean). **Root-cause area pinned
       precisely:** the crash is triggered by the legacy `redirect()` stub pages, NOT the tab content.
       Proven by direct A/B via `scripts/cdp-probe-tab.mjs` (break-glass cookie login):
@@ -76,7 +76,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       CRM must show sends as simulated (SMS disclosure shipped v0.67.127; email disclosure v0.67.129).
 
 - [x] **P1 — bulk-action wiring gap (LeadTableClient)** WIRED 2026-12-08 (Assign/Tags/Delete real; Smart Plan honest holdout): see the collapsed record below. Original item:
-- [x] **P1 (residual) — Smart Plan bulk enroll** CLOSED 2026-12-08 (the "missing registry" claim was WRONG): in this codebase campaigns ARE SmartPlans (campaign.ts operates on prisma.smartPlan) and the registry already arrives as the `campaigns` prop. The 🤖 button now opens a real picker panel and loops the auth-gated `enrollLeadInSmartPlanAction` per selected lead, reporting per-lead outcomes honestly (Enrolled N/M + first error). ALL FOUR bulk buttons now run real actions. Gate: tsc 0, eslint 0, suite 302 (0 fail).
+- [x] **P1 (residual) — Smart Plan bulk enroll** CLOSED 2026-12-08 (the "missing registry" claim was WRONG — corrected + verified across both lanes): in this codebase campaigns ARE SmartPlans (`campaign.ts` operates on `prisma.smartPlan`) and the registry already arrives as the `campaigns` prop. The 🤖 button opens a real picker panel (`runBulkSmartPlan` + the `smartplan` panel in `LeadTableClient.tsx`) and loops the auth-gated `enrollLeadInSmartPlanAction` per selected lead, reporting per-lead outcomes honestly (Enrolled N/M + first error). ALL FOUR bulk buttons (Assign / Tags / Smart Plan / Delete) now run real actions. Gate: tsc 0, eslint 0, suite 302 (0 fail).
 - [ ] **P1 — bulk-action wiring gap (was: LeadTableClient)** (RESOLVED — record kept for history): the bulk-action buttons (Assign / Tags /
       Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
       processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing

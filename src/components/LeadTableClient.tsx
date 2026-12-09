@@ -1153,7 +1153,9 @@ export function LeadTableClient({
   // Delete now run their REAL server actions. "Enroll Smart Plan" is the one
   // honest holdout - there is no smart-plans registry/list action to source a
   // plan id from, so it keeps the disclosure until that exists (see TODO.md).
-  const [bulkPanel, setBulkPanel] = useState<'none' | 'assign' | 'tags' | 'smartplan' | 'delete'>('none');
+  const [bulkPanel, setBulkPanel] = useState<'none' | 'assign' | 'tags' | 'smartplan' | 'delete'>(
+    'none',
+  );
   const [bulkAssignTo, setBulkAssignTo] = useState('');
   const [bulkTagInput, setBulkTagInput] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -1183,7 +1185,9 @@ export function LeadTableClient({
       const res = await bulkUpdateLeadTagsAction(selectedIdsArray(), bulkTagInput);
       if (res?.error) toast.error(res.error);
       else {
-        toast.success(`Tags updated on ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`);
+        toast.success(
+          `Tags updated on ${selectedIds.size} lead${selectedIds.size === 1 ? '' : 's'}.`,
+        );
         setSelectedIds(new Set());
         setBulkPanel('none');
         router.refresh();
@@ -1535,7 +1539,9 @@ export function LeadTableClient({
           <div className="p-3 border border-border bg-muted/30 rounded-2xl text-xs animate-fadeIn">
             {bulkPanel === 'assign' && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold">Assign {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} to:</span>
+                <span className="font-bold">
+                  Assign {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} to:
+                </span>
                 <select
                   value={bulkAssignTo}
                   onChange={(e) => setBulkAssignTo(e.target.value)}
@@ -1543,37 +1549,61 @@ export function LeadTableClient({
                 >
                   <option value="">Choose a team member…</option>
                   {users.map((u) => (
-                    <option key={u.id} value={u.id}>{u.name || u.email || u.id}</option>
+                    <option key={u.id} value={u.id}>
+                      {u.name || u.email || u.id}
+                    </option>
                   ))}
                 </select>
-                <button type="button" onClick={runBulkAssign} disabled={!bulkAssignTo || bulkBusy}
-                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={runBulkAssign}
+                  disabled={!bulkAssignTo || bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50"
+                >
                   {bulkBusy ? 'Assigning…' : 'Assign'}
                 </button>
-                <button type="button" onClick={() => setBulkPanel('none')}
-                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg"
+                >
+                  Cancel
+                </button>
               </div>
             )}
             {bulkPanel === 'tags' && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold">Set tags on {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}:</span>
+                <span className="font-bold">
+                  Set tags on {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}:
+                </span>
                 <input
                   value={bulkTagInput}
                   onChange={(e) => setBulkTagInput(e.target.value)}
                   placeholder="comma, separated, tags"
                   className="px-2 py-1.5 bg-background border border-border rounded-lg min-w-48"
                 />
-                <button type="button" onClick={runBulkTags} disabled={bulkBusy}
-                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={runBulkTags}
+                  disabled={bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50"
+                >
                   {bulkBusy ? 'Saving…' : 'Save tags'}
                 </button>
-                <button type="button" onClick={() => setBulkPanel('none')}
-                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg"
+                >
+                  Cancel
+                </button>
               </div>
             )}
             {bulkPanel === 'smartplan' && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold">Enroll {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} in:</span>
+                <span className="font-bold">
+                  Enroll {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'} in:
+                </span>
                 <select
                   value={bulkSmartPlanId}
                   onChange={(e) => setBulkSmartPlanId(e.target.value)}
@@ -1581,26 +1611,49 @@ export function LeadTableClient({
                 >
                   <option value="">Choose a Smart Plan…</option>
                   {campaigns.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
-                <button type="button" onClick={runBulkSmartPlan} disabled={!bulkSmartPlanId || bulkBusy}
-                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={runBulkSmartPlan}
+                  disabled={!bulkSmartPlanId || bulkBusy}
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50"
+                >
                   {bulkBusy ? 'Enrolling…' : 'Enroll'}
                 </button>
-                <button type="button" onClick={() => setBulkPanel('none')}
-                  className="px-3 py-1.5 border border-border rounded-lg">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg"
+                >
+                  Cancel
+                </button>
               </div>
             )}
             {bulkPanel === 'delete' && (
               <div className="flex items-center gap-2 flex-wrap text-red-500">
-                <span className="font-bold">Permanently delete {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}? This cannot be undone.</span>
-                <button type="button" onClick={runBulkDelete} disabled={bulkBusy}
-                  className="px-3 py-1.5 bg-red-500 text-white rounded-lg disabled:opacity-50">
+                <span className="font-bold">
+                  Permanently delete {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}?
+                  This cannot be undone.
+                </span>
+                <button
+                  type="button"
+                  onClick={runBulkDelete}
+                  disabled={bulkBusy}
+                  className="px-3 py-1.5 bg-red-500 text-white rounded-lg disabled:opacity-50"
+                >
                   {bulkBusy ? 'Deleting…' : 'Yes, delete'}
                 </button>
-                <button type="button" onClick={() => setBulkPanel('none')}
-                  className="px-3 py-1.5 border border-border rounded-lg text-foreground">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => setBulkPanel('none')}
+                  className="px-3 py-1.5 border border-border rounded-lg text-foreground"
+                >
+                  Cancel
+                </button>
               </div>
             )}
           </div>
