@@ -2050,3 +2050,24 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent column
   BLOCKED at login wall; Gemini "Dual Project Critique" tab awaits channel confirmation),
   CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.159 — UI Parity Inventory wave 3 + two-lane reconciliation (pi lane)
+
+- Wave 3 measured (deals 204 ln / tasks 205 ln / calendar 222 ln + DealDetailLayoutClient
+  845 ln): pipeline stages offer→closing, deal requirements/stakeholders/timelines, task CRUD +
+  assignment + record linking + search, Publishing Calendar (drag-drop + optimal posting times).
+  **PARITY 7 · FLAGGED 1 · MISSING 0 — fourth consecutive zero-gap wave.**
+- MEASUREMENT CORRECTION: `/dashboard/calendar` is the **Publishing (content) calendar** (per
+  its own tooltip), NOT an appointment calendar — appointment duty = Tasks + lead-detail
+  activity stream. Recorded so future waves don't misfile it.
+- **Two-lane reconciliation:** the parallel lane shipped `docs/PARITY.md` (surface matrix:
+  Leads/Deals/Campaigns rows) + `src/lib/featureParity.ts` (baseline/enhanced classifier,
+  bridged to our `ui-mode.ts` — UI_MODE=innovation → enhanced, canonical-wins). Four artifacts
+  now serve ONE doctrine; reconciled non-destructively via the **Artifact Map** in
+  `docs/UI_PARITY.md` (element rows → inventory; surface summaries → PARITY.md; switch modules
+  bridged, not duplicated). Both doc headers carry the cross-reference rule.
+- Program status updated in UI_PARITY.md: nav+shell+leads+deals/tasks/calendar waves DONE;
+  remaining inventories: marketing deep-dive, reporting, settings/white-label, mobile shell.
+- Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent column
+  BLOCKED; Gemini "Dual Project Critique" tab awaits channel confirmation), CP login (#4),
+  Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
