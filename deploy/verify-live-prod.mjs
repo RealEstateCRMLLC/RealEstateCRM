@@ -160,13 +160,31 @@ async function main() {
     return "CP nav hrefs mount-prefixed (basePath intact)";
   });
 
-  // Version-truth banner: read the live label from VERSION.md so this probe
-  // can never print a stale hardcoded version again (it claimed v0.66.2 well
-  // past v0.67.100).
+  // Version truth — LIVE vs local. Before /api/version existed (v0.67.143), the
+  // banner below could only print the LOCAL label: nothing in the probe proved
+  // prod was actually running it (the 2026-12-08 status sweep hit exactly this
+  // gap — probing /api/version 404'd). Now the probe fetches the live version
+  // and FAILS LOUDLY on divergence, so the banner can no longer imply a truth
+  // it never checked.
   let verLabel = "unknown";
   try {
     verLabel = readFileSync(new URL("../VERSION.md", import.meta.url), "utf8").trim().split(/\s+/)[0];
-  } catch { /* banner-only fallback; do not fail the probe over it */ }
+  } catch { /* local read is only for the banner; the live check below is the gate */ }
+
+  await check("/api/version", (res, html) => {
+    if (res.status !== 200) throw new Error(`Expected 200 on /api/version, got ${res.status}`);
+    let live;
+    try {
+      live = JSON.parse(html).version;
+    } catch {
+      throw new Error(`/api/version returned non-JSON (first 120 chars): ${html.slice(0, 120)}`);
+    }
+    if (live !== verLabel) {
+      throw new Error(`VERSION TRUTH FAILED: live /api/version says ${live}, local VERSION.md says ${verLabel} — prod is not running the shipped version`);
+    }
+    return `live version == local (${live})`;
+  });
+
   console.log(`ALL LIVE PRODUCTION CHECKS PASSED (v${verLabel})!`);
 }
 

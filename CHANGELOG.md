@@ -1,3 +1,21 @@
+## v0.67.144 (2026-12-09)
+
+### Version-truth gate is now real: deploy pipeline verifies live vs local automatically
+
+- **`deploy/verify-live-prod.mjs` now fetches live `/api/version` and fails loudly on
+  divergence** from local VERSION.md. Before, the probe's "version-truth banner" only printed
+  the LOCAL label — it could imply a truth it never checked (it once claimed v0.66.2 past
+  v0.67.100 for exactly this reason). Now every `deploy-all.sh` run self-verifies that prod is
+  running the shipped version: mismatch = probe failure = loud exit, not a stale banner.
+- Proven live this cycle: `200 GET /api/version -> live version == local (0.67.143)` /
+  `ALL LIVE PRODUCTION CHECKS PASSED (v0.67.143)`.
+- Pipeline-only release (the probe runs workstation-side; prod serves nothing new), so no
+  redeploy — consistent with the v0.67.140 precedent. Non-JSON responses are handled explicitly
+  so an HTML error page can't masquerade as a version match.
+- Complexity note accepted: the probe's `main()` grows cc 30→33 — it is a linear sequential
+  check-list harness (one more gate in a flat run), not product branching; splitting it would
+  restructure a working audit tool for a cosmetic metric.
+
 ## v0.67.143 (2026-12-09)
 
 ### /api/version — instant live-vs-local version truth (was a gap in the status sweep)
