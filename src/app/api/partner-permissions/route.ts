@@ -2,11 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
-import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+import { requireWorkspaceRole, requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+import { AppRole } from '@/lib/permissions';
 
 // Access-control settings themselves are workspace data: auth
 // required. The PUT previously let anonymous callers rewrite who
 // can view leads, deals, and contacts.
+// Permission GRANTS (PUT) decide who gets partner-portal access - a
+// brokerage-level trust decision, gated at BROKER+. Reads (GET) stay at
+// workspace membership. Wired 2026-12-08 with the partners route: the
+// requireWorkspaceRole helper existed but no route used it.
+async function requireBroker() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceRole(session, AppRole.BROKER);
+}
+
 async function requireAccess() {
   const session = await getServerSession(authOptions);
   return requireWorkspaceAccess(session);
@@ -64,7 +74,7 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   let access;
   try {
-    access = await requireAccess();
+    access = await requireBroker();
   } catch (e) {
     return accessError(e);
   }

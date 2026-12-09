@@ -80,7 +80,11 @@ for (const route of GATED) {
     const src = readFileSync(join(root, `src/app/api/${route}/route.ts`), 'utf8');
     assert.match(src, /requireWorkspaceAccess/, 'route must resolve workspace access');
     const handlers = (src.match(/export async function (GET|POST|PUT|PATCH|DELETE)/g) || []).length;
-    const guards = (src.match(/await requireAccess\(\)/g) || []).length;
+    // requireBroker() is the role-gated superset guard (it resolves workspace
+    // access AND requires BROKER+ for writes); count both so stronger gating
+    // never trips the every-handler-must-guard net. (2026-12-08 partner
+    // enforcement wiring.)
+    const guards = (src.match(/await require(Access|Broker)\(\)/g) || []).length;
     assert.ok(handlers > 0, 'expected at least one handler');
     // Every handler must guard (the public branches in websites
     // ?slug and client-portal ?token sit before the guard inside the

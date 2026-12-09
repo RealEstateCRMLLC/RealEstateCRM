@@ -2,13 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
-import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+import { requireWorkspaceRole, requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+import { AppRole } from '@/lib/permissions';
 
 // Partner directory + writes are workspace data: authenticated
 // session required, scoped to the caller's workspace.
 async function requireAccess() {
   const session = await getServerSession(authOptions);
   return requireWorkspaceAccess(session);
+}
+
+// Partner CREATE/DELETE are brokerage-level trust decisions (they shape who
+// can be given portal access), so writes require BROKER+. Reads stay at plain
+// workspace membership - everyone can see the partner directory. Wired
+// 2026-12-08: requireWorkspaceRole existed but ZERO routes used it, leaving
+// partner management open to every member (enforcement gap).
+async function requireBroker() {
+  const session = await getServerSession(authOptions);
+  return requireWorkspaceRole(session, AppRole.BROKER);
 }
 
 function accessError(e: unknown) {
@@ -42,7 +53,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   let access;
   try {
-    access = await requireAccess();
+    access = await requireBroker();
   } catch (e) {
     return accessError(e);
   }
@@ -67,7 +78,7 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   let access;
   try {
-    access = await requireAccess();
+    access = await requireBroker();
   } catch (e) {
     return accessError(e);
   }
