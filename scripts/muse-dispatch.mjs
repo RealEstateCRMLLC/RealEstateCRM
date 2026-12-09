@@ -38,8 +38,12 @@ function connect(tab) {
 }
 
 async function findMuseTab() {
+  // Target a chat tab by URL substring (CHAT_TARGET), defaulting to muse.ai. Since
+  // Meta's Muse is app-only (no web chat), the multi-model critique runs against
+  // whichever real chat tab is named, e.g. CHAT_TARGET=gemini.google or =copilot.
+  const target = (process.env.CHAT_TARGET || 'muse.ai').toLowerCase();
   const list = await (await fetch(`${CDP}/json/list`)).json();
-  return list.find((t) => t.type === 'page' && /muse\.ai/i.test(t.url || ''));
+  return list.find((t) => t.type === 'page' && (t.url || '').toLowerCase().includes(target));
 }
 
 const [, , cmd, ...rest] = process.argv;
