@@ -1,3 +1,23 @@
+## v0.67.150 (2026-12-09)
+
+### Hetzner disk audit — the "prune old backups" hypothesis is DEAD; the hog is fwber's build state
+
+- **Disk: 89% used (64G/75G, 8.1G free)** — tighter than the remembered 84-86%. Audited
+  read-only first, and the standing advice ("prune old backups") turned out to be WRONG: all
+  backup dirs total only ~280M (fwber's daily tarballs are ~425KB each). The real consumer is
+  **`/var/www/fwber/repo` = 8.0G** — a different project's live service checkout:
+  fwber-frontend 3.1G + fwber-geo 2.2G (node_modules/.next/data of a RUNNING service —
+  explicitly not purgeable under "do not clean or purge built binaries") + `.git` 2.3G.
+- **Safe reclaims executed:** /tmp deploy ephemera pruned (~90M — the /tmp/deploy-*.tar.gz
+  convention is overwritten every deploy) and `git gc` on fwber/repo (default 2-week grace,
+  reachable history untouched, remote = github.com/robertpelloni/fwber so history is backed
+  up): 4,786 loose objects packed, size-pack 2.22→2.20 GiB — only ~20MB. The 2.2G is real
+  committed history, not garbage.
+- **Honest conclusion: no safe big win remains.** The disk pressure is structural (12+ projects
+  each with a full build on one 75G volume). OWNER DECISION NEEDED: expand the disk (75G→120G+)
+  is the clean fix; alternatives (filter-repo to strip fwber's historical big blobs / move
+  fwber-geo data external) are riskier and touch another project. Added to OWNER_DECISIONS.
+
 ## v0.67.149 (2026-12-09)
 
 ### Cross-doc truth-sync — quantitative claims re-measured, the 69/70 "drift" was a glob artifact

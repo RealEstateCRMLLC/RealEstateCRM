@@ -44,3 +44,23 @@ _Consensus doctrine applied to this repo (all legs agreed): feature freeze until
 - **Partner permission flags** (`canCreateReferral`/`canEditReferral` stored + UI, enforced nowhere — the partner-facing flow doesn't exist): (a) build the partner flow WITH enforcement or (b) drop the flags from the partners UI until then.
 - **Public pages chrome** (Bobbi MINOR: landing pages have no header/footer): (a) add site chrome or (b) keep the landing-card style deliberately (note it as design).
 - **Lead duplicate guard** (from §6, still open): 409 on exact email match, merge flow, or keep permissive (current pinned behavior).
+
+## 8. Hetzner disk expansion (2026-12-09, v0.67.150) — structural, needs a yes
+
+**Situation (audited, not guessed):** the shared Hetzner volume is at **89% (64G/75G used, 8.1G
+free)**. The old advice "prune old backups" is dead — all backup dirs total ~280M. The real
+consumers are full build states of 12+ live projects (`/var/www/fwber/repo` alone = 8.0G:
+frontend 3.1G + geo 2.2G + git history 2.3G). Safe reclaims are exhausted: /tmp ephemera pruned,
+`git gc` ran (only ~20MB — the history is real and GitHub-backed). Built binaries of running
+services are off-limits by policy.
+
+**Options:**
+1. **Expand the volume 75G → 120G+ (recommended)** — clean, immediate, structural. Hetzner
+   resize; ~minutes of downtime or none with online resize.
+2. Strip fwber's historical big blobs (`git filter-repo`) + force-push — risky, touches another
+   project, needs coordination (history rewrite).
+3. Move `fwber-geo`'s 2.2G data to external storage — only if that data is cold datasets.
+
+**Risk if deferred:** the next large deploy or a log burst can fill the disk and take services
+down (a full disk breaks PM2 restarts and deploys). Recommendation: do option 1 at your
+convenience before the next feature-heavy release.
