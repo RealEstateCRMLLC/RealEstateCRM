@@ -1783,3 +1783,29 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Workstation-scripts-only release — no redeploy. Lane merged clean (SEOBlogTab/formatting churn).
 - Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
   Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
+
+## [2026-12-09] v0.67.146 — Step 2 branch reconciliation sweep + FOOM WIP located (pi lane)
+
+- **All 8 submodules swept, local + remote branches: ZERO unmerged progress anywhere.** Every
+  AI-tool branch (jules-*, foundation-build-*, feat/*, universal-business-tool-ui-*) has 0
+  unique commits vs its main — stale pointers from before the absorb sweeps. Retention protocol
+  verified satisfied; nothing is being lost.
+- **FOOM WIP PRECISION (read this before answering any "FOOM merge" question):** the
+  `FOOM-AI-CRM` branch is fully merged into main — it is a RED HERRING. The real owner-gated WIP
+  is **`backup/foom-universal-20261208`** (3 commits: c3477c2 foreclosure notice pipeline,
+  666c13f "Retain FOOM WIP", 6b9dc76 catch-up merge). Diff vs main: **37 files, +13,551/-489** —
+  background-check integration (cyberbackgroundchecks.ts + -sync), optical theme components
+  (optical-sound/types/index), assessor.ts, integrations actions, Macomb foreclosure notices +
+  ISO-datetime normalization + auto-tag leads. Verified ABSENT from main's tree. The standing
+  ask "freeze-lift for the FOOM WIP merge" = merge THIS branch after Robert's go — do NOT merge
+  autonomously (feature freeze + owner gate).
+- **Tooling gotchas (cost me two broken commands this cycle):**
+  1. `git branch` prints `(HEAD detached at ...)` lines that word-split into garbage tokens and
+     abort shell loops — use `git for-each-ref --format='%(refname:short)' refs/heads/`.
+  2. Sweep counts must be per-BRANCH (`git rev-list --count origin/main..<branch>`), not per
+     checked-out HEAD — my first sweep printed a misleading "0 unmerged" from HEAD state alone.
+  3. Write the CHANGELOG entry AFTER `bump-version.mjs` — the bump prepends the version heading;
+     editing first hits "target not found".
+- Docs-only release (audit record) — no redeploy. Lane merged clean mid-push.
+- Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
+  Redis, freeze-lift for `backup/foom-universal-20261208` (see above).
