@@ -34,6 +34,24 @@ Scope: **responsive web first** (mobile app later phase, same doctrine).
 
 ## Mode architecture
 
+### Dual implementations — reconciliation (2026-12-09)
+
+The doctrine shipped twice in parallel lanes: `src/lib/featureParity.ts`
+(registry + nav integration + `UI_FEATURE_MODE`) and `src/lib/ui-mode.ts`
+(resolver primitives + `UI_MODE`/`UI_FEATURES`). Both are kept (the directive's
+overlap rule), with one source of truth for behavior:
+
+- **Canonical switch: `UI_FEATURE_MODE=enhanced`** (featureParity owns the
+  registry and the nav filtering).
+- **Alias: `UI_MODE=innovation`** — honored when the canonical name is unset
+  (bridged in `resolveUiFeatureMode`). An explicit canonical value always wins,
+  including an explicit `parity` denying an innovation alias.
+- Before the bridge, flipping `UI_MODE=innovation` silently revealed NOTHING.
+  Pinned by tests (`feature-parity.test.mts` bridge pin).
+- Future consolidation (one module delegating to the other) is a TODO when one
+  lane owns both files; until then this bridge keeps config coherent.
+
+
 ```
 uiMode: "parity" (DEFAULT) | "innovation"     // src/lib/ui-mode.ts (code wins)
 ```

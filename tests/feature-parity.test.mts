@@ -83,3 +83,18 @@ test('parity mode shows only the baseline subset', () => {
     'enhanced mode must reveal more than parity',
   );
 });
+
+// Bridge pin (2026-12-09): the doctrine shipped twice under different env names
+// (this module's UI_FEATURE_MODE vs ui-mode.ts's UI_MODE=innovation). This pins
+// that EITHER name reveals the enhanced tier - flipping the wrong one must never
+// silently do nothing.
+test('UI_MODE=innovation (ui-mode.ts name) also resolves to enhanced', () => {
+  assert.equal(resolveUiFeatureMode({ UI_MODE: 'innovation' }), 'enhanced');
+  assert.equal(resolveUiFeatureMode({ UI_MODE: 'parity' }), 'parity');
+  assert.equal(resolveUiFeatureMode({}), 'parity'); // fail-closed default
+  // canonical name still wins when both are set
+  assert.equal(
+    resolveUiFeatureMode({ UI_MODE: 'innovation', UI_FEATURE_MODE: 'parity' }),
+    'parity',
+  );
+});

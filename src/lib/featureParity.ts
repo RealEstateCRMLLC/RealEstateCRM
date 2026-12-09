@@ -242,7 +242,19 @@ export function resolveUiFeatureMode(
   // client nav can resolve the same switch without a server round-trip. Either one
   // set to 'enhanced' reveals the enhanced tier; otherwise default to parity.
   const raw = env.UI_FEATURE_MODE ?? env.NEXT_PUBLIC_UI_FEATURE_MODE;
-  return raw?.trim().toLowerCase() === 'enhanced' ? 'enhanced' : 'parity';
+  // Explicit canonical value decides - including an explicit 'parity', which
+  // must be able to deny even when the alias says otherwise.
+  if (raw != null && raw.trim() !== '') {
+    return raw.trim().toLowerCase() === 'enhanced' ? 'enhanced' : 'parity';
+  }
+  // Bridge (2026-12-09): the doctrine was implemented twice in parallel
+  // (this registry module + src/lib/ui-mode.ts) under different env names.
+  // Before this bridge, `UI_MODE=innovation` revealed NOTHING in the nav - a
+  // deployer flipping the wrong name got silence. Honor both names; the
+  // documented canonical is UI_FEATURE_MODE (this module owns the registry).
+  // Reconciliation note lives in docs/PARITY.md "dual implementations".
+  if (env.UI_MODE?.trim().toLowerCase() === 'innovation') return 'enhanced';
+  return 'parity';
 }
 
 /**
