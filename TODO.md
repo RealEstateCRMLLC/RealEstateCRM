@@ -2,9 +2,13 @@
   on https://excellegacyrealtygroup.site via Edge CDP: zero console
   errors/warnings, zero uncaught exceptions, zero failed requests, zero 4xx/5xx
   on page loads across landing, auth, universal, trust-*, all 57 dashboard
-  routes (agent-studio through workflows) and root workflows. Dynamic-ID routes
-  (/dashboard/leads/:id, /dashboard/deals/:id, /sign/:token) not swept (need
-  real ids). Full per-route JSONL evidence in Temp/aicrm-sweep-b*.jsonl.
+  routes (agent-studio through workflows) and root workflows. Dynamic-ID routes swept 2026-12-08 (coverage matrix COMPLETE): leads
+  /dashboard/leads/ld_908baafe2f396018ef61923a CLEAN, deals
+  /dashboard/deals/cmwkoiptu0003es69gces0kz1 CLEAN (real ids extracted
+  read-only from the live session). /sign/:token NOT swept - minting a share
+  token is a write action, out of read-only audit scope. Final tally: 64/65
+  routes swept CLEAN, 1 honestly excluded. Evidence: Temp/aicrm-sweep-b*.jsonl
+  + aicrm-dyn-sweep.mjs.
   Notably: the sweep tooling itself was hardened mid-run after git-bash MSYS
   path-mangling mangled slash-route argv (recurrence of the stored gotcha —
   fixed guard + MSYS_NO_PATHCONV=1; control test proves the refusal).
