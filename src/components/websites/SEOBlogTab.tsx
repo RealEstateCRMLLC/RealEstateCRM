@@ -2,7 +2,18 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { BookOpen, Sparkles, Plus, ArrowLeft, ArrowRight, ChevronRight, CheckCircle2, AlertCircle, Settings, RefreshCw } from 'lucide-react';
+import {
+  BookOpen,
+  Sparkles,
+  Plus,
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  CheckCircle2,
+  AlertCircle,
+  Settings,
+  RefreshCw,
+} from 'lucide-react';
 
 export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId: string }) {
   const [phase, setPhase] = useState<1 | 2 | 3>(1);
@@ -10,7 +21,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
   const [topic, setTopic] = useState('');
   const [keywords, setKeywords] = useState('');
   const [tone, setTone] = useState('Professional');
-  
+
   // Phase 2 outline structure — starts empty; the AI outline step populates these.
   const [title, setTitle] = useState('');
   const [headings, setHeadings] = useState<string[]>([]);
@@ -23,14 +34,16 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
   const [gmbVerification, setGmbVerification] = useState('');
 
   const [isGenerating, setIsGenerating] = useState(false);
-  const [articles, setArticles] = useState<Array<{
-    id: string;
-    title: string;
-    slug: string;
-    keywords: string;
-    status: string;
-    createdAt: string;
-  }>>([]);
+  const [articles, setArticles] = useState<
+    Array<{
+      id: string;
+      title: string;
+      slug: string;
+      keywords: string;
+      status: string;
+      createdAt: string;
+    }>
+  >([]);
 
   const handleGenerateOutline = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,10 +77,14 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
       slug,
       keywords,
       status,
-      createdAt: new Date().toISOString().split('T')[0]
+      createdAt: new Date().toISOString().split('T')[0],
     };
     setArticles([newArt, ...articles]);
-    toast.success(status === 'PUBLISHED' ? 'SEO Article published successfully!' : 'Article draft saved for later.');
+    toast.success(
+      status === 'PUBLISHED'
+        ? 'SEO Article published successfully!'
+        : 'Article draft saved for later.',
+    );
     setPhase(1);
     setTopic('');
     setKeywords('');
@@ -75,7 +92,6 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/40 pb-5">
         <div>
@@ -83,48 +99,79 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
             ✍️ SEO & Blog Creator
           </h2>
           <p className="text-xs text-muted-foreground font-semibold mt-1">
-            Build high-ranking organic content, capture local Michigan search index traffic, and insert lead-capture pages instantly.
+            Build high-ranking organic content, capture local Michigan search index traffic, and
+            insert lead-capture pages instantly.
           </p>
         </div>
 
         {/* Phase Indicator */}
         <div className="flex items-center gap-1 bg-muted/50 p-1 border border-border/40 rounded-xl text-[10px] font-black uppercase tracking-wider">
-          <span className={`px-2 py-1 rounded-lg ${phase === 1 ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground'}`}>1. Topic</span>
+          <span
+            className={`px-2 py-1 rounded-lg ${phase === 1 ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground'}`}
+          >
+            1. Topic
+          </span>
           <ChevronRight className="w-3 h-3 text-muted-foreground/40" />
-          <span className={`px-2 py-1 rounded-lg ${phase === 2 ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground'}`}>2. Outline</span>
+          <span
+            className={`px-2 py-1 rounded-lg ${phase === 2 ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground'}`}
+          >
+            2. Outline
+          </span>
           <ChevronRight className="w-3 h-3 text-muted-foreground/40" />
-          <span className={`px-2 py-1 rounded-lg ${phase === 3 ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground'}`}>3. Meta & Share</span>
+          <span
+            className={`px-2 py-1 rounded-lg ${phase === 3 ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground'}`}
+          >
+            3. Meta & Share
+          </span>
         </div>
       </div>
 
       {/* Walkthrough Instructions */}
       {showWalkthrough && (
         <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-5 relative animate-fadeIn flex flex-col md:flex-row gap-5 shadow-xs">
-          <button type="button" 
+          <button
+            type="button"
             onClick={() => setShowWalkthrough(false)}
             className="absolute top-3.5 right-3.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Dismiss walkthrough"
           >
-            <span className="text-xs font-black uppercase tracking-wider flex items-center gap-0.5">Dismiss ×</span>
+            <span className="text-xs font-black uppercase tracking-wider flex items-center gap-0.5">
+              Dismiss ×
+            </span>
           </button>
-          
+
           <div className="flex-1 space-y-3.5">
             <h3 className="text-sm font-black text-foreground uppercase tracking-wider flex items-center gap-1.5">
               <span>💡 Quickstart: SEO & Blog Creator</span>
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs font-semibold text-muted-foreground leading-relaxed">
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
-                <span className="text-[10px] text-indigo-500 uppercase font-black tracking-wider block">Phase 1: Set Target</span>
-                <p>Enter your article topic, key phrases, and tone of voice. Let the AI generator draft a high-ranking blog outline for your local market.</p>
+                <span className="text-[10px] text-indigo-500 uppercase font-black tracking-wider block">
+                  Phase 1: Set Target
+                </span>
+                <p>
+                  Enter your article topic, key phrases, and tone of voice. Let the AI generator
+                  draft a high-ranking blog outline for your local market.
+                </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
-                <span className="text-[10px] text-indigo-500 uppercase font-black tracking-wider block">Phase 2: Refine Outline</span>
-                <p>Review the generated section headings. You can add or rephrase headings and toggle the custom lead capture Call-To-Action (CTA).</p>
+                <span className="text-[10px] text-indigo-500 uppercase font-black tracking-wider block">
+                  Phase 2: Refine Outline
+                </span>
+                <p>
+                  Review the generated section headings. You can add or rephrase headings and toggle
+                  the custom lead capture Call-To-Action (CTA).
+                </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
-                <span className="text-[10px] text-indigo-500 uppercase font-black tracking-wider block">Phase 3: Meta & Publish</span>
-                <p>Customize the SEO Search Title, URL slug, and metadata, then publish to your blog and auto-push it to Google My Business.</p>
+                <span className="text-[10px] text-indigo-500 uppercase font-black tracking-wider block">
+                  Phase 3: Meta & Publish
+                </span>
+                <p>
+                  Customize the SEO Search Title, URL slug, and metadata, then publish to your blog
+                  and auto-push it to Google My Business.
+                </p>
               </div>
             </div>
           </div>
@@ -132,20 +179,25 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
         {/* Left Phase Composer Column */}
         <div className="lg:col-span-2 space-y-6">
-          
           {phase === 1 && (
             <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm space-y-5 animate-fadeIn">
               <div className="flex items-center gap-2 border-b border-border/40 pb-3">
                 <Sparkles className="w-5 h-5 text-indigo-500" />
-                <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">Configure SEO Target</h3>
+                <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">
+                  Configure SEO Target
+                </h3>
               </div>
 
-              <form onSubmit={handleGenerateOutline} className="space-y-4 text-xs font-semibold text-muted-foreground">
+              <form
+                onSubmit={handleGenerateOutline}
+                className="space-y-4 text-xs font-semibold text-muted-foreground"
+              >
                 <div>
-                  <label className="block mb-1 text-[10px] font-black uppercase">Article Topic or Main Concept</label>
+                  <label className="block mb-1 text-[10px] font-black uppercase">
+                    Article Topic or Main Concept
+                  </label>
                   <textarea
                     required
                     value={topic}
@@ -158,7 +210,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block mb-1 text-[10px] font-black uppercase">Target Keywords (Comma Separated)</label>
+                    <label className="block mb-1 text-[10px] font-black uppercase">
+                      Target Keywords (Comma Separated)
+                    </label>
                     <input
                       type="text"
                       value={keywords}
@@ -168,7 +222,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                     />
                   </div>
                   <div>
-                    <label className="block mb-1 text-[10px] font-black uppercase">Tone of Voice</label>
+                    <label className="block mb-1 text-[10px] font-black uppercase">
+                      Tone of Voice
+                    </label>
                     <select
                       value={tone}
                       onChange={(e) => setTone(e.target.value)}
@@ -188,7 +244,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 >
                   {isGenerating ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin" /> Analyzing Keywords & Compiling Outline...
+                      <RefreshCw className="w-4 h-4 animate-spin" /> Analyzing Keywords & Compiling
+                      Outline...
                     </>
                   ) : (
                     <>
@@ -205,9 +262,12 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
               <div className="flex justify-between items-center border-b border-border/40 pb-3">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-indigo-500" />
-                  <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">Review & Edit Article Outline</h3>
+                  <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">
+                    Review & Edit Article Outline
+                  </h3>
                 </div>
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setPhase(1)}
                   className="text-xs font-bold text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer"
                 >
@@ -217,7 +277,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
 
               <div className="space-y-4 text-xs font-semibold text-muted-foreground">
                 <div>
-                  <label className="block mb-1 text-[10px] font-black uppercase">Article Main Header (H1)</label>
+                  <label className="block mb-1 text-[10px] font-black uppercase">
+                    Article Main Header (H1)
+                  </label>
                   <input
                     type="text"
                     value={title}
@@ -227,21 +289,30 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 </div>
 
                 <div className="space-y-3">
-                  <label className="block text-[10px] font-black uppercase">Section Headings (H2 / Outlines)</label>
-                  {headings.length === 0 ? <div className="text-center py-8 text-muted-foreground text-sm">No blog posts yet. Create your first post to improve SEO.</div> : (headings.map((heading, idx) => (
-                    <div key={idx} className="flex gap-2 items-center">
-                      <span className="w-5 h-5 rounded-md bg-muted text-[10px] font-black flex items-center justify-center text-muted-foreground">
-                        {idx + 1}
-                      </span>
-                      <input
-                        type="text"
-                        value={heading}
-                        onChange={(e) => handleHeadingChange(idx, e.target.value)}
-                        className="flex-1 bg-background border border-border/60 rounded-xl px-3 py-2 text-foreground focus:outline-none font-semibold"
-                      />
+                  <label className="block text-[10px] font-black uppercase">
+                    Section Headings (H2 / Outlines)
+                  </label>
+                  {headings.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground text-sm">
+                      No blog posts yet. Create your first post to improve SEO.
                     </div>
-                  )))}
-                  <button type="button"
+                  ) : (
+                    headings.map((heading, idx) => (
+                      <div key={idx} className="flex gap-2 items-center">
+                        <span className="w-5 h-5 rounded-md bg-muted text-[10px] font-black flex items-center justify-center text-muted-foreground">
+                          {idx + 1}
+                        </span>
+                        <input
+                          type="text"
+                          value={heading}
+                          onChange={(e) => handleHeadingChange(idx, e.target.value)}
+                          className="flex-1 bg-background border border-border/60 rounded-xl px-3 py-2 text-foreground focus:outline-none font-semibold"
+                        />
+                      </div>
+                    ))
+                  )}
+                  <button
+                    type="button"
                     onClick={handleAddHeading}
                     className="text-[10px] font-black text-indigo-500 hover:text-indigo-600 uppercase flex items-center gap-1 cursor-pointer mt-1"
                   >
@@ -252,8 +323,12 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 {/* Lead Capture form inclusion toggle */}
                 <div className="p-4 bg-muted/30 border border-border/40 rounded-2xl flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <span className="font-extrabold text-sm text-foreground">Insert Lead Capture Form block</span>
-                    <p className="text-[10px] text-muted-foreground font-medium">Embed a styled contact form automatically inside the final blog template.</p>
+                    <span className="font-extrabold text-sm text-foreground">
+                      Insert Lead Capture Form block
+                    </span>
+                    <p className="text-[10px] text-muted-foreground font-medium">
+                      Embed a styled contact form automatically inside the final blog template.
+                    </p>
                   </div>
                   <input
                     type="checkbox"
@@ -263,7 +338,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                   />
                 </div>
 
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setPhase(3)}
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest text-[10px] py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                 >
@@ -278,9 +354,12 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
               <div className="flex justify-between items-center border-b border-border/40 pb-3">
                 <div className="flex items-center gap-2">
                   <Settings className="w-5 h-5 text-indigo-500" />
-                  <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">Publish Meta & Tracking Credentials</h3>
+                  <h3 className="font-extrabold text-sm text-foreground uppercase tracking-wider">
+                    Publish Meta & Tracking Credentials
+                  </h3>
                 </div>
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setPhase(2)}
                   className="text-xs font-bold text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer"
                 >
@@ -291,7 +370,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
               <div className="space-y-4 text-xs font-semibold text-muted-foreground">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block mb-1 text-[10px] font-black uppercase">SEO Page Title</label>
+                    <label className="block mb-1 text-[10px] font-black uppercase">
+                      SEO Page Title
+                    </label>
                     <input
                       type="text"
                       value={seoTitle}
@@ -300,7 +381,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                     />
                   </div>
                   <div>
-                    <label className="block mb-1 text-[10px] font-black uppercase">URL Slug Path</label>
+                    <label className="block mb-1 text-[10px] font-black uppercase">
+                      URL Slug Path
+                    </label>
                     <input
                       type="text"
                       value={slug}
@@ -311,7 +394,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 </div>
 
                 <div>
-                  <label className="block mb-1 text-[10px] font-black uppercase">SEO Meta Description</label>
+                  <label className="block mb-1 text-[10px] font-black uppercase">
+                    SEO Meta Description
+                  </label>
                   <textarea
                     value={metaDesc}
                     onChange={(e) => setMetaDesc(e.target.value)}
@@ -322,7 +407,9 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block mb-1 text-[10px] font-black uppercase">GMB Page Verification Code</label>
+                    <label className="block mb-1 text-[10px] font-black uppercase">
+                      GMB Page Verification Code
+                    </label>
                     <input
                       type="text"
                       value={gmbVerification}
@@ -331,22 +418,28 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                     />
                   </div>
                   <div>
-                    <label className="block mb-1 text-[10px] font-black uppercase">Structured Schema.org Markup</label>
+                    <label className="block mb-1 text-[10px] font-black uppercase">
+                      Structured Schema.org Markup
+                    </label>
                     <div className="bg-muted/40 p-2 border border-border/40 rounded-xl flex items-center justify-between text-foreground">
                       <span className="text-[10px] font-bold">LocalBusiness & Article Schema</span>
-                      <span className="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded font-black text-[9px]">AUTO READY</span>
+                      <span className="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded font-black text-[9px]">
+                        AUTO READY
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex gap-3 pt-3 border-t border-border/40">
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => handlePublish('DRAFT')}
                     className="flex-1 py-3 bg-muted hover:bg-muted/80 text-foreground font-black uppercase tracking-widest text-[10px] rounded-xl transition-all cursor-pointer"
                   >
                     Save Draft
                   </button>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => handlePublish('PUBLISHED')}
                     className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase tracking-widest text-[10px] rounded-xl transition-all shadow-md cursor-pointer"
                   >
@@ -356,12 +449,10 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
               </div>
             </div>
           )}
-
         </div>
 
         {/* Right Directory Column */}
         <div className="lg:col-span-1 space-y-6">
-          
           {/* Article indexing checklists */}
           <div className="bg-card border border-border/60 rounded-2xl p-5 space-y-4 shadow-sm">
             <h3 className="font-black text-xs text-foreground uppercase tracking-wider border-b border-border/40 pb-2 flex items-center gap-1.5">
@@ -373,21 +464,27 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="text-foreground">Title Keywords Density</span>
-                  <p className="text-[10px] font-medium leading-relaxed">Keywords included in primary title (H1) and meta settings successfully.</p>
+                  <p className="text-[10px] font-medium leading-relaxed">
+                    Keywords included in primary title (H1) and meta settings successfully.
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="text-foreground">Sitemap Queued</span>
-                  <p className="text-[10px] font-medium leading-relaxed">Auto-queues target slug to rebuild index file next cron cycle.</p>
+                  <p className="text-[10px] font-medium leading-relaxed">
+                    Auto-queues target slug to rebuild index file next cron cycle.
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 animate-pulse">
                 <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="text-foreground">Internal Link Mapping</span>
-                  <p className="text-[10px] font-medium leading-relaxed">Awaiting final publishing to inject internal directory link references.</p>
+                  <p className="text-[10px] font-medium leading-relaxed">
+                    Awaiting final publishing to inject internal directory link references.
+                  </p>
                 </div>
               </div>
             </div>
@@ -398,35 +495,43 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
             <h3 className="font-black text-xs text-foreground uppercase tracking-wider border-b border-border/40 pb-2">
               Recent Blog Articles
             </h3>
-            
+
             <div className="space-y-3">
               {articles.length === 0 ? (
-                <div className="text-sm text-muted-foreground py-2">No articles yet. Generate your first SEO article.</div>
-              ) : (
-                articles.map(art => (
-                <div key={art.id} className="p-3 border border-border/40 rounded-xl hover:border-border transition-colors flex flex-col gap-1.5">
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-xs font-extrabold text-foreground leading-tight line-clamp-1">{art.title}</span>
-                    <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded shrink-0 ${
-                      art.status === 'PUBLISHED' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-muted text-muted-foreground'
-                    }`}>
-                      {art.status}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
-                    <span className="font-mono">/{art.slug}</span>
-                    <span>{art.createdAt}</span>
-                  </div>
+                <div className="text-sm text-muted-foreground py-2">
+                  No articles yet. Generate your first SEO article.
                 </div>
-              ))
+              ) : (
+                articles.map((art) => (
+                  <div
+                    key={art.id}
+                    className="p-3 border border-border/40 rounded-xl hover:border-border transition-colors flex flex-col gap-1.5"
+                  >
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-xs font-extrabold text-foreground leading-tight line-clamp-1">
+                        {art.title}
+                      </span>
+                      <span
+                        className={`text-[8px] font-black uppercase px-2 py-0.5 rounded shrink-0 ${
+                          art.status === 'PUBLISHED'
+                            ? 'bg-emerald-500/10 text-emerald-400'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {art.status}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
+                      <span className="font-mono">/{art.slug}</span>
+                      <span>{art.createdAt}</span>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 }
