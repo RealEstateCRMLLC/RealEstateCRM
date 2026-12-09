@@ -2013,3 +2013,21 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent audit
   column stays BLOCKED; Gemini "Dual Project Critique" tab awaits owner channel confirmation),
   CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.157 — UI Parity Inventory wave 1b: dashboard shell (pi lane)
+
+- `docs/UI_PARITY_INVENTORY.md` wave 1b (PENDING stub replaced with measured data): the
+  CommandCenter shell extracted from `src/components/dashboard/CommandCenter.tsx` (1,364 lines):
+  one unified command center, 4 sections + "8 Integrated Sub-Projects", **78 tool entries**,
+  filter + console layout-mode + per-section "More information" tooltips.
+- **Shell chrome:** PARITY 4 · FLAGGED 2 (the unified one-page tool directory + "Money Now"
+  urgency ranking — unique IA, hidden by default per the standing directive) · **MISSING 0**.
+  Tool-entry level: all competitor-standard slots present (PARITY + superior variants FLAGGED);
+  unique layer FLAGGED (AI suite depth, fair-housing check, SMS riders, accent morphing,
+  objection playbooks, audit trail, provisioning, sub-projects).
+- **Both inventory waves now total MISSING: 0** — parity risk is presentation defaults (exactly
+  what the ui-mode switch + parity layer govern), not absent features. Next: wave 2 surfaces
+  (leads list+detail, pipeline, tasks/calendar), inventory before each layout wave.
+- Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent column
+  BLOCKED at login wall; Gemini "Dual Project Critique" tab awaits channel confirmation),
+  CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
