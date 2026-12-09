@@ -1995,3 +1995,21 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   intentional (env files stay uncommitted). Lane co-authored `tests/feature-parity.test.mts`.
 - Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (or Gemini-channel
   confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.156 — UI Parity Inventory wave 1 (pi lane)
+
+- `docs/UI_PARITY_INVENTORY.md` wave 1: global sidebar (46 nav items / 5 groups) **measured from
+  `src/components/dashboard/SidebarNav.tsx`** and mapped to the 8-competitor slot patterns.
+  Status: PARITY 29 · FLAGGED 17 · MISSING 0. Headline finding: no competitor-standard nav slot
+  is missing — the 17 FLAGGED items are our unique/superior layer (courses, Marketing Studio,
+  SMS Text Codes, Canva Designs, Objection Handling, Foreclosures depth, Data Quality, Audit
+  Trail, Agent Studio/AgentCore, Approvals, Live Portal View, Sync Queue, + superior variants),
+  hidden by default per Robert's standing parity directive (docs/UI_PARITY.md).
+- Competitor-side rows are market-pattern level with `VERIFY:` notes — the honesty rule applies
+  to the inventory itself: nothing claims live-competitor verification that hasn't happened.
+- Next waves: 1b dashboard shell (extract CommandCenter.tsx 1,364 lines), then leads, pipeline,
+  tasks, marketing, reporting, settings/white-label, mobile shell. Each gets inventory BEFORE
+  its parity layout wave (doctrine rule 5).
+- Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent audit
+  column stays BLOCKED; Gemini "Dual Project Critique" tab awaits owner channel confirmation),
+  CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
