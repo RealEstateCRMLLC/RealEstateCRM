@@ -197,5 +197,24 @@ Note: `/dashboard/calendar` is the *Publishing* (content) calendar — measured 
 tooltip — not an appointment calendar; the task/appointment duty lives in Tasks + the lead
 detail activity stream. `VERIFY:` competitor transaction-timeline semantics live.
 
-## Wave 2+ — marketing (campaigns deep-dive), reporting,
+## Wave 4 — Marketing (campaigns, funnels, social) — MEASURED 2026-12-09
+
+Sources: `campaigns/page.tsx` (64 ln), `marketing/page.tsx` (246 ln), `social/page.tsx`
+(391 ln), `marketing/text-codes/`, `marketing-studio/`. Cross-ref: PARITY.md v3 Campaigns rows.
+
+| Element | Competitor slot | Meaning & purpose | Function | Status |
+|---|---|---|---|---|
+| Campaigns list/manager | Campaigns (FUB, LionDesk, Wise) | Run nurture at scale | CRUD, enrollment | `PARITY` (SIMULATION sends honesty guard noted in PARITY.md rows) |
+| Public Lead Funnels | Landing/funnel pages (kvCORE, Real Geeks, BoomTown) | Capture leads from marketing | Funnel pages + forms | `PARITY` |
+| Marketing and Growth Hub | Marketing home (kvCORE) | One place for growth tools | Section of tools | `PARITY` |
+| Connected Accounts (social OAuth) | Social connections (kvCORE, LionDesk) | Publish under real identities | Link/unlink platforms | `PARITY` |
+| Add Connection flow | Social connect flows (all) | Guided linking | Platform picker + OAuth | `PARITY` |
+| SMS Text Codes (marketing/text-codes) | Keyword marketing (LionDesk adjacent) | Sign-rider capture | Code → auto-reply flows | `FLAGGED` (unique depth) |
+| Marketing Studio / INSTA GEN / Media Studio (photo→video) / AI Avatar / SEO & Blog / Fair-Housing Check / Canva Studio | *(partially — AI copy exists in kvCORE/FUB; the rest unique)* | The creative suite | Generate/transform content | `FLAGGED` (unique/superior — per wave-1 nav rows) |
+| Drip Campaigns | Drip sequences (FUB, LionDesk, Wise) | Automated nurture | Sequences + triggers | `PARITY` |
+
+**Wave 4 totals:** PARITY 7 · FLAGGED 1+ (creative suite as one cluster) · **MISSING 0**.
+**Fifth consecutive zero-gap wave.** `VERIFY:` competitor funnel-builder depth (kvCORE landing
+pages vs ours) live. NOTE: the live FeatureModeToggle (v0.67.159+, lane-shipped) is the
+runtime switch for these FLAGGED clusters — parity presentation ↔ enhanced tier, per doctrine.
 settings/white-label branding, mobile shell. Each lands its inventory before its parity wave.

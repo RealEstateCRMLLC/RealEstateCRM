@@ -2071,3 +2071,19 @@ broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSH
 - Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent column
   BLOCKED; Gemini "Dual Project Critique" tab awaits channel confirmation), CP login (#4),
   Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.160 — UI Parity Inventory wave 4: marketing (pi lane)
+
+- Wave 4 measured (campaigns 64 ln, marketing hub 246 ln, social 391 ln, text-codes,
+  marketing-studio): campaigns manager, Public Lead Funnels, Marketing and Growth Hub, social
+  Connected Accounts + Add Connection, SMS text codes, creative suite cluster (Marketing Studio
+  / INSTA GEN / Media Studio photo→video / AI Avatar / SEO & Blog / Fair-Housing Check / Canva
+  Studio), drip campaigns. **PARITY 7 · FLAGGED 1+ · MISSING 0 — fifth zero-gap wave.**
+- Lane shipped the **live FeatureModeToggle** (2ea6072: the literal "flip a switch", parity ↔
+  enhanced) + PARITY.md v3 this window; the wave notes it as the runtime mechanism for the
+  FLAGGED clusters. Cross-referenced their Campaigns rows (SIMULATION-sends honesty guard).
+- Remaining inventories: reporting, settings/white-label, mobile shell. Then parity LAYOUT
+  waves begin per surface.
+- Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent BLOCKED;
+  Gemini tab awaits channel confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for
+  `backup/foom-universal-20261208`.

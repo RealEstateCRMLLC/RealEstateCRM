@@ -1,3 +1,20 @@
+## v0.67.160 (2026-12-09)
+
+### UI Parity Inventory wave 4 — marketing surface mapped
+
+- Wave 4 **measured from source** (campaigns 64 ln, marketing hub 246 ln, social 391 ln +
+  text-codes/marketing-studio): campaigns manager, Public Lead Funnels, Marketing and Growth
+  Hub, social Connected Accounts + Add Connection, SMS text codes, the creative suite
+  (Marketing Studio / INSTA GEN / Media Studio photo→video / AI Avatar / SEO & Blog /
+  Fair-Housing Check / Canva Studio), drip campaigns. Status: **PARITY 7 · FLAGGED 1+ (creative
+  suite cluster) · MISSING 0 — fifth consecutive zero-gap wave.**
+- Cross-referenced with the lane's PARITY.md v3 Campaigns rows (incl. its SIMULATION-sends
+  honesty guard). The lane also shipped the **live FeatureModeToggle** this window — the
+  runtime "flip a switch" for these FLAGGED clusters (parity ↔ enhanced), which the wave notes
+  as the mechanism of record.
+- `VERIFY:` competitor funnel-builder depth (kvCORE landing pages) noted for the marketing
+  parity layout wave. Docs-only release — no redeploy.
+
 ## v0.67.159 (2026-12-09)
 
 ### UI Parity Inventory wave 3 (deals/tasks/calendar) + two-lane artifact reconciliation
