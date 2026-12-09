@@ -1746,3 +1746,21 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   page-data. Use >= 2400s headroom for local builds; don't misread 143 as a build failure.
 - Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
   Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
+
+## [2026-12-09] v0.67.144 — version-truth gate made real (pi lane)
+
+- **`deploy/verify-live-prod.mjs` now fetches live `/api/version` and FAILS LOUDLY on divergence
+  from local VERSION.md.** Before, its "version-truth banner" only printed the LOCAL label — it
+  could imply a truth it never checked (it once claimed v0.66.2 well past v0.67.100 exactly that
+  way). Now every `deploy-all.sh` run self-verifies prod runs the shipped version. Proven live:
+  `200 GET /api/version -> live version == local (0.67.143)` / `ALL LIVE PRODUCTION CHECKS
+  PASSED (v0.67.143)`. Non-JSON handled explicitly so an HTML error page can't fake a match.
+- Pipeline-only release (probe runs workstation-side) — no redeploy, per the v0.67.140 precedent.
+- **Lane-race note:** the parallel lane landed TWICE between my commit and push this cycle; the
+  merge+retry loop (3 attempts) cleared it. If push bounces in quick succession, use the retry
+  loop pattern — fetch, merge, push, verify HEAD==origin/main — rather than assuming a real
+  conflict. The races are formatting/normalize churn from the lane's pi-lens runs.
+- Complexity advisory on the probe's main() (cc 30→33) accepted: it's a linear sequential
+  check-list harness, not product branching.
+- Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
+  Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
