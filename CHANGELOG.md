@@ -1,3 +1,23 @@
+## v0.67.158 (2026-12-09)
+
+### UI Parity Inventory wave 2 — leads surface (list + detail) mapped
+
+- The leads surface **measured from source** (`LeadTableClient.tsx` 2,693 lines +
+  `LeadDetailLayoutClient.tsx` 3,404 lines):
+  - **List:** 7 columns (Name, Contact Info, Pipeline, Tags, Owner, Agent, Actions), saved views,
+    score filter, location search, #hashtag tag search, Zillow/Realtor paste-import, honest
+    bulk actions.
+  - **Detail:** 7 tabs (Overview, Properties, Searches, Transactions & Deals, Documents,
+    Automations & Plans, Communications Dialer) + 8 activity filters (All/Notes/Calls/Emails/
+    SMS/System/Docs/📌Pinned) + multi-phone contact block.
+- Status: **PARITY 12 · FLAGGED 5 · MISSING 0** — the third consecutive zero-gap wave. Unique
+  strengths correctly flagged (paste-import capture, hashtag syntax, Searches/Automations tabs,
+  pinned activity depth); the multi-phone contact block matches FUB's standard (P1 persistence
+  fix v0.67.133 confirmed parity-relevant).
+- `VERIFY:` notes recorded for competitor saved-view/scoring semantics before the leads parity
+  layout wave (honesty rule applies to the inventory itself).
+- Docs-only release — no redeploy.
+
 ## v0.67.157 (2026-12-09)
 
 ### UI Parity Inventory wave 1b — dashboard shell (CommandCenter) mapped

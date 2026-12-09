@@ -141,5 +141,34 @@ reports, sites, settings) are all present → `PARITY` slots with superior varia
 the unique layer (Money Now ranking, AI suite depth, fair-housing check, audit trail,
 provisioning, sub-projects) is `FLAGGED` per the standing directive. **MISSING: 0.**
 
-## Wave 2+ — leads (list + detail), pipeline/deals, tasks/calendar, marketing, reporting,
+## Wave 2 — Leads (list + detail) — MEASURED 2026-12-09
+
+Sources: `src/components/LeadTableClient.tsx` (2,693 lines) + `src/components/LeadDetailLayoutClient.tsx` (3,404 lines).
+
+### Lead list
+
+| Element | Competitor slot | Meaning & purpose | Function | Status |
+|---|---|---|---|---|
+| Columns: Name, Contact Info, Pipeline, Tags, Owner, Agent, Actions | Lead list columns (all 8 — name/stage/owner/last-activity standard) | The record scan-line | Sortable table rows | `PARITY` (owner+agent dual-column is team-aware — superior variant FLAGGED) |
+| Saved views ("AI Intake Leads", "Expired, Buyer", "June Zillow Leads"…) | Smart Lists (FUB) / saved filters (kvCORE) | Reusable segment views | Save named filter sets | `PARITY` |
+| Score filter ("Min Score") | Lead scoring filters (kvCORE, BoomTown) | Prioritize hot leads | Numeric threshold | `PARITY` |
+| Location search (city/zip/street) | Location filters (all) | Geographic narrowing | Text search | `PARITY` |
+| Tag filter + #hashtag search ("#hot, #investor, #june-2025") | Tags (FUB, Wise) | Ad-hoc segmentation | Comma/tag search | `PARITY` (hashtag syntax superior → FLAGGED variant) |
+| Paste-import (Zillow/Realtor contact details) | *(none — manual paste-import parsers)* | Fast lead capture from portals | Paste → parsed records | `FLAGGED` (unique capture speed) |
+| Bulk actions (the honest-UI set) | Bulk actions (FUB, kvCORE) | Multi-record operations | Real server actions only | `PARITY` (honest-UI policy: fake successes removed v0.67.134) |
+
+### Lead detail
+
+| Element | Competitor slot | Meaning & purpose | Function | Status |
+|---|---|---|---|---|
+| Tabs: Overview, Properties, Searches, Transactions & Deals, Documents, Automations & Plans, Communications Dialer | Lead detail tabs (FUB: contact/tasks/notes; kvCORE: activity/properties/transactions) | The full relationship record | Tabbed panels | `PARITY` (Searches + Automations & Plans + integrated Dialer tabs superior → FLAGGED variants) |
+| Activity stream filters: All, Notes, Calls, Emails, SMS, System, Docs, 📌 Pinned | Activity feeds (all) | Auditable history | Filterable timeline | `PARITY` (Pinned + System/Docs filter depth superior → FLAGGED variant) |
+| Contact fields (Home, Cell Phone 1, Personal Email, Work Email, + additionalPhones) | Contact info blocks (all) | Reach the person | Multi-phone/email persistence | `PARITY` (additionalPhones P1-persistence fix v0.67.133 — matches FUB's multi-phone) |
+| Communications Dialer (in-detail) | Dialer (kvCORE, BoomTown, LionDesk) | Call from the record | Click-to-call, logging | `PARITY` |
+
+**Wave 2 totals:** PARITY 12 · FLAGGED 5 (variants/unique) · **MISSING 0**.
+`VERIFY:` competitor saved-view and scoring semantics against live accounts before the leads
+parity layout wave.
+
+## Wave 2+ — pipeline/deals, tasks/calendar, marketing, reporting,
 settings/white-label branding, mobile shell. Each lands its inventory before its parity wave.
