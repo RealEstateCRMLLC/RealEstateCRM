@@ -28,8 +28,13 @@ export function DashboardHeaderActions() {
   if (!mounted) {
     return (
       <div className="flex items-center gap-4">
-        <button type="button" className="text-sm font-medium px-4 py-2 rounded-md bg-primary text-primary-foreground opacity-50 cursor-not-allowed">
-          + New Deal / Action
+        {/* Pre-hydration placeholder for the "+ New Action" dropdown. It is genuinely
+            disabled (no handler until the client mounts), so per the zero-ambiguity rule
+            it says why via title + aria-busy. Label matches the real button so wording
+            does not flicker on mount. */}
+        <button type="button" disabled aria-busy="true" title="Loading actions…"
+          className="text-sm font-medium px-4 py-2 rounded-md bg-primary text-primary-foreground opacity-50 cursor-not-allowed">
+          + New Action
         </button>
       </div>
     );
