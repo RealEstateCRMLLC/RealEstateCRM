@@ -24,7 +24,9 @@ _Working memory for successor models. Facts about how this codebase is built and
 - **Never a false green.** A test that asserts a count must read the count from data (see the compliance-packs 8→17 lesson: I wrote a test from a stale brief, reality was 17).
 - **Deploy gates** are real gates: version-truth → typecheck → lint → build → TEST GATE (full live suite vs a throwaway production-mode server) → package → ship → smoke (auth + tenant-zero dry run) + isolation probe. See DEPLOY.md. `deploy-all.sh` is the orchestrator over tracked pieces only.
 - **E2E harness against deployed prod** (`scripts/cdp-*.mjs`): `cdp-console-audit.mjs` (authed route sweep, 76 routes),
-  `cdp-probe-tab.mjs` (A/B repro), `cdp-click-tabs.mjs` (interactive tab clicks), `cdp-interact-audit.mjs` (66 interactions).
+  `cdp-probe-tab.mjs` (A/B repro), `cdp-click-tabs.mjs` (interactive tab clicks), `cdp-interact-audit.mjs` (66 interactions),
+  `cdp-edge-state.mjs` (edge/validation-state battery — drives every number/text input with empty/zero/negative/junk
+  values and scans for NaN/Infinity/undefined leaks; clean across calculators, campaigns, settings, legacyleads, agent-studio).
   Cookie-jar auth via break-glass creds. Under Git Bash run node scripts with `MSYS_NO_PATHCONV=1` or the `/path` args
   get mangled to `C:/Program Files/Git/...`. This is the only way to see client-side console/exception reality
   (prod is a minified standalone build with no source maps — stack offsets don't map to source).
