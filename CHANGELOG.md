@@ -1,3 +1,19 @@
+## v0.67.147 (2026-12-09)
+
+### Step 3.3 structural-map sync — 5 of 8 pinned SHAs were stale, gitlinks recorded
+
+- **`docs/SUBMODULES.md` SHA column re-verified against live git data** (per its own
+  "do not let it drift" header). 5 of 8 pins had moved since the map was generated at v0.67.120:
+  leadg `29b3eff2`→`01fc969c`, foreclosureworkflow `646ad345`→`c4604f09`, aicrm
+  `ff4ee42e`→`ab431de7`, leadcaller `a4290a45`→`35b89b87`, prototype `1e760fd2`→`75ed7871`.
+  (All moves come from the absorb sweeps + the parallel lane's security work — exactly the drift
+  the map's maintenance loop exists to catch.) SHAs taken from `git rev-parse` of each submodule
+  HEAD, not fabricated (the v0.67.112 cacheinfo trap).
+- **Gitlink drift recorded:** leadg + prototype worktrees had been at pushed commits while the
+  parent index still held old pins (lane merges resolved them back mid-cycle) — now committed
+  properly. Mount-pin suite re-run per the map's maintenance loop: **5 tests / 5 pass / 0 fail**.
+- Docs/gitlink-only release — no redeploy (prod serves nothing new).
+
 ## v0.67.146 (2026-12-09)
 
 ### Step 2 branch reconciliation sweep — retention verified; FOOM WIP located exactly
