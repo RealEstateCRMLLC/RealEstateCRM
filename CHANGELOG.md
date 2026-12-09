@@ -1,3 +1,17 @@
+## v0.67.153 (2026-12-09)
+
+### Audit re-sweep against v0.67.152 — full surface clean after the runtime deploy
+
+- **Per the standing discipline (re-sweep after any runtime change), both audit surfaces were
+  re-run against the freshly deployed v0.67.152:** console **69/69 clean** and interact **66/66
+  clean**. The lane's runtime delta (partner broker-gate enforcement + partner-page UI mirror +
+  `/api/docs/openapi`) regressed nothing — including the partner page the interact exerciser
+  drives with its modal/tab interactions.
+- Results artifacts updated in-tree (`cdp-console-audit.results.json`,
+  `cdp-interact-audit.results.json`) for trend comparison.
+- Docs/results-only release — **no redeploy**: prod already runs the exact v0.67.152 bytes this
+  sweep audited (and the live version gate confirms it: live == local).
+
 ## v0.67.152 (2026-12-09)
 
 ### Runtime deploy — ships the lane's security fix + OpenAPI endpoint (the "done but not out" gap)
