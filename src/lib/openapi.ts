@@ -83,6 +83,126 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       },
     },
   },
+  '/api/leads': {
+    get: {
+      tags: ['leads'],
+      summary: 'List leads',
+      description: 'Returns the lead queue for the current workspace (paginated/filterable).',
+      responses: { '200': { description: 'Lead list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['leads'],
+      summary: 'Create a lead',
+      description: 'Creates a new lead record.',
+      responses: { '201': { description: 'Lead created.' }, '400': { description: 'Invalid payload.' } },
+    },
+  },
+  '/api/listings': {
+    get: {
+      tags: ['listings'],
+      summary: 'List listings',
+      description: 'Returns property listings for the workspace.',
+      responses: { '200': { description: 'Listing list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['listings'],
+      summary: 'Create a listing',
+      description: 'Creates a property listing record.',
+      responses: { '201': { description: 'Listing created.' }, '400': { description: 'Invalid payload.' } },
+    },
+    patch: {
+      tags: ['listings'],
+      summary: 'Update a listing',
+      description: 'Partially updates a listing (e.g. status, commission fields).',
+      responses: { '200': { description: 'Listing updated.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/mls/connections': {
+    get: {
+      tags: ['mls'],
+      summary: 'List MLS connections',
+      description: 'Per-agent MLS (RESO) connections for the workspace. Secrets are stored encrypted and never returned.',
+      responses: { '200': { description: 'Connection list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['mls'],
+      summary: 'Create an MLS connection',
+      description: 'Registers a RESO token / OAuth / Member-ID-only connection for an agent.',
+      responses: { '201': { description: 'Connection created.' }, '400': { description: 'Invalid payload.' } },
+    },
+    patch: {
+      tags: ['mls'],
+      summary: 'Update an MLS connection',
+      description: 'Updates connection settings (e.g. enabled, feed options).',
+      responses: { '200': { description: 'Connection updated.' }, '404': { description: 'Not found.' } },
+    },
+    delete: {
+      tags: ['mls'],
+      summary: 'Delete an MLS connection',
+      description: 'Removes a connection and its encrypted secret.',
+      responses: { '200': { description: 'Connection deleted.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/offers': {
+    get: {
+      tags: ['offers'],
+      summary: 'List offers',
+      description: 'Returns offer records for the workspace.',
+      responses: { '200': { description: 'Offer list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['offers'],
+      summary: 'Create an offer',
+      description: 'Creates an offer record.',
+      responses: { '201': { description: 'Offer created.' }, '400': { description: 'Invalid payload.' } },
+    },
+    patch: {
+      tags: ['offers'],
+      summary: 'Update an offer',
+      description: 'Partially updates an offer (e.g. status, amount).',
+      responses: { '200': { description: 'Offer updated.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/esign': {
+    get: {
+      tags: ['esign'],
+      summary: 'List e-sign envelopes',
+      description: 'Returns signature envelope records for the workspace.',
+      responses: { '200': { description: 'Envelope list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['esign'],
+      summary: 'Create an e-sign envelope',
+      description: 'Creates a signature envelope and issues per-recipient signing links.',
+      responses: { '201': { description: 'Envelope created.' }, '400': { description: 'Invalid payload.' } },
+    },
+    patch: {
+      tags: ['esign'],
+      summary: 'Update an e-sign envelope',
+      description: 'Updates envelope metadata / recipient state.',
+      responses: { '200': { description: 'Envelope updated.' }, '404': { description: 'Not found.' } },
+    },
+    delete: {
+      tags: ['esign'],
+      summary: 'Delete an e-sign envelope',
+      description: 'Removes an envelope.',
+      responses: { '200': { description: 'Envelope deleted.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/esign/sign/{token}': {
+    get: {
+      tags: ['esign'],
+      summary: 'Load a signing session by token',
+      description: 'Public token-scoped endpoint that returns the document + fields a recipient is asked to sign. The token authorizes exactly one envelope/recipient.',
+      responses: { '200': { description: 'Signing payload.' }, '404': { description: 'Invalid or expired token.' } },
+    },
+    post: {
+      tags: ['esign'],
+      summary: 'Submit a signed document',
+      description: 'Records the recipient signature + field values for the token, advancing the envelope state.',
+      responses: { '200': { description: 'Signature recorded.' }, '400': { description: 'Invalid submission.' }, '404': { description: 'Invalid or expired token.' } },
+    },
+  },
 };
 
 /** Real top-level API route groups (names taken from `find src/app/api -maxdepth 1 -type d`). */

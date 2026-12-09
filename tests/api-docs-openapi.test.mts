@@ -45,7 +45,9 @@ test('every documented path maps to a REAL route.ts on disk (anti-fabrication)',
   assert.ok(paths.length > 0, 'must document at least one path');
   for (const p of paths) {
     // '/api/version' -> 'src/app/api/version/route.ts'; '/api/billing/checkout' -> that group dir.
-    const rel = p.replace(/^\/api\//, 'src/app/api/');
+    // OpenAPI uses '{param}' while Next.js dynamic segments use '[param]' — map so
+    // '/api/esign/sign/{token}' resolves to the real 'sign/[token]/route.ts'.
+    const rel = p.replace(/^\/api\//, 'src/app/api/').replace(/\{([^}]+)\}/g, '[$1]');
     const routeFile = join(root, rel, 'route.ts');
     assert.ok(
       existsSync(routeFile),
