@@ -1725,3 +1725,24 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   — QA tooling hygiene). Parent tsc green. Suite lane unchanged 302/300.
 - Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
   Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
+
+## [2026-12-09] v0.67.143 — /api/version live: instant version truth (pi lane)
+
+- **New public `GET /api/version`** returns `{ version }` from the existing `getProjectVersion()`
+  (single VERSION.md reader). Closes the gap found in the status sweep: live-vs-local version
+  truth no longer needs the deploy log. `no-store` is load-bearing (cached = stale lie).
+  Post-deploy proof: `local: 0.67.143` == `live: {"version":"0.67.143"}`. One curl, done.
+- Public-by-design + minimal (version string only — no env/paths/SHA); registered in the
+  auth-gate audit's public-exceptions list so future sweeps don't gate it by mistake.
+  Two new tests (suite now 304): the VERSION.md==package.json invariant enforced in-suite,
+  + pins that the route stays public/uncached/leak-free. Build green; deployed with smokes.
+- **Retention chores absorbed:** leadg prettier churn committed (cosmetic), prototype tracked-DB
+  sync committed per policy; `apps/leadg/.env.production.local` modification deliberately NOT
+  committed — secrets are the explicit exemption to the retention policy. Lane merged clean
+  (added `scripts/cdp-edge-state.mjs` interactive probe). One lane race caught by the push
+  chain (4th real catch).
+- **Gotcha recorded:** local `npm run build` on this workstation exceeds 15 min (compile 4.4m +
+  TS 2.6m + page-data) — a `timeout 900` wrapper kills it with exit 143 (SIGTERM) mid
+  page-data. Use >= 2400s headroom for local builds; don't misread 143 as a build failure.
+- Standing owner-gated items unchanged: CP login (#4), Edge :9222 dual-agent Muse.ai audit,
+  Tier-1 keys, Redis, freeze-lift for the FOOM WIP merge.
