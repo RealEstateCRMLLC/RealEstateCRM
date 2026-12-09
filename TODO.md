@@ -15,6 +15,14 @@
 
 # TODO.md — Granular, Immediate (2026-12-02)
 
+> **Gap-extraction audit (2026-12-09, source scan):** swept `src/` for unfinished logic,
+> backend-missing-UI, and silent no-ops. **No new gaps** — every real finding is already
+> tracked below (partners enforcement P2, MyPlusLeads phones P2, IDX `domain` filter
+> half-wired). Honest-UI disclosure intact: the partner-permission panel (v0.67.90)
+> plainly states the toggles are "saved but **not enforced yet**," so no demo can
+> mislead a viewer. Remaining scan hits were false positives (placeholder attrs, the
+> "TODO" task-status value, intentional redirect stubs).
+
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
 ## Shipped — v0.67.121-123 (2026-12-08): code-quality sweep + deploy-gate self-heal
