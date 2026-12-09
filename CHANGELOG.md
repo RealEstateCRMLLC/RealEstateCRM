@@ -1,3 +1,21 @@
+## v0.67.157 (2026-12-09)
+
+### UI Parity Inventory wave 1b — dashboard shell (CommandCenter) mapped
+
+- The dashboard shell's full structure **measured from source** (`CommandCenter.tsx`, 1,364
+  lines): one unified command center — 4 sections + "8 Integrated Sub-Projects", 78 tool
+  entries, filter + console layout-mode + per-section tooltips.
+- **Shell chrome:** PARITY 4 (section grouping, filter, layout mode, tooltips) · FLAGGED 2 (the
+  unified one-page tool directory itself + the "Money Now" urgency-ranked section — both unique
+  information architecture, hidden by default per the standing directive) · **MISSING 0**.
+- **Tool-entry level:** every competitor-standard capability (leads, pipeline, inbox, campaigns,
+  dialer, listings, reports, sites, settings) is present as a `PARITY` slot with superior
+  variants flagged; the unique layer (AI suite depth, fair-housing check, SMS riders, accent
+  morphing, objection playbooks, audit trail, provisioning, sub-projects) is `FLAGGED`.
+- Both inventory waves now total **MISSING: 0** — the product's parity risk is not absent
+  features but presentation defaults, exactly what the parity layer + switch mechanism govern.
+- Docs-only release — no redeploy.
+
 ## v0.67.156 (2026-12-09)
 
 ### UI Parity Inventory wave 1 — global navigation mapped (46 items, measured)

@@ -102,12 +102,44 @@ sidebar standard: icon + label rows under group headings, left rail, 256px, pers
 No competitor-standard nav slot is missing — the gaps run the other way (our unique layer,
 correctly hidden by default per the directive).
 
-## Wave 1b — Dashboard shell (CommandCenter) — PENDING
+## Wave 1b — Dashboard shell (CommandCenter) — MEASURED 2026-12-09
 
-The shell's element set (widgets, ordering, density) requires extraction from
-`src/components/dashboard/CommandCenter.tsx` (1,364 lines). This section lands next wave, before
-any shell layout parity work (rule 5). `VERIFY:` the competitor dashboard widget ordering
-(FUB: action list first; kvCORE: lead alerts first) against live accounts when extracting.
+Source: `src/components/dashboard/CommandCenter.tsx` (1,364 lines). The shell is a **unified
+command center** — one page consolidating every tool behind section cards (the directive's
+"consolidate all dashboard functions onto one unified page"). Structure: h1 + filter
+("Filter Command Center tools") + console layout-mode toggle + "More information" tooltips per
+section header.
+
+### Shell chrome elements
+
+| Element | Competitor slot | Meaning & purpose | Function | Status |
+|---|---|---|---|---|
+| Unified tool directory (one page) | *(none — competitors use sidebar nav + separate pages)* | Every capability reachable from one surface | Section cards → tool entries (78) | `FLAGGED` (superior information architecture — hidden by default per directive; parity layer renders the standard sidebar+pages layout) |
+| Section grouping (4 + 8 sub-projects) | Dashboard widget grouping (FUB/kvCORE cards) | Clustered concepts | Collapsible sections | `PARITY` (grouping concept standard; ours is denser → superior variant FLAGGED) |
+| "Money Now" priority section | *(none — no competitor leads with a revenue-urgency section)* | Highest-value actions first | Revenue-urgent tools surfaced first | `FLAGGED` (unique — our value-first ordering) |
+| Filter tools | Global search (FUB command bar) | Find any tool fast | Type-to-filter | `PARITY` |
+| Console layout mode | View toggles (list/grid — kvCORE) | Density control | Switch layout | `PARITY` |
+| "More information" tooltips | Info icons (all) | Context on demand | Hover/focus help | `PARITY` (directive Section 5 tooltips mandate — matches) |
+
+### Section inventory (78 tool entries; representative mapping)
+
+| Section | Representative entries (ours) | Competitor slot | Status |
+|---|---|---|---|
+| Money Now | Lead Intake & Routing, Deal Pipeline, TSF Master Bundle, Unified Inbox, AI Co-Pilot & Console, Investment & Net-Sheet Calculators | *(none — unique urgency-ranked section)* | `FLAGGED` |
+| Outreach & Marketing | Smart Plans & Drip Campaigns, SMS Sign Riders & Text Codes, Voice Calling & Accent Morphing, Objection Handling Playbooks, Mass Segment Outreach, Team Chat | Campaigns/drip (FUB/LionDesk), dialer (kvCORE/BoomTown) | Mixed: drip/dialer/mass-outreach `PARITY` (ours superior → FLAGGED variants); SMS riders, accent morphing, objection playbooks `FLAGGED` (unique) |
+| Marketing & Content Studio | Marketing Studio, Unified Marketing & Funnels Hub, INSTA GEN AI Package Creator, Publishing Calendar, Media Studio (Photo → Video), AI Avatar Presenter Videos, SEO & Blog Creator, Social Studio & Fair-Housing Check, Canva Design Studio, Social Account Connections | Social/content marketing (kvCORE, LionDesk) | Calendar/social-connections `PARITY`; AI package creator, fair-housing check, Canva studio, photo→video `FLAGGED` (unique/superior) |
+| Pipeline, Contacts & Contracts | Leads & Contacts Directory, Dynamic Segments, Contracts & E-Signature, Document Vault, Referral Partners Network | Leads/segments/transactions (all) | `PARITY` (referral network superior → FLAGGED variant) |
+| Properties, MLS & Distressed Data | Listings Inventory, Foreclosure Intake Pipeline, Property Data & RESO Lookup, Data Quality & Hygiene, Bulk CSV / Excel Imports | Listings/property data (all); distressed data (partner-fed) | Listings/property/imports `PARITY`; foreclosure pipeline, data hygiene `FLAGGED` (superior depth) |
+| Workflows, AI Agents & Approvals | Guided Workflows Hub, MLS Listing Entry Wizard, Offer Draft Wizard, Agent Studio, Human-in-the-Loop Approvals | Action plans/transactions (FUB, kvCORE, Sierra) | Wizards `PARITY` (guided form superior → FLAGGED variants); Agent Studio + HITL approvals `FLAGGED` (unique) |
+| Analytics, Gamification & Audit | Reporting & Market Trends, Team Leaderboard & Badges, Immutable Audit Trail | Reports (all), leaderboards (BoomTown) | Reports/leaderboard `PARITY`; audit trail `FLAGGED` (unique) |
+| Websites, Portals & Unified Settings | Outbound Sync Queue, Unified Settings Console (All 11 Tabs), Universal CRM Sector & Language Provisioning, Universal CRM Public Showcase & Configurator | Settings (all), sites/portals (kvCORE/Real Geeks) | Settings `PARITY`; sync queue, sector/language provisioning, public configurator `FLAGGED` (unique) |
+| 8 Integrated Sub-Projects | contentplanner, foreclosure, legacyleads, leadg, aicrm, prototype, angelagent, media-workflow | *(none — white-label sub-apps)* | `FLAGGED` (unique architecture — surfaced per-tenant by design) |
+
+**Wave 1b totals:** shell chrome — PARITY 4 · FLAGGED 2 · MISSING 0. Tool-entry level: the
+competitor-standard capabilities (leads, pipeline, inbox, campaigns, dialer, listings,
+reports, sites, settings) are all present → `PARITY` slots with superior variants flagged;
+the unique layer (Money Now ranking, AI suite depth, fair-housing check, audit trail,
+provisioning, sub-projects) is `FLAGGED` per the standing directive. **MISSING: 0.**
 
 ## Wave 2+ — leads (list + detail), pipeline/deals, tasks/calendar, marketing, reporting,
 settings/white-label branding, mobile shell. Each lands its inventory before its parity wave.
