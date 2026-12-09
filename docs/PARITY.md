@@ -218,7 +218,7 @@ dataTransfer is not an attacker channel; decode validates shape). Open item:
 **keyboard accessibility for card moves** (all reviewers flagged drag-only UX) —
 tracked in the gap list below.
 
-| P2 | keyboard fallback for card stage moves (all reviewers) | FUB, kvCORE | drag-only today; needs move-to-stage control or keyboard DnD |
+| ~~P2~~ | keyboard fallback for card stage moves (all reviewers) | FUB, kvCORE | SHIPPED 2026-12-09: WAI keyboard DnD (Space pick up, arrows cycle stages, Enter drop, Escape cancel, aria-live announcements). Note: detail-page stage buttons were already a 2-hop keyboard path - verified before scoping |
 
 ### Correction note 2 (2026-12-09) - the pattern-blind grep trap, third occurrence
 

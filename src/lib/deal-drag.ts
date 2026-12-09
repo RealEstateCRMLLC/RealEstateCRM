@@ -12,7 +12,7 @@
  * `updateDealStageAction` (validated + activity-logged + revalidating) — this
  * module never touches persistence, it only decides WHETHER a drop should fire.
  */
-import { isDealStage } from './deal-stages.ts';
+import { isDealStage, DEAL_STAGE_IDS } from './deal-stages.ts';
 
 /**
  * dataTransfer MIME — custom type keeps drops from colliding with text/plain drags.
@@ -46,6 +46,20 @@ export function decodeDealDrag(raw: string | null | undefined): DealDragPayload 
   } catch {
     return null;
   }
+}
+
+/**
+ * Keyboard fallback support (2026-12-09, from the 3-model review's a11y finding):
+ * cycles the target stage left/right through DEAL_STAGES for the pick-up-then-
+ * drop keyboard interaction. Pure so it stays unit-testable without a DOM.
+ */
+export function nextStageInCycle(fromStage: string, direction: -1 | 1): string {
+  const ids = DEAL_STAGE_IDS;
+  const idx = ids.indexOf(fromStage);
+  // Unknown origin stage starts at the first column rather than no-op'ing —
+  // a keyboard user must never be dead in the water.
+  const start = idx === -1 ? 0 : idx;
+  return ids[(start + direction + ids.length) % ids.length];
 }
 
 /**

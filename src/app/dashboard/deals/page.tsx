@@ -6,7 +6,11 @@ import { authOptions } from '@/lib/auth';
 import { dealSchema } from '@/lib/validations/deal';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { DEAL_STAGES } from '@/lib/deal-stages';
-import { DraggableDealCard, DroppableStageColumn } from '@/components/dashboard/DealBoardDnd';
+import {
+  DealGrabProvider,
+  DraggableDealCard,
+  DroppableStageColumn,
+} from '@/components/dashboard/DealBoardDnd';
 import { syncDealToVectorStore } from '@/lib/rag';
 // Deterministic SSR-safe date display (see src/lib/format-display.ts why bare toLocale*() is banned).
 import { fmtDate } from '@/lib/format-display';
@@ -127,6 +131,7 @@ export default async function DealsPage() {
       </div>
 
       <div className="flex-1 overflow-x-auto pb-4">
+        <DealGrabProvider>
         <div className="flex gap-4 h-full min-w-max">
           {stages.map((stage) => {
             const stageDeals = deals.filter((d) => d.stage === stage.id);
@@ -197,6 +202,7 @@ export default async function DealsPage() {
             );
           })}
         </div>
+        </DealGrabProvider>
       </div>
     </div>
   );
