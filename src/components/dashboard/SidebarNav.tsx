@@ -399,7 +399,7 @@ function SidebarNavInner() {
                             baseline (owner directive: make the flip obvious). */}
                         {mode === 'enhanced' && tierByHref.get(link.href) === 'enhanced' && (
                           <span className="rounded-full bg-amber-500/15 px-1 py-0 text-[8px] font-black uppercase text-amber-600">
-                            ✦ more
+                            ✦ advanced
                           </span>
                         )}
                         {link.badge && (

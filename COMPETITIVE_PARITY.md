@@ -17,15 +17,15 @@
 
 Two tiers, one switch (the **FeatureModeToggle** in the sidebar):
 
-- **Baseline ("parity")** — the standard real-estate-CRM surface a competitor has.
-  Shown **by default**, so a demo reads as "this does what yours does."
-- **Enhanced ("much more")** — our beyond-competition capabilities. **Hidden by
+- **Standard (default)** — the competitor-matched real-estate-CRM surface. Shown **by
+  default**, so a demo reads as "this does what yours does" with zero friction.
+- **Advanced ("much more")** — our beyond-competition capabilities. **Hidden by
   default**, revealed when the operator flips the switch: "…and here's the rest."
 
-`UI_FEATURE_MODE=parity` (default) or `=enhanced` sets the starting state; the live
-toggle flips it in-session with no rebuild.
+`UI_FEATURE_MODE=parity` (internal default) or `=enhanced` sets the starting state; the
+live toggle (Standard ↔ Advanced) flips it in-session with no rebuild.
 
-## Tier 1 — Baseline (Competitor Parity) — shown by default
+## Tier 1 — Standard (Competitor-Matched) — shown by default
 
 These are the expected CRM primitives. A competitor has equivalents; we match them.
 
@@ -46,7 +46,7 @@ These are the expected CRM primitives. A competitor has equivalents; we match th
 | Audit Trail | `/dashboard/audit` | ✅ | | | |
 | Data Quality | `/dashboard/data-quality` | ✅ | | | |
 
-## Tier 2 — Enhanced ("And we do much more") — behind the switch
+## Tier 2 — Advanced ("And we do much more") — behind the switch
 
 The differentiators. Most real-estate CRMs do **not** ship these; this is the "walk
 away saying 'and also all of this extra stuff'" set.
@@ -77,10 +77,11 @@ away saying 'and also all of this extra stuff'" set.
 
 ## The Demo Script (flipping the switch)
 
-1. Land the customer on `/dashboard` in **parity** mode: they see a complete,
+1. Land the customer on `/dashboard` in **Standard** mode: they see a complete,
    familiar CRM (Tier 1) — "this does what [competitor] does."
-2. Flip the **FeatureModeToggle** in the sidebar. The nav instantly reveals Tier 2 —
-   the seventeen beyond-competition capabilities. "…and this is the rest."
+2. Flip the **FeatureModeToggle** in the sidebar to **Advanced**. The nav instantly
+   reveals Tier 2 — the seventeen beyond-competition capabilities (each badged
+   `✦ advanced`). "…and this is the rest."
 3. The switch is a real UI control (`FeatureModeToggle`), so the reveal is live and
    tangible — not a slide, not a screenshot.
 
