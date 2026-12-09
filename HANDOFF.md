@@ -1863,3 +1863,23 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   much as the number.
 - Docs-only release — no redeploy. Standing owner-gated items: CP login (#4), Edge :9222
   dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.150 — Hetzner disk audit: old hypothesis dead, decision filed (pi lane)
+
+- **Disk: 89% (64G/75G, 8.1G free).** Audited read-only first. The standing advice "prune old
+  backups" is WRONG (record this — don't re-chase it): all backup dirs total only ~280M;
+  fwber's daily tarballs are ~425KB each. The real consumer is `/var/www/fwber/repo` = 8.0G
+  (fwber-frontend 3.1G + fwber-geo 2.2G = build state of a RUNNING service → not purgeable per
+  "do not clean or purge built binaries"; .git 2.3G = real packed history, GitHub-backed).
+- **Safe reclaims exhausted:** /tmp deploy ephemera pruned (~90M) + `git gc` on fwber/repo
+  (default grace, reachable history safe) = only ~20MB. **No safe big win remains** — the
+  pressure is structural: 12+ projects with full builds on one 75G volume.
+- **OWNER_DECISIONS.md #8 filed (new):** expand the volume 75G→120G+ (recommended) vs
+  filter-repo on fwber history (risky, another project) vs externalizing fwber-geo data.
+  DEFERRED-NO-DISASTER SLIP: a log burst or the next feature-heavy deploy can fill the disk and
+  break PM2 restarts — this is the one infra ask worth doing soon.
+- Gotcha re-confirmed: if the changelog CLAIMS something was added (e.g. "Added to
+  OWNER_DECISIONS"), the file edit must happen BEFORE the push — claim-vs-act. Done properly
+  this cycle (verified section count = 8).
+- Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
+  Redis, freeze-lift for `backup/foom-universal-20261208`, + NEW: disk expansion (#8).
