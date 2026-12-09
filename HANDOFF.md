@@ -1928,3 +1928,19 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   write probes against tags in this repo.
 - Standing owner-gated items: disk expansion (#8 — 89%, do soon), CP login (#4), Edge :9222
   dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.153 — audit re-sweep vs v0.67.152: full surface clean (pi lane)
+
+- **Standing discipline applied (re-sweep after any runtime change):** both audit surfaces re-run
+  against the freshly deployed v0.67.152 (partner broker-gate enforcement + partner-page UI
+  mirror + /api/docs/openapi). **Console 69/69 clean + interact 66/66 clean** — nothing
+  regressed, including the partner page under the interact exerciser's modal/tab driving.
+- Results artifacts refreshed in-tree for trend comparison. Docs/results-only release — no
+  redeploy (prod runs the exact audited bytes; the live version gate confirms live == local).
+- Audit lane standing state: console 69/69, interact 66/66, tenant-zero 43/43, isolation 6/6,
+  suite 308 (306 pass / 0 fail / 2 skipped), tsc clean, lint clean. Runtime deploy cadence rule
+  (v0.67.152 lesson): when the lane merges src/ commits, they must be DEPLOYED (not carried as
+  docs-only) — check `git log -- src/` before deciding to skip a deploy, and never suppress the
+  probe's stderr (the v0.67.152 near-miss).
+- Standing owner-gated items: disk expansion (#8 — 89%, do soon), CP login (#4), Edge :9222
+  dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
