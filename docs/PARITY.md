@@ -80,6 +80,19 @@ Nothing is removed from the codebase — hiding is presentation-tier only.
 | Hierarchy validator + onboarding phases | structured org bootstrap |
 | MCP surface / tools | programmable integrations |
 
+## Pre-rollout baseline (live tenant, 2026-12-09, dedicated-tab CDP)
+
+The deployed tenant currently shows the FULL nav (46 items) including all
+enhanced-tier surfaces — the deployed build predates the parity filtering, so
+this is the "before" state of the rollout. Observations:
+- Enhanced surfaces visible pre-rollout: `/dashboard/agent-studio`,
+  `/dashboard/agentcore`, `/dashboard/agent-websites` (and their sub-tabs).
+- `ai-memory` is NOT a top-level nav item (it lives inside the agent surfaces).
+- No `/dashboard/transactions` route — deals pipeline + contracts compose that
+  surface (mapped below).
+- When the parity build deploys, the parity-mode nav must drop to the baseline
+  tier only; this baseline records exactly what must disappear.
+
 ## Element inventory method (per competitor)
 
 For every visible element, record: **meaning** (what it is) · **purpose**
@@ -142,3 +155,25 @@ Status legend: **DONE** = parity or better, verified in our codebase ·
 **DRAFT-UNVERIFIED** = row from product knowledge; verify against live
 competitor accounts before marking done. Next passes: Inbox, Transactions,
 Marketing studio, Reporting/Analytics, white-label pages.
+
+## Matrix v3: Inbox surface
+| * | inbox thread list + reply composer | unified communication channel | multi-pane email client | reply, forward, attach | 2-way email sync is the parity bar; ours routes messages to agent handoffs (hidden tier) | DRAFT-UNVERIFIED |
+| * | missed-call / voicemail transcription panel | recover unreturned contact | cards with transcript | play audio, read transcript | transcription is table-stakes in this market | DRAFT-UNVERIFIED |
+
+## Matrix v3: Transactions surface (no dedicated route — deals + contracts compose it)
+| * | contract-to-close checklist | move a deal through escrow | milestone timeline | mark milestones done | deal requirements + contracts status (code-verified v2) | DONE |
+| * | e-signature status | know if docs are signed | signed/pending badges | send for signature | parity bar is DocuSign-class; ours marks status (code-verified v2) | DONE |
+
+## Matrix v3: Marketing studio surface
+| * | AI creative studio (image/listing copy) | produce marketing assets | template gallery + generator | prompt -> asset | OUR lead innovation — generator with SIMULATION default; hidden tier | DONE (super-tier) |
+| * | template editor | customize asset layouts | canvas with layers | drag, edit, export | DRAFT-UNVERIFIED | DRAFT-UNVERIFIED |
+
+## Matrix v3: Reporting surface
+| * | pipeline dashboard (KPIs, funnel) | see business health at a glance | widget grid with charts | filter by period | reporting route exists (code-verified) | DONE |
+| * | agent leaderboard | compare team performance | ranked table | filter by metric | leaderboard route exists (code-verified) | DONE |
+| * | custom report builder | slice data ad hoc | drag fields -> chart | save reports | DRAFT-UNVERIFIED |
+
+## Matrix v3: White-label / client-facing surfaces
+| * | client portal | give clients their own view | branded portal login | docs, messages, tasks | /client-portal + /portal routes exist (code-verified) | DONE |
+| * | agent websites (IDX-style) | public lead capture | template site + search | publish, capture leads | agent-websites + ai-creator (hidden tier, code-verified) | DONE (super-tier) |
+| * | branded email footer/unsubscribe | compliant outbound identity | fixed footer block | compliance links | DRAFT-UNVERIFIED |
