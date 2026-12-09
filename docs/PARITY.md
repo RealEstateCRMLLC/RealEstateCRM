@@ -187,7 +187,7 @@ stay behind the switch regardless.
 | Priority | Gap | Competitor expectation | Notes |
 |---|---|---|---|
 | P1 | ~~kanban board + drag-drop~~ SHIPPED 2026-12-09 | every CRM in the set | board+cards pre-existed inline; native HTML5 drag-drop added (DealBoardDnd + deal-drag codec + tests) |
-| P1 | quick filters (stage, source, agent) | every CRM in the set | lead/deal lists need chip filters |
+| ~~P1~~ | quick filters (stage, source, agent) | every CRM in the set | CHIPS SHIPPED 2026-12-09: status pills pre-existed; source+agent chip rows added (surfacing existing sidebar state). Residual: multi-select + deal-list chips |
 | P2 | stage probability settings | FUB, kvCORE, HubSpot | forecast credibility |
 | P2 | campaign step reorder | kvCORE, GHL | drag handles in the plan builder |
 | P2 | custom report builder | HubSpot, BoomTown | fixed views exist; ad-hoc slicing does not |
@@ -219,3 +219,13 @@ dataTransfer is not an attacker channel; decode validates shape). Open item:
 tracked in the gap list below.
 
 | P2 | keyboard fallback for card stage moves (all reviewers) | FUB, kvCORE | drag-only today; needs move-to-stage control or keyboard DnD |
+
+### Correction note 2 (2026-12-09) - the pattern-blind grep trap, third occurrence
+
+"Quick filters GAP" was ANOTHER over-claim: LeadTableClient already had
+filterAgent/filterSource/filterOwner state, a filters sidebar, saved views, AND
+a status chip row. The sweep greps missed all of it. Third occurrence (kanban
+board, dnd patterns, now filters). Hard rule: **before claiming any feature
+GAP, open the owning component and read its render - grep absence proves
+nothing.** Delta actually shipped: source + agent chip rows (competitor-style
+inline presentation of existing state).

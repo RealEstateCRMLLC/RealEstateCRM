@@ -1490,6 +1490,74 @@ export function LeadTableClient({
           })}
         </div>
 
+        {/* Quick-filter chips: source + agent (parity row: "pill row above table").
+            These surface the SAME filterSource/filterAgent state the sidebar owns —
+            no second state path (that would drift), just the competitor-standard
+            inline presentation. Single-select matches the status chip row above;
+            multi-select remains the residual delta vs the PARITY.md ideal row. */}
+        <div className="flex flex-wrap items-center gap-2 pb-2">
+          <span className="text-[10px] font-black uppercase tracking-wide text-muted-foreground mr-1">Source</span>
+          {[
+            'ALL',
+            ...Array.from(
+              new Set(
+                initialLeads.map((l) => l.source).filter((s): s is string => Boolean(s)),
+              ),
+            ),
+          ].map((src) => (
+              <button
+                type="button"
+                key={src}
+                onClick={() => {
+                  setFilterSource(src);
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                  filterSource === src
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {src === 'ALL' ? 'All Sources' : src}
+              </button>
+            ),
+          )}
+          <span className="text-[10px] font-black uppercase tracking-wide text-muted-foreground ml-3 mr-1">
+            Agent
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterAgent('ALL');
+              setCurrentPage(1);
+            }}
+            className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              filterAgent === 'ALL'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            All Agents
+          </button>
+          {(users || []).slice(0, 6).map((u: { id: string; name: string | null }) => (
+            <button
+              type="button"
+              key={u.id}
+              onClick={() => {
+                setFilterAgent(u.id);
+                setCurrentPage(1);
+              }}
+              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                filterAgent === u.id
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {u.name || 'Unnamed'}
+            </button>
+          ))}
+        </div>
+
         {/* Sync/Action Toolbar for selection actions */}
         {selectedIds.size > 0 && (
           <div className="p-3 border border-indigo-500/20 bg-indigo-500/5 rounded-2xl flex items-center justify-between animate-fadeIn text-xs font-bold text-foreground">
