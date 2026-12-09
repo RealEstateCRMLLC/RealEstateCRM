@@ -26,6 +26,7 @@ Generated from source on the working tree at the time of the `find` runs.
 ## Real feature areas (verified)
 
 ### Dashboard pages (`src/app/dashboard/**/page.tsx`)
+
 agent-studio · agent-websites · agentcore · approvals · audit · avatar · calculators ·
 calendar · campaigns · canva · chat · client-portal · contracts · data-quality · deals ·
 deals/[id] · help-center · imports · inbox · leaderboard · leads · leads/[id] · listings ·
@@ -36,6 +37,7 @@ vault · websites · websites/builder · workflows (+ foreclosure-intake, listin
 marketing-media, offer-draft)
 
 ### API route groups (`src/app/api/*`)
+
 agentcore · agents · ai · approvals · audit · auth · avatar · billing · branding · canva ·
 chat · client-portal · contentplanner · crm-records · cron · data-quality ·
 deal-requirements · deal-stakeholders · esign · export · folder-detection · gamification ·
@@ -47,6 +49,7 @@ uploads · vault · version · voice · voice-settings · webhooks · websites �
 workflow-sessions · workflows
 
 ### Core lib modules (`src/lib/*.ts`)
+
 auth · permissions · password · encryption · rate-limit · audit · branding ·
 calculators · commission · agent-seats · crm-records · crm-view-model · csv-export ·
 deal-stages · geocode · mls-connection · mls-crypto · reso-api · reso-normalize ·
@@ -57,12 +60,14 @@ workflow-{routes,state,store} · workspace-{access,client,constants,context} ·
 site-url · format-display · utils · prisma · version
 
 ### Billing (verified — minimal & honest)
+
 - `src/lib/billing/checkout.ts` — **one-time** Stripe checkout (`amountUsd`, `one_time`)
 - `src/app/api/billing/checkout` + `src/app/api/billing/webhook`
 - `src/lib/billing/order-store.ts` — records orders
 - UI honestly labels itself **"billing not connected — demo figures"**
 
 ### QA harnesses (verified — `scripts/`)
+
 `cdp-click-tabs.mjs` · `cdp-console-audit.mjs` · `cdp-edge-state.mjs` ·
 `cdp-interact-audit.mjs` · `cdp-probe-tab.mjs` · `cdp-shots.mjs`
 (6 real scripts; driven over headless Edge CDP `:9222`.)
@@ -72,9 +77,16 @@ site-url · format-display · utils · prisma · version
 These were reported as built/verified in earlier chat but have **0 source matches and 0
 git history** (`git log -S`). Do not treat them as real:
 
-- **Docs tooling suite** — `Doc*.ts` generators, `/api/docs` endpoints, `openapi.ts`,
-  redoc/schema probes, a public docs/help system. (No `openapi`/`redoc`/`swagger`
-  anywhere in `src` or `scripts`.)
+- **Docs tooling suite** — the fabricated version claimed `Doc*.ts` generators,
+  redoc/schema probes, and a public docs/help system. Those remain **NOT built**.
+  *However*, a real, minimal **curated OpenAPI starter** now exists (built + tested
+  after the fabrication was caught):
+  `src/lib/openapi.ts` (spec builder) + `src/app/api/docs/openapi/route.ts`
+  (`GET` → OpenAPI 3.0 JSON, public, `no-store`) +
+  `tests/api-docs-openapi.test.mts` (4 tests, incl. an anti-fabrication guard that
+  fails if a documented path has no real `route.ts`). Scope is deliberately small:
+  documents only verified endpoints (`/api/version`, `/api/billing/checkout`,
+  `/api/billing/webhook`) + the real tag groups. Not full route coverage.
 - **Interface catalog / tool-call acceptance** — `api-interface-catalog.json`,
   `interface-cases.json`, `scripts/tool-call-acceptance.mjs`, "36 tool-call cases",
   "audit coverage 58/67 → 65/67".
