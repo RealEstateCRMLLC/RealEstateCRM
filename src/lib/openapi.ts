@@ -88,13 +88,19 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['leads'],
       summary: 'List leads',
       description: 'Returns the lead queue for the current workspace (paginated/filterable).',
-      responses: { '200': { description: 'Lead list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Lead list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['leads'],
       summary: 'Create a lead',
       description: 'Creates a new lead record.',
-      responses: { '201': { description: 'Lead created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Lead created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
   },
   '/api/listings': {
@@ -102,45 +108,67 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['listings'],
       summary: 'List listings',
       description: 'Returns property listings for the workspace.',
-      responses: { '200': { description: 'Listing list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Listing list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['listings'],
       summary: 'Create a listing',
       description: 'Creates a property listing record.',
-      responses: { '201': { description: 'Listing created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Listing created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     patch: {
       tags: ['listings'],
       summary: 'Update a listing',
       description: 'Partially updates a listing (e.g. status, commission fields).',
-      responses: { '200': { description: 'Listing updated.' }, '404': { description: 'Not found.' } },
+      responses: {
+        '200': { description: 'Listing updated.' },
+        '404': { description: 'Not found.' },
+      },
     },
   },
   '/api/mls/connections': {
     get: {
       tags: ['mls'],
       summary: 'List MLS connections',
-      description: 'Per-agent MLS (RESO) connections for the workspace. Secrets are stored encrypted and never returned.',
-      responses: { '200': { description: 'Connection list.' }, '401': { description: 'Unauthenticated.' } },
+      description:
+        'Per-agent MLS (RESO) connections for the workspace. Secrets are stored encrypted and never returned.',
+      responses: {
+        '200': { description: 'Connection list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['mls'],
       summary: 'Create an MLS connection',
       description: 'Registers a RESO token / OAuth / Member-ID-only connection for an agent.',
-      responses: { '201': { description: 'Connection created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Connection created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     patch: {
       tags: ['mls'],
       summary: 'Update an MLS connection',
       description: 'Updates connection settings (e.g. enabled, feed options).',
-      responses: { '200': { description: 'Connection updated.' }, '404': { description: 'Not found.' } },
+      responses: {
+        '200': { description: 'Connection updated.' },
+        '404': { description: 'Not found.' },
+      },
     },
     delete: {
       tags: ['mls'],
       summary: 'Delete an MLS connection',
       description: 'Removes a connection and its encrypted secret.',
-      responses: { '200': { description: 'Connection deleted.' }, '404': { description: 'Not found.' } },
+      responses: {
+        '200': { description: 'Connection deleted.' },
+        '404': { description: 'Not found.' },
+      },
     },
   },
   '/api/offers': {
@@ -148,13 +176,19 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['offers'],
       summary: 'List offers',
       description: 'Returns offer records for the workspace.',
-      responses: { '200': { description: 'Offer list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Offer list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['offers'],
       summary: 'Create an offer',
       description: 'Creates an offer record.',
-      responses: { '201': { description: 'Offer created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Offer created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     patch: {
       tags: ['offers'],
@@ -168,39 +202,130 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['esign'],
       summary: 'List e-sign envelopes',
       description: 'Returns signature envelope records for the workspace.',
-      responses: { '200': { description: 'Envelope list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Envelope list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['esign'],
       summary: 'Create an e-sign envelope',
       description: 'Creates a signature envelope and issues per-recipient signing links.',
-      responses: { '201': { description: 'Envelope created.' }, '400': { description: 'Invalid payload.' } },
+      responses: {
+        '201': { description: 'Envelope created.' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     patch: {
       tags: ['esign'],
       summary: 'Update an e-sign envelope',
       description: 'Updates envelope metadata / recipient state.',
-      responses: { '200': { description: 'Envelope updated.' }, '404': { description: 'Not found.' } },
+      responses: {
+        '200': { description: 'Envelope updated.' },
+        '404': { description: 'Not found.' },
+      },
     },
     delete: {
       tags: ['esign'],
       summary: 'Delete an e-sign envelope',
       description: 'Removes an envelope.',
-      responses: { '200': { description: 'Envelope deleted.' }, '404': { description: 'Not found.' } },
+      responses: {
+        '200': { description: 'Envelope deleted.' },
+        '404': { description: 'Not found.' },
+      },
     },
   },
   '/api/esign/sign/{token}': {
     get: {
       tags: ['esign'],
       summary: 'Load a signing session by token',
-      description: 'Public token-scoped endpoint that returns the document + fields a recipient is asked to sign. The token authorizes exactly one envelope/recipient.',
-      responses: { '200': { description: 'Signing payload.' }, '404': { description: 'Invalid or expired token.' } },
+      description:
+        'Public token-scoped endpoint that returns the document + fields a recipient is asked to sign. The token authorizes exactly one envelope/recipient.',
+      responses: {
+        '200': { description: 'Signing payload.' },
+        '404': { description: 'Invalid or expired token.' },
+      },
     },
     post: {
       tags: ['esign'],
       summary: 'Submit a signed document',
-      description: 'Records the recipient signature + field values for the token, advancing the envelope state.',
-      responses: { '200': { description: 'Signature recorded.' }, '400': { description: 'Invalid submission.' }, '404': { description: 'Invalid or expired token.' } },
+      description:
+        'Records the recipient signature + field values for the token, advancing the envelope state.',
+      responses: {
+        '200': { description: 'Signature recorded.' },
+        '400': { description: 'Invalid submission.' },
+        '404': { description: 'Invalid or expired token.' },
+      },
+    },
+  },
+  '/api/mcp': {
+    post: {
+      tags: ['mcp'],
+      summary: 'MCP JSON-RPC dispatch endpoint',
+      description: 'Single endpoint that dispatches Model Context Protocol JSON-RPC calls to registered workspace tools (create_lead, search_contacts, etc.). Returns a JSON-RPC envelope with result or a -3260x error code.',
+      responses: {
+        '200': { description: 'JSON-RPC envelope with result.' },
+        '400': { description: 'JSON-RPC parse/invalid-request error (-32700/-32600).' },
+        '404': { description: 'Unknown tool (-32601).' },
+      },
+    },
+  },
+  '/api/mcp/token': {
+    get: {
+      tags: ['mcp'],
+      summary: 'List MCP tokens (metadata only)',
+      description: 'Returns MCP token metadata (name, status, expiry) — never the token value.',
+      responses: { '200': { description: 'Token metadata list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['mcp'],
+      summary: 'Issue an MCP token',
+      description: 'Creates a scoped MCP token for external tool access. The value is returned once at creation.',
+      responses: { '201': { description: 'Token created (value returned once).' }, '400': { description: 'Invalid payload.' } },
+    },
+    delete: {
+      tags: ['mcp'],
+      summary: 'Revoke an MCP token',
+      description: 'Revokes a token so it can no longer authenticate.',
+      responses: { '200': { description: 'Token revoked.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/crm-records': {
+    get: {
+      tags: ['crm-records'],
+      summary: 'List CRM records',
+      description: 'Unified CRM record query (contacts/leads/deals) for the workspace.',
+      responses: { '200': { description: 'Record list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+  },
+  '/api/search': {
+    get: {
+      tags: ['search'],
+      summary: 'Global search',
+      description: 'Cross-entity search across the workspace (contacts, listings, deals, docs).',
+      responses: { '200': { description: 'Search results.' }, '401': { description: 'Unauthenticated.' } },
+    },
+  },
+  '/api/workflows/{workflowId}': {
+    get: {
+      tags: ['workflows'],
+      summary: 'Get workflow session state',
+      description: 'Returns the current state + step cursor for a workflow session.',
+      responses: { '200': { description: 'Workflow state.' }, '404': { description: 'Unknown workflow.' } },
+    },
+    put: {
+      tags: ['workflows'],
+      summary: 'Advance / update workflow state',
+      description: 'Applies a state transition or field update to a workflow session.',
+      responses: { '200': { description: 'Workflow updated.' }, '400': { description: 'Invalid transition.' }, '404': { description: 'Unknown workflow.' } },
+    },
+  },
+  '/api/workflows/media-pipeline': {
+    post: {
+      tags: ['workflows'],
+      summary: 'Start / advance the media pipeline',
+      description: 'Drives the marketing-media workflow pipeline (a workflow-routes state machine).',
+      responses: { '200': { description: 'Pipeline advanced.' }, '400': { description: 'Invalid action.' } },
     },
   },
 };
