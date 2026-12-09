@@ -34,6 +34,18 @@ test('non-canonical target stages never fire (defense in depth)', () => {
   assert.equal(shouldMoveDeal(payload, ''), false);
 });
 
-test('MIME type is a namespaced custom type', () => {
-  assert.equal(DEAL_DRAG_MIME, 'application/x-deal-drag');
+test('MIME type is a namespaced, versioned custom type', () => {
+  assert.equal(DEAL_DRAG_MIME, 'application/x-deal-drag-v1');
+});
+
+test('fromStage must also be canonical (spoofed origins never fire)', () => {
+  assert.equal(shouldMoveDeal({ dealId: 'd', fromStage: 'admin' }, 'LEAD'), false);
+  assert.equal(shouldMoveDeal({ dealId: 'd', fromStage: '' }, 'LEAD'), false);
+  assert.equal(shouldMoveDeal({ dealId: 'd', fromStage: 'LEAD' }, 'LEAD'), false);
+  assert.equal(shouldMoveDeal({ dealId: 'd', fromStage: 'LEAD' }, 'QUALIFICATION'), true);
+});
+
+test('oversized payloads are rejected before parse', () => {
+  const huge = JSON.stringify({ dealId: 'x'.repeat(4000), fromStage: 'LEAD' });
+  assert.equal(decodeDealDrag(huge), null);
 });

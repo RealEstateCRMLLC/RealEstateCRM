@@ -204,3 +204,18 @@ the deals page renders stage columns + deal cards inline (no 'kanban'/'DealCard'
 tokens, so the grep was pattern-blind). Only the drag-drop was missing. Lesson
 recorded: absence-of-token greps prove nothing about absence-of-feature; read
 the target page before claiming a GAP.
+
+### Cross-model review record (2026-12-09)
+
+The drag-drop feature was reviewed by three external models (the named
+Gemini/Grok/ChatGPT keys are all dead at the provider; these were the live
+channels): DeepSeek deepseek-chat, NVIDIA NIM nemotron-3.5-lightning-30b,
+nemotron-3-ultra-550b. Consensus fixes applied: deprecated aria-dropeffect
+removed, nested-drop stopPropagation, dragleave child-crossing flicker guard,
+drop-race isPending guard, fromStage canonical validation, payload size cap,
+MIME versioning. Rejected finding: "JSON.stringify injection" (same-page
+dataTransfer is not an attacker channel; decode validates shape). Open item:
+**keyboard accessibility for card moves** (all reviewers flagged drag-only UX) —
+tracked in the gap list below.
+
+| P2 | keyboard fallback for card stage moves (all reviewers) | FUB, kvCORE | drag-only today; needs move-to-stage control or keyboard DnD |

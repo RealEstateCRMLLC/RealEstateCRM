@@ -14,8 +14,16 @@
  */
 import { isDealStage } from './deal-stages.ts';
 
-/** dataTransfer MIME — custom type keeps drops from colliding with text/plain drags. */
-export const DEAL_DRAG_MIME = 'application/x-deal-drag';
+/**
+ * dataTransfer MIME — custom type keeps drops from colliding with text/plain drags.
+ * Versioned so a future drag feature (tasks? contacts?) cannot silently interleave
+ * payloads against this one (NIM-Lightning review, 2026-12-09).
+ */
+export const DEAL_DRAG_MIME = 'application/x-deal-drag-v1';
+
+/** Payload cap: drag payloads are tiny by construction; anything huge is hostile
+ * or corrupt, and JSON.parse on garbage-large strings stalls the main thread. */
+const MAX_PAYLOAD_CHARS = 2000;
 
 export interface DealDragPayload {
   dealId: string;
@@ -29,7 +37,7 @@ export function encodeDealDrag(payload: DealDragPayload): string {
 
 /** Decode a drop payload. Returns null for anything malformed or hostile. */
 export function decodeDealDrag(raw: string | null | undefined): DealDragPayload | null {
-  if (!raw) return null;
+  if (!raw || raw.length > MAX_PAYLOAD_CHARS) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<DealDragPayload>;
     if (typeof parsed?.dealId !== 'string' || !parsed.dealId) return null;
@@ -42,9 +50,11 @@ export function decodeDealDrag(raw: string | null | undefined): DealDragPayload 
 
 /**
  * Whether a drop should fire a stage change. Same-column drops are no-ops
- * (they'd spam activity log entries), and only canonical stages are accepted —
- * defense in depth on top of the action's own whitelist.
+ * (they'd spam activity log entries), and both stages must be canonical —
+ * defense in depth on top of the action's own whitelist. fromStage validation
+ * added after cross-model review (Nemotron x2 agreed: a malformed drag source
+ * could otherwise spoof its origin and defeat the no-op check).
  */
 export function shouldMoveDeal(payload: DealDragPayload, toStage: string): boolean {
-  return isDealStage(toStage) && payload.fromStage !== toStage;
+  return isDealStage(toStage) && isDealStage(payload.fromStage) && payload.fromStage !== toStage;
 }

@@ -70,9 +70,19 @@ export function DroppableStageColumn({
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    // Nested drop targets (card inside column inside row) would otherwise all
+    // fire on the same drop — duplicate activity-log entries + write races
+    // (DeepSeek review, 2026-12-09).
+    e.stopPropagation();
     setDragOver(false);
+    // Fast successive drops race the server action; startTransition does NOT
+    // serialize async work (DeepSeek review). Skip while one is in flight.
+    if (isPending) return;
     const payload = decodeDealDrag(e.dataTransfer.getData(DEAL_DRAG_MIME));
     if (!payload || !shouldMoveDeal(payload, stageId)) return;
+    // NOTE: async startTransition is a React 19 feature (repo runs react 19.2.x);
+    // under React 18 this would need useActionState instead (Nemotron-Ultra
+    // review flagged the pattern; verified correct for this React version).
     startTransition(async () => {
       const result = await updateDealStageAction(payload.dealId, stageId);
       // Fail loud-in-console at minimum: the action returns {error} strings and
@@ -90,9 +100,13 @@ export function DroppableStageColumn({
         e.dataTransfer.dropEffect = 'move';
         setDragOver(true);
       }}
-      onDragLeave={() => setDragOver(false)}
+      onDragLeave={(e) => {
+        // dragleave fires when the pointer crosses INTO a child (cards grid),
+        // which strobes the highlight. Only treat as "left" when the pointer
+        // actually exits this column (DeepSeek review, 2026-12-09).
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
+      }}
       onDrop={onDrop}
-      aria-dropeffect="move"
       data-drag-over={dragOver ? 'true' : 'false'}
       data-pending={isPending ? 'true' : 'false'}
       className={
