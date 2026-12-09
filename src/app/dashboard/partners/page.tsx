@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { getClientWorkspaceSlug, withWorkspace } from '@/lib/workspace-client';
+import { useSession } from 'next-auth/react';
+import { isAtLeastRole, AppRole } from '@/lib/permissions';
 
 interface Partner {
   id: string;
@@ -38,6 +40,11 @@ const REFERRAL_STATUS: Record<string, string> = {
 };
 
 export default function PartnersPage() {
+  // UI gate mirrors the API enforcement (2026-12-08): partner writes and
+  // permission grants require a BROKER seat server-side; hide/disable the
+  // controls here so non-brokers never hit a surprise 403 on a live click.
+  const { data: session } = useSession();
+  const canManage = isAtLeastRole(session?.user?.role, AppRole.BROKER);
   const [partners, setPartners] = useState<Partner[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('');
@@ -151,13 +158,16 @@ export default function PartnersPage() {
           >
             + Referral
           </button>
-          <button
-            type="button"
-            onClick={() => setShowAddForm(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-          >
-            + Partner
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setShowAddForm(true)}
+              title="Create a partner record (Broker seats only)"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              + Partner
+            </button>
+          )}
         </div>
       </div>
 
@@ -296,6 +306,7 @@ export default function PartnersPage() {
                     <button
                       type="button"
                       key={k}
+                      disabled={!canManage}
                       onClick={async () => {
                         const body: any = { partnerId: selectedPartner.id };
                         body[k] = !val;
@@ -322,18 +333,21 @@ export default function PartnersPage() {
                         }
                       }}
                       className={
-                        'px-2 py-1 rounded text-xs cursor-pointer transition-colors ' +
+                        'px-2 py-1 rounded text-xs transition-colors ' +
+                        (canManage ? 'cursor-pointer ' : 'cursor-not-allowed opacity-50 ') +
                         (val
                           ? 'bg-green-100 text-green-800 hover:bg-green-200'
                           : 'bg-muted text-muted-foreground hover:bg-muted')
                       }
                       title={
-                        'Pre-configure ' +
-                        k
-                          .replace('can', '')
-                          .replace(/([A-Z])/g, ' $1')
-                          .trim() +
-                        ' — saved, but NOT enforced yet'
+                        canManage
+                          ? 'Pre-configure ' +
+                            k
+                              .replace('can', '')
+                              .replace(/([A-Z])/g, ' $1')
+                              .trim() +
+                            ' — saved, but NOT enforced yet'
+                          : 'Changing partner permissions requires a Broker seat'
                       }
                     >
                       {k
