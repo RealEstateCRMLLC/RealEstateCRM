@@ -1847,3 +1847,19 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Docs-only release — no redeploy. Push chain held (one lane race absorbed in the retry loop).
 - Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
   Redis, freeze-lift for `backup/foom-universal-20261208` (37 files — see v0.67.146 entry).
+
+## [2026-12-09] v0.67.149 — cross-doc truth-sync (pi lane)
+
+- **The "69 vs 70 pages" discrepancy is a GLOB ARTIFACT, not doc rot** — record this so nobody
+  re-litigates it: `find src/app -name page.tsx` = 70; `git ls-files 'src/app/**/page.tsx'` = 69
+  because the git pathspec `**` misses zero-depth `src/app/page.tsx`. find is authoritative.
+  ROADMAP.md now carries both numbers + the method note.
+- **API routes: 90 → 91** (both methods agree) — exactly `api/version` (v0.67.143). Dashboard
+  pages re-measured 51 → 54 in VERIFIED_BASELINE.md (its own methodology: re-run the find when
+  the tree moves; 3 pages landed in lane merges since generation). Its 70/91/304 numbers
+  verified still accurate.
+- Lesson reinforced: when two docs disagree on a count, RE-MEASURE with both methods before
+  picking a side — the disagreement is often the tooling, and documenting the method matters as
+  much as the number.
+- Docs-only release — no redeploy. Standing owner-gated items: CP login (#4), Edge :9222
+  dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
