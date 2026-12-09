@@ -1809,3 +1809,22 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Docs-only release (audit record) — no redeploy. Lane merged clean mid-push.
 - Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
   Redis, freeze-lift for `backup/foom-universal-20261208` (see above).
+
+## [2026-12-09] v0.67.147 — Step 3.3 structural-map sync (pi lane)
+
+- **docs/SUBMODULES.md SHA column re-verified against live git data** (its own header says
+  "do not let it drift" — and 5 of 8 pins HAD drifted since the v0.67.120 map): leadg
+  29b3eff2→01fc969c, foreclosureworkflow 646ad345→c4604f09, aicrm ff4ee42e→ab431de7,
+  leadcaller a4290a45→35b89b87, prototype 1e760fd2→75ed7871. Contentplanner/media-workflow/
+  legacyleads pins unchanged. SHAs taken from git rev-parse of each submodule HEAD — never
+  hand-write SHAs (the v0.67.112 cacheinfo trap accepts fabricated values silently).
+- **Gitlink drift resolved:** leadg + prototype worktrees sat at pushed commits (01fc969/75ed787)
+  while the parent index held old pins — lane merges kept resolving them back. Committed
+  properly this time. Mount-pin suite per the map's maintenance loop: 5/5 pass.
+- This closes the executive protocol's Step 3.3 alongside the earlier Step 3.1 (root scripts)
+  and Step 2 (branch reconciliation). Remaining protocol items are the recurring ones
+  (Step 1 sync + Step 3.2 version governance — both run every cycle).
+- Docs/gitlink-only release — no redeploy. Gotcha re-confirmed: write the CHANGELOG entry AFTER
+  bump-version.mjs (got it right this cycle).
+- Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
+  Redis, freeze-lift for `backup/foom-universal-20261208` (37 files — see v0.67.146 entry).
