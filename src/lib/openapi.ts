@@ -262,7 +262,8 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
     post: {
       tags: ['mcp'],
       summary: 'MCP JSON-RPC dispatch endpoint',
-      description: 'Single endpoint that dispatches Model Context Protocol JSON-RPC calls to registered workspace tools (create_lead, search_contacts, etc.). Returns a JSON-RPC envelope with result or a -3260x error code.',
+      description:
+        'Single endpoint that dispatches Model Context Protocol JSON-RPC calls to registered workspace tools (create_lead, search_contacts, etc.). Returns a JSON-RPC envelope with result or a -3260x error code.',
       responses: {
         '200': { description: 'JSON-RPC envelope with result.' },
         '400': { description: 'JSON-RPC parse/invalid-request error (-32700/-32600).' },
@@ -275,13 +276,20 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['mcp'],
       summary: 'List MCP tokens (metadata only)',
       description: 'Returns MCP token metadata (name, status, expiry) — never the token value.',
-      responses: { '200': { description: 'Token metadata list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Token metadata list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
     post: {
       tags: ['mcp'],
       summary: 'Issue an MCP token',
-      description: 'Creates a scoped MCP token for external tool access. The value is returned once at creation.',
-      responses: { '201': { description: 'Token created (value returned once).' }, '400': { description: 'Invalid payload.' } },
+      description:
+        'Creates a scoped MCP token for external tool access. The value is returned once at creation.',
+      responses: {
+        '201': { description: 'Token created (value returned once).' },
+        '400': { description: 'Invalid payload.' },
+      },
     },
     delete: {
       tags: ['mcp'],
@@ -295,7 +303,10 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['crm-records'],
       summary: 'List CRM records',
       description: 'Unified CRM record query (contacts/leads/deals) for the workspace.',
-      responses: { '200': { description: 'Record list.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Record list.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
   },
   '/api/search': {
@@ -303,7 +314,10 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['search'],
       summary: 'Global search',
       description: 'Cross-entity search across the workspace (contacts, listings, deals, docs).',
-      responses: { '200': { description: 'Search results.' }, '401': { description: 'Unauthenticated.' } },
+      responses: {
+        '200': { description: 'Search results.' },
+        '401': { description: 'Unauthenticated.' },
+      },
     },
   },
   '/api/workflows/{workflowId}': {
@@ -311,21 +325,96 @@ const VERIFIED_PATHS: Record<string, Record<string, unknown>> = {
       tags: ['workflows'],
       summary: 'Get workflow session state',
       description: 'Returns the current state + step cursor for a workflow session.',
-      responses: { '200': { description: 'Workflow state.' }, '404': { description: 'Unknown workflow.' } },
+      responses: {
+        '200': { description: 'Workflow state.' },
+        '404': { description: 'Unknown workflow.' },
+      },
     },
     put: {
       tags: ['workflows'],
       summary: 'Advance / update workflow state',
       description: 'Applies a state transition or field update to a workflow session.',
-      responses: { '200': { description: 'Workflow updated.' }, '400': { description: 'Invalid transition.' }, '404': { description: 'Unknown workflow.' } },
+      responses: {
+        '200': { description: 'Workflow updated.' },
+        '400': { description: 'Invalid transition.' },
+        '404': { description: 'Unknown workflow.' },
+      },
     },
   },
   '/api/workflows/media-pipeline': {
     post: {
       tags: ['workflows'],
       summary: 'Start / advance the media pipeline',
-      description: 'Drives the marketing-media workflow pipeline (a workflow-routes state machine).',
-      responses: { '200': { description: 'Pipeline advanced.' }, '400': { description: 'Invalid action.' } },
+      description:
+        'Drives the marketing-media workflow pipeline (a workflow-routes state machine).',
+      responses: {
+        '200': { description: 'Pipeline advanced.' },
+        '400': { description: 'Invalid action.' },
+      },
+    },
+  },
+  '/api/partners': {
+    get: {
+      tags: ['partners'],
+      summary: 'List partners',
+      description: 'Returns partner records (co-brokers, vendors, affiliates) for the workspace.',
+      responses: { '200': { description: 'Partner list.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['partners'],
+      summary: 'Create a partner',
+      description: 'Creates a partner record.',
+      responses: { '201': { description: 'Partner created.' }, '400': { description: 'Invalid payload.' } },
+    },
+    delete: {
+      tags: ['partners'],
+      summary: 'Delete a partner',
+      description: 'Removes a partner record.',
+      responses: { '200': { description: 'Partner deleted.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/social': {
+    get: {
+      tags: ['social'],
+      summary: 'List social posts/accounts',
+      description: 'Returns connected social accounts or scheduled posts for the workspace.',
+      responses: { '200': { description: 'Social records.' }, '401': { description: 'Unauthenticated.' } },
+    },
+    post: {
+      tags: ['social'],
+      summary: 'Create / schedule a social post',
+      description: 'Creates or schedules a social-media post.',
+      responses: { '201': { description: 'Post created.' }, '400': { description: 'Invalid payload.' } },
+    },
+    delete: {
+      tags: ['social'],
+      summary: 'Delete a social record',
+      description: 'Removes a post or disconnects an account.',
+      responses: { '200': { description: 'Deleted.' }, '404': { description: 'Not found.' } },
+    },
+  },
+  '/api/reporting': {
+    get: {
+      tags: ['reporting'],
+      summary: 'Reporting metrics',
+      description: 'Returns dashboard/reporting metrics for the workspace.',
+      responses: { '200': { description: 'Reporting payload.' }, '401': { description: 'Unauthenticated.' } },
+    },
+  },
+  '/api/data-quality': {
+    get: {
+      tags: ['data-quality'],
+      summary: 'Data-quality signals',
+      description: 'Returns data-quality findings (missing fields, duplicates, stale records) for the workspace.',
+      responses: { '200': { description: 'Data-quality report.' }, '401': { description: 'Unauthenticated.' } },
+    },
+  },
+  '/api/agents/handshake': {
+    post: {
+      tags: ['agents'],
+      summary: 'Agent handshake',
+      description: 'Establishes an agent-to-agent session/handshake for coordinated work.',
+      responses: { '200': { description: 'Handshake accepted.' }, '400': { description: 'Invalid handshake.' } },
     },
   },
 };

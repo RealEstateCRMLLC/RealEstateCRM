@@ -7,11 +7,11 @@ _Major, long-term direction. Granular work: `TODO.md`. Owner gates: `docs/OWNER_
 Everything serves one milestone: **a signed, onboarded, paying pilot whose agents work in the product daily.**
 
 - [x] Product completeness (70 pages / 91 API routes / 17 sector packs / 16 languages / trust
-  funnels) — counts re-measured 2026-12-09 (v0.67.149) with BOTH methods: `find src/app -name
-  page.tsx` = 70, `git ls-files 'src/app/**/page.tsx'` = 69 (the glob undercounts — it misses
-  zero-depth `src/app/page.tsx`; find is authoritative). API routes 91 (both methods agree;
-  +1 vs the 2026-12-08 sweep = `api/version` v0.67.143). Method note kept because the 69/70
-  discrepancy is pure counting-tool semantics, not drift.
+      funnels) — counts re-measured 2026-12-09 (v0.67.149) with BOTH methods: `find src/app -name
+page.tsx` = 70, `git ls-files 'src/app/**/page.tsx'` = 69 (the glob undercounts — it misses
+      zero-depth `src/app/page.tsx`; find is authoritative). API routes 91 (both methods agree;
+      +1 vs the 2026-12-08 sweep = `api/version` v0.67.143). Method note kept because the 69/70
+      discrepancy is pure counting-tool semantics, not drift.
 - [x] API auth-surface hardening + IDOR sweeps (v0.67.1–47); tenant-zero dry run 29/29 green
 - [x] Demo kit + QA tooling (seed script, deploy orchestrator rebuilt)
 - [x] **E2E test harness** — CDP against deployed prod: `scripts/cdp-console-audit.mjs` (full authed route
