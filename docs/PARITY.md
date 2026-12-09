@@ -35,13 +35,19 @@ Scope: **responsive web first** (mobile app later phase, same doctrine).
 ## Mode architecture
 
 ```
-uiMode: "parity" (DEFAULT) | "super"
+uiMode: "parity" (DEFAULT) | "innovation"     // src/lib/ui-mode.ts (code wins)
 ```
+
+Implementation lives in `src/lib/ui-mode.ts` + charter `docs/UI_PARITY.md`
+(built in parallel lane, v0.67.155 — this spec and that charter are
+companion docs: charter = mechanism, this file = competitor mapping).
 
 - **parity** — competitor-identical surfaces. Every element maps 1:1 to the
   competitor set's common denominator. Unique/superior capabilities render
-  hidden (`data-ui-tier="super"` sections unmounted).
-- **super** — everything visible: our full agentic layer and beyond.
+  hidden (`data-ui-tier="innovation"` sections unmounted).
+- **innovation** — everything visible: our full agentic layer and beyond.
+  Per-feature overrides (`UI_FEATURES`) reveal single capabilities at a time.
+  Fail-closed: unknown config renders parity.
 
 Switch placement: workspace settings (owner-only), whitelabel-configurable.
 Nothing is removed from the codebase — hiding is presentation-tier only.
