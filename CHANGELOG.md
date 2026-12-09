@@ -1,3 +1,22 @@
+## v0.67.152 (2026-12-09)
+
+### Runtime deploy — ships the lane's security fix + OpenAPI endpoint (the "done but not out" gap)
+
+- **Found and closed a real deploy gap:** recent releases were docs-only (deliberately skipping
+  deploys), but the parallel lane merged RUNTIME work into main — including **a security fix
+  (`fix(security): partner-portal enforcement — broker-gate partner writes`)** that was sitting
+  unshipped. A security fix unshipped is the worst kind of "done but not out". This release
+  deploys the accumulated runtime delta:
+  - partner-portal broker-gate enforcement (security) + the partner-page UI mirror (Section-5
+    representation of the same gate),
+  - `/api/docs/openapi` OpenAPI starter grown to **9 verified endpoints** with anti-fabrication
+    tests (curated from real routes, not invented).
+- Suite grew 304 → **308 tests (306 pass / 0 fail / 2 skipped)** with the lane's new pins.
+- Probe lesson recorded (caught myself again): a verification command must not hide stderr — my
+  first `git log v0.67.143..HEAD 2>/dev/null` returned empty because **no such tag exists**
+  (silently swallowed "unknown revision"), "proving" nothing. Re-measured without suppression:
+  6 src/ commits unshipped. Never let a probe's error path vanish.
+
 ## v0.67.151 (2026-12-09)
 
 ### Fleet health audit — 11/12 confirmed, PM2 15/15 online, and the ↺207 scare is benign
