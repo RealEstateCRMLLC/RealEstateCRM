@@ -28,6 +28,19 @@ pins that pairing._
 
 Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewritten by `deploy.sh`). Redis is optional — media-workflow/legacyleads brokers degrade gracefully without it.
 
+### Fleet health (re-verified 2026-12-09, v0.67.151)
+
+- `/api/system/health` reports **12 services: 11 up, 1 down** (`live-audio` — the known Redis
+  gap above). That view is accurate as of this date.
+- **PM2 runs 15 processes, all online** — the fleet grew past the health endpoint's list
+  (`fwber-backend-ts`, `fwber-frontend`, `angelagent`, prototype web live on the box but outside
+  the 12-service health view).
+- The main CRM's `↺ 207` restart counter is **NOT a crash loop**: `pm2 describe` shows
+  `unstable restarts: 0` — the 207 are deliberate `pm2 restart` calls across the v0.67.x deploy
+  cadence. Its error log's repeated `Failed to find Server Action … older or newer deployment`
+  lines are the known stale-tab-after-deploy class (browsers posting from a previous build),
+  not server faults. Don't re-panic at the counter.
+
 ## The pipeline (main app)
 
 ```bash

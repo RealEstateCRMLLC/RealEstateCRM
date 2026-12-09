@@ -1,3 +1,21 @@
+## v0.67.151 (2026-12-09)
+
+### Fleet health audit — 11/12 confirmed, PM2 15/15 online, and the ↺207 scare is benign
+
+- **Live fleet audit against PM2 + `/api/system/health`:** the health view's "11/12 up" is
+  accurate (12 services, only `live-audio` down — the known Redis gap). PM2 itself runs **15
+  processes, all online** (fleet grew past the health list: +fwber-backend-ts, fwber-frontend,
+  angelagent, prototype web). Recorded in DEPLOY.md's Topology section.
+- **Root-caused the scary restart counter:** the main CRM showed `↺ 207` — investigated instead
+  of shrugged: `pm2 describe` reports `unstable restarts: 0`, so these are deliberate deploy
+  restarts across the v0.67.x cadence, NOT a crash loop. The error log's repeated "Failed to
+  find Server Action … older or newer deployment" entries are the known stale-tab-after-deploy
+  class (browsers posting from a previous build), not server faults.
+- Also absorbed mid-cycle: the lane's `feat(docs)` OpenAPI starter (`/api/docs/openapi` +
+  anti-fabrication tests) and its DEPLOY.md Topology rewrite (my v0.67.148 "Version truth"
+  section survived the rewrite intact).
+- Docs-only release — no redeploy.
+
 ## v0.67.150 (2026-12-09)
 
 ### Hetzner disk audit — the "prune old backups" hypothesis is DEAD; the hog is fwber's build state
