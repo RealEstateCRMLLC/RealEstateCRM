@@ -351,7 +351,9 @@ function SidebarNavInner() {
   const tierByHref = new Map(FEATURE_REGISTRY.map((f) => [f.id, f.tier]));
   const visibleGroups = GROUPS.map((group) => ({
     ...group,
-    links: group.links.filter((link) => !(tierByHref.get(link.href) === 'enhanced' && mode === 'parity')),
+    links: group.links.filter(
+      (link) => !(tierByHref.get(link.href) === 'enhanced' && mode === 'parity'),
+    ),
   })).filter((group) => group.links.length > 0);
 
   return (

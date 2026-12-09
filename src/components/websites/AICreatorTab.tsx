@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Send, Play, MapPin, Plus, RefreshCw, ArrowLeft, ArrowRight, ImageIcon, Video } from 'lucide-react';
+import {
+  Send,
+  Play,
+  MapPin,
+  Plus,
+  RefreshCw,
+  ArrowLeft,
+  ArrowRight,
+  ImageIcon,
+  Video,
+} from 'lucide-react';
 import { createLandingPageAction, updateLandingPageBlocksAction } from '@/lib/actions/website';
 import { useRouter } from 'next/navigation';
 
