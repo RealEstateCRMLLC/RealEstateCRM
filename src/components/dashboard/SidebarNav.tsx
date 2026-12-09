@@ -18,7 +18,9 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // Competitive-parity switch (owner directive): the nav hides `enhanced` features by
 // default so the product shows competitor parity; flip the switch to reveal them.
-import { FEATURE_REGISTRY, resolveUiFeatureMode } from '@/lib/featureParity';
+import { FEATURE_REGISTRY } from '@/lib/featureParity';
+import { useFeatureMode } from '@/components/FeatureModeContext';
+import { FeatureModeToggle } from '@/components/FeatureModeToggle';
 
 interface NavLink {
   label: string;
@@ -347,7 +349,7 @@ function SidebarNavInner() {
   // Unregistered links default to visible (safe — only explicitly-classified
   // enhancements hide). A group with nothing visible is dropped so we never render
   // an empty section header.
-  const mode = resolveUiFeatureMode();
+  const { mode } = useFeatureMode();
   const tierByHref = new Map(FEATURE_REGISTRY.map((f) => [f.id, f.tier]));
   const visibleGroups = GROUPS.map((group) => ({
     ...group,
@@ -408,6 +410,10 @@ function SidebarNavInner() {
             </div>
           </div>
         ))}
+        {/* The live "flip a switch" (owner directive): toggles parity <-> enhanced. */}
+        <div className="px-1 pt-3">
+          <FeatureModeToggle />
+        </div>
       </nav>
     </TooltipProvider>
   );

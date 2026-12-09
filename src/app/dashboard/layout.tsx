@@ -20,6 +20,7 @@ import { startSyncScheduler } from '@/lib/sync-scheduler';
 import LeadAlertListener from '@/components/LeadAlertListener';
 import NotificationDropdown from '@/components/NotificationDropdown';
 import SidebarNav from '@/components/dashboard/SidebarNav';
+import { FeatureModeProvider } from '@/components/FeatureModeContext';
 import MobileNav from '@/components/dashboard/MobileNav';
 import { getWorkspaceBranding, DEFAULT_BRANDING } from '@/lib/branding';
 import { resolveUniversalTenant } from '@/lib/universal/tenant';
@@ -106,7 +107,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
 
-        <SidebarNav />
+        <FeatureModeProvider>
+          <SidebarNav />
+        </FeatureModeProvider>
         <div className="p-4 border-t border-border bg-muted/10 space-y-1">
           {resolvedTenant && (
             <div className="text-[10px] text-muted-foreground text-center truncate" title={sectorTooltip}>
