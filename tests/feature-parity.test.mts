@@ -42,27 +42,44 @@ test('registry contains both tiers', () => {
 test('baseline features are always visible (parity contract)', () => {
   for (const f of FEATURE_REGISTRY.filter((x) => x.tier === 'baseline')) {
     assert.equal(isFeatureVisible(f, 'parity'), true, `${f.label} must be visible in parity mode`);
-    assert.equal(isFeatureVisible(f, 'enhanced'), true, `${f.label} must be visible in enhanced mode`);
+    assert.equal(
+      isFeatureVisible(f, 'enhanced'),
+      true,
+      `${f.label} must be visible in enhanced mode`,
+    );
   }
 });
 
 test('enhanced features are hidden in parity, revealed in enhanced', () => {
   for (const f of getEnhancedFeatures()) {
     assert.equal(isFeatureVisible(f, 'parity'), false, `${f.label} must be HIDDEN in parity mode`);
-    assert.equal(isFeatureVisible(f, 'enhanced'), true, `${f.label} must appear when the switch is on`);
+    assert.equal(
+      isFeatureVisible(f, 'enhanced'),
+      true,
+      `${f.label} must appear when the switch is on`,
+    );
   }
 });
 
 test('every enhanced feature states why it exceeds the baseline', () => {
   for (const f of getEnhancedFeatures()) {
-    assert.ok(f.rationale && f.rationale.length > 10, `${f.label} needs a rationale for being enhanced`);
+    assert.ok(
+      f.rationale && f.rationale.length > 10,
+      `${f.label} needs a rationale for being enhanced`,
+    );
   }
 });
 
 test('parity mode shows only the baseline subset', () => {
   const parityVisible = getVisibleFeatures('parity');
-  assert.ok(parityVisible.every((f) => f.tier === 'baseline'), 'parity mode must not leak enhanced features');
+  assert.ok(
+    parityVisible.every((f) => f.tier === 'baseline'),
+    'parity mode must not leak enhanced features',
+  );
   assert.equal(parityVisible.length, FEATURE_REGISTRY.filter((f) => f.tier === 'baseline').length);
   // enhanced mode is a strict superset of parity mode
-  assert.ok(getVisibleFeatures('enhanced').length > parityVisible.length, 'enhanced mode must reveal more than parity');
+  assert.ok(
+    getVisibleFeatures('enhanced').length > parityVisible.length,
+    'enhanced mode must reveal more than parity',
+  );
 });
