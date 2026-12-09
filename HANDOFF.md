@@ -1627,8 +1627,8 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 
 - **The #310 saga is CLOSED with cross-lane evidence.** Two distinct triggers (the parallel lane's
   `cdp-probe-tab.mjs` A/B split what single-lane runs couldn't):
-  - **Trigger B (dominant): 15 legacy server `redirect()` stubs** (settings/*, chat,
-    marketing/text-codes, reporting/analytics, websites/builder, workflows/*) — server redirects
+  - **Trigger B (dominant): 15 legacy server `redirect()` stubs** (settings/_, chat,
+    marketing/text-codes, reporting/analytics, websites/builder, workflows/_) — server redirects
     render through the App Router transition path and re-fire the dispatcher race (3/3 crashes on
     settings/team + chat). **Fixed at the HTTP layer** (`next.config.ts` `redirects()`): fires
     before any React render. Verified by curl: 307s live, and wizard redirects preserve
@@ -1654,11 +1654,11 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   verifies push success explicitly (HEAD == origin/main) before deploying.
 - **Branch sweep (executive protocol):** `backup/foom-universal-20261208` held 2 unique commits
   (FOOM WIP: background-check integration + optical theme components + cyberbackgroundchecks libs
-  + foreclosure ISO-datetime fix + 8.8k lines .hypercode memory). Feature freeze honored: NOT
-  shipped to main; instead **reverse-merged** main into it (worktree-isolated, conflicts resolved
-  keeping the BackgroundCheckEnrichment card + unioned .gitignore, tree-health 69/71) and pushed —
-  WIP is now warm and conflict-free for the freeze lift. `FOOM-AI-CRM` = 0-ahead redundant; the
-  bare `origin`-named ref = known refspec artifact (= main).
+  - foreclosure ISO-datetime fix + 8.8k lines .hypercode memory). Feature freeze honored: NOT
+    shipped to main; instead **reverse-merged** main into it (worktree-isolated, conflicts resolved
+    keeping the BackgroundCheckEnrichment card + unioned .gitignore, tree-health 69/71) and pushed —
+    WIP is now warm and conflict-free for the freeze lift. `FOOM-AI-CRM` = 0-ahead redundant; the
+    bare `origin`-named ref = known refspec artifact (= main).
 - Live at v0.67.138. Suite 302/300. Everything green.
 
 ## [2026-12-08] v0.67.139 — interact-audit surface now 66/66 (pi lane)
@@ -1735,7 +1735,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Public-by-design + minimal (version string only — no env/paths/SHA); registered in the
   auth-gate audit's public-exceptions list so future sweeps don't gate it by mistake.
   Two new tests (suite now 304): the VERSION.md==package.json invariant enforced in-suite,
-  + pins that the route stays public/uncached/leak-free. Build green; deployed with smokes.
+  - pins that the route stays public/uncached/leak-free. Build green; deployed with smokes.
 - **Retention chores absorbed:** leadg prettier churn committed (cosmetic), prototype tracked-DB
   sync committed per policy; `apps/leadg/.env.production.local` modification deliberately NOT
   committed — secrets are the explicit exemption to the retention policy. Lane merged clean
@@ -1754,7 +1754,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   could imply a truth it never checked (it once claimed v0.66.2 well past v0.67.100 exactly that
   way). Now every `deploy-all.sh` run self-verifies prod runs the shipped version. Proven live:
   `200 GET /api/version -> live version == local (0.67.143)` / `ALL LIVE PRODUCTION CHECKS
-  PASSED (v0.67.143)`. Non-JSON handled explicitly so an HTML error page can't fake a match.
+PASSED (v0.67.143)`. Non-JSON handled explicitly so an HTML error page can't fake a match.
 - Pipeline-only release (probe runs workstation-side) — no redeploy, per the v0.67.140 precedent.
 - **Lane-race note:** the parallel lane landed TWICE between my commit and push this cycle; the
   merge+retry loop (3 attempts) cleared it. If push bounces in quick succession, use the retry
@@ -1787,7 +1787,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 ## [2026-12-09] v0.67.146 — Step 2 branch reconciliation sweep + FOOM WIP located (pi lane)
 
 - **All 8 submodules swept, local + remote branches: ZERO unmerged progress anywhere.** Every
-  AI-tool branch (jules-*, foundation-build-*, feat/*, universal-business-tool-ui-*) has 0
+  AI-tool branch (jules-_, foundation-build-_, feat/_, universal-business-tool-ui-_) has 0
   unique commits vs its main — stale pointers from before the absorb sweeps. Retention protocol
   verified satisfied; nothing is being lost.
 - **FOOM WIP PRECISION (read this before answering any "FOOM merge" question):** the
@@ -1910,7 +1910,7 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 
 - **Closed a real "done but not out" gap:** docs-only releases had skipped deploys while the
   lane merged RUNTIME work into main — including `fix(security): partner-portal enforcement —
-  broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSHIPPED. A
+broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSHIPPED. A
   security fix unshipped is the worst class of gap. v0.67.152 deploys the full accumulated
   delta: partner broker-gate enforcement + partner-page UI mirror + `/api/docs/openapi` (grown
   to 9 curated endpoints, anti-fabrication tested).
