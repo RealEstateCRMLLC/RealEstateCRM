@@ -1944,3 +1944,23 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   probe's stderr (the v0.67.152 near-miss).
 - Standing owner-gated items: disk expansion (#8 — 89%, do soon), CP login (#4), Edge :9222
   dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.154 — MEMORY.md truth-audit (pi lane)
+
+- **Completes the doc-governance sweep:** VISION/DEPLOY/ROADMAP/TODO/SUBMODULES/VERIFIED_BASELINE
+  were audited in earlier cycles; MEMORY.md was the holdout. Two drifted claims fixed against
+  measured truth (not memory — the file's own name notwithstanding):
+  - "PM2, 14 services" → **15 PM2 processes** (13 realestatecrm-fleet + 2 fwber; live-audio
+    outside PM2) — from the v0.67.151 fleet audit.
+  - Test count "288 @ v0.67.93" → **308 tests / 306 pass / 73 files @ v0.67.153** (re-measured
+    this cycle).
+  - **Verified still true** (no edit needed): tenancy chokepoint (requireWorkspaceAccess
+    canonical in workspace-access.ts, bound through 20 action modules), 17 sector packs /
+    16 languages, billing-disarmed policy, format-display total-function rule.
+- Meta-lesson: every core doc I audited this campaign had SOME drift (counts especially). The
+  docs are now all verified-as-of 2026-12-09; future doc audits should re-MEASURE before
+  trusting any count in prose, and dated claims ("as of vX") should get a refresh stamp rather
+  than silent staleness.
+- Docs-only release — no redeploy. Standing owner-gated items: disk expansion (#8 — 89%, do
+  soon), CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift
+  for `backup/foom-universal-20261208`.
