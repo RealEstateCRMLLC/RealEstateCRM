@@ -15,7 +15,8 @@ Generated from source on the working tree at the time of the `find` runs.
 
 ## Scale (verified)
 
-- **51** dashboard pages (`find src/app/dashboard -name page.tsx`)
+- **54** dashboard pages (`find src/app/dashboard -name page.tsx` — re-measured 2026-12-09
+  v0.67.149; was 51 when first generated — 3 pages landed in lane merges since)
 - **91** API route files (`find src/app/api -name route.ts`)
 - **~56** API route groups (`find src/app/api -maxdepth 1 -type d`)
 - **70** total pages (`find src/app -name page.tsx`)

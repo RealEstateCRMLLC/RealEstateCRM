@@ -1,3 +1,19 @@
+## v0.67.149 (2026-12-09)
+
+### Cross-doc truth-sync — quantitative claims re-measured, the 69/70 "drift" was a glob artifact
+
+- **ROADMAP.md's "69 pages / 90 API routes" re-measured with BOTH methods and corrected:**
+  `find src/app -name page.tsx` = **70** vs `git ls-files 'src/app/**/page.tsx'` = 69 — the glob
+  undercounts because it misses zero-depth `src/app/page.tsx`. Both counts were "right" for
+  their method; the old claim was a tooling artifact, not doc rot. Method note written into
+  ROADMAP so the next re-measurer doesn't re-litigate 69 vs 70.
+- **API routes 90 → 91** (both methods agree) — exactly the `api/version` endpoint from
+  v0.67.143. Dashboard pages 51 → 54 in VERIFIED_BASELINE.md (re-measured from source per its own
+  methodology; 3 pages landed in lane merges since it was generated).
+- VERIFIED_BASELINE.md's other numbers (70 pages / 91 route files / 304 tests) verified still
+  accurate against current tree.
+- Docs-only release — no redeploy.
+
 ## v0.67.148 (2026-12-09)
 
 ### DEPLOY.md truth-audit — the doc now documents BOTH version checks (it only knew the old one)
