@@ -37,7 +37,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       ownership) — label it or wire real ownership.
       (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
       pre-fill — verify they disclose they're non-production.
-- [ ] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs**
+- [x] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs** (RESOLVED v0.67.138 - see the record below; box checked 2026-12-08 when the stale open state was noticed)
       (found by the headless-Edge authed CDP E2E sweep, 2026-12-08; 61/76 clean). **Root-cause area pinned
       precisely:** the crash is triggered by the legacy `redirect()` stub pages, NOT the tab content.
       Proven by direct A/B via `scripts/cdp-probe-tab.mjs` (break-glass cookie login):
@@ -76,7 +76,7 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       CRM must show sends as simulated (SMS disclosure shipped v0.67.127; email disclosure v0.67.129).
 
 - [x] **P1 — bulk-action wiring gap (LeadTableClient)** WIRED 2026-12-08 (Assign/Tags/Delete real; Smart Plan honest holdout): see the collapsed record below. Original item:
-- [ ] **P1 (residual) — Smart Plan bulk enroll**: the "🤖 Smart Plan" button keeps the honest disclosure because there is NO smart-plans registry/list server action to source a plan id from (`enrollLeadInSmartPlanAction(leadId, smartPlanId)` exists but nothing lists plans). Fix = add a plans list action + pass `smartPlans` to LeadTableClient + render the picker, then loop enroll. The three other buttons are fully wired.
+- [x] **P1 (residual) — Smart Plan bulk enroll** CLOSED (fix propagated from the aicrm line, verified in src/components/LeadTableClient.tsx 2026-12-08: runBulkSmartPlan + the smartplan panel are wired; the "missing registry" claim was wrong there too - campaigns ARE SmartPlans). Original stale text: (`enrollLeadInSmartPlanAction(leadId, smartPlanId)` exists but nothing lists plans). Fix = add a plans list action + pass `smartPlans` to LeadTableClient + render the picker, then loop enroll. The three other buttons are fully wired.
 - [ ] **P1 — bulk-action wiring gap (was: LeadTableClient)** (RESOLVED — record kept for history): the bulk-action buttons (Assign / Tags /
       Enroll Smart Plan / Delete) previously ran a **fake `toast.promise`** ("Simulate backend
       processing" — 1.5s setTimeout, no API call) that reported "Successfully triggered X!" while doing
