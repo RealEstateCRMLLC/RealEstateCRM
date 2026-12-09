@@ -1883,3 +1883,25 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   this cycle (verified section count = 8).
 - Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
   Redis, freeze-lift for `backup/foom-universal-20261208`, + NEW: disk expansion (#8).
+
+## [2026-12-09] v0.67.151 — fleet health audit (pi lane)
+
+- **Live fleet verified (PM2 + /api/system/health):** health view = 12 services, 11 up / live-audio
+  down (the known Redis gap — accurate). PM2 = **15 processes all online** (fleet grew past the
+  health list: fwber-backend-ts, fwber-frontend, angelagent, prototype web are on the box but
+  outside the 12-service view). Recorded in DEPLOY.md Topology.
+- **↺207 SCARE ROOT-CAUSED (don't re-panic at restart counters):** the main CRM's restart count
+  looked like a crash loop; `pm2 describe` showed `unstable restarts: 0` — they're deliberate
+  `pm2 restart` calls across the deploy cadence. Error-log "Failed to find Server Action … older
+  or newer deployment" spam = the stale-tab-after-deploy class (browsers posting from a previous
+  build), benign. CHECK `unstable restarts` FIRST when a ↺ count looks scary — that's the
+  crash-loop signal, not the total.
+- **DEPLOY.md got rewritten by the lane mid-cycle** (Topology section restructured) — my v0.67.148
+  "Version truth" section survived intact, but the old "11/12" fleet line was GONE before my
+  annotation landed. Lesson: re-read before editing docs the lane co-maintains (caught cleanly —
+  the retry said "target not found", grep confirmed the line was removed, re-anchored on the
+  Database line). The fleet-health note now lives at the end of Topology.
+- Also absorbed: lane's OpenAPI starter (`/api/docs/openapi` + anti-fabrication tests).
+- Docs-only release — no redeploy. Standing owner-gated items: disk expansion (#8, do soon —
+  89%), CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for
+  `backup/foom-universal-20261208`.
