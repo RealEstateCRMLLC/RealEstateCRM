@@ -2,11 +2,15 @@
 
 > Per `docs/UI_PARITY.md` rule 5 ("Inventory before interface"): no surface is declared parity
 > until its inventory section exists and every row has exactly one status.
-> **Our side is measured** (from source as of v0.67.156 — `src/components/dashboard/SidebarNav.tsx`,
+> **Our side is measured** (from source as of v0.67.158 — `src/components/dashboard/SidebarNav.tsx`,
 > 46 nav labels / 5 groups). **Competitor side is market-pattern level** (the established
 > real-estate CRM conventions of Follow Up Boss, kvCORE, Sierra Interactive, Wise Agent,
 > LionDesk, Real Geeks, CINC, BoomTown) — rows needing live-competitor confirmation carry
 > `VERIFY:` notes. Nothing here is presented as verified against a competitor account.
+>
+> **Companion artifact:** `docs/PARITY.md` (the parallel lane's surface-level matrix — Leads,
+> Deals/pipeline, Campaigns rows). Rule: element-level rows live HERE; surface-level summaries
+> live THERE; the two must not contradict (cross-referenced, never duplicated blindly).
 
 Status legend (one per element):
 - `PARITY` — the competitor-standard slot exists and renders by default.
@@ -170,5 +174,28 @@ Sources: `src/components/LeadTableClient.tsx` (2,693 lines) + `src/components/Le
 `VERIFY:` competitor saved-view and scoring semantics against live accounts before the leads
 parity layout wave.
 
-## Wave 2+ — pipeline/deals, tasks/calendar, marketing, reporting,
+## Wave 3 — Deals/pipeline, Tasks, Calendar — MEASURED 2026-12-09
+
+Sources: `src/app/dashboard/deals/page.tsx` (204 ln), `tasks/page.tsx` (205 ln),
+`calendar/page.tsx` (222 ln), `DealDetailLayoutClient.tsx` (845 ln), `AddDealModal`/`AddTaskModal`.
+Cross-referenced against the lane's surface rows (`docs/PARITY.md` "Deals/pipeline" — its
+DONE rows cover deal-requirements/stakeholders; see the Artifact Map in UI_PARITY.md).
+
+| Element | Competitor slot | Meaning & purpose | Function | Status |
+|---|---|---|---|---|
+| Deal pipeline stages (offer → closing) | Deal stages (FUB, kvCORE, BoomTown) | Track transactions through stage gates | Stage-board + stage.label columns | `PARITY` |
+| Deal requirements & stakeholders | Transaction checklists (kvCORE, Sierra) | Keep deals compliant & staffed | Requirement lists, party roles | `PARITY` (lane-verified rows in PARITY.md) |
+| Deal timelines | Transaction timelines (kvCORE) | Deadline discipline | Milestone dates | `PARITY` |
+| "About this section" tooltips (all 3 surfaces) | Info icons (all) | Context on demand | aria-described help | `PARITY` (Section 5 mandate satisfied) |
+| Tasks: create/assign/track, due dates, priorities | Tasks (FUB, Wise, kvCORE) | Team accountability | CRUD + assignment | `PARITY` |
+| Task linking (leads, deals, contacts) | Task relations (FUB) | Context on every task | Record links | `PARITY` |
+| Task search + filters | Task filters (FUB) | Find fast | Search box | `PARITY` |
+| Publishing Calendar (drag-drop, optimal posting times) | Social/calendar (kvCORE, LionDesk) | Content scheduling | Calendar view, platform posting | `PARITY` (optimal-time hints superior → FLAGGED variant) |
+
+**Wave 3 totals:** PARITY 7 · FLAGGED 1 · **MISSING 0**. **Fourth consecutive zero-gap wave.**
+Note: `/dashboard/calendar` is the *Publishing* (content) calendar — measured from its own
+tooltip — not an appointment calendar; the task/appointment duty lives in Tasks + the lead
+detail activity stream. `VERIFY:` competitor transaction-timeline semantics live.
+
+## Wave 2+ — marketing (campaigns deep-dive), reporting,
 settings/white-label branding, mobile shell. Each lands its inventory before its parity wave.

@@ -1,3 +1,23 @@
+## v0.67.159 (2026-12-09)
+
+### UI Parity Inventory wave 3 (deals/tasks/calendar) + two-lane artifact reconciliation
+
+- Wave 3 **measured from source** (deals 204 ln, tasks 205 ln, calendar 222 ln +
+  `DealDetailLayoutClient` 845 ln): deal pipeline stages (offer → closing), deal
+  requirements/stakeholders/timelines, task CRUD + assignment + due dates + record linking +
+  search, and the Publishing Calendar (drag-drop, optimal posting times). Status:
+  **PARITY 7 · FLAGGED 1 · MISSING 0 — fourth consecutive zero-gap wave.**
+  - Measurement correction: `/dashboard/calendar` is the **Publishing** (content) calendar —
+    confirmed from its own tooltip — not an appointment calendar; task/appointment duty lives
+    in Tasks + the lead detail activity stream. Recorded so future waves don't misfile it.
+- **Two-lane reconciliation (the real win this cycle):** the parallel lane shipped a surface
+  matrix (`docs/PARITY.md`) + its own tier classifier (`src/lib/featureParity.ts`, bridged to
+  our `ui-mode.ts`). Four artifacts now serve one doctrine — reconciled non-destructively via
+  an **Artifact Map** in `docs/UI_PARITY.md`: element rows → inventory; surface summaries →
+  PARITY.md; the two switch modules are bridged (canonical-wins), never duplicated logic.
+  Cross-reference rule recorded in both docs' headers so the lanes cannot contradict.
+- Docs-only release — no redeploy.
+
 ## v0.67.158 (2026-12-09)
 
 ### UI Parity Inventory wave 2 — leads surface (list + detail) mapped

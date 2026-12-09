@@ -95,11 +95,26 @@ settings, mobile shell, white-label branding).
 ## Program status (updated as waves land)
 
 - [x] Doctrine + mechanism + tests (v0.67.155)
-- [ ] Inventory: global navigation + dashboard shell
-- [ ] Inventory: leads (list + detail)
-- [ ] Inventory: pipeline/deals + tasks/calendar
-- [ ] Inventory: marketing (campaigns, content, IDX)
+- [x] Inventory: global navigation + dashboard shell (v0.67.156–157)
+- [x] Inventory: leads (list + detail) (v0.67.158)
+- [x] Inventory: pipeline/deals + tasks/calendar (v0.67.159)
+- [ ] Inventory: marketing (campaigns, content, IDX) — partial via PARITY.md campaigns rows
 - [ ] Inventory: reporting/analytics
 - [ ] Inventory: settings/white-label branding
 - [ ] Inventory: mobile shell (wrapper + native)
 - [ ] Parity layout waves (per surface) + innovation flag registration
+
+## Artifact map (reconciled 2026-12-09 — two lanes, one doctrine)
+
+The parity program spans four artifacts; keep them in their lanes so they never contradict:
+
+| Artifact | Role | Owner |
+|---|---|---|
+| `docs/UI_PARITY.md` (this file) | The doctrine + program status + rules | shared |
+| `docs/UI_PARITY_INVENTORY.md` | **Element-level** waves, measured from source (7-field taxonomy rows) | pi lane |
+| `docs/PARITY.md` | **Surface-level** matrix (Leads, Deals/pipeline, Campaigns rows) | parallel lane |
+| `src/lib/ui-mode.ts` + `src/lib/featureParity.ts` | The switch mechanism (bridged: `UI_MODE=innovation` → `enhanced`, canonical-wins semantics) | shared |
+
+Reconciliation rules: element rows live in the inventory, surface summaries in the matrix;
+both must agree where they overlap (Leads is covered by both — the inventory is the
+authoritative element record); the two switch modules are bridged, not duplicated logic.
