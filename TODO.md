@@ -98,7 +98,7 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
       silent no-op; the visible disclosure is present.)
 - [x] **P2 — dead-declaration burn-down — COMPLETE (v0.67.132): 100 → 0.** `tsc --noEmit
-    --noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
+  --noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
       wiring-kit precedent: AIChat voice-toggle + AICreatorTab custom-scripts + DealDetailLayout
       general-note composer kits are preserved in git history (pre-v0.67.132) for post-freeze
       wiring. myplusleads' `collectPhoneValues`/`serializeAdditionalPhones` turned out to be a
@@ -334,15 +334,15 @@ code markers against this file (stale-snapshot discipline: verified against the 
 
 **Result: zero unknown/undocumented markers.** All 7 real markers map to items already tracked here:
 
-| Marker | Tracked as |
-|---|---|
-| `api/cron/myplusleads/route.ts:116` | MyPlusLeads existing-contact policy (user edits win) |
-| `api/idx/search/route.ts:20` | IDX MLS-wide vs per-agent product call (pending) |
-| `dashboard/partners/page.tsx:278` | Partner permission enforcement (P2) |
-| `components/LeadAutomationsWidget.tsx:79` | Automation wiring (feature freeze) |
-| `components/LeadTableClient.tsx:1150/1155/1216` | Bulk-action freeze-lift kit disclosures |
-| `media-pipeline/image-workflow.tsx:118` | Magnific AI mock-generation disclosure (see item at line 38) |
-| `lib/format-display.ts:13` | Per-viewer timezone display policy (owner decision) |
+| Marker                                          | Tracked as                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `api/cron/myplusleads/route.ts:116`             | MyPlusLeads existing-contact policy (user edits win)         |
+| `api/idx/search/route.ts:20`                    | IDX MLS-wide vs per-agent product call (pending)             |
+| `dashboard/partners/page.tsx:278`               | Partner permission enforcement (P2)                          |
+| `components/LeadAutomationsWidget.tsx:79`       | Automation wiring (feature freeze)                           |
+| `components/LeadTableClient.tsx:1150/1155/1216` | Bulk-action freeze-lift kit disclosures                      |
+| `media-pipeline/image-workflow.tsx:118`         | Magnific AI mock-generation disclosure (see item at line 38) |
+| `lib/format-display.ts:13`                      | Per-viewer timezone display policy (owner decision)          |
 
 **Sweep gotcha (don't re-chase):** 22 of the 29 grep hits are FALSE POSITIVES — the task workflow
 uses `'TODO'` as a literal status enum (`TaskStatus = TODO | IN_PROGRESS | DONE`), so every
