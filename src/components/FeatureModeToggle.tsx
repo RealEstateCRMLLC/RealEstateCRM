@@ -4,13 +4,16 @@ import { useFeatureMode } from '@/components/FeatureModeContext';
 import { getEnhancedFeatures } from '@/lib/featureParity';
 
 /**
- * The "flip a switch" control (owner directive): toggles the customer-facing UI
- * between COMPETITOR PARITY (baseline features only) and ENHANCED (our full, superior
- * feature set). Placed in the dashboard nav so an operator can demonstrate live that
- * "we do what they do by default, and when we flip a switch we do much more."
+ * The "flip a switch" control (owner directive: Parity-First Progressive Disclosure).
+ * Toggles the customer-facing UI between STANDARD (default — match the competitors'
+ * layout/mental model so there is zero friction) and ADVANCED (our full, superior
+ * feature set behind a clean flag — never deleted, never cluttering the baseline).
+ * Placed in the dashboard nav so an operator can demonstrate live that "we do what
+ * they do by default, and when we flip a switch we do much more."
  *
- * The label states the current mode plainly and the sub-line shows how many enhanced
- * features are hidden/revealed, so the switch is self-explanatory without a tooltip.
+ * Per the owner's zero-ambiguity rule, this advanced toggle carries an explicit
+ * tooltip (title) explaining what flipping does, plus a sub-line with the live count
+ * of capabilities being hidden/revealed.
  */
 export function FeatureModeToggle() {
   const { mode, toggle } = useFeatureMode();
@@ -21,11 +24,16 @@ export function FeatureModeToggle() {
     <button
       onClick={toggle}
       aria-pressed={isEnhanced}
+      title={
+        isEnhanced
+          ? 'Advanced view is on: every capability is shown, including our beyond-competition set. Turn it off to see the clean, competitor-matched Standard view.'
+          : 'Standard view is on: the layout matches competing products for zero friction. Turn it on to reveal our advanced, beyond-competition capabilities.'
+      }
       className="w-full rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-2 text-left transition-all hover:bg-primary/10"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-black uppercase tracking-[0.12em] text-primary">
-          {isEnhanced ? 'Enhanced view' : 'Competitor parity'}
+          {isEnhanced ? 'Advanced view' : 'Standard view'}
         </span>
         {/* Physical switch affordance: tracks the mode so the state is obvious at a glance. */}
         <span
@@ -44,8 +52,8 @@ export function FeatureModeToggle() {
       </div>
       <p className="mt-1 text-[9px] leading-tight text-muted-foreground">
         {isEnhanced
-          ? `All features shown — including our ${enhancedCount} beyond-competition capabilities.`
-          : `Showing competitor parity. Flip to reveal ${enhancedCount} enhanced features.`}
+          ? `Advanced view — all ${enhancedCount} beyond-competition capabilities shown.`
+          : `Standard competitor-matched view. Flip to reveal ${enhancedCount} advanced capabilities.`}
       </p>
     </button>
   );
