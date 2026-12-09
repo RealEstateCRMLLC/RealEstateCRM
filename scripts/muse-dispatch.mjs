@@ -91,6 +91,20 @@ if (cmd === 'inspect') {
     return 'SUBMITTED';
   })()`);
   console.log('submitted prompt (' + prompt.length + ' chars)');
+} else if (cmd === 'tabs') {
+  // Dump [role=tab] elements: their text + how "active" is marked. Diagnostic for
+  // distinguishing a genuinely dead tab from a detection mismatch (the QA tool
+  // reads aria-selected / data-state; if a page marks active differently, the tab
+  // is flagged dead when it actually works).
+  const info = await evalJs(`(() => [...document.querySelectorAll('[role=tab]')].map((el) => ({
+    text: (el.textContent || '').trim().slice(0, 30),
+    ariaSelected: el.getAttribute('aria-selected'),
+    dataState: el.getAttribute('data-state'),
+    ariaCurrent: el.getAttribute('aria-current'),
+    cls: (el.className || '').toString().slice(0, 60),
+    tag: el.tagName,
+  })))()`);
+  console.log(JSON.stringify(info, null, 2));
 } else if (cmd === 'click') {
   const target = rest.join(' ');
   const ok = await evalJs(`(() => {

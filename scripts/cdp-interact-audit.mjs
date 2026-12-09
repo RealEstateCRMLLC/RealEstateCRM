@@ -214,10 +214,14 @@ const TABS_JS = `(async () => {
     try {
       const label = norm(t.textContent);
       t.click();
-      // Poll up to 800ms for the clicked tab (matched by text) to read active — covers
-      // both the instant SPA case and the slower server-navigation round trip.
+      // Poll up to 3000ms for the clicked tab (matched by text) to read active. This must
+      // cover the FULL server-navigation round trip + hydration for tab LINKS that change
+      // routes (the workflow tabs). 800ms was too short and mislabeled those server-nav
+      // tabs as dead (false-positive) — the dedicated cdp-click-tabs harness confirms
+      // they navigate clean. 60 x 50ms = 3000ms; the loop exits as soon as it reads active,
+      // so only genuinely slow server-nav tabs pay the full window.
       let active = false;
-      for (let i = 0; i < 16 && !active; i++) {
+      for (let i = 0; i < 60 && !active; i++) {
         await new Promise((r) => setTimeout(r, 50));
         const match = [...document.querySelectorAll('[role="tab"]')].find((el) => norm(el.textContent) === label);
         active = isActive(match) || isActive(t);
