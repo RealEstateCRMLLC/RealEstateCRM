@@ -1964,3 +1964,34 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Docs-only release — no redeploy. Standing owner-gated items: disk expansion (#8 — 89%, do
   soon), CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift
   for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.155 — UI Parity Doctrine foundation + dual-agent E2E (pi lane)
+
+- **UI Parity Doctrine (standing directive from Robert):** customer-facing surfaces must be
+  competitor-parity BY DEFAULT (visually identical in layout/function), with all unique/superior
+  capability kept, hidden behind a switch, innovation continuing behind it. Charter:
+  `docs/UI_PARITY.md` (pinned competitor set, 7-field element taxonomy, honesty rule: parity =
+  capability actually exists; MISSING beats a lying button). Mechanism: `src/lib/ui-mode.ts`
+  (`getUiMode`/`isParityMode`/`isFeatureVisible`, default parity = fail-closed, `UI_MODE` +
+  `UI_FEATURES`), tests 4/4 including the typo-config fail-closed case.
+- **Dual-agent E2E (Edge CDP :9222, live prod):** console **76/76 clean** + interact **66/66
+  clean** in the owner's live instance (user tabs untouched). Report: `docs/DUAL_AGENT_E2E_REPORT.md`.
+  **Muse.ai half BLOCKED**: its tab (CEAFF09F) is at Meta Muse's LOGIN WALL — no chat thread to
+  dispatch into; owner must sign in. A Gemini "Dual Project Critique" tab (2AAF976B) exists —
+  owner to confirm if that's the intended channel instead. Never post into an unverified thread.
+- **New tool:** `scripts/cdp-dom-inspect.mjs` (docs-referenced DOM tools had drifted out of
+  scripts/; this is the real, tested replacement used for the Muse.ai thread check).
+- **Merge incident (self-inflicted, resolved):** a regex-based conflict resolution of
+  `cdp-console-audit.results.json` panicked me into believing data was lost ("pages: 0") — the
+  probe used the wrong key (`results` is the real one; 76 vs lane's partial 21). Final artifact
+  verified byte-identical to the complete run. Lessons: (1) probe the ACTUAL schema before
+  declaring corruption; (2) Windows Python cannot read Git Bash `/tmp` paths — use workspace-
+  relative paths for cross-tool handoffs; (3) NEVER suppress stderr on recovery probes (the
+  silent `git show` failure repeated the known sin).
+- **Provenance note:** `tests/format-display.test.mts` never existed in git history under that
+  name (the old v0.67.88 commit message misnamed it); the assertions live spread across other
+  test files (suite green: 312 tests / 310 pass / 2 skipped). No tests lost; the record was wrong.
+- Submodule state: `apps/leadg` has `.env.production.local` modified locally — correct and
+  intentional (env files stay uncommitted). Lane co-authored `tests/feature-parity.test.mts`.
+- Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (or Gemini-channel
+  confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
