@@ -6,6 +6,7 @@ import { authOptions } from '@/lib/auth';
 import { dealSchema } from '@/lib/validations/deal';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { DEAL_STAGES } from '@/lib/deal-stages';
+import { DraggableDealCard, DroppableStageColumn } from '@/components/dashboard/DealBoardDnd';
 import { syncDealToVectorStore } from '@/lib/rag';
 // Deterministic SSR-safe date display (see src/lib/format-display.ts why bare toLocale*() is banned).
 import { fmtDate } from '@/lib/format-display';
@@ -132,10 +133,7 @@ export default async function DealsPage() {
             const stageTotal = stageDeals.reduce((sum, d) => sum + (d.value || 0), 0);
 
             return (
-              <div
-                key={stage.id}
-                className="w-80 flex flex-col bg-muted/10 border border-border rounded-xl"
-              >
+              <DroppableStageColumn key={stage.id} stageId={stage.id}>
                 <div className="p-4 border-b border-border flex justify-between items-center bg-muted/20 rounded-t-xl">
                   <h3 className="font-semibold">{stage.label}</h3>
                   <div className="flex items-center gap-2">
@@ -147,9 +145,10 @@ export default async function DealsPage() {
 
                 <div className="p-2 flex-1 overflow-y-auto space-y-2">
                   {stageDeals.map((deal) => (
-                    <div
+                    <DraggableDealCard
                       key={deal.id}
-                      className="bg-background border border-border p-3 rounded-lg shadow-sm hover:shadow-md hover:border-primary/50 transition-all cursor-pointer group"
+                      dealId={deal.id}
+                      fromStage={stage.id}
                     >
                       <div className="flex justify-between items-start mb-2">
                         <Link
@@ -174,7 +173,7 @@ export default async function DealsPage() {
                         </span>
                         <span className="text-muted-foreground">{fmtDate(deal.createdAt)}</span>
                       </div>
-                    </div>
+                    </DraggableDealCard>
                   ))}
 
                   {stageDeals.length === 0 && (
@@ -194,7 +193,7 @@ export default async function DealsPage() {
                     }).format(stageTotal)}
                   </span>
                 </div>
-              </div>
+              </DroppableStageColumn>
             );
           })}
         </div>

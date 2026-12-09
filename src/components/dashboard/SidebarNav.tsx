@@ -394,6 +394,14 @@ function SidebarNavInner() {
                         }
                       >
                         <span className="truncate">{link.label}</span>
+                        {/* Enhanced-tier marker: only shown when the switch is ON, so the
+                            revealed "much more" links are visually distinct from the parity
+                            baseline (owner directive: make the flip obvious). */}
+                        {mode === 'enhanced' && tierByHref.get(link.href) === 'enhanced' && (
+                          <span className="rounded-full bg-amber-500/15 px-1 py-0 text-[8px] font-black uppercase text-amber-600">
+                            ✦ more
+                          </span>
+                        )}
                         {link.badge && (
                           <span className="rounded-full bg-indigo-500/15 px-1 py-0 text-[8px] font-black uppercase text-indigo-500">
                             {link.badge}
