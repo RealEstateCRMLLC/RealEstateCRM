@@ -1,3 +1,25 @@
+## v0.67.143 (2026-12-09)
+
+### /api/version — instant live-vs-local version truth (was a gap in the status sweep)
+
+- **New public endpoint `GET /api/version`** returns `{ version }` from the existing
+  `getProjectVersion()` (single VERSION.md reader). The 2026-12-08 status sweep found there was
+  no way to verify what prod is actually running without reading the deploy log (probing
+  `/api/version` 404'd). Deploy verification and operators can now compare live vs local in one
+  request. `no-store` is load-bearing — a cached response would report a stale version.
+- **Public-by-design, deliberately minimal:** version string only (it is in every commit message
+  and CHANGELOG heading) — no env reads, no paths, no commit SHA. Recorded in the auth-gate
+  audit's public-exceptions list so future sweeps don't "fix" it by gating it.
+- **Two new tests (suite now 304):** the version-truth invariant (VERSION.md == package.json,
+  enforced in-suite, not just at bump time) + pins that the endpoint stays public, uncached, and
+  leak-free. Full suite 302 pass / 2 skipped / 0 fail; local build green (the earlier exit-143
+  was my own 15-min timeout cap on a slow-workstation build, not a failure — re-ran with
+  headroom, clean).
+- Also absorbed this cycle: leadg prettier churn (cosmetic, committed) + prototype tracked-DB
+  sync per the retention policy; `apps/leadg/.env.production.local` modification deliberately
+  NOT committed (secrets stay out of git — the retention policy explicitly exempts sensitive
+  material).
+
 ## v0.67.142 (2026-12-08)
 
 ### Roadmap gap pass: code-marker audit — code and TODO.md in full sync

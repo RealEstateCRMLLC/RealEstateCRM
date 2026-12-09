@@ -11,7 +11,8 @@
  * handler in these files must resolve the session access first.
  * Public-by-design exceptions ( NOT in this list ): listings GET,
  * idx, syndication (anonymized), avatar catalog,
- * websites?slug (published sites), client-portal?token.
+ * websites?slug (published sites), client-portal?token, version (v0.67.143
+ * deploy-verification endpoint — see tests/api-version.test.mts for its pins).
  *************************************************/
 
 import { test } from 'node:test';
