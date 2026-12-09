@@ -34,9 +34,19 @@ Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewrit
 npm run build                  # gates: npx tsc --noEmit && npx eslint . && build - ALL HARD (v0.67.84)
                                # (deploy-all.sh runs these plus the version-truth gate and the TEST GATE
                                #  below, in order: version-truth -> tsc -> lint -> build -> test-gate)
-python deploy/package-v3.py    # packs .next/standalone → deploy-v3.tar.gz (~114 MB)
-scp deploy-v3.tar.gz deploy/deploy.sh hetzner:/tmp/
-ssh hetzner "bash /tmp/deploy.sh"   # untar, fix Prisma symlink + DATABASE_URL, pm2 restart, verify /api/auth/session
+python deploy/package-v3.py    # packs .next/standalone → deploy-v3.tar.gz (~73 MB)
+
+# SAFE path (recommended, used since v0.67.136): MD5-verified, zero-downtime swap with backup + retention.
+scp deploy-v3.tar.gz hetzner:/tmp/
+MD5=$(md5sum deploy-v3.tar.gz | awk '{print $1}')
+ssh hetzner "bash -s -- $MD5" < deploy/swap-safe.sh
+#   -> verifies TARBALL_MD5 (aborts on mismatch) -> moves the current build to a backup -> fixes the
+#      Prisma symlink + DATABASE_URL -> `pm2 restart --update-env` -> reports BEFORE/AFTER_VERSION +
+#      /api/auth/session. Prunes old backups (keeps newest-per-app).
+
+# Legacy/destructive alternative (avoid): `scp deploy/deploy.sh hetzner:/tmp/ && ssh hetzner "bash /tmp/deploy.sh"`.
+#   deploy.sh `rm -r -f`s the old build BEFORE extracting, so a mid-deploy failure leaves the app down.
+#   Prefer swap-safe.sh — it never has an un-builtable window.
 ```
 
 ### Version bumps (v0.67.103+ — origin-aware, collision-proof)
