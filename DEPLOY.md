@@ -32,8 +32,9 @@ Database: SQLite file `prisma/dev.db` at the absolute server path (`.env` rewrit
 
 ```bash
 npm run build                  # gates: npx tsc --noEmit && npx eslint . && build - ALL HARD (v0.67.84)
-                               # (deploy-all.sh runs these plus the version-truth gate and the TEST GATE
-                               #  below, in order: version-truth -> tsc -> lint -> build -> test-gate)
+                               # (deploy-all.sh runs these plus the LOCAL version-truth gate and the TEST GATE
+                               #  below, in order: version-truth (local) -> tsc -> lint -> build -> test-gate;
+                               #  the LIVE version verification runs at the END — see "Version truth" below)
 python deploy/package-v3.py    # packs .next/standalone → deploy-v3.tar.gz (~73 MB)
 
 # SAFE path (recommended, used since v0.67.136): MD5-verified, zero-downtime swap with backup + retention.
@@ -48,6 +49,24 @@ ssh hetzner "bash -s -- $MD5" < deploy/swap-safe.sh
 #   deploy.sh `rm -r -f`s the old build BEFORE extracting, so a mid-deploy failure leaves the app down.
 #   Prefer swap-safe.sh — it never has an un-builtable window.
 ```
+
+### Version truth — local gate + live verification (v0.67.143–144)
+
+Two distinct checks guard the version, and both run on every deploy:
+
+1. **Local invariant (start of pipeline):** `VERSION.md` == `package.json` (kept in lockstep by
+   `bump-version.mjs`; enforced in-suite by `tests/api-version.test.mts`). Catches a bad bump
+   before anything ships.
+2. **Live verification (post-ship smoke, `deploy/verify-live-prod.mjs`):** fetches the public
+   `GET /api/version` on the live site and **fails loudly** if it differs from local `VERSION.md`
+   — `200 GET /api/version -> live version == local (vX)` is the passing line. Before this
+   existed, the probe's banner printed the LOCAL label and could imply a truth it never checked
+   (it once claimed v0.66.2 well past v0.67.100). A non-JSON response also fails the check, so an
+   HTML error page cannot masquerade as a match.
+
+`GET /api/version` returns `{ "version": "..." }` with `no-store` and is **public by design**
+(version string only — no env, no paths, no SHA; see `tests/api-version.test.mts` for the pins
+and the auth-gate audit's public-exceptions list). Any operator can verify prod in one curl.
 
 ### Version bumps (v0.67.103+ — origin-aware, collision-proof)
 

@@ -1,3 +1,20 @@
+## v0.67.148 (2026-12-09)
+
+### DEPLOY.md truth-audit — the doc now documents BOTH version checks (it only knew the old one)
+
+- **Doc-governance audit against the live pipeline** (DEPLOY.md's own rule: "if this doc and a
+  script disagree, fix the doc"). The pipeline comment described only the LOCAL version-truth
+  gate and never mentioned the two things v0.67.143-144 added:
+  1. the public `GET /api/version` endpoint, and
+  2. the **post-ship live verification** in `verify-live-prod.mjs` (fails loudly when live ≠
+     local VERSION.md).
+- New "Version truth" section documents both checks as distinct guards (local invariant at
+  pipeline start; live verification as a post-ship smoke), including the fail-loud semantics,
+  the non-JSON masquerade guard, and the public-by-design rationale. Pipeline comment amended
+  to say "version-truth (local)" vs the live check "at the END".
+- Docs-only release — no redeploy (prod serves nothing new; live gate already proven green at
+  v0.67.144).
+
 ## v0.67.147 (2026-12-09)
 
 ### Step 3.3 structural-map sync — 5 of 8 pinned SHAs were stale, gitlinks recorded
