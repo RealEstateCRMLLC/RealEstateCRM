@@ -13,7 +13,7 @@ export async function sendEmailAction(formData: FormData) {
   const access = await requireWorkspaceAccess(session);
 
   const email = formData.get('email') as string;
-  const subject = formData.get('subject') as string || 'CRM Follow-up';
+  const subject = (formData.get('subject') as string) || 'CRM Follow-up';
   const message = formData.get('message') as string;
   const leadId = formData.get('leadId') as string | null;
 
@@ -61,7 +61,11 @@ export async function sendEmailAction(formData: FormData) {
   return { success: true, mode: sendResult?.mode };
 }
 
-export async function sendMassEmailToSegmentAction(segmentId: string, subject: string, message: string) {
+export async function sendMassEmailToSegmentAction(
+  segmentId: string,
+  subject: string,
+  message: string,
+) {
   const session = await getServerSession(authOptions);
   const access = await requireWorkspaceAccess(session);
 

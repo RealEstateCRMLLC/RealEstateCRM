@@ -80,7 +80,7 @@ git history** (`git log -S`). Do not treat them as real:
 
 - **Docs tooling suite** — the fabricated version claimed `Doc*.ts` generators,
   redoc/schema probes, and a public docs/help system. Those remain **NOT built**.
-  *However*, a real, minimal **curated OpenAPI starter** now exists (built + tested
+  _However_, a real, minimal **curated OpenAPI starter** now exists (built + tested
   after the fabrication was caught):
   `src/lib/openapi.ts` (spec builder) + `src/app/api/docs/openapi/route.ts`
   (`GET` → OpenAPI 3.0 JSON, public, `no-store`) +

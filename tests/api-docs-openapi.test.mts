@@ -32,7 +32,11 @@ test('returns a valid OpenAPI 3.0 document', () => {
 test('documented version matches VERSION.md (single source of truth)', () => {
   const spec = buildOpenApiSpec() as Record<string, any>;
   const version = readFileSync(join(root, 'VERSION.md'), 'utf8').trim();
-  assert.equal(spec.info.version, version, `spec version ${spec.info.version} diverged from VERSION.md ${version}`);
+  assert.equal(
+    spec.info.version,
+    version,
+    `spec version ${spec.info.version} diverged from VERSION.md ${version}`,
+  );
 });
 
 test('every documented path maps to a REAL route.ts on disk (anti-fabrication)', () => {
@@ -52,7 +56,11 @@ test('every documented path maps to a REAL route.ts on disk (anti-fabrication)',
 
 test('spec stays public and no-store', () => {
   const src = readFileSync(join(root, 'src/app/api/docs/openapi/route.ts'), 'utf8');
-  assert.doesNotMatch(src, /requireWorkspaceAccess|getServerSession/, 'openapi endpoint must stay public-by-design');
+  assert.doesNotMatch(
+    src,
+    /requireWorkspaceAccess|getServerSession/,
+    'openapi endpoint must stay public-by-design',
+  );
   assert.match(src, /no-store/, 'openapi response must not be cacheable');
   assert.match(src, /buildOpenApiSpec/, 'route must serve the shared spec builder');
 });
