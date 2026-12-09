@@ -1,3 +1,5 @@
+## v0.67.162 (2026-12-09)
+
 ## v0.67.161 (2026-12-09)
 
 ### UI Parity Inventory wave 5 — reporting/analytics mapped
