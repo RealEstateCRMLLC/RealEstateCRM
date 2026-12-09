@@ -2087,3 +2087,20 @@ broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSH
 - Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent BLOCKED;
   Gemini tab awaits channel confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for
   `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.161 — UI Parity Inventory wave 5: reporting + artifact map v2 (pi lane)
+
+- Wave 5 measured (reporting 475 ln, leaderboard 80 ln, audit): Reports & Analytics home,
+  Market Trends, Leads by Status/Deals by Stage, Recent Activity, Agent Leaderboard, Audit
+  Trail (unique, cross-ref). **PARITY 5 · FLAGGED 1 · MISSING 0 — sixth zero-gap wave.**
+- **Artifact map v2:** the lane added `COMPETITIVE_PARITY.md` (repo root) — registry-driven
+  catalog grounded in the live FEATURE_REGISTRY, with competitor columns DELIBERATELY BLANK
+  until real product evidence fills them ("we will not invent what a competitor ships"). Five
+  artifacts now reconciled in docs/UI_PARITY.md's map; overlap rules + the no-unverified-
+  competitor-claims rule recorded. It is the "homework" artifact for Robert's original
+  "identify each element of each competing product" ask.
+- Self-inflicted edit-anchor mishap (wave-4 consumed its tail line) caught fail-closed and
+  repaired; the lesson stands: anchor on content verified in the SAME turn's read.
+- Remaining inventories: settings/white-label, mobile shell. Standing owner-gated items:
+  disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent BLOCKED; Gemini tab awaits channel
+  confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for backup/foom-universal-20261208.
