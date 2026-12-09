@@ -1,3 +1,33 @@
+## v0.67.155 (2026-12-09)
+
+### UI Parity Doctrine foundation + Dual-Agent E2E audit (local column clean)
+
+- **UI Parity Doctrine (standing directive from Robert):** all customer-facing surfaces (web,
+  web client, mobile incl. wrappers, white-labeled branded pages) must be visually identical in
+  layout and function to comparable competing products BY DEFAULT, with all unique/superior
+  functionality kept, hidden behind a switch, and innovation continuing behind it.
+  - `docs/UI_PARITY.md` — program charter: purpose (proof of parity + superiority on demand +
+    organized interface evolution + A/B variations + rational layout prioritization), the
+    pinned competitor set (8 real-estate CRM comparables, owner-adjustable), the 7-field element
+    taxonomy (meaning/purpose/appearance/description/function/our-equivalent/status), and the
+    program rules (honesty rule first: parity = capability actually exists; `MISSING` beats a
+    lying button).
+  - `src/lib/ui-mode.ts` — the "flip a switch" mechanism: `getUiMode()`/`isParityMode()` /
+    `isFeatureVisible(id)`, default **parity** (fail-closed toward the reviewed view),
+    `UI_MODE` global + `UI_FEATURES` per-capability reveal. Both variants always ship; tests
+    pin both (4/4 in `tests/ui-mode.test.mts`, including the typo-config fail-closed case).
+- **Dual-Agent E2E audit (Edge CDP :9222 against live prod):** console **76/76 pages clean**
+  + interact **66/66 pages clean** in the owner's live Edge (user tabs untouched) — zero
+  console errors, zero network failures, zero hydration mismatches. Full report:
+  `docs/DUAL_AGENT_E2E_REPORT.md`. The Muse.ai cross-agent half is BLOCKED at its login wall
+  (owner credentials required) — precise unblock steps in the report; a Gemini "Dual Project
+  Critique" tab exists and awaits owner confirmation as the alternative coordination channel.
+- New tool `scripts/cdp-dom-inspect.mjs` (the docs-referenced DOM tooling had drifted out of
+  `scripts/`; this replaces it with a real, tested inspector used for the Muse.ai thread check).
+- Provenance note: `tests/format-display.test.mts` never existed in git history under that name
+  (the v0.67.88 commit message misnamed it); the assertions live spread across other test files.
+  No tests were lost; the record was wrong. See HANDOFF.
+
 ## v0.67.154 (2026-12-09)
 
 ### MEMORY.md truth-audit — the last core doc's claims verified against the live tree
