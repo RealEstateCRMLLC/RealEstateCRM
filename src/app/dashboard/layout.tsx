@@ -92,7 +92,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       dir={resolvedTenant?.language.rtl ? 'rtl' : undefined}
     >
       {/* Sidebar */}
-      <aside aria-label="Main sidebar" className="w-64 border-r border-border bg-muted/30 flex flex-col hidden md:flex">
+      <aside
+        aria-label="Main sidebar"
+        className="w-64 border-r border-border bg-muted/30 flex flex-col hidden md:flex"
+      >
         <div className="h-16 flex items-center px-6 border-b border-border">
           <div className="flex items-center gap-2 min-w-0">
             <div
@@ -101,7 +104,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
             >
               {brandInitial}
             </div>
-            <span className="font-semibold text-primary dark:text-foreground truncate" title={brandName}>
+            <span
+              className="font-semibold text-primary dark:text-foreground truncate"
+              title={brandName}
+            >
               {brandName}
             </span>
           </div>
@@ -112,7 +118,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </FeatureModeProvider>
         <div className="p-4 border-t border-border bg-muted/10 space-y-1">
           {resolvedTenant && (
-            <div className="text-[10px] text-muted-foreground text-center truncate" title={sectorTooltip}>
+            <div
+              className="text-[10px] text-muted-foreground text-center truncate"
+              title={sectorTooltip}
+            >
               {resolvedTenant.sector.name} • {resolvedTenant.language.native}
             </div>
           )}
@@ -155,11 +164,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <NotificationDropdown />
               <WorkspaceSwitcher workspaces={workspaces} activeSlug={access?.workspaceSlug || ''} />
               <span className="hidden sm:inline-flex px-2.5 py-1 text-[10px] font-bold rounded-full bg-secondary/15 text-secondary border border-secondary/30 uppercase tracking-wider">
-                {(access?.workspaceRole ?? 'REALTOR_AGENT').replace('REALTOR_', '').replace('_', ' ')} Seat
+                {(access?.workspaceRole ?? 'REALTOR_AGENT')
+                  .replace('REALTOR_', '')
+                  .replace('_', ' ')}{' '}
+                Seat
               </span>
-              <UserProfileDropdown 
-                userName={session?.user?.name || 'User'} 
-                userEmail={session?.user?.email || 'user@excellegacyrealtygroup.site'} 
+              <UserProfileDropdown
+                userName={session?.user?.name || 'User'}
+                userEmail={session?.user?.email || 'user@excellegacyrealtygroup.site'}
               />
             </div>
           </div>

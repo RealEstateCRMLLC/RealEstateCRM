@@ -97,11 +97,11 @@
     `UI_MODE` global + `UI_FEATURES` per-capability reveal. Both variants always ship; tests
     pin both (4/4 in `tests/ui-mode.test.mts`, including the typo-config fail-closed case).
 - **Dual-Agent E2E audit (Edge CDP :9222 against live prod):** console **76/76 pages clean**
-  + interact **66/66 pages clean** in the owner's live Edge (user tabs untouched) — zero
-  console errors, zero network failures, zero hydration mismatches. Full report:
-  `docs/DUAL_AGENT_E2E_REPORT.md`. The Muse.ai cross-agent half is BLOCKED at its login wall
-  (owner credentials required) — precise unblock steps in the report; a Gemini "Dual Project
-  Critique" tab exists and awaits owner confirmation as the alternative coordination channel.
+  - interact **66/66 pages clean** in the owner's live Edge (user tabs untouched) — zero
+    console errors, zero network failures, zero hydration mismatches. Full report:
+    `docs/DUAL_AGENT_E2E_REPORT.md`. The Muse.ai cross-agent half is BLOCKED at its login wall
+    (owner credentials required) — precise unblock steps in the report; a Gemini "Dual Project
+    Critique" tab exists and awaits owner confirmation as the alternative coordination channel.
 - New tool `scripts/cdp-dom-inspect.mjs` (the docs-referenced DOM tooling had drifted out of
   `scripts/`; this replaces it with a real, tested inspector used for the Muse.ai thread check).
 - Provenance note: `tests/format-display.test.mts` never existed in git history under that name
@@ -185,7 +185,7 @@
   **`/var/www/fwber/repo` = 8.0G** — a different project's live service checkout:
   fwber-frontend 3.1G + fwber-geo 2.2G (node_modules/.next/data of a RUNNING service —
   explicitly not purgeable under "do not clean or purge built binaries") + `.git` 2.3G.
-- **Safe reclaims executed:** /tmp deploy ephemera pruned (~90M — the /tmp/deploy-*.tar.gz
+- **Safe reclaims executed:** /tmp deploy ephemera pruned (~90M — the /tmp/deploy-\*.tar.gz
   convention is overwritten every deploy) and `git gc` on fwber/repo (default 2-week grace,
   reachable history untouched, remote = github.com/robertpelloni/fwber so history is backed
   up): 4,786 loose objects packed, size-pack 2.22→2.20 GiB — only ~20MB. The 2.2G is real
