@@ -1,3 +1,18 @@
+## v0.67.161 (2026-12-09)
+
+### UI Parity Inventory wave 5 — reporting/analytics mapped
+
+- Wave 5 **measured from source** (reporting 475 ln, leaderboard 80 ln, audit): Reports &
+  Analytics home, Market Trends, Leads by Status / Deals by Stage, Recent Activity feeds,
+  Agent Leaderboard (leads converted / deals closed / revenue), and the Audit Trail (unique,
+  cross-ref'd wave 1). Status: **PARITY 5 · FLAGGED 1 · MISSING 0 — sixth consecutive
+  zero-gap wave.**
+- Self-inflicted edit-anchor mishap caught fail-closed (wave-4's edit had consumed the tail
+  line; the retry anchored on the real tail and repaired the dangling fragment). No data lost —
+  the edit tool's not-found guard did its job before anything was written.
+- Remaining inventories: settings/white-label, mobile shell. `VERIFY:` competitor custom-report
+  builder depth for the reporting parity layout wave. Docs-only release — no redeploy.
+
 ## v0.67.160 (2026-12-09)
 
 ### UI Parity Inventory wave 4 — marketing surface mapped
