@@ -1,3 +1,5 @@
+## v0.67.160 (2026-12-09)
+
 ## v0.67.159 (2026-12-09)
 
 ### UI Parity Inventory wave 3 (deals/tasks/calendar) + two-lane artifact reconciliation
