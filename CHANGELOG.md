@@ -1,3 +1,19 @@
+## v0.67.154 (2026-12-09)
+
+### MEMORY.md truth-audit — the last core doc's claims verified against the live tree
+
+- **Completes the doc-governance sweep** (VISION/DEPLOY/ROADMAP/TODO/SUBMODULES/BASELINE were
+  audited in earlier cycles; MEMORY.md was the holdout). Two drifted claims fixed, everything
+  else verified holding:
+  - "PM2, 14 services" → measured **15 PM2 processes** (13 realestatecrm-fleet + 2 fwber;
+    live-audio outside PM2) per the v0.67.151 fleet audit.
+  - Test count "288 as of v0.67.93" → **308 tests / 306 pass across 73 files as of v0.67.153**
+    (measured this cycle, not remembered).
+  - **Verified still true:** the tenancy chokepoint claim (`requireWorkspaceAccess` canonical in
+    `workspace-access.ts`, bound through 20 action modules), 17 sector packs / 16 languages,
+    billing-disarmed policy, the format-display total-function rule.
+- Docs-only release — no redeploy.
+
 ## v0.67.153 (2026-12-09)
 
 ### Audit re-sweep against v0.67.152 — full surface clean after the runtime deploy

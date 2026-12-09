@@ -4,7 +4,9 @@ _Working memory for successor models. Facts about how this codebase is built and
 
 ## Architecture traits
 
-- **Next.js (App Router) + Prisma + next-auth**, deployed as a standalone build to Hetzner (PM2, 14 services). Main app = `excellegacyrealtygroup.site` on :3210; sub-apps on their own ports behind one nginx.
+- **Next.js (App Router) + Prisma + next-auth**, deployed as a standalone build to Hetzner (PM2, 15
+  processes as of 2026-12-09's fleet audit: 13 realestatecrm-fleet + 2 fwber; live-audio runs
+  outside PM2). Main app = `excellegacyrealtygroup.site` on :3210; sub-apps on their own ports behind one nginx.
 - **Server actions + API routes coexist.** UI mutations mostly flow through `src/lib/actions/*` (server actions); `src/app/api/*` serves webhooks, MCP, exports, and external integrations. If you add a surface, follow whichever pattern its neighbors use.
 - **Workspace tenancy chokepoint:** `requireWorkspaceAccess(session)` from `src/lib/workspace-access.ts`. Every DB-touching action module and export route must bind through it. The `tenancy-guard` + `realestatecrm-security` tests sweep for violations — they found two live IDORs on 2026-12-02 (`/api/leads/[id]/*`), so the sweeps are load-bearing, not ceremony.
 - **Universal CRM is data-driven:** `src/lib/universal/sectors.ts` (17 sector packs — stages/templates/compliance/metrics per pack), `platform.ts` (16 languages incl. RTL). Adding a sector = adding a pack, not code. NOTE: public copy previously said "8 packs" in 5 places — keep copy counts sourced from the data, and if you write a number in prose, grep for drift.
@@ -20,7 +22,8 @@ _Working memory for successor models. Facts about how this codebase is built and
 
 ## Verification & testing
 
-- **Two test systems:** `tests/*.test.mts` (tracked, `node --test`, 288 tests as of v0.67.93) — source-scan + invariant style; and a lost untracked vitest suite (32 files) — see HANDOFF "TEST SUITE LOSS INCIDENT". Rule born from that loss: **every test is committed the session it is created.** Rebuild inventory lives in HANDOFF.
+- **Two test systems:** `tests/*.test.mts` (tracked, `node --test`, **308 tests / 306 pass across 73
+  files as of v0.67.153**; was 288 @ v0.67.93) — source-scan + invariant style; and a lost untracked vitest suite (32 files) — see HANDOFF "TEST SUITE LOSS INCIDENT". Rule born from that loss: **every test is committed the session it is created.** Rebuild inventory lives in HANDOFF.
 - **Never a false green.** A test that asserts a count must read the count from data (see the compliance-packs 8→17 lesson: I wrote a test from a stale brief, reality was 17).
 - **Deploy gates** are real gates: version-truth → typecheck → lint → build → TEST GATE (full live suite vs a throwaway production-mode server) → package → ship → smoke (auth + tenant-zero dry run) + isolation probe. See DEPLOY.md. `deploy-all.sh` is the orchestrator over tracked pieces only.
 - **E2E harness against deployed prod** (`scripts/cdp-*.mjs`): `cdp-console-audit.mjs` (authed route sweep, 76 routes),
