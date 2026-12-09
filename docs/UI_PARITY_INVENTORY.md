@@ -217,4 +217,22 @@ Sources: `campaigns/page.tsx` (64 ln), `marketing/page.tsx` (246 ln), `social/pa
 **Fifth consecutive zero-gap wave.** `VERIFY:` competitor funnel-builder depth (kvCORE landing
 pages vs ours) live. NOTE: the live FeatureModeToggle (v0.67.159+, lane-shipped) is the
 runtime switch for these FLAGGED clusters — parity presentation ↔ enhanced tier, per doctrine.
-settings/white-label branding, mobile shell. Each lands its inventory before its parity wave.
+
+## Wave 5 — Reporting & Analytics — MEASURED 2026-12-09
+
+Sources: `reporting/page.tsx` (475 ln), `leaderboard/page.tsx` (80 ln), `audit/` (Audit Trail —
+wave 1 FLAGGED as unique).
+
+| Element | Competitor slot | Meaning & purpose | Function | Status |
+|---|---|---|---|---|
+| Reports & Analytics home | Reports (all 8) | Performance at a glance | Dashboard of report widgets | `PARITY` |
+| Market Trends | Market reports (kvCORE, Sierra) | Local market intelligence | Trend charts | `PARITY` |
+| Leads by Status / Deals by Stage | Pipeline reports (FUB, kvCORE) | Funnel health | Distribution charts | `PARITY` |
+| Recent Activity feeds | Activity reports (all) | What just happened | Live activity roll-ups | `PARITY` |
+| Agent Leaderboard (leads converted, deals closed, revenue) | Leaderboards (BoomTown, kvCORE teams) | Team motivation + ranking | Per-agent metrics | `PARITY` |
+| Immutable Audit Trail (`/dashboard/audit`) | *(none — compliance/liability log)* | Chain of custody | Who-did-what log | `FLAGGED` (unique — wave-1 row, cross-ref) |
+
+**Wave 5 totals:** PARITY 5 · FLAGGED 1 · **MISSING 0**. **Sixth consecutive zero-gap wave.**
+`VERIFY:` competitor report custom-builder depth (kvCORE custom reports vs ours) live.
+
+Remaining: settings/white-label branding, mobile shell. Each lands its inventory before its parity wave.

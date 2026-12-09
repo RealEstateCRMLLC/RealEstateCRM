@@ -113,8 +113,13 @@ The parity program spans four artifacts; keep them in their lanes so they never 
 | `docs/UI_PARITY.md` (this file) | The doctrine + program status + rules | shared |
 | `docs/UI_PARITY_INVENTORY.md` | **Element-level** waves, measured from source (7-field taxonomy rows) | pi lane |
 | `docs/PARITY.md` | **Surface-level** matrix (Leads, Deals/pipeline, Campaigns rows) | parallel lane |
-| `src/lib/ui-mode.ts` + `src/lib/featureParity.ts` | The switch mechanism (bridged: `UI_MODE=innovation` → `enhanced`, canonical-wins semantics) | shared |
+| `COMPETITIVE_PARITY.md` (repo root) | **Registry-driven catalog** — every feature from the live `FEATURE_REGISTRY`, with competitor cells deliberately blank until real product evidence fills them (the "homework" artifact) | parallel lane |
+| `src/lib/ui-mode.ts` + `src/lib/featureParity.ts` | The switch mechanism (bridged: `UI_MODE=innovation` → `enhanced`, canonical-wins semantics; `FeatureModeToggle` is the live UI switch) | shared |
 
-Reconciliation rules: element rows live in the inventory, surface summaries in the matrix;
-both must agree where they overlap (Leads is covered by both — the inventory is the
-authoritative element record); the two switch modules are bridged, not duplicated logic.
+Reconciliation rules: element rows live in the inventory, surface summaries in the matrix,
+registry-level feature catalog in COMPETITIVE_PARITY.md; all three must agree where they
+overlap (Leads is covered by all three — the inventory is the authoritative element record,
+the registry catalog is authoritative for feature-flag wiring); the two switch modules are
+bridged, not duplicated logic. Competitor claims never appear in any artifact without either
+`VERIFY:`-style marking or real product evidence — COMPETITIVE_PARITY.md's blank columns are
+the clearest statement of this rule.
