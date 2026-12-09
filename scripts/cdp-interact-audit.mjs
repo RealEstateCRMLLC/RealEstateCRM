@@ -34,6 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 // v0.67.135 parity: honor CDP_HTTP like cdp-console-audit.mjs so the isolated
 // headless-Edge recipe works here too (user-Edge :9222 is owner-gated; sweeps run
@@ -79,7 +80,11 @@ function routesUnder(dir, prefix) {
   }
   return out;
 }
-const repoRoot = process.cwd();
+// Anchor to the script's own location, NOT process.cwd(): running this from a
+// Git Bash prompt resolves cwd to the MSYS root, which produced routes like
+// "C:/Program Files/Git/dashboard" and silently audited the wrong path.
+// Matches cdp-console-audit.mjs.
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const FILTER = process.env.AUDIT_FILTER || '';
 let allRoutes = [
   ...routesUnder(path.join(repoRoot, 'src/app'), ''),
