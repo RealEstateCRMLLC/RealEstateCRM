@@ -6,7 +6,22 @@
 // Embeddable: also rendered by tenant sites via CALCULATOR block.
 
 import { useMemo, useState } from 'react';
-import { analyzeBuyer, analyzeSeller, fmtUSD, fmtPct, buyerPriceForDSCR, buyerPriceForCashOnCash, buyerPriceForAffordability, buyerPriceForPayment, sellerPriceForNet, priceGame, estimatedAnnualTax, taxRatePctFromRecord, integrityPrice, fiveYearPath } from '@/lib/calculators';
+import {
+  analyzeBuyer,
+  analyzeSeller,
+  fmtUSD,
+  fmtPct,
+  buyerPriceForDSCR,
+  buyerPriceForCashOnCash,
+  buyerPriceForAffordability,
+  buyerPriceForPayment,
+  sellerPriceForNet,
+  priceGame,
+  estimatedAnnualTax,
+  taxRatePctFromRecord,
+  integrityPrice,
+  fiveYearPath,
+} from '@/lib/calculators';
 import { useEffect, useRef } from 'react';
 import { Home, Calculator as CalcIcon, Landmark, KeyRound, Target, ImagePlus } from 'lucide-react';
 // Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
