@@ -1828,3 +1828,22 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
   bump-version.mjs (got it right this cycle).
 - Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
   Redis, freeze-lift for `backup/foom-universal-20261208` (37 files — see v0.67.146 entry).
+
+## [2026-12-09] v0.67.148 — DEPLOY.md truth-audit + lane's VERIFIED_BASELINE.md (pi lane)
+
+- **DEPLOY.md gap fixed (doc's own rule: "if this doc and a script disagree, fix the doc"):** the
+  pipeline section documented only the LOCAL version-truth gate and never mentioned v0.67.143-144's
+  additions — the public `GET /api/version` endpoint and the post-ship LIVE verification in
+  verify-live-prod.mjs (fail-loud on divergence). New "Version truth" section documents both as
+  distinct guards; pipeline comment clarified "version-truth (local)" vs the live check at the END.
+- **Lane artifact carried in this push (reviewed before close):** `VERIFIED_BASELINE.md` (87 lines)
+  appeared in the working tree from the parallel lane and rode along with `git add -A`. It is a
+  GOOD artifact — a source-checked inventory ("what actually exists") written because some prior
+  session over-claimed subsystems that do not exist (docs tooling suite, interface catalog,
+  tool-call acceptance harness, money/usage-credit features). Rule it enforces: "a feature is
+  built only when a source pointer proves it." Future cycles: keep it updated, don't delete.
+  Note its scale numbers (51 dashboard pages / 91 API route files / 70 pages / 304 tests) are the
+  SOURCE-CHECKED truth and supersede the older 63/90 doc-count claims (CODEBASE_MAP drift).
+- Docs-only release — no redeploy. Push chain held (one lane race absorbed in the retry loop).
+- Standing owner-gated items: CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys,
+  Redis, freeze-lift for `backup/foom-universal-20261208` (37 files — see v0.67.146 entry).
