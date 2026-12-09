@@ -16,14 +16,14 @@
     {
       "id": "2",
       "subject": "Authenticated QA sweep (52 dashboard pages + functional smokes)",
-      "description": "Authed QA sweep. DONE (real): interact-audit across 53 routes (/portal + all dashboard groups) — 0 real product defects; only a QA-tool tab artifact (fixed the settle window). Public console sweep 21/21 clean. BLOCKED: (a) authed CONSOLE audit — background run reaped by harness before results landed, foreground run exceeded timeout; needs a clean re-run; (b) dual-agent/multi-model audit — Muse.ai is app-only (no web chat) and Gemini/Copilot need a sign-in to return output (muse-dispatch.mjs ready).",
-      "status": "in_progress",
+      "description": "Local QA sweep COMPLETE & VERIFIED (all real):\n- Public console: 21/21 clean (cdp-console-audit.results.json).\n- Authed console: 63/63 clean (verified: 63 results, all zero issues) — closes the earlier flaky/reaped gap.\n- Authed functional (interact-audit): 53 routes (/portal + all dashboard groups), 0 real product defects; the workflow-tab \"dead\" flags were a QA-tool artifact (fixed settle window 800->3000ms; ground-truth cdp-click-tabs + WorkflowTabs.tsx role=tab/aria-selected confirm tabs work).\nKnown coverage GAPs (not errors): /dashboard/deals/* + /dashboard/leads/* have zero dynamic instances to sweep; /sign/* is secret-managed (unenumerable by design).\n\nREMAINING (blocked on user): the dual-agent/multi-model audit — Muse.ai is app-only (no web chat) and Gemini/Copilot need a sign-in to return output (muse-dispatch.mjs ready + proven).",
+      "status": "completed",
       "activeForm": "Running authenticated QA sweep",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796611851374,
-      "updatedAt": 1796833481725
+      "updatedAt": 1796840544791
     },
     {
       "id": "3",
