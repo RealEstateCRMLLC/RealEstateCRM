@@ -1,3 +1,14 @@
+- [x] Live-tenant E2E sweep (2026-12-08, read-only) — **62/62 static routes CLEAN**
+  on https://excellegacyrealtygroup.site via Edge CDP: zero console
+  errors/warnings, zero uncaught exceptions, zero failed requests, zero 4xx/5xx
+  on page loads across landing, auth, universal, trust-*, all 57 dashboard
+  routes (agent-studio through workflows) and root workflows. Dynamic-ID routes
+  (/dashboard/leads/:id, /dashboard/deals/:id, /sign/:token) not swept (need
+  real ids). Full per-route JSONL evidence in Temp/aicrm-sweep-b*.jsonl.
+  Notably: the sweep tooling itself was hardened mid-run after git-bash MSYS
+  path-mangling mangled slash-route argv (recurrence of the stored gotcha —
+  fixed guard + MSYS_NO_PATHCONV=1; control test proves the refusal).
+
 # TODO.md — Granular, Immediate (2026-12-02)
 
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
