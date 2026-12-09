@@ -1905,3 +1905,26 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Docs-only release — no redeploy. Standing owner-gated items: disk expansion (#8, do soon —
   89%), CP login (#4), Edge :9222 dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for
   `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.152 — runtime deploy: shipped the lane's security fix (pi lane)
+
+- **Closed a real "done but not out" gap:** docs-only releases had skipped deploys while the
+  lane merged RUNTIME work into main — including `fix(security): partner-portal enforcement —
+  broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSHIPPED. A
+  security fix unshipped is the worst class of gap. v0.67.152 deploys the full accumulated
+  delta: partner broker-gate enforcement + partner-page UI mirror + `/api/docs/openapi` (grown
+  to 9 curated endpoints, anti-fabrication tested).
+- **Deploy green end to end:** suite 308 (306 pass / 0 fail / 2 skipped), isolation 6/6 HOLD,
+  and the v0.67.144 live version gate passed its first REAL version-bump deploy:
+  `200 GET /api/version -> live version == local (0.67.152)` / ALL LIVE PRODUCTION CHECKS PASSED.
+  The new endpoint is live (OpenAPI 3.0.3, version stamped 0.67.152, "covers only endpoints
+  confirmed to exist" — the doctrine in the payload).
+- **PROBE LESSON (caught myself twice now — hard rule):** a verification command must NOT
+  suppress stderr. My first check `git log v0.67.143..HEAD 2>/dev/null` returned empty because
+  NO SUCH TAG EXISTS — the "unknown revision" error was swallowed and the empty result "proved"
+  there were no unshipped changes. Re-measured unsuppressed: 6 src/ commits unshipped. Rule:
+  if a probe can fail, its failure must be VISIBLE in the output you judge.
+- Also: no v0.67.x git tags exist at all (versions live in VERSION.md/package.json only) — don't
+  write probes against tags in this repo.
+- Standing owner-gated items: disk expansion (#8 — 89%, do soon), CP login (#4), Edge :9222
+  dual-agent Muse.ai audit, Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
