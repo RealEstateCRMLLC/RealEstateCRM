@@ -16,6 +16,9 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+// Competitive-parity switch (owner directive): the nav hides `enhanced` features by
+// default so the product shows competitor parity; flip the switch to reveal them.
+import { FEATURE_REGISTRY, resolveUiFeatureMode } from '@/lib/featureParity';
 
 interface NavLink {
   label: string;
@@ -339,10 +342,22 @@ function SidebarNavInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // Competitive-parity filter (owner directive): hide `enhanced` features by default
+  // so the product shows competitor parity; reveal them only when the switch is on.
+  // Unregistered links default to visible (safe — only explicitly-classified
+  // enhancements hide). A group with nothing visible is dropped so we never render
+  // an empty section header.
+  const mode = resolveUiFeatureMode();
+  const tierByHref = new Map(FEATURE_REGISTRY.map((f) => [f.id, f.tier]));
+  const visibleGroups = GROUPS.map((group) => ({
+    ...group,
+    links: group.links.filter((link) => !(tierByHref.get(link.href) === 'enhanced' && mode === 'parity')),
+  })).filter((group) => group.links.length > 0);
+
   return (
     <TooltipProvider delayDuration={150}>
       <nav aria-label="Dashboard navigation" className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
-        {GROUPS.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.id}>
             <div className="flex items-center gap-1.5 px-2 mb-1.5">
               <span className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
