@@ -1,3 +1,25 @@
+## v0.67.156 (2026-12-09)
+
+### UI Parity Inventory wave 1 — global navigation mapped (46 items, measured)
+
+- `docs/UI_PARITY_INVENTORY.md` — first inventory wave per the parity doctrine rule 5
+  ("inventory before interface"). The global sidebar (46 nav items / 5 groups) was **measured
+  from source** (`src/components/dashboard/SidebarNav.tsx`) and mapped against the 8-product
+  competitor set's established slot patterns, each row carrying exactly one status:
+  **PARITY 29 · FLAGGED 17 · MISSING 0**.
+- Key finding: **no competitor-standard nav slot is missing** — the gaps run the other way (17
+  unique-to-us capabilities, correctly hidden by default per the standing directive: TSF/Trust
+  Funding courses, Marketing Studio, SMS Text Codes, Canva Designs, Objection Handling,
+  Foreclosures depth, Data Quality, Audit Trail, Agent Studio/AgentCore, Approvals, Live Portal
+  View, Sync Queue, and the superior variants of Command Center / Unified Inbox / AI Content Gen
+  / Investment Calculators / AI Avatar Video / Workflows).
+- Honesty discipline applied: competitor-side rows are marked market-pattern level with `VERIFY:`
+  notes where live-competitor confirmation is still needed — nothing presented as verified
+  against a competitor account (the inventory's own honesty rule).
+- Wave 1b (dashboard shell / CommandCenter extraction) scoped and pending; waves 2+ (leads,
+  pipeline, tasks, marketing, reporting, settings, mobile shell) listed.
+- Docs-only release — no redeploy.
+
 ## v0.67.155 (2026-12-09)
 
 ### UI Parity Doctrine foundation + Dual-Agent E2E audit (local column clean)
