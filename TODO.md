@@ -1,17 +1,17 @@
 - [x] Live-tenant E2E sweep (2026-12-08, read-only) — **62/62 static routes CLEAN**
-  on https://excellegacyrealtygroup.site via Edge CDP: zero console
-  errors/warnings, zero uncaught exceptions, zero failed requests, zero 4xx/5xx
-  on page loads across landing, auth, universal, trust-*, all 57 dashboard
-  routes (agent-studio through workflows) and root workflows. Dynamic-ID routes swept 2026-12-08 (coverage matrix COMPLETE): leads
-  /dashboard/leads/ld_908baafe2f396018ef61923a CLEAN, deals
-  /dashboard/deals/cmwkoiptu0003es69gces0kz1 CLEAN (real ids extracted
-  read-only from the live session). /sign/:token NOT swept - minting a share
-  token is a write action, out of read-only audit scope. Final tally: 64/65
-  routes swept CLEAN, 1 honestly excluded. Evidence: Temp/aicrm-sweep-b*.jsonl
-  + aicrm-dyn-sweep.mjs.
-  Notably: the sweep tooling itself was hardened mid-run after git-bash MSYS
-  path-mangling mangled slash-route argv (recurrence of the stored gotcha —
-  fixed guard + MSYS_NO_PATHCONV=1; control test proves the refusal).
+      on https://excellegacyrealtygroup.site via Edge CDP: zero console
+      errors/warnings, zero uncaught exceptions, zero failed requests, zero 4xx/5xx
+      on page loads across landing, auth, universal, trust-_, all 57 dashboard
+      routes (agent-studio through workflows) and root workflows. Dynamic-ID routes swept 2026-12-08 (coverage matrix COMPLETE): leads
+      /dashboard/leads/ld_908baafe2f396018ef61923a CLEAN, deals
+      /dashboard/deals/cmwkoiptu0003es69gces0kz1 CLEAN (real ids extracted
+      read-only from the live session). /sign/:token NOT swept - minting a share
+      token is a write action, out of read-only audit scope. Final tally: 64/65
+      routes swept CLEAN, 1 honestly excluded. Evidence: Temp/aicrm-sweep-b_.jsonl
+  - aicrm-dyn-sweep.mjs.
+    Notably: the sweep tooling itself was hardened mid-run after git-bash MSYS
+    path-mangling mangled slash-route argv (recurrence of the stored gotcha —
+    fixed guard + MSYS_NO_PATHCONV=1; control test proves the refusal).
 
 # TODO.md — Granular, Immediate (2026-12-02)
 
@@ -113,7 +113,7 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       honest-UI fix. (Corrected 2026-12-08: an earlier read of the code comment alone mis-flagged it as a
       silent no-op; the visible disclosure is present.)
 - [x] **P2 — dead-declaration burn-down — COMPLETE (v0.67.132): 100 → 0.** `tsc --noEmit
-  --noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
+--noUnusedLocals --noUnusedParameters` exits clean. All three UI orphans classified per the
       wiring-kit precedent: AIChat voice-toggle + AICreatorTab custom-scripts + DealDetailLayout
       general-note composer kits are preserved in git history (pre-v0.67.132) for post-freeze
       wiring. myplusleads' `collectPhoneValues`/`serializeAdditionalPhones` turned out to be a

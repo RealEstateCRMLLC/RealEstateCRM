@@ -31,7 +31,11 @@ export function FeatureModeProvider({ children }: { children: ReactNode }) {
   // Default to the env-resolved mode (parity unless explicitly armed to enhanced).
   const [mode, setMode] = useState<UiFeatureMode>(() => resolveUiFeatureMode());
   const toggle = () => setMode((m) => (m === 'parity' ? 'enhanced' : 'parity'));
-  return <FeatureModeContext.Provider value={{ mode, setMode, toggle }}>{children}</FeatureModeContext.Provider>;
+  return (
+    <FeatureModeContext.Provider value={{ mode, setMode, toggle }}>
+      {children}
+    </FeatureModeContext.Provider>
+  );
 }
 
 /**
