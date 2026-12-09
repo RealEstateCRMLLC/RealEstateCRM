@@ -2031,3 +2031,22 @@ a way your fix "provably" shouldn't cause, CHECK PORT/PROCESS OWNERSHIP before d
 - Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent column
   BLOCKED at login wall; Gemini "Dual Project Critique" tab awaits channel confirmation),
   CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
+
+## [2026-12-09] v0.67.158 — UI Parity Inventory wave 2: leads surface (pi lane)
+
+- `docs/UI_PARITY_INVENTORY.md` wave 2: leads list + detail **measured from source**
+  (`LeadTableClient.tsx` 2,693 lines + `LeadDetailLayoutClient.tsx` 3,404 lines).
+  - List: 7 columns, saved views, score filter, location search, #hashtag tag search,
+    Zillow/Realtor paste-import, honest bulk actions.
+  - Detail: 7 tabs (incl. Searches, Automations & Plans, Communications Dialer) + 8 activity
+    filters (incl. 📌Pinned) + multi-phone contact block.
+- Status: **PARITY 12 · FLAGGED 5 · MISSING 0** — third consecutive zero-gap wave. Unique
+  strengths flagged: paste-import capture, hashtag syntax, Searches/Automations tabs, pinned
+  activity depth. The multi-phone block matches FUB's standard (the v0.67.133 P1 persistence
+  fix is parity-relevant, confirming that fix's value).
+- `VERIFY:` notes recorded for competitor saved-view/scoring semantics (honesty rule applies to
+  the inventory itself). Next waves: pipeline/deals, tasks/calendar, marketing, reporting,
+  settings/white-label, mobile shell.
+- Standing owner-gated items: disk expansion (#8 — 89%), Muse.ai sign-in (cross-agent column
+  BLOCKED at login wall; Gemini "Dual Project Critique" tab awaits channel confirmation),
+  CP login (#4), Tier-1 keys, Redis, freeze-lift for `backup/foom-universal-20261208`.
