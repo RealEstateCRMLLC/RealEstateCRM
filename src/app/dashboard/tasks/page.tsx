@@ -6,7 +6,8 @@ import prisma from '@/lib/prisma';
 import { fmtDate } from '@/lib/format-display';
 import type { Prisma } from '@prisma/client';
 import AddTaskModal from '@/components/AddTaskModal';
-import { addTaskAction, toggleTaskStatusFormAction } from '@/lib/actions/task';
+import { addTaskAction, toggleTaskStatusFormAction, snoozeTaskFormAction } from '@/lib/actions/task';
+import { SNOOZE_PRESETS } from '@/lib/task-snooze';
 import Link from 'next/link';
 import {} from '@/lib/permissions';
 
@@ -165,6 +166,28 @@ export default async function TasksPage(props: {
                         {task.status === 'DONE' ? 'Reopen' : 'Complete'}
                       </button>
                     </form>
+                    {/* Snooze (parity: complete/snooze). Native <details> menu,
+                        zero client JS — each preset is its own form posting to
+                        the module-level wrapper (v0.67.89 lesson applies). */}
+                    <details className="relative inline-block text-left">
+                      <summary className="cursor-pointer list-none text-muted-foreground hover:text-foreground transition-colors">
+                        Snooze
+                      </summary>
+                      <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-border bg-background shadow-lg p-1">
+                        {SNOOZE_PRESETS.map((preset) => (
+                          <form key={preset.id} action={snoozeTaskFormAction}>
+                            <input type="hidden" name="taskId" value={task.id} />
+                            <input type="hidden" name="preset" value={preset.id} />
+                            <button
+                              type="submit"
+                              className="block w-full text-left px-3 py-1.5 text-xs rounded-md hover:bg-muted transition-colors"
+                            >
+                              {preset.label}
+                            </button>
+                          </form>
+                        ))}
+                      </div>
+                    </details>
                   </td>
                 </tr>
               ))}

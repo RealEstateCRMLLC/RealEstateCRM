@@ -7,6 +7,7 @@ import prisma from '@/lib/prisma';
 import { taskSchema, taskActionSchema, taskUpdateSchema } from '@/lib/validations/task';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 import { revalidatePath } from 'next/cache';
+import { isSnoozePreset, snoozeDueDate } from '@/lib/task-snooze';
 
 // FormData.get() returns null for fields the form does not render
 // (AddTaskModal has no dueTime input). Zod .optional() accepts
@@ -277,5 +278,41 @@ export async function toggleTaskStatusAction(formData: FormData) {
   } catch (error) {
     console.error('Failed to toggle task:', error);
     return { error: 'An unexpected error occurred.' };
+  }
+}
+// Snooze a task (parity element: complete/snooze). Module-level FORM wrapper
+// per the v0.67.89 lesson documented above toggleTaskStatusFormAction.
+export async function snoozeTaskFormAction(formData: FormData): Promise<void> {
+  await snoozeTaskAction(formData);
+}
+
+export async function snoozeTaskAction(formData: FormData) {
+  const session = await getServerSession(authOptions);
+  const access = await requireWorkspaceAccess(session);
+
+  if (!isAtLeastRole(access.workspaceRole, AppRole.REALTOR_AGENT)) {
+    return { error: 'Insufficient permissions.' };
+  }
+
+  const taskId = formData.get('taskId');
+  const preset = formData.get('preset');
+  if (typeof taskId !== 'string' || !taskId) return { error: 'Missing task.' };
+  if (typeof preset !== 'string' || !isSnoozePreset(preset)) return { error: 'Unknown snooze option.' };
+
+  try {
+    const task = await prisma.task.findFirst({
+      where: { id: taskId, workspaceId: access.workspaceId },
+    });
+    if (!task) return { error: 'Task not found.' };
+
+    await prisma.task.update({
+      where: { id: taskId },
+      data: { dueDate: snoozeDueDate(preset, new Date()) },
+    });
+    revalidatePath('/dashboard/tasks');
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to snooze task:', error);
+    return { error: 'Failed to snooze task.' };
   }
 }

@@ -191,7 +191,7 @@ stay behind the switch regardless.
 | ~~P2~~ | stage probability settings | FUB, kvCORE, HubSpot | SHIPPED 2026-12-09: DealStageProbability model + migration, admin-gated settings panel on deals page, weighted pipeline projection in board footers |
 | P2 | campaign step reorder | kvCORE, GHL | drag handles in the plan builder |
 | P2 | custom report builder | HubSpot, BoomTown | fixed views exist; ad-hoc slicing does not |
-| P2 | task snooze | FUB, Wise Agent | task list has complete only |
+| ~~P2~~ | task snooze | FUB, Wise Agent | SHIPPED 2026-12-09: snooze dropdown (later-today/tomorrow/next-week) on task rows. Deliberate semantics: snooze = reschedule dueDate (no new column - avoids the drifted-migration path; trade-off: original due date not preserved) |
 | P3 | voicemail transcription | FUB, LionDesk | voice stack is TTS-only today |
 | P3 | canvas template editor | GHL, Canva-class | generator exists (super-tier); editing does not |
 | verify | inbox composer/reply send path | all | thread list verified |
