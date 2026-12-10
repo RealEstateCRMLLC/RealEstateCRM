@@ -72,7 +72,10 @@ if (cmd === 'inspect') {
     if (!el) return 'NO_INPUT';
     el.focus();
     if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
-      el.value = ${JSON.stringify(prompt)};
+      // React-controlled inputs ignore a plain el.value = assignment (value tracker),
+      // so set through the native prototype setter, then fire a bubbled input event.
+      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(prompt)});
       el.dispatchEvent(new Event('input', { bubbles: true }));
     } else {
       el.textContent = ${JSON.stringify(prompt)};
@@ -81,15 +84,25 @@ if (cmd === 'inspect') {
     return 'SET';
   })()`);
   console.log('set input:', ok);
-  // Submit via Enter (Shift+Enter not pressed) on the editor.
+  // Submit by CLICKING the real send button. A synthetic Enter keydown does NOT
+  // reliably fire a React form submit (the message sat unsent in the box), so we
+  // click the actual control: a send/submit button in the input's form, preferring
+  // an aria-label/type match and falling back to the last visible button.
+  // Submit with a REAL Enter key via CDP Input.dispatchKeyEvent — a browser-level key
+  // event React's onKeyDown/onSubmit actually honor (a synthetic DOM KeyboardEvent does
+  // not, which is why the message sat unsent). Ensure the input has focus first.
   await evalJs(`(() => {
     const el = [...document.querySelectorAll('textarea, [contenteditable=true], input[type=text]')].find(e => e.offsetParent !== null);
-    if (!el) return;
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-    el.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-    el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-    return 'SUBMITTED';
+    if (el) el.focus();
+    return 'FOCUSED';
   })()`);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 13, key: 'Enter', code: 'Enter' });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 13, key: 'Enter', code: 'Enter' });
+  console.log('sent real Enter via CDP');
+  // Submission relies SOLELY on the real CDP Enter above. An earlier button-click
+  // fallback over-matched (b.type === 'submit' hits ANY form button, e.g. "Back to
+  // main chat") and clicked the wrong control in a live shared thread — removed. The
+  // real Enter is the reliable submit for these chat editors.
   console.log('submitted prompt (' + prompt.length + ' chars)');
 } else if (cmd === 'tabs') {
   // Dump [role=tab] elements: their text + how "active" is marked. Diagnostic for
