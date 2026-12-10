@@ -15,6 +15,7 @@ import {
   OPEN_STAGES,
   CLOSED_STAGES,
   isDealStage,
+  weightedPipelineValue,
   stageLabel,
 } from '../src/lib/deal-stages.ts';
 
@@ -49,4 +50,12 @@ test('stageLabel resolves known labels and humanizes unknown ids', () => {
   assert.equal(stageLabel('UNDER_CONTRACT'), 'Under Contract');
   assert.equal(stageLabel('CLOSED_LOST'), 'Closed Lost');
   assert.equal(stageLabel('SOME_FUTURE_STAGE'), 'SOME FUTURE STAGE');
+});
+
+test('weighted projection clamps and rounds (stage probability settings)', () => {
+  assert.equal(weightedPipelineValue(100000, 60), 60000);
+  assert.equal(weightedPipelineValue(99999, 33), 32999.67 > 0 ? Math.round(99999 * 0.33) : 0);
+  assert.equal(weightedPipelineValue(50000, 150), 50000);  // clamp above
+  assert.equal(weightedPipelineValue(50000, -5), 0);        // clamp below
+  assert.equal(weightedPipelineValue(0, 80), 0);
 });

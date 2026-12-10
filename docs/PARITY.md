@@ -188,7 +188,7 @@ stay behind the switch regardless.
 |---|---|---|---|
 | P1 | ~~kanban board + drag-drop~~ SHIPPED 2026-12-09 | every CRM in the set | board+cards pre-existed inline; native HTML5 drag-drop added (DealBoardDnd + deal-drag codec + tests) |
 | ~~P1~~ | quick filters (stage, source, agent) | every CRM in the set | CHIPS SHIPPED 2026-12-09: status pills pre-existed; source+agent chip rows added (surfacing existing sidebar state). Residual: multi-select + deal-list chips |
-| P2 | stage probability settings | FUB, kvCORE, HubSpot | forecast credibility |
+| ~~P2~~ | stage probability settings | FUB, kvCORE, HubSpot | SHIPPED 2026-12-09: DealStageProbability model + migration, admin-gated settings panel on deals page, weighted pipeline projection in board footers |
 | P2 | campaign step reorder | kvCORE, GHL | drag handles in the plan builder |
 | P2 | custom report builder | HubSpot, BoomTown | fixed views exist; ad-hoc slicing does not |
 | P2 | task snooze | FUB, Wise Agent | task list has complete only |

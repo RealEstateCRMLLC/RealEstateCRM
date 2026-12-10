@@ -227,7 +227,7 @@ export async function setStageProbabilitiesAction(formData: FormData) {
   // "editable by admin" (parity row). Brokers outrank admins in the hierarchy
   // so isAtLeastRole(ADMIN) admits both — the system-power gate, matching the
   // partner-portal precedent where role height decides write power.
-  if (!isAtLeastRole(access.role, AppRole.ADMIN)) {
+  if (!isAtLeastRole(access.workspaceRole, AppRole.ADMIN)) {
     return { error: 'Stage probabilities are editable by admins only.' };
   }
 

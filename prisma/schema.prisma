@@ -83,6 +83,7 @@ model Workspace {
   notifications  SystemNotification[]
   ownedProperties OwnedProperty[]
   contracts       Contract[]
+  dealStageProbabilities DealStageProbability[]
 }
 
 model WorkspaceMember {
@@ -853,4 +854,25 @@ model AgentSite {
   template    WebsiteTemplate? @relation(fields: [templateId], references: [id])
   user        User?    @relation(fields: [userId], references: [id])
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+/// Per-stage close probabilities for weighted pipeline forecasting.
+/// WHY: the parity element "stage probability settings" (FUB/kvCORE/HubSpot
+/// class) - an admin sets a % per deal stage, and the board's column footers
+/// project weighted revenue (stage total x probability) so the pipeline view
+/// answers "what is this actually worth", not just "what is it nominally".
+/// Rows are created on demand per stage; missing rows mean "no forecast
+/// weight" (probability 0) rather than a default guess.
+model DealStageProbability {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// Canonical DEAL_STAGES id (validated in the action via isDealStage).
+  stageId     String
+  /// 0-100 percent; clamped and int-validated in the action.
+  probability Int       @default(0)
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([workspaceId, stageId])
+  @@index([workspaceId])
 }
