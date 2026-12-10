@@ -68,16 +68,34 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
 
-- [ ] **P1 — legacyleads MLS "Test" fakes Connected (submodule, 2026-12-10).**
+> **Dual-agent Muse sweep (2026-12-10, signed-out browser, thread `c9ac6b97`):**
+> findings below are the independent report. Console errors unverified either way
+> (browser view, not console); dashboard first-yes behind login still untested
+> (no working login on file).
+
+- [ ] **P0 — legacyleads MLS "Test" fakes Connected (submodule).**
       `apps/legacyleads/frontend/src/app/settings/page.tsx` `testConnection` runs
       `Math.random() > 0.3` and flips a green Connected badge for `mls.example.com`.
-      Worse than a static badge — it lies differently each click. **Submodule**: needs
-      its own commit inside `apps/legacyleads`, not this repo. Sibling of the
-      integration-workflow fix in v0.67.167. Also still open: legacyleads data layer
-      down in prod (public `npm run dev` instruction leak).
-- [ ] **P2 — ~13 silent no-op buttons on /universal** (eight ⓘ buttons + others), last
-      confirmed 2026-12-08 dual-agent audit. Honesty rule: disable + real tooltip or
-      wire the action.
+      Live twin of the v0.67.167 media-pipeline fix. **Submodule**: needs its own
+      commit inside `apps/legacyleads`. Also: masked `mls_live_••••` keys presented
+      as configuration against example.com endpoints.
+- [ ] **P1 — LegacyLeads data layer down in prod.** Contacts / FSBO / Neighborhoods
+      show the public `npm run dev` port-3006 instruction as the error. First-5-minutes
+      broker catch: Leads → dead page.
+- [ ] **P1 — ContentPlanner finance presents demo figures as real** to signed-out
+      guests ("$12,500 Total Revenue — All connected sources", no demo label). Empty
+      Add Revenue silently adds $500. Root API `/api/contentplanner/finance` is 401
+      signed-out (good); exposure is the rendered page. Billing never loads
+      ("Loading subscription details…" 20s+).
+- [ ] **P1 — `/media-workflow/` renders completely blank.**
+- [ ] **P2 — ~13 silent no-op buttons** (eight ⓘ on /universal since Dec 6, Connect
+      Twitter/X, Connect LinkedIn, Connect Facebook/Instagram, "+ New Campaign,"
+      "Sync to Google Sheets.").
+- [ ] **P2 — guest dressing that lies:** prefilled "Demo User / demo@contentcommand.com";
+      "No campaigns found" beside Calendar Snapshot with two fake upcoming posts;
+      "Available Credits 4,250 PREMIUM" to signed-out guests.
+- [ ] **P2 — Map widget leaks env-var name** ("Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN…");
+      token still unset.
 
 - [ ] **P2 — simulation/mock disclosure class (honest-UI)**: several paths simulate or mock real
       behavior but don't say so in the UI — the same gap class as the bulk-toolbar false-success (fixed
