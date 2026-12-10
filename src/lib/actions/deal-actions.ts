@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { isDealStage } from '@/lib/deal-stages';
+import { AppRole, isAtLeastRole } from '@/lib/permissions';
 import { revalidatePath } from 'next/cache';
 
 // Update deal stage
@@ -213,5 +214,50 @@ export async function addDealMessageAction(dealId: string, senderRole: string, t
   } catch (error) {
     console.error('Failed to post deal message:', error);
     return { error: 'Failed to post message.' };
+  }
+}
+
+// Set per-stage close probabilities (parity element: "stage probability
+// settings" — % per stage, editable by admin, drives weighted pipeline
+// projection on the board footers).
+export async function setStageProbabilitiesAction(formData: FormData) {
+  const session = await getServerSession(authOptions);
+  const access = await requireWorkspaceAccess(session);
+
+  // "editable by admin" (parity row). Brokers outrank admins in the hierarchy
+  // so isAtLeastRole(ADMIN) admits both — the system-power gate, matching the
+  // partner-portal precedent where role height decides write power.
+  if (!isAtLeastRole(access.role, AppRole.ADMIN)) {
+    return { error: 'Stage probabilities are editable by admins only.' };
+  }
+
+  const entries: { stageId: string; probability: number }[] = [];
+  for (const [key, value] of formData.entries()) {
+    if (!key.startsWith('prob_')) continue;
+    const stageId = key.slice('prob_'.length);
+    const probability = Number(value);
+    if (!isDealStage(stageId)) return { error: `Unknown stage: ${stageId}` };
+    if (!Number.isInteger(probability) || probability < 0 || probability > 100) {
+      return { error: `Probability for ${stageId} must be a whole number 0-100.` };
+    }
+    entries.push({ stageId, probability });
+  }
+  if (entries.length === 0) return { error: 'Nothing to save.' };
+
+  try {
+    await prisma.$transaction(
+      entries.map((e) =>
+        prisma.dealStageProbability.upsert({
+          where: { workspaceId_stageId: { workspaceId: access.workspaceId, stageId: e.stageId } },
+          create: { workspaceId: access.workspaceId, stageId: e.stageId, probability: e.probability },
+          update: { probability: e.probability },
+        }),
+      ),
+    );
+    revalidatePath('/dashboard/deals');
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to save stage probabilities:', error);
+    return { error: 'Failed to save stage probabilities.' };
   }
 }

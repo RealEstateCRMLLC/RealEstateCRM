@@ -35,3 +35,15 @@ export function isDealStage(value: string): value is DealStageId {
 export function stageLabel(id: string): string {
   return DEAL_STAGES.find(s => s.id === id)?.label ?? id.replace(/_/g, ' ');
 }
+
+/**
+ * Weighted pipeline projection (2026-12-09, parity element "stage probability
+ * settings"). Pure + clamped so the board's forecast line and any future
+ * reporting share one math path: probabilities outside 0-100 are clamped rather
+ * than trusted (the action validates on write, but projections also run on
+ * hand-edited or legacy rows).
+ */
+export function weightedPipelineValue(total: number, probability: number): number {
+  const p = Math.min(100, Math.max(0, probability));
+  return Math.round(total * (p / 100));
+}
