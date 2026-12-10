@@ -23,17 +23,17 @@ export const DEAL_STAGES = [
 
 export type DealStageId = (typeof DEAL_STAGES)[number]['id'];
 
-export const DEAL_STAGE_IDS: string[] = DEAL_STAGES.map(s => s.id);
+export const DEAL_STAGE_IDS: string[] = DEAL_STAGES.map((s) => s.id);
 
-export const OPEN_STAGES = DEAL_STAGES.filter(s => s.open);
-export const CLOSED_STAGES = DEAL_STAGES.filter(s => !s.open);
+export const OPEN_STAGES = DEAL_STAGES.filter((s) => s.open);
+export const CLOSED_STAGES = DEAL_STAGES.filter((s) => !s.open);
 
 export function isDealStage(value: string): value is DealStageId {
   return DEAL_STAGE_IDS.includes(value);
 }
 
 export function stageLabel(id: string): string {
-  return DEAL_STAGES.find(s => s.id === id)?.label ?? id.replace(/_/g, ' ');
+  return DEAL_STAGES.find((s) => s.id === id)?.label ?? id.replace(/_/g, ' ');
 }
 
 /**
