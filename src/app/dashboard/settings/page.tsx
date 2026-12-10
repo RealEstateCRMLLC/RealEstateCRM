@@ -16,7 +16,7 @@ export const revalidate = 0;
  * Why: settings previously forced operators across 8 separate routes
  * (branding, team, integrations, email, voice, ai-models, ai-memory, mcp)
  * behind "Open full page ->" stubs. This server page preloads workspace-scoped
- * integration, email, and masked voice configs in parallel so all 10 settings
+ * integration, email, and masked voice configs in parallel so all 11 settings
  * domains render interactively inline on `/dashboard/settings` while preserving
  * deep standalone routes for bookmarks.
  */

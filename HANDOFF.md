@@ -2104,3 +2104,31 @@ broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSH
 - Remaining inventories: settings/white-label, mobile shell. Standing owner-gated items:
   disk expansion (#8 â€” 89%), Muse.ai sign-in (cross-agent BLOCKED; Gemini tab awaits channel
   confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for backup/foom-universal-20261208.
+
+## [2026-12-10] v0.67.166 — UI Parity Inventory waves 6–7: settings/white-label + mobile (mimo lane)
+
+- **Wave 6 (settings / white-label) measured from source:** `SettingsTabs.tsx` 11 tabs
+  (integrations, ai-models, voice, email, branding, sector-pack, team, routing, ai-memory,
+  mcp, folders); `BrandingSettings.tsx` 8 fields + live preview; `TeamSettings.tsx`
+  ROLE_RANK 100?20 with last-Owner protection; `lib/branding.ts` fail-closed sanitize.
+  **PARITY 7 · FLAGGED 6 · MISSING 0 — seventh zero-gap wave.** Unique clusters stay
+  FLAGGED behind FeatureModeToggle (AI Memory, MCP, Folder Monitoring, Sector pack,
+  AI Model Keys, Voice accent).
+- **Wave 7 (mobile shell) measured from source:** `MobileNav.tsx` hamburger + full-height
+  drawer reusing the exact SidebarNav (desktop = md never renders the button); close-on-
+  navigate + Escape; responsive reflows across dashboard. Native iOS/Android app is honestly
+  **NOT-ADOPTED** (responsive web wrapper is the mobile surface) — not a silent gap.
+  **PARITY 4 · FLAGGED 0 · MISSING 0 — eighth zero-gap wave.**
+- **Count-drift honesty fix:** prose claimed "10 settings domains" in `SettingsTabs.tsx`,
+  `settings/page.tsx`, and `help-center/page.tsx`; source reality is **11**. All three
+  corrected in the same change that measured it.
+- **All eight surfaces inventoried.** `docs/UI_PARITY.md` program status refreshed
+  (marketing, reporting, settings, mobile checked). Next phase: parity LAYOUT waves per
+  surface + innovation-flag registration polish. `VERIFY:` competitor white-label depth
+  (kvCORE/BoomTown) still open for the settings layout wave.
+- Filled empty CHANGELOG bodies for v0.67.162–165 (parallel lanes had bumped the version
+  headers without writing the entries) from the real commit history.
+- Standing owner-gated items unchanged: disk expansion (#8 — 89%), Muse.ai sign-in
+  (cross-agent audit BLOCKED at login wall), CP login (#4), Tier-1 keys, Redis, freeze-lift
+  for `backup/foom-universal-20261208`. Billing remains disarmed (lead_only). FOOM full
+  branch NOT merged (only the additive optical cherry-pick already on origin).

@@ -25,6 +25,15 @@
 
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
+## Shipped — v0.67.166 (2026-12-10): UI Parity inventories COMPLETE
+
+- [x] **Wave 6 settings/white-label + Wave 7 mobile shell inventoried** (MISSING 0 both).
+      All eight surfaces now inventoried. Next: parity LAYOUT waves per surface.
+- [x] **10→11 settings-domain count drift fixed** in SettingsTabs.tsx / settings/page.tsx /
+      help-center/page.tsx (source measured 11 tabs; prose claimed 10).
+- [x] **CHANGELOG bodies filled for v0.67.162–165** from real commit history (parallel lanes
+      left empty version headers).
+
 ## Shipped — v0.67.121-123 (2026-12-08): code-quality sweep + deploy-gate self-heal
 
 - [ ] **P2 — React #310 intermittent on /dashboard/settings/branding (framework race, measured).**

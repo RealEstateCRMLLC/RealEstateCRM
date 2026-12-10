@@ -1,10 +1,69 @@
+## v0.67.166 (2026-12-10)
+
+### UI Parity Inventory waves 6–7 — settings/white-label + mobile shell; inventories COMPLETE
+
+- **Wave 6 (settings / white-label) measured from source** (`SettingsTabs.tsx` — 11 tabs
+  counted via `id:` keys; `BrandingSettings.tsx` 8 fields + live preview; `TeamSettings.tsx`
+  ROLE_RANK 100→20; `lib/branding.ts` fail-closed `sanitizeColor`). Rows cover the single-page
+  settings hub, all 11 domains, white-label render surfaces (`/portal`, `/sign/*`, email
+  footers), and team RBAC. Status: **PARITY 7 · FLAGGED 6 · MISSING 0 — seventh consecutive
+  zero-gap wave.** Unique clusters (AI Memory, MCP Server, Folder Monitoring, Sector pack,
+  AI Model Keys, Voice accent morphing) stay FLAGGED behind FeatureModeToggle per doctrine.
+- **Wave 7 (mobile shell) measured from source** (`MobileNav.tsx` 48 ln + `dashboard/layout.tsx`
+  responsive mount). Hamburger drawer reuses the exact `SidebarNav` (mobile/desktop cannot
+  drift), close-on-navigate + Escape, responsive reflows across the dashboard. Native iOS/
+  Android app is honestly **NOT-ADOPTED** (responsive web wrapper is the mobile surface) — not
+  a silent gap. Status: **PARITY 4 · FLAGGED 0 · MISSING 0 — eighth consecutive zero-gap wave.**
+- **Count-drift honesty fix:** prose in `SettingsTabs.tsx`, `settings/page.tsx`, and
+  `help-center/page.tsx` claimed "10 settings domains"; source reality is **11**. All three
+  corrected to 11 in the same change that measured it (measure-from-source rule).
+- **Program status refreshed** in `docs/UI_PARITY.md`: marketing, reporting, settings, and
+  mobile inventories now checked. All eight surfaces inventoried — next phase is parity LAYOUT
+  waves + innovation-flag registration polish.
+- `VERIFY:` competitor white-label depth (kvCORE/BoomTown packages vs our 8 branding fields)
+  remains open for the settings layout wave (needs owner competitor logins).
+- Docs + three source comments. No functional change; no redeploy required for the count fix
+  alone (help-center copy is user-visible and ships with the next deploy).
+
 ## v0.67.165 (2026-12-10)
+
+### Task snooze — P2 parity gap closed
+
+- `feat(tasks): snooze (later-today / tomorrow / next-week)` via `src/lib/task-snooze.ts` +
+  actions; tests in `tests/task-snooze.test.mts`. Matches the competitors' deferred-task
+  affordance that our task surface lacked.
+- Follow-on: `feat(deals): stage model refinements (retention sweep, protocol #404)` and an
+  **additive FOOM optical cherry-pick** (`src/components/optical/*` — spectrum overlay,
+  theme bubble, sound) retained under the FOOM WIP plan in `docs/ROADMAP.md`; the full
+  `backup/foom-universal-20261208` branch remains owner-gated and unmerged.
 
 ## v0.67.164 (2026-12-10)
 
+### Deal stage probability + weighted pipeline projection
+
+- `feat(deals): stage probability settings + weighted pipeline projection` — P2 parity gap.
+  Prisma migration `20261210004853_add_deal_stage_probability`; `src/lib/deal-stages.ts` +
+  `deal-actions.ts` extended; tests in `tests/deal-stages.test.mts`.
+- `feat(deals): stage model + actions (retention sweep, protocol #403)` rode the same window.
+- Docs: `DEPLOY.md` migration-vs-live-DB landmine + worktree `prisma generate` rule.
+
 ## v0.67.163 (2026-12-09)
 
+### Kanban a11y fallback + lead quick-filter chips
+
+- `feat(deals): keyboard fallback for kanban card moves` (`src/lib/deal-drag.ts`,
+  `DealBoardDnd.tsx`) — closes the accessibility review gap on the deals board.
+- `feat(leads): quick-filter chip rows (source + agent)` — P1 parity delta on the lead list.
+
 ## v0.67.162 (2026-12-09)
+
+### Kanban drag-drop + standard/advanced vocabulary + review hardening
+
+- `feat(parity): align whole parity program to owner's standard/advanced vocabulary`
+  (`FeatureModeToggle.tsx`) — the owner's wording is now the program's wording.
+- `fix(deals): multi-model review hardening of kanban drag-drop` (7 findings applied).
+- `fix(ui): zero-ambiguity on the pre-hydration '+ New Action' placeholder`.
+- `fix(qa): muse-dispatch send — real CDP Enter submits` (synthetic Enter does not).
 
 ## v0.67.161 (2026-12-09)
 

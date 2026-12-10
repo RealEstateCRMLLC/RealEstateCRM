@@ -311,7 +311,7 @@ const VIDEOS: VideoTopic[] = [
     title: 'Unified Command Center & Inline Settings',
     category: 'Platform',
     description:
-      'Navigate every CRM tool, live KPI, public funnel, and all 10 workspace settings panels from one single-page console without hunting across menus.',
+      'Navigate every CRM tool, live KPI, public funnel, and all 11 workspace settings panels from one single-page console without hunting across menus.',
     steps: [
       'Open Command Center (/dashboard) in All-in-One Page mode to see all 9 value-ordered sections on a single page, or switch to Focused Section.',
       'Use the top instant filter bar to find any tool, public funnel, or sub-project in milliseconds.',

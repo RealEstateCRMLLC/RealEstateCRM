@@ -3,7 +3,7 @@
 /**
  * SettingsTabs — true single-page inline settings console.
  *
- * Renders all 10 configuration domains directly inline on `/dashboard/settings`
+ * Renders all 11 configuration domains directly inline on `/dashboard/settings`
  * (synced with `?tab=` query param and `#hash` anchors) while preserving links
  * to the standalone deep routes for bookmarks.
  */
