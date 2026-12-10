@@ -25,6 +25,16 @@
 
 _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `docs/OWNER_DECISIONS.md`. Consensus doctrine: `docs/CONSENSUS_2026-12-01.md` (feature freeze — only first-yes-survivable work)._
 
+## Shipped — v0.67.167 (2026-12-10): honesty fix + dual-agent QA restored
+
+- [x] **Fabricated Connected state removed** from `media-pipeline/integration-workflow.tsx`
+      (fake green Connected + `123-main-st.realestatecrm.com` + no-op buttons). Now
+      honest MISSING/Not connected + disabled actions with real tooltips.
+- [x] **Dual-agent Muse leg live** on verified RealEstateCRM thread `c9ac6b97`
+      (`scripts/muse-rec-dispatch.mjs`). Independent sweep requested; report pending
+      in-thread.
+- [x] **CDP console audit re-proof 76/76 CLEAN** on live prod.
+
 ## Shipped — v0.67.166 (2026-12-10): UI Parity inventories COMPLETE
 
 - [x] **Wave 6 settings/white-label + Wave 7 mobile shell inventoried** (MISSING 0 both).
@@ -57,6 +67,17 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       catch SAFETY docs. tsc 0, eslint 0, MCP payload probe 9/9.
 
 ## Open — technical tail / honest-UI gaps (found in 2026-12-08 source scan)
+
+- [ ] **P1 — legacyleads MLS "Test" fakes Connected (submodule, 2026-12-10).**
+      `apps/legacyleads/frontend/src/app/settings/page.tsx` `testConnection` runs
+      `Math.random() > 0.3` and flips a green Connected badge for `mls.example.com`.
+      Worse than a static badge — it lies differently each click. **Submodule**: needs
+      its own commit inside `apps/legacyleads`, not this repo. Sibling of the
+      integration-workflow fix in v0.67.167. Also still open: legacyleads data layer
+      down in prod (public `npm run dev` instruction leak).
+- [ ] **P2 — ~13 silent no-op buttons on /universal** (eight ⓘ buttons + others), last
+      confirmed 2026-12-08 dual-agent audit. Honesty rule: disable + real tooltip or
+      wire the action.
 
 - [ ] **P2 — simulation/mock disclosure class (honest-UI)**: several paths simulate or mock real
       behavior but don't say so in the UI — the same gap class as the bulk-toolbar false-success (fixed

@@ -1,3 +1,29 @@
+## v0.67.167 (2026-12-10)
+
+### Honesty fix: fabricated Connected state in media-pipeline IntegrationWorkflow
+
+- **`src/components/media-pipeline/integration-workflow.tsx`** claimed a green
+  **Connected** badge and target `123-main-st.realestatecrm.com` with no backing
+  integration, plus two no-op action buttons and three pre-checked social channels.
+  A pilot broker would catch this in the first five minutes — it is exactly the
+  fabricated-state class the dual-agent audit keeps flagging (MLS "Test" sibling
+  lives in the `apps/legacyleads` submodule and is out of this repo's reach).
+- Now honest: **Not connected** + `MISSING — no property site configured`, disabled
+  **Sync to CRM Site** / **Draft Social Posts** with real tooltips, social channels
+  unchecked and labeled **Not linked**. Honesty rule: MISSING beats a lying button.
+- **Dual-agent QA leg restored.** Verified the RealEstateCRM Muse side-chat thread
+  (`c9ac6b97`) by DOM identity markers before posting (FWBer / AngelAgent / Lum
+  threads rejected). Posted an independent-sweep request (demo reliability, honesty
+  siblings, first-five-minutes broker catch). Muse started the browser sweep; full
+  P0/P1/P2 report expected in-thread. New helper `scripts/muse-rec-dispatch.mjs`
+  clicks the side chat, re-verifies identity, and sends via real CDP Enter (synthetic
+  Enter does not fire React submit — known since `94ebd79c`).
+- **CDP console audit re-proof:** 76/76 pages CLEAN on live prod
+  (`https://excellegacyrealtygroup.site`) — same result as v0.67.155. Evidence in
+  `scripts/cdp-console-audit.results.json`.
+- Gates: tsc 0, eslint 0 on the touched file, **332 pass / 0 fail / 2 honest skips**.
+- Feature freeze intact. Billing stays `lead_only`. FOOM full branch unmerged.
+
 ## v0.67.166 (2026-12-10)
 
 ### UI Parity Inventory waves 6–7 — settings/white-label + mobile shell; inventories COMPLETE

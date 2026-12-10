@@ -2105,20 +2105,20 @@ broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSH
   disk expansion (#8 â€” 89%), Muse.ai sign-in (cross-agent BLOCKED; Gemini tab awaits channel
   confirmation), CP login (#4), Tier-1 keys, Redis, freeze-lift for backup/foom-universal-20261208.
 
-## [2026-12-10] v0.67.166 — UI Parity Inventory waves 6–7: settings/white-label + mobile (mimo lane)
+## [2026-12-10] v0.67.166 ï¿½ UI Parity Inventory waves 6ï¿½7: settings/white-label + mobile (mimo lane)
 
 - **Wave 6 (settings / white-label) measured from source:** `SettingsTabs.tsx` 11 tabs
   (integrations, ai-models, voice, email, branding, sector-pack, team, routing, ai-memory,
   mcp, folders); `BrandingSettings.tsx` 8 fields + live preview; `TeamSettings.tsx`
   ROLE_RANK 100?20 with last-Owner protection; `lib/branding.ts` fail-closed sanitize.
-  **PARITY 7 · FLAGGED 6 · MISSING 0 — seventh zero-gap wave.** Unique clusters stay
+  **PARITY 7 ï¿½ FLAGGED 6 ï¿½ MISSING 0 ï¿½ seventh zero-gap wave.** Unique clusters stay
   FLAGGED behind FeatureModeToggle (AI Memory, MCP, Folder Monitoring, Sector pack,
   AI Model Keys, Voice accent).
 - **Wave 7 (mobile shell) measured from source:** `MobileNav.tsx` hamburger + full-height
   drawer reusing the exact SidebarNav (desktop = md never renders the button); close-on-
   navigate + Escape; responsive reflows across dashboard. Native iOS/Android app is honestly
-  **NOT-ADOPTED** (responsive web wrapper is the mobile surface) — not a silent gap.
-  **PARITY 4 · FLAGGED 0 · MISSING 0 — eighth zero-gap wave.**
+  **NOT-ADOPTED** (responsive web wrapper is the mobile surface) ï¿½ not a silent gap.
+  **PARITY 4 ï¿½ FLAGGED 0 ï¿½ MISSING 0 ï¿½ eighth zero-gap wave.**
 - **Count-drift honesty fix:** prose claimed "10 settings domains" in `SettingsTabs.tsx`,
   `settings/page.tsx`, and `help-center/page.tsx`; source reality is **11**. All three
   corrected in the same change that measured it.
@@ -2126,9 +2126,32 @@ broker-gate partner writes` (a standing P2 item, fixed by the lane) sitting UNSH
   (marketing, reporting, settings, mobile checked). Next phase: parity LAYOUT waves per
   surface + innovation-flag registration polish. `VERIFY:` competitor white-label depth
   (kvCORE/BoomTown) still open for the settings layout wave.
-- Filled empty CHANGELOG bodies for v0.67.162–165 (parallel lanes had bumped the version
+- Filled empty CHANGELOG bodies for v0.67.162ï¿½165 (parallel lanes had bumped the version
   headers without writing the entries) from the real commit history.
-- Standing owner-gated items unchanged: disk expansion (#8 — 89%), Muse.ai sign-in
+- Standing owner-gated items unchanged: disk expansion (#8 ï¿½ 89%), Muse.ai sign-in
   (cross-agent audit BLOCKED at login wall), CP login (#4), Tier-1 keys, Redis, freeze-lift
   for `backup/foom-universal-20261208`. Billing remains disarmed (lead_only). FOOM full
   branch NOT merged (only the additive optical cherry-pick already on origin).
+
+## [2026-12-10] v0.67.167 â€” Honesty: media-pipeline fake Connected removed; dual-agent leg live (mimo lane)
+
+- **Fabricated-state fix (first-yes-survivable under freeze):**
+  `integration-workflow.tsx` showed green **Connected** + fake target
+  `123-main-st.realestatecrm.com`, two no-op buttons, three pre-checked social
+  channels. Replaced with **Not connected** / `MISSING`, disabled buttons with
+  real tooltips, channels unchecked + **Not linked**. Honesty rule: MISSING beats
+  a lying button.
+- **Dual-agent QA restored** after thread-identity hunt. Verified RealEstateCRM
+  Muse thread `c9ac6b97` by content markers before posting (rejected FWBer
+  `22216ffa`, AngelAgent `1d9321db`, Lum/Chat `1dd29ff2`). Posted independent
+  sweep request; Muse browser sweep started (auth gates still hold; ContentPlanner
+  /api/contentplanner/finance is 401 signed-out â€” the unauth surface is the rendered
+  page). Helper: `scripts/muse-rec-dispatch.mjs` (side-chat click + identity gate +
+  real CDP Enter). **Next tick: pick up Muse's P0/P1/P2 report in that thread.**
+- **CDP console audit re-proof 76/76 CLEAN** on live prod (same as v0.67.155).
+- **Sibling honesty gap still open (submodule):** `apps/legacyleads` settings
+  `testConnection` uses `Math.random() > 0.3` to flip Connected/Disconnected for
+  `mls.example.com` â€” worse than a static badge. Submodule, left alone this cycle
+  under the parallel-lane dirt rule. Needs its own commit inside the submodule.
+- Gates: tsc 0, eslint 0, 332 pass / 0 fail / 2 honest skips. Billing `lead_only`.
+  FOOM full branch unmerged. Feature freeze intact.

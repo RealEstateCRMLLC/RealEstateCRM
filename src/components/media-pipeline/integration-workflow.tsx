@@ -18,10 +18,15 @@ export function IntegrationWorkflow({ listingId: _listingId }: { listingId?: str
           Automatically create or update the RealEstateCRM property site with the newly generated high-res images and 16:9 walkthrough video.
         </p>
         <div className="bg-muted/20 border border-border rounded-md p-3 text-xs text-muted-foreground space-y-1">
-          <div className="flex justify-between"><span>Status:</span> <span className="font-semibold text-green-500">Connected</span></div>
-          <div className="flex justify-between"><span>Target:</span> <span>123-main-st.realestatecrm.com</span></div>
+          <div className="flex justify-between"><span>Status:</span> <span className="font-semibold text-amber-600">Not connected</span></div>
+          <div className="flex justify-between"><span>Target:</span> <span className="font-mono">MISSING — no property site configured</span></div>
         </div>
-        <button type="button" className="w-full bg-secondary text-secondary-foreground py-2 rounded-md font-semibold hover:bg-secondary/90 transition-colors">
+        <button
+          type="button"
+          disabled
+          title="No property site is configured for this listing yet. Connect a site under Settings → Websites."
+          className="w-full bg-muted text-muted-foreground py-2 rounded-md font-semibold opacity-60 cursor-not-allowed"
+        >
           Sync to CRM Site
         </button>
       </div>
@@ -39,21 +44,28 @@ export function IntegrationWorkflow({ listingId: _listingId }: { listingId?: str
         </p>
 
         <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <input type="checkbox" defaultChecked className="rounded border-border bg-background text-primary" />
-            <span className="text-sm">Facebook Page</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <input type="checkbox" defaultChecked className="rounded border-border bg-background text-primary" />
-            <span className="text-sm">Instagram Reels</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <input type="checkbox" defaultChecked className="rounded border-border bg-background text-primary" />
-            <span className="text-sm">LinkedIn Post</span>
-          </div>
+          {[
+            { id: 'facebook', label: 'Facebook Page' },
+            { id: 'instagram', label: 'Instagram Reels' },
+            { id: 'linkedin', label: 'LinkedIn Post' },
+          ].map((ch) => (
+            <div key={ch.id} className="flex items-center gap-2">
+              <input type="checkbox" disabled className="rounded border-border bg-background text-primary opacity-50" />
+              <span className="text-sm text-muted-foreground">{ch.label}</span>
+              <span className="text-[10px] uppercase tracking-wide text-amber-600/80 ml-auto">Not linked</span>
+            </div>
+          ))}
         </div>
+        <p className="text-xs text-muted-foreground">
+          No social accounts are linked to this workspace yet. Connect them under Settings → Integrations to enable distribution.
+        </p>
 
-        <button type="button" className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-2 rounded-md font-semibold hover:bg-primary/90 transition-colors">
+        <button
+          type="button"
+          disabled
+          title="Social distribution requires at least one linked social account. Connect accounts under Settings → Integrations."
+          className="w-full flex items-center justify-center gap-2 bg-muted text-muted-foreground py-2 rounded-md font-semibold opacity-60 cursor-not-allowed"
+        >
           <Send className="w-4 h-4" />
           Draft Social Posts
         </button>
