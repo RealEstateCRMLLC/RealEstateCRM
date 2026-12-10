@@ -38,3 +38,29 @@ page.tsx` = 70, `git ls-files 'src/app/**/page.tsx'` = 69 (the glob undercounts 
 ## Explicitly not doing (until further notice)
 
 New features, new sectors, new languages, new sub-apps, redesigns, rewrites, billing arm-up, and anything that can't name the pilot it serves. (Consensus cut list, 2026-12-01.)
+
+## Retained upstream branches — FOOM WIP integration (discovered in repo sync)
+
+Repo sync surfaced `upstream/backup/foom-universal-20261208` and
+`upstream/archive/realestatecrm-workdir-2026-12-08` — the **same project**
+(`real-estate-crm`) forked at **v0.67.52** (≈110 versions behind aicrm's 0.67.163),
+carrying valuable WIP. **Not blindly merged**: the base divergence is huge and a
+direct merge would regress aicrm's advanced state. The work is **retained** on those
+upstream branches (no data loss) and should be integrated by **targeted cherry-pick**:
+
+- **Background-check integration** (`CyberBackgroundChecks`): `api/cron/backgroundchecks`,
+  `api/integrations/background-check`, `BackgroundCheckEnrichment.tsx`,
+  `CyberBackgroundChecksSettingsForm.tsx` — real feature (agent/tenant background
+  checks). Integration needs: adapt imports/types to current structure, wire into
+  Settings + nav, and the CyberBackgroundChecks API credentials (external service).
+- **Foreclosure data** (commit `c3477c2`): normalize ISO datetimes, pull Macomb
+  foreclosure notices, auto-tag leads — real feature. Integration needs: adapt to the
+  current lead/auto-tag system (don't regress the existing lead pipeline).
+- **Optical theme** (`components/optical/*`): OpticalSpectrumOverlay, OpticalThemeBubble,
+  optical-sound — purely additive UI components (lowest-risk cherry-pick). Needs a
+  wiring decision (where the theme is exposed) before landing.
+
+**Integration plan (future):** cherry-pick each feature onto current main, adapt to the
+0.67.163 structure, gate the external-service ones (background checks) behind a config
+flag like the billing/dispatch pattern (present + honest when unconfigured), and verify
+tsc/tests per feature. Do NOT merge the FOOM branch wholesale.
